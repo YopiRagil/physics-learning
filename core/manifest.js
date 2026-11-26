@@ -9,7 +9,8 @@
 //       scene: string,              // scene module path, relative to the manifest file
 //       sliders: Slider[],
 //       explanation: string[],      // short paragraphs; optional when `lesson` is present
-//       lesson?: { heading: string, body: string[], formulas?: string[] }[],  // detailed lesson sections
+//       lesson?: { heading: string, body?: string[], formulas?: string[], steps?: { text: string, formula?: string }[] }[],
+//                                   // detailed lesson sections; body, then formulas, then steps (text followed by its formula)
 //       tryThis: string[],
 //       animated?: boolean,         // false hides the Mulai/Ulang buttons (static scene)
 //       timeline?: boolean,         // true shows the time scrubber, speed choices and story button
@@ -72,8 +73,16 @@ function validateLesson(lesson, path) {
     const where = `${path}[${i}]`;
     if (!section || typeof section !== 'object') fail(where, 'must be an object');
     requireText(section.heading, `${where}.heading`);
-    requireTextList(section.body, `${where}.body`);
+    if (section.body === undefined && section.steps === undefined) fail(where, 'needs body or steps');
+    if (section.body !== undefined) requireTextList(section.body, `${where}.body`);
     if (section.formulas !== undefined) requireTextList(section.formulas, `${where}.formulas`);
+    if (section.steps !== undefined) {
+      if (!Array.isArray(section.steps) || section.steps.length === 0) fail(`${where}.steps`, 'must be a non-empty array');
+      section.steps.forEach((step, j) => {
+        requireText(step?.text, `${where}.steps[${j}].text`);
+        if (step.formula !== undefined) requireText(step.formula, `${where}.steps[${j}].formula`);
+      });
+    }
   });
 }
 

@@ -5,27 +5,35 @@
 //
 // Two modes:
 //   free  - one flight of `duration` playback seconds
-//   story - three phases (vertical, horizontal, combined), each: a hold with a caption, then the flight
+//   story - four phases: kick (caption only), then vertical, horizontal and combined, each a hold with a
+//           caption followed by the flight
 
 const HOLD = 1.4; // seconds a story caption is shown before its flight starts
 const END_HOLD = 1.0; // seconds the final picture stays after the last flight
 const PULSE_SECONDS = 0.7;
 
+// `flight: false` phases only show their caption (and the kick pulse) with the ball at the kick point.
 export const STORY_PHASES = [
+  {
+    id: 'tendangan',
+    emphasis: null,
+    flight: false,
+    caption: ['1. Tendangan', 'bola ditendang dengan kecepatan dan sudut tertentu'],
+  },
   {
     id: 'vertikal',
     emphasis: 'vertical',
-    caption: ['1. Gerak vertikal saja', 'naik makin pelan, lalu turun makin cepat'],
+    caption: ['2. Gerak vertikal saja', 'naik makin pelan, lalu turun makin cepat'],
   },
   {
     id: 'horizontal',
     emphasis: 'horizontal',
-    caption: ['2. Gerak horizontal saja', 'kecepatan tetap, jarak antar tanda sama'],
+    caption: ['3. Gerak horizontal saja', 'kecepatan tetap, jarak antar tanda sama'],
   },
   {
     id: 'gabungan',
     emphasis: null,
-    caption: ['3. Digabung: lintasan menjadi parabola', 'ke samping tetap, ke atas-bawah berubah'],
+    caption: ['4. Digabung: lintasan menjadi parabola', 'ke samping tetap, ke atas-bawah berubah'],
   },
 ];
 
@@ -62,14 +70,15 @@ export function createKickTimeline({ gsap, pulse, reduceMotion }) {
     duration = flightSeconds;
     tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
     if (mode === 'story') {
-      const segment = HOLD + duration;
-      STORY_PHASES.forEach((phase, i) => {
-        const start = i * segment;
-        tl.addLabel(phase.id, start);
-        tl.to({}, { duration: segment }, start);
-        addPulse(start);
-      });
-      tl.to({}, { duration: END_HOLD }, STORY_PHASES.length * segment);
+      let cursor = 0;
+      for (const phase of STORY_PHASES) {
+        const segment = phase.flight === false ? HOLD : HOLD + duration;
+        tl.addLabel(phase.id, cursor);
+        tl.to({}, { duration: segment }, cursor);
+        addPulse(cursor);
+        cursor += segment;
+      }
+      tl.to({}, { duration: END_HOLD }, cursor);
     } else {
       tl.addLabel('terbang', 0);
       tl.to({}, { duration }, 0);
@@ -107,7 +116,7 @@ export function createKickTimeline({ gsap, pulse, reduceMotion }) {
         const active = STORY_PHASES.filter((phase) => tl.labels[phase.id] <= time + 1e-9).at(-1) ?? STORY_PHASES[0];
         const local = time - tl.labels[active.id] - HOLD;
         return {
-          p: Math.min(duration, Math.max(0, local)),
+          p: active.flight === false ? 0 : Math.min(duration, Math.max(0, local)),
           phase: active.id,
           emphasis: active.emphasis,
           caption: active.caption,

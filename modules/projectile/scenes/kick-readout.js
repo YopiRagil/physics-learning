@@ -2,13 +2,24 @@
 // Note: Unicode has no subscript y (the look-alike is Greek gamma), so formulas use <sub> tags.
 import { formatFixed, formatNumber } from '../../../core/format.js';
 
-const IDEAL_NOTE = 'Model ideal: tanpa hambatan udara, spin, atau angin. Bola sungguhan jatuh sedikit lebih dekat.';
+function idealNote(bodyName) {
+  if (bodyName === 'Bulan') {
+    return 'Model ideal: tanpa putaran bola (spin). Bulan hampir tanpa udara, jadi tidak ada hambatan udara dan hasilnya mendekati kenyataan.';
+  }
+  return 'Model ideal: tanpa hambatan udara, spin, atau angin. Tendangan sungguhan jatuh lebih dekat, bisa jauh lebih dekat pada kecepatan tinggi.';
+}
 
-/** "diperlambat 57×" / "dipercepat 4,6×", or '' when the playback runs at true speed. */
+/** "diperlambat 57×" / "dipercepat 4,6×" at the base speed (1×), or '' when the flight already fits 2-8 s. */
 export function playbackLabel(plan) {
   if (Math.abs(plan.factor - 1) < 0.005) return '';
   if (plan.factor < 1) return `diperlambat ${formatNumber(1 / plan.factor, 1)}×`;
   return `dipercepat ${formatNumber(plan.factor, 1)}×`;
+}
+
+/** Short text under the timer. It names the speed it refers to, because the learner can pick another speed. */
+export function playbackViewNote(plan) {
+  const label = playbackLabel(plan);
+  return label ? `pada 1×: ${label}` : '';
 }
 
 const f2 = (value) => formatFixed(value, 2);
@@ -129,13 +140,13 @@ export function buildReadout(level, model, plan, state) {
 
   const rescale = playbackLabel(plan);
   const scaleNote = rescale
-    ? `Putaran ${rescale} agar nyaman dilihat; penunjuk waktu t tetap detik fisika yang sebenarnya.`
+    ? `Pada kecepatan putar 1×, putaran ${rescale} agar nyaman dilihat; penunjuk waktu t tetap detik fisika yang sebenarnya.`
     : '';
 
   return {
     formulaHtml: part.formulaHtml,
     items: part.items,
-    note: [state.status, part.extraNote, scaleNote, IDEAL_NOTE].filter(Boolean).join(' '),
+    note: [state.status, part.extraNote, scaleNote, idealNote(model.bodyName)].filter(Boolean).join(' '),
     progress: state.progress,
     done: state.done,
   };

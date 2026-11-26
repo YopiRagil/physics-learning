@@ -22,7 +22,7 @@ const body = () => ({
 const IDEAL_SECTION = {
   heading: 'Batas model',
   body: [
-    'Simulasi ini mengabaikan hambatan udara, putaran bola (spin), dan angin. Bola sungguhan akan jatuh sedikit lebih dekat daripada hasil di sini.',
+    'Simulasi ini mengabaikan hambatan udara, putaran bola (spin), dan angin. Pada tendangan sungguhan di Bumi, hambatan udara bisa memperpendek jarak jauh lebih banyak daripada yang terlihat di sini, terutama pada kecepatan tinggi. Di Bulan yang hampir tanpa udara, model ini jauh lebih mendekati kenyataan.',
   ],
 };
 
@@ -195,15 +195,25 @@ const lanjut = {
     {
       heading: 'Sudut jangkauan terjauh (penurunan)',
       body: [
-        'Untuk h₀ > 0 sudut terbaik bukan 45°. Misalkan u = tan θ dan gunakan 1 / cos² θ = 1 + u². Syarat mendarat y(R) = 0 menjadi:',
-        'Jangkauan R terbesar terhadap u dicapai saat turunan syarat itu terhadap u (dengan R dianggap tetap) bernilai nol. Dari situ diperoleh R = v₀² / (g u):',
-        'Masukkan R ini kembali ke syarat mendarat, kalikan dengan 2 g u², lalu sederhanakan:',
+        'Untuk h₀ > 0 sudut terbaik bukan 45°. Misalkan u = tan θ dan gunakan 1 / cos² θ = 1 + u². Langkah demi langkah:',
       ],
-      formulas: [
-        `0 = h${sub('0')} + R u − g R² (1 + u²) / ( 2 v${sub('0')}² )`,
-        `R − g R² u / v${sub('0')}² = 0 &nbsp;⇒&nbsp; R = v${sub('0')}² / (g u)`,
-        `u² = v${sub('0')}² / ( v${sub('0')}² + 2 g h${sub('0')} )`,
-        `θ${sub('opt')} = arctan( v${sub('0')} / √( v${sub('0')}² + 2 g h${sub('0')} ) )`,
+      steps: [
+        {
+          text: 'Syarat mendarat y(R) = 0 menjadi:',
+          formula: `0 = h${sub('0')} + R u − g R² (1 + u²) / ( 2 v${sub('0')}² )`,
+        },
+        {
+          text: 'Jangkauan R terbesar terhadap u dicapai saat turunan syarat itu terhadap u (dengan R dianggap tetap) bernilai nol. Dari situ diperoleh:',
+          formula: `R − g R² u / v${sub('0')}² = 0 &nbsp;⇒&nbsp; R = v${sub('0')}² / (g u)`,
+        },
+        {
+          text: 'Masukkan R ini kembali ke syarat mendarat, kalikan dengan 2 g u², lalu sederhanakan:',
+          formula: `u² = v${sub('0')}² / ( v${sub('0')}² + 2 g h${sub('0')} )`,
+        },
+        {
+          text: 'Karena u = tan θ, sudut jangkauan terjauh adalah:',
+          formula: `θ${sub('opt')} = arctan( v${sub('0')} / √( v${sub('0')}² + 2 g h${sub('0')} ) )`,
+        },
       ],
     },
     {

@@ -72,10 +72,12 @@ export class PhysStage extends HTMLElement {
     this.#scrubber.type = 'range';
     this.#scrubber.min = '0';
     this.#scrubber.max = String(SCRUB_STEPS);
-    this.#scrubber.step = '1';
+    this.#scrubber.step = '5'; // one arrow-key press moves 0.5% of the timeline
     this.#scrubber.value = '0';
     this.#scrubber.setAttribute('aria-label', 'Geser waktu');
+    this.#scrubber.setAttribute('aria-valuetext', '0% dari putaran');
     this.#scrubber.addEventListener('input', () => {
+      this.#updateValueText();
       this.#fire('phys-seek', { fraction: Number(this.#scrubber.value) / SCRUB_STEPS });
     });
 
@@ -139,6 +141,7 @@ export class PhysStage extends HTMLElement {
     const value = Number.isFinite(fraction) ? Math.min(1, Math.max(0, fraction)) : 0;
     const steps = Math.round(value * SCRUB_STEPS);
     if (Number(this.#scrubber.value) !== steps) this.#scrubber.value = String(steps);
+    this.#updateValueText();
   }
 
   get progress() {
@@ -156,6 +159,12 @@ export class PhysStage extends HTMLElement {
 
   resetSpeed() {
     this.#chooseSpeed(1, false);
+  }
+
+  /** Screen readers announce the position as a percentage instead of the raw 0-1000 number. */
+  #updateValueText() {
+    const percent = Math.round((Number(this.#scrubber.value) / SCRUB_STEPS) * 100);
+    this.#scrubber.setAttribute('aria-valuetext', `${percent}% dari putaran`);
   }
 
   #chooseSpeed(speed, notify) {

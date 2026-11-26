@@ -17,7 +17,7 @@ import { niceInterval, playbackPlan } from '../timing.js';
 import { loadGsap } from '../gsap-loader.js';
 import { createKickView } from './kick-view.js';
 import { createKickTimeline } from './kick-timeline.js';
-import { buildReadout, playbackLabel } from './kick-readout.js';
+import { buildReadout, playbackViewNote } from './kick-readout.js';
 
 const GHOST_SAMPLES = 100;
 
@@ -39,6 +39,7 @@ function buildModel(values, level) {
     T,
     H: maxHeight(vy, g, h0),
     R: vx * T,
+    vMax: Math.sqrt(values.speed * values.speed + 2 * g * h0), // the largest speed in the flight (at landing)
     interval: niceInterval(T),
     stateAt: (t) => stateAt(values.speed, values.angle, g, h0, t),
     showVectors: level !== 'dasar',
@@ -77,7 +78,7 @@ export async function createScene(host, ctx = {}) {
     const info = timeline.describe();
     const t = Math.min(model.T, info.p * plan.factor);
     view.renderAt(t);
-    view.setPlaybackNote(playbackLabel(plan));
+    view.setPlaybackNote(playbackViewNote(plan));
     view.setEmphasis(info.emphasis);
     view.setCaption(info.caption);
 
@@ -120,7 +121,10 @@ export async function createScene(host, ctx = {}) {
       rebuild('story');
       const readout = sync();
       // With prefers-reduced-motion the story is prepared but waits for the learner.
-      if (ctx.reduceMotion) readout.autoplay = false;
+      if (ctx.reduceMotion) {
+        readout.autoplay = false;
+        readout.note = `Cerita siap: tekan Mulai untuk memutar, atau geser waktu. ${readout.note}`;
+      }
       return readout;
     },
     reset() {

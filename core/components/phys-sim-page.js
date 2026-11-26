@@ -75,14 +75,20 @@ function lessonNodes(sections) {
     heading.className = 'lesson-heading';
     heading.textContent = section.heading;
     nodes.push(heading);
-    for (const text of section.body) {
-      nodes.push(Object.assign(document.createElement('p'), { textContent: text }));
-    }
-    for (const html of section.formulas ?? []) {
+    const formulaLine = (html) => {
       const line = document.createElement('div');
       line.className = 'lesson-formula';
       line.innerHTML = html;
-      nodes.push(line);
+      return line;
+    };
+    for (const text of section.body ?? []) {
+      nodes.push(Object.assign(document.createElement('p'), { textContent: text }));
+    }
+    for (const html of section.formulas ?? []) nodes.push(formulaLine(html));
+    // Steps keep each sentence next to its own formula, in order (derivations).
+    for (const step of section.steps ?? []) {
+      nodes.push(Object.assign(document.createElement('p'), { textContent: step.text }));
+      if (step.formula) nodes.push(formulaLine(step.formula));
     }
   }
   return nodes;

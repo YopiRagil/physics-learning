@@ -85,7 +85,7 @@ Cara menjalankan: `const p = await import('/core/physics/projectile.js')` di kon
 | Bumi, v₀ = 20 m/s, θ = 45° | R = 40,8 m (jangkauan terjauh) |
 | Bumi, θ = 30° dan 60° | R sama (35,35 m) |
 | Bulan, θ = 40°, v₀ = 20 m/s | T = 15,84 s; H = 50,9 m; R = 243 m; terjauh pada 45° = 246,5 m |
-| Jupiter, θ = 40°, v₀ = 20 m/s | T = 1,04 s; R = 15,9 m; layar menulis "diperlambat 1,9×" |
+| Jupiter, θ = 40°, v₀ = 20 m/s | T = 1,04 s; R = 15,9 m; layar menulis "pada 1×: diperlambat 1,9×" |
 | Bumi, v₀ = 20 m/s, h₀ = 10 m | T = 3,25 s; H = 18,43 m; R = 49,82 m; θopt = 39,33°; Ropt = 49,83 m |
 | Bumi, v₀ = 20 m/s, h₀ = 10 m | kecepatan mendarat 24,41 m/s (sama untuk semua sudut); sudut mendarat 51,13° untuk θ = 40° |
 | h₀ = 0 | θopt = 45,00° dan selisih jangkauan 0 pada θ = 45° |
@@ -95,7 +95,10 @@ Cara menjalankan: `const p = await import('/core/physics/projectile.js')` di kon
 | Kecepatan putar 0,25× / 0,5× / 1× / 2× | waktu fisika per 600 ms nyata: 0,15 / 0,30 / 0,60 / 1,21 s |
 | Tanda stroboscopic | selang 1, 2, atau 5 × 10ᵏ s; 9–14 tanda (termasuk tendangan) untuk T dari 0,03 sampai 40 s; jarak horizontal sama, jarak vertikal mengecil ke puncak lalu membesar |
 | Skala panggung | satu skala seragam untuk lapangan dan kedua penggaris; sudut yang tergambar 39,94° untuk θ = 40°; semua lintasan dan lintasan bayangan di dalam lapangan pada 72 kombinasi ekstrem |
-| "Putar cerita" | tiga fase berurutan dengan keterangan dan sorotan vertikal, horizontal, gabungan; selesai di 100% |
+| "Putar cerita" | empat fase berurutan dengan keterangan (1 tendangan, 2 vertikal, 3 horizontal, 4 gabungan) dan sorotan yang sesuai; waktu terbang tetap 0 di fase 1 lalu 0 sampai T di fase 2–4; selesai di 100% |
+| Penggeser waktu (aksesibilitas) | langkah tombol panah 0,5%; pembaca layar mendengar "50% dari putaran" |
+| Panah kecepatan, v₀ = 5 m/s dan h₀ = 50 m | panjang panah vy tidak melebihi 36 px (skala memakai kecepatan terbesar saat mendarat) |
+| Catatan hambatan udara | di Bulan: "hampir tanpa udara… mendekati kenyataan"; di benda lain: tendangan sungguhan jatuh lebih dekat, bisa jauh lebih dekat pada kecepatan tinggi |
 | Ganti tingkat atau geser slider saat cerita berjalan | cerita berhenti, keterangan hilang, tepat satu timeline GSAP tersisa |
 | Panah kecepatan (Menengah, Lanjut) | panjang vₓ tetap (27,6 px pada 40°/20 m/s); vy mengecil sampai 0 di puncak lalu berbalik |
 

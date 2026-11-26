@@ -315,7 +315,8 @@ export function createKickView(host, level) {
       }
 
       if (model.showVectors) {
-        const k = ARROW_PX_AT_LAUNCH / model.v0;
+        // Scale by the largest speed of the flight so no arrow can outgrow the stage (high drops, low v0).
+        const k = ARROW_PX_AT_LAUNCH / (model.vMax ?? model.v0);
         arrowVx.setAttribute('points', arrowPoints(bx, by, bx + s.vx * k, by, 2.4));
         arrowVy.setAttribute('points', arrowPoints(bx, by, bx, by - s.vy * k, 2.4));
         labelVx.setAttribute('x', bx + (s.vx * k) / 2);
