@@ -3,7 +3,7 @@
 //
 // MAINTENANCE: every file the site loads must be listed in PRECACHE, and CACHE_VERSION must be
 // bumped whenever any listed file changes. Otherwise returning visitors keep the old copy.
-const CACHE_VERSION = 'physic-v1';
+const CACHE_VERSION = 'physic-v2';
 
 const PRECACHE = [
   './',
@@ -29,14 +29,26 @@ const PRECACHE = [
   'core/components/phys-stage.js',
   'core/physics/constants.js',
   'core/physics/gravity.js',
+  'core/physics/projectile.js',
   'core/styles/base.css',
   'core/styles/tokens.css',
+  'vendor/gsap/NOTICE.md',
+  'vendor/gsap/gsap.min.js',
   'modules/gravity/',
   'modules/gravity/index.html',
   'modules/gravity/manifest.js',
   'modules/gravity/scenes/force-pair.js',
   'modules/gravity/scenes/free-fall.js',
   'modules/gravity/scenes/orbit.js',
+  'modules/projectile/',
+  'modules/projectile/index.html',
+  'modules/projectile/manifest.js',
+  'modules/projectile/gsap-loader.js',
+  'modules/projectile/timing.js',
+  'modules/projectile/scenes/kick-readout.js',
+  'modules/projectile/scenes/kick-timeline.js',
+  'modules/projectile/scenes/kick-view.js',
+  'modules/projectile/scenes/kick.js',
 ];
 
 self.addEventListener('install', (event) => {

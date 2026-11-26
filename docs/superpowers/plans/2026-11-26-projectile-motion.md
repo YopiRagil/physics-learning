@@ -102,10 +102,10 @@ Slider Dasar: `angle` (5–85°, langkah 1, awal 40), `speed` (5–30 m/s, langk
 
 ### Task 6: Tingkat Menengah
 **Files:** Modify `kick.js`, `kick-view.js`, `kick-readout.js`, `manifest.js`
-**Interfaces:** Consumes: Task 4 dan 5. Produces: slider `body` (`choice`: `bumi`, `bulan`, `mars`, `jupiter`, awal `bumi`) ditambah slider Dasar; panah `vₓ` (konstan) dan `vᵧ` (berubah) pada bola; hasil dan rumus `v₀ₓ`, `v₀ᵧ`, `x(t)`, `y(t)`, `T`, `H`, `R` dengan nilai berjalan; catatan mengapa 45° memberi jangkauan terjauh (di Bulan dan Jupiter juga).
+**Interfaces:** Consumes: Task 4 dan 5. Produces: slider `body` (`choice`: `bumi`, `bulan`, `mars`, `jupiter`, awal `bumi`) ditambah slider Dasar; panah `vₓ` (konstan) dan `vy` (berubah) pada bola; hasil dan rumus `v₀ₓ`, `v₀y`, `x(t)`, `y(t)`, `T`, `H`, `R` dengan nilai berjalan; catatan mengapa 45° memberi jangkauan terjauh (di Bulan dan Jupiter juga).
 
 - [ ] **Step 1:** Implementasikan fitur Menengah.
-- [ ] **Step 2: Verifikasi di browser:** Bulan 40°/20 m/s memberi 15,8 s, 50,9 m, 243 m dan jejak/skala menyesuaikan; panah `vₓ` panjangnya tetap dan `vᵧ` memendek ke nol di puncak lalu terbalik; ganti benda langit mengulang dari awal; sudut komplementer 30° dan 60° memberi jangkauan sama.
+- [ ] **Step 2: Verifikasi di browser:** Bulan 40°/20 m/s memberi 15,8 s, 50,9 m, 243 m dan jejak/skala menyesuaikan; panah `vₓ` panjangnya tetap dan `vy` memendek ke nol di puncak lalu terbalik; ganti benda langit mengulang dari awal; sudut komplementer 30° dan 60° memberi jangkauan sama.
 - [ ] **Step 3: Commit** `feat: add projectile Menengah level`.
 
 ### Task 7: Tingkat Lanjut

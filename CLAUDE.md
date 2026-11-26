@@ -16,7 +16,7 @@ Pelajar SMP sampai mahasiswa. Satu halaman yang sama dengan **pilihan tingkat** 
 
 ## Keputusan yang sudah diambil
 - **Akses:** pelajar membuka lewat alamat web, bukan file lokal. Setelah kunjungan pertama, web harus bisa dipakai penuh **offline** sebagai **PWA** (service worker + manifest).
-- **Stack:** HTML + CSS + JavaScript murni dengan **ES modules**, **tanpa framework dan tanpa build step**. Komponen UI dibuat dengan **Web Components** (tag sendiri seperti `<phys-slider>`).
+- **Stack:** HTML + CSS + JavaScript murni dengan **ES modules**, **tanpa framework dan tanpa build step**. Komponen UI dibuat dengan **Web Components** (tag sendiri seperti `<phys-slider>`). Satu pengecualian dependensi: **GSAP 3.15.1 core**, disimpan lokal di `vendor/gsap/` untuk timeline modul gerak parabola (lisensi "Standard No Charge", lihat `vendor/gsap/NOTICE.md`; keputusan Yopi 2026-11-26). Posisi benda tetap dihitung dari rumus, bukan dari easing GSAP.
 - **Pembagian tugas:** JavaScript menghitung fisika, CSS/SVG menampilkan dan menganimasikan (nilai dikirim lewat variabel CSS). Canvas 2D hanya dipakai di modul yang memang butuh (misalnya orbit banyak benda).
 - **Layout halaman simulasi (pilihan A):** panggung simulasi di kiri, panel slider di kanan, rumus hidup di bawah, dan pemilih tingkat di atas. Layout ini jadi komponen bersama yang dipakai semua modul.
 - **Tanpa CDN:** semua library, font, dan aset disimpan lokal (`vendor/`). Tidak ada API eksternal.
@@ -53,4 +53,4 @@ vendor/           library lokal (mis. untuk rumus matematika)
 - Belum mencakup topik fisika selain gravitasi.
 
 ## Status
-Implementasi awal selesai (2026-11-26): kerangka, modul gravitasi tiga tingkat, dan PWA. Belum dirilis. Menunggu: pemeriksa fisika, uji service worker dan offline di browser sendiri (lihat `docs/release-checklist.md`), dan keputusan hosting. Belum ada git repo.
+Dua modul selesai (2026-11-26): hukum gravitasi dan gerak parabola, masing-masing tiga tingkat, di atas kerangka bersama dan PWA. Belum dirilis. Menunggu: pemeriksa fisika, uji service worker dan offline di browser sendiri (lihat `docs/release-checklist.md`), dan keputusan hosting. Repo git lokal ada (branch `main`, belum di-push). Commit lokal per tahap diizinkan Yopi; push belum.

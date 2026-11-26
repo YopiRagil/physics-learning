@@ -8,4 +8,11 @@ export const MODULES = [
     manifestPath: './modules/gravity/manifest.js',
     href: './modules/gravity/',
   },
+  {
+    id: 'projectile',
+    title: 'Gerak Parabola',
+    summary: 'Tendang bola dan lihat gerak vertikal dan horizontalnya terpisah, lalu bersatu menjadi parabola.',
+    manifestPath: './modules/projectile/manifest.js',
+    href: './modules/projectile/',
+  },
 ];

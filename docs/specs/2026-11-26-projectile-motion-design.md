@@ -61,13 +61,13 @@ Gagasan utama yang harus tertangkap pelajar: gerak horizontal dan gerak vertikal
 ### 7.1 Peristiwa dan model fisika **[Saya]**
 Sebuah bola ditendang dari ketinggian awal `h₀` (nol di Dasar dan Menengah) dengan kecepatan awal `v₀` pada sudut `θ` di atas horizontal, di atas medan datar. Percepatan gravitasi `g` konstan, tanpa hambatan udara.
 
-- `v₀ₓ = v₀ cos θ` (konstan), `v₀ᵧ = v₀ sin θ`
-- `x(t) = v₀ₓ · t`, `y(t) = h₀ + v₀ᵧ · t − ½ g t²`, `vᵧ(t) = v₀ᵧ − g t`
-- Waktu terbang `T = (v₀ᵧ + √(v₀ᵧ² + 2 g h₀)) / g` (untuk `h₀ = 0`: `T = 2 v₀ᵧ / g`)
-- Tinggi maksimum di atas tanah `H = h₀ + v₀ᵧ² / (2 g)`
+- `v₀ₓ = v₀ cos θ` (konstan), `v₀y = v₀ sin θ`
+- `x(t) = v₀ₓ · t`, `y(t) = h₀ + v₀y · t − ½ g t²`, `vy(t) = v₀y − g t`
+- Waktu terbang `T = (v₀y + √(v₀y² + 2 g h₀)) / g` (untuk `h₀ = 0`: `T = 2 v₀y / g`)
+- Tinggi maksimum di atas tanah `H = h₀ + v₀y² / (2 g)`
 - Jangkauan `R = v₀ₓ · T` (untuk `h₀ = 0`: `R = v₀² sin 2θ / g`)
 - Persamaan lintasan `y(x) = h₀ + x tan θ − g x² / (2 v₀² cos² θ)`
-- Kecepatan dan sudut saat mendarat: `v = √(v₀² + 2 g h₀)`; sudut di bawah horizontal `= arctan(|vᵧ(T)| / v₀ₓ)`
+- Kecepatan dan sudut saat mendarat: `v = √(v₀² + 2 g h₀)`; sudut di bawah horizontal `= arctan(|vy(T)| / v₀ₓ)`
 - Sudut jangkauan maksimum untuk `h₀ > 0`: `θ_opt = arctan(v₀ / √(v₀² + 2 g h₀))` (untuk `h₀ = 0`: 45°)
 
 `g` diambil dari modul gravitasi (Bumi, Bulan, Mars, Jupiter), memakai fungsi dan konstanta yang sudah ada di `core/physics/`.
@@ -76,7 +76,7 @@ Sebuah bola ditendang dari ketinggian awal `h₀` (nol di Dasar dan Menengah) de
 | Tingkat | Slider | Yang ditampilkan |
 |---|---|---|
 | Dasar (SMP) | Sudut tendangan (5–85°, langkah 1, awal 40°), kecepatan awal (5–30 m/s, langkah 1, awal 20 m/s). `g` Bumi. | Waktu di udara, tinggi maksimum, jarak jangkauan. Rumus berupa kalimat: "horizontal: kecepatan tetap, jarak sama tiap selang waktu; vertikal: naik makin pelan, turun makin cepat". Tanpa komponen vektor. |
-| Menengah (SMA) | Sama, ditambah pilihan benda langit (Bumi, Bulan, Mars, Jupiter). | Komponen `v₀ₓ`, `v₀ᵧ` dan panah kecepatan pada bola (horizontal tetap, vertikal berubah); rumus `x(t)`, `y(t)`, `T`, `H`, `R`; penjelasan mengapa 45° memberi jangkauan terjauh. |
+| Menengah (SMA) | Sama, ditambah pilihan benda langit (Bumi, Bulan, Mars, Jupiter). | Komponen `v₀ₓ`, `v₀y` dan panah kecepatan pada bola (horizontal tetap, vertikal berubah); rumus `x(t)`, `y(t)`, `T`, `H`, `R`; penjelasan mengapa 45° memberi jangkauan terjauh. |
 | Lanjut (mahasiswa) | Sama, ditambah ketinggian awal `h₀` (0–50 m, langkah 1, awal 10 m). | Persamaan lintasan `y(x)`, kecepatan dan sudut saat mendarat, `θ_opt` beserta jangkauannya, dan perbandingan dengan sudut yang sedang dipilih: angka selisih jangkauan, ditambah **lintasan bayangan samar pada θ_opt di panggung (tanpa tanda stroboscopic)**. Skala auto-fit memperhitungkan lintasan bayangan. **[Saya, jawaban atas pemeriksaan]** |
 
 Semua slider memakai batas yang dijepit seperti di modul gravitasi (mengetik nilai di luar rentang atau tidak valid tidak menghasilkan NaN).
@@ -89,7 +89,7 @@ Satu panggung berisi:
 - **Garis putus-putus** dari bola ke bayangannya di kedua strip, terlihat di setiap saat.
 - Selang jejak dipilih dari waktu terbang `T` agar muncul sekitar 6 sampai 15 tanda per terbang, memakai nilai "bagus" 1, 2, atau 5 × 10ᵏ detik (k bilangan bulat, bisa negatif, mis. 0,01 s sampai 5 s). Selang itu ditulis di layar ("tanda tiap 0,5 s") dan dihitung dari waktu nyata `t`, bukan dari waktu putar. **[Saya, jawaban atas pemeriksaan]**
 - **Kebijakan skala panggung [Saya, jawaban atas pemeriksaan]:** x dan y memakai **satu skala yang sama** (seragam) sehingga sudut tendangan yang tergambar sama dengan θ, dan kedua strip memakai skala yang sama dengan lapangan sehingga garis proyeksi tepat. Skala dihitung ulang (auto-fit) hanya saat slider berubah, tidak saat bola sedang bergerak. Tinggi yang terlihat punya batas minimum (mis. setidaknya seperempat dari lebar) agar tendangan datar tetap terbaca; tendangan yang sangat datar tetap tampak rendah, dan itu benar secara fisika.
-- Menengah dan Lanjut menambah panah `vₓ` (konstan) dan `vᵧ` (berubah) pada bola.
+- Menengah dan Lanjut menambah panah `vₓ` (konstan) dan `vy` (berubah) pada bola.
 - Di lebar sempit, panggung tetap satu gambar yang diperkecil dan harus tetap terbaca di 375 px; rasio panggung boleh disesuaikan untuk modul ini bila perlu.
 
 ### 7.4 Kontrol waktu dan cerita terpandu (GSAP) **[Saya]**
