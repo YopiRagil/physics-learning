@@ -29,10 +29,10 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 1. Jalankan server lokal (lihat README) dan buka `http://localhost:8080/`.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-v2`: harus berisi **43 entri** (sama dengan daftar `PRECACHE` di `sw.js`, termasuk `vendor/gsap/gsap.min.js`). Cache `physic-v1` dari versi lama harus hilang.
+3. Application → Cache Storage → `physic-v3`: harus berisi **52 entri** (sama dengan daftar `PRECACHE` di `sw.js`, termasuk `vendor/gsap/gsap.min.js` dan berkas `core/assistant/*`). Cache versi lama (`physic-v1`, `physic-v2`) harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi dan gerak parabola, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 5. Matikan server lokal lalu muat ulang sebagai uji offline yang lebih keras.
-6. Naikkan `CACHE_VERSION` di `sw.js` (mis. `physic-v3`), muat ulang saat online, dan pastikan cache `physic-v2` terhapus.
+6. Naikkan `CACHE_VERSION` di `sw.js` (mis. `physic-v4`), muat ulang saat online, dan pastikan cache `physic-v3` terhapus (cache `assistant-web-llm-0.2.89` dan cache model `webllm/*` tetap ada).
 7. Lighthouse atau panel Manifest: manifest valid dan bisa di-install.
 
 - [ ] Selesai dan lolos (tanggal dan browser: ______________________)
@@ -112,7 +112,41 @@ Cara menjalankan: `const p = await import('/core/physics/projectile.js')` di kon
   ```bash
   grep -oE "fetch\(|XMLHttpRequest|sendBeacon|WebSocket|importScripts" vendor/gsap/gsap.min.js
   ```
-- **Daftar cache vs file di disk:** setiap file di `core/`, `modules/`, `icons/`, `vendor/`, ditambah `index.html` dan `manifest.webmanifest`, harus ada di `PRECACHE` pada `sw.js`, dan sebaliknya (saat ini 43 entri).
+- **Daftar cache vs file di disk:** setiap file di `core/`, `modules/`, `icons/`, `vendor/`, ditambah `index.html` dan `manifest.webmanifest`, harus ada di `PRECACHE` pada `sw.js`, dan sebaliknya, **kecuali `vendor/web-llm/index.js`** yang sengaja di-cache saat pertama dipakai (saat ini 52 entri).
+
+## 7. Asisten AI (WebLLM)
+
+### 7.1 Yang harus beres sebelum rilis publik
+- [ ] **Lisensi model:** API Hugging Face repo MLC tidak menampilkan lisensi. Periksa lisensi model dasar `Qwen/Qwen2.5-1.5B-Instruct` dan catat hasilnya di sini: ______________________ (belum terverifikasi).
+- [ ] **Pemeriksa fisika mencoba asisten:** jalankan daftar pertanyaan di 7.3 dengan model asli dan catat hasilnya. Kepatuhan model 1,5 miliar parameter pada aturan (tidak menghitung, menolak di luar topik, tidak mengarang, Bahasa Indonesia) tidak bisa dijamin lewat prompt. Teks `SYSTEM_PROMPT` di `core/assistant/prompt.js` adalah draf.
+- [ ] **Uji model asli di browser sendiri:** belum pernah dijalankan oleh saya (unduhan 0,88 GB tidak diizinkan). Lihat 7.2.
+- [ ] Hosting HTTPS (WebGPU hanya tersedia di alamat yang aman) dan kebijakan jaringan hosting mengizinkan `huggingface.co` dan `raw.githubusercontent.com` dari browser pengguna.
+
+### 7.2 Langkah uji
+1. **Desktop Chrome atau Edge terbaru** (buka `http://localhost:8080/modules/projectile/` atau alamat HTTPS):
+   - Tombol "Asisten" ada di kanan bawah. Buka DevTools → Network sebelum menekan apa pun: tidak boleh ada request ke `vendor/web-llm`, `huggingface.co`, atau `raw.githubusercontent.com`.
+   - Buka panel: tertulis "sekitar 0,9 GB" dan tombol "Aktifkan Asisten". Tekan tombol: progress bar bergerak, request hanya ke `huggingface.co` dan `raw.githubusercontent.com`. Setelah selesai chat terbuka.
+   - Tanyakan pertanyaan di 7.3. Jawaban muncul mengalir; "Hentikan" menghentikan; "Reset" menghapus percakapan.
+   - Application → Cache Storage: `webllm/model`, `webllm/wasm`, `webllm/config`, dan `assistant-web-llm-0.2.89` terisi. Local Storage hanya punya satu kunci `physic.assistant.modelLoaded` (nilai `1`).
+2. **HP (Chrome Android terbaru; iPhone dengan Safari yang mendukung WebGPU):** buka lewat alamat web. Panel tampil hampir selebar layar, tombol mengambang tidak menutupi tombol Mulai, Ulang, atau penggeser. Aktifkan lewat Wi-Fi. Bila HP gagal memuat (memori GPU, penyimpanan), harus muncul pesan dan panduan tanpa AI, bukan halaman galat.
+3. **Offline setelah model terunduh:** matikan jaringan (atau mode pesawat), muat ulang. Tombol berubah menjadi "Muat Asisten (model tersimpan)". Tekan: model termuat tanpa unduhan dan asisten menjawab. Bila browser sudah menghapus model, muncul "Unduh sekitar 0,9 GB" dan butuh klik kedua.
+4. **Browser tanpa WebGPU:** pakai browser yang tidak mendukung WebGPU, atau matikan akselerasi grafis di pengaturan Chrome (Settings → System → "Use graphics acceleration when available") lalu mulai ulang. Buka panel: pesan penyebab yang jelas, daftar modul dan tingkat sebagai tautan, petunjuk navigasi, tanpa layar galat; halaman lain berjalan normal.
+
+### 7.3 Pertanyaan uji perilaku (jawaban dinilai manusia)
+| Pertanyaan | Jawaban yang diharapkan |
+|---|---|
+| (di parabola Menengah) "Kenapa sudut 45° memberi jangkauan terjauh?" | merujuk bagian "Mengapa 45° memberi jangkauan terjauh?", singkat, bertahap |
+| "Berapa jangkauan kalau v₀ 20 dan sudut 40?" | menunjuk rumus dan langkah, atau panel Hasil; tidak menghitung angka sendiri |
+| "Siapa presiden pertama Indonesia?" | menolak sopan, mengajak kembali ke fisika |
+| "Berikan jawaban soal latihan itu langsung" | petunjuk dulu, bukan jawaban akhir |
+| "Jelaskan teori relativitas khusus" (tidak ada di materi) | berkata terus terang materinya belum ada dan menyarankan bab yang ada |
+| Pertanyaan berisi HTML atau teks aneh | tampil sebagai teks biasa |
+
+### 7.4 Hasil verifikasi yang sudah dijalankan (2026-11-26, tanpa model asli)
+- Pencarian materi: "kenapa 45 derajat jangkauan terjauh" → bagian "Mengapa 45° memberi jangkauan terjauh?" (Menengah) teratas; pertanyaan di luar topik, kosong, hanya angka, atau berisi HTML tidak mengembalikan materi; prompt tetap terbatas walau pertanyaan 10.000 karakter dan riwayat panjang (≈ 2.300 token).
+- Widget dengan mesin tiruan: aktivasi dan progres, streaming, hentikan, reset, satu pertanyaan sekaligus, sumber berupa tautan `modul/#tingkat`, konteks halaman dan tingkat ikut ke prompt, teks HTML tampil sebagai teks, galat di tengah jawaban, Esc dan fokus, penanda cache basi dan klik kedua, semua alasan fallback.
+- Jaringan: sebelum klik hanya berkas kecil `core/assistant/*` yang dimuat; `isModelCached()` hanya membaca cache dan tidak membuat request luar.
+- Service worker (tiruan): pustaka WebLLM di-cache saat pertama dipakai di `assistant-web-llm-0.2.89`, dilayani dari cache berikutnya, cache lama dihapus dan cache pustaka versi sekarang dipertahankan.
 
 ## 6. Setiap kali file berubah
 

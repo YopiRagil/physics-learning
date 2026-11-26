@@ -2,7 +2,18 @@
 
 Web belajar fisika offline (PWA). Pelajar mengubah variabel dan melihat langsung akibatnya. Modul saat ini: hukum gravitasi dan gerak parabola (tendangan bola), masing-masing dalam tiga tingkat (Dasar, Menengah, Lanjut).
 
-HTML + CSS + JavaScript murni dengan ES modules dan Web Components. Tanpa framework dan tanpa build step. Satu-satunya dependensi adalah GSAP 3.15.1 core yang disimpan lokal di `vendor/gsap/` (dipakai untuk timeline gerak parabola; lisensi dan sumbernya ada di `vendor/gsap/NOTICE.md`). Aturan kerja dan keputusan desain ada di [CLAUDE.md](CLAUDE.md) dan [docs/specs](docs/specs/2026-11-25-physic-gravity-design.md).
+HTML + CSS + JavaScript murni dengan ES modules dan Web Components. Tanpa framework dan tanpa build step. Dua dependensi, keduanya disimpan lokal di `vendor/`: GSAP 3.15.1 core (timeline gerak parabola, `vendor/gsap/NOTICE.md`) dan WebLLM 0.2.89 (asisten AI, `vendor/web-llm/NOTICE.md`).
+
+## Asisten AI (opsional, berjalan di browser)
+
+Tombol mengambang "Asisten" di kanan bawah semua halaman membuka chat dengan asisten pemandu belajar. Model AI berjalan **sepenuhnya di browser pengguna** lewat WebGPU: tanpa server, tanpa API key, tanpa analytics, riwayat chat hanya di memori.
+
+- **Opt-in:** tidak ada yang diunduh sebelum pengguna menekan "Aktifkan Asisten". Setelah itu browser mengunduh model (sekitar 0,9 GB, sekali) dari `huggingface.co` dan model-lib dari `raw.githubusercontent.com`; keduanya disimpan di cache browser sehingga asisten juga jalan offline. Ini satu-satunya request keluar.
+- **Jawaban dari materi:** indeks dibangun saat runtime dari semua `manifest.js` (pencarian kata kunci sederhana, `core/assistant/knowledge.js`). Asisten tahu modul, tingkat, dan nilai slider yang sedang dibuka lewat event `phys-context` dari `<phys-sim-page>` (`detail = { moduleId, title, level, values }`).
+- **Mengganti model:** ubah `MODEL_ID` (dan `MODEL_LABEL`, `APPROX_DOWNLOAD_TEXT`) di `core/assistant/config.js`. Id harus ada di daftar bawaan WebLLM versi yang disimpan. Mengganti versi WebLLM: lihat `vendor/web-llm/NOTICE.md`, lalu samakan `WEBLLM_VERSION` dan nama cache di `sw.js`.
+- **Tanpa WebGPU atau gagal memuat:** panel menampilkan penyebab dan panduan tanpa AI (daftar modul dan tingkat).
+- **Tautan ke tingkat:** halaman modul membuka tingkat dari URL, mis. `modules/projectile/#lanjut`.
+- Aturan dan alasan lengkap: `docs/specs/2026-11-26-ai-assistant-design.md`. Aturan kerja dan keputusan desain ada di [CLAUDE.md](CLAUDE.md) dan [docs/specs](docs/specs/2026-11-25-physic-gravity-design.md).
 
 ## Menjalankan
 
@@ -28,10 +39,12 @@ manifest.webmanifest  sw.js   PWA
 core/                 dipakai semua modul
   components/         slider, panggung, rumus, pemilih tingkat, halaman simulasi
   physics/            fungsi hitung murni dan konstanta (gravity.js, projectile.js)
+  assistant/          asisten AI: widget, pencarian materi, prompt, mesin WebLLM, konfigurasi
   styles/             token desain dan gaya dasar
 modules/gravity/      manifest, halaman, dan adegan per tingkat
 modules/projectile/   gerak parabola: manifest, halaman, timing, pemuat GSAP, adegan tendangan
 vendor/gsap/          GSAP core lokal + NOTICE.md
+vendor/web-llm/       WebLLM 0.2.89 lokal + LICENSE + NOTICE.md
 icons/                ikon PWA
 docs/                 desain, rencana, daftar periksa rilis
 ```

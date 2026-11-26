@@ -28,7 +28,7 @@ Pengguna: pelajar SMP sampai mahasiswa. Satu aplikasi yang sama melayani semua j
 - Ada satu pun aset yang diambil dari internet saat runtime sehingga mode offline rusak.
 
 ## 5. Kendala
-- Offline penuh setelah kunjungan pertama, tanpa CDN, font eksternal, atau API eksternal. Library disimpan lokal. **[Yopi]**
+- Offline penuh setelah kunjungan pertama, tanpa CDN, font eksternal, atau API eksternal. Library disimpan lokal. **[Yopi]** *Pengecualian (2026-11-26, disetujui Yopi): unduhan model asisten AI atas klik pengguna, lihat `docs/specs/2026-11-26-ai-assistant-design.md`.*
 - Akses lewat alamat web (HTTPS), lalu di-cache sebagai PWA. Bukan dibuka dari file lokal. **[Yopi]**
 - Tanpa framework dan tanpa build step: HTML + CSS + JavaScript murni dengan ES modules dan Web Components. **[Yopi]**
 - Teks untuk pelajar (UI dan materi) dalam Bahasa Indonesia. Kode, komentar, dan commit message dalam bahasa Inggris. **[Yopi]**

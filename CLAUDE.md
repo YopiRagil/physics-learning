@@ -20,6 +20,7 @@ Pelajar SMP sampai mahasiswa. Satu halaman yang sama dengan **pilihan tingkat** 
 - **Pembagian tugas:** JavaScript menghitung fisika, CSS/SVG menampilkan dan menganimasikan (nilai dikirim lewat variabel CSS). Canvas 2D hanya dipakai di modul yang memang butuh (misalnya orbit banyak benda).
 - **Layout halaman simulasi (pilihan A):** panggung simulasi di kiri, panel slider di kanan, rumus hidup di bawah, dan pemilih tingkat di atas. Layout ini jadi komponen bersama yang dipakai semua modul.
 - **Tanpa CDN:** semua library, font, dan aset disimpan lokal (`vendor/`). Tidak ada API eksternal.
+- **Satu pengecualian jaringan (disetujui Yopi 2026-11-26):** asisten AI (WebLLM 0.2.89, disimpan lokal di `vendor/web-llm/`, dimuat hanya setelah pengguna menekan "Aktifkan Asisten") mengunduh model dari `huggingface.co` dan model-lib dari `raw.githubusercontent.com`. Tidak ada request keluar lain, tidak ada analytics, riwayat chat hanya di memori; `localStorage` hanya menyimpan satu penanda boolean "model pernah termuat". Nama model hanya ada di `core/assistant/config.js`. Lihat `docs/specs/2026-11-26-ai-assistant-design.md`.
 
 ## Struktur proyek (scalable) [USULAN, bisa disesuaikan saat desain]
 ```
@@ -28,9 +29,11 @@ core/             dipakai semua modul
   components/     slider, panggung simulasi, rumus, pemilih tingkat
   styles/         token desain (warna, ukuran), satu tema
   physics/        fungsi hitung murni dan konstanta
+  assistant/      asisten AI: widget, pencarian materi, prompt, mesin WebLLM, konfigurasi
 modules/
   gravity/        halaman, simulasi, dan manifest modul
-vendor/           library lokal (mis. untuk rumus matematika)
+  projectile/     gerak parabola
+vendor/           library lokal (gsap/, web-llm/)
 ```
 - Tiap modul punya **manifest** (judul, slider per tingkat, rumus). Menambah modul = menambah satu folder dan satu baris di daftar, tanpa menyentuh modul lain.
 - Logika fisika dipisah dari kode tampilan agar mudah diverifikasi.
@@ -53,4 +56,4 @@ vendor/           library lokal (mis. untuk rumus matematika)
 - Belum mencakup topik fisika selain gravitasi.
 
 ## Status
-Dua modul selesai (2026-11-26): hukum gravitasi dan gerak parabola, masing-masing tiga tingkat, di atas kerangka bersama dan PWA. Belum dirilis. Menunggu: pemeriksa fisika, uji service worker dan offline di browser sendiri (lihat `docs/release-checklist.md`), dan keputusan hosting. Repo git lokal ada (branch `main`, belum di-push). Commit lokal per tahap diizinkan Yopi; push belum.
+Dua modul selesai (2026-11-26): hukum gravitasi dan gerak parabola, masing-masing tiga tingkat, di atas kerangka bersama dan PWA, ditambah widget asisten AI lokal (WebLLM). Belum dirilis. Menunggu: pemeriksa fisika (juga untuk jawaban asisten), uji service worker, offline, dan model asli di browser sendiri (lihat `docs/release-checklist.md`), verifikasi lisensi model, dan keputusan hosting. Repo git lokal ada (branch `main`, belum di-push). Commit lokal per tahap diizinkan Yopi; push belum.
