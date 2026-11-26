@@ -1,13 +1,14 @@
-# Daftar periksa rilis: Physic (modul gravitasi dan gerak parabola)
+# Daftar periksa rilis: Physic (modul gravitasi, gerak parabola, dan fluida statis)
 
 Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini menggantikan peran test: tabel nilai acuan fisika, perintah verifikasi, dan hal yang harus dicek manusia sebelum rilis publik.
 
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `modules/gravity/manifest.js` dan `modules/projectile/manifest.js`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `modules/gravity/manifest.js`, `modules/projectile/manifest.js`, dan `modules/fluid-statics/manifest.js`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
+  - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
 
   Selama `reviewed` bernilai `false`, halaman menampilkan lencana "Draf belum diperiksa oleh pemeriksa fisika".
 - [ ] **Hosting HTTPS dipilih dan dicatat di sini:** ______________________ (belum ditentukan; bukan infrastruktur Farmacare kecuali diputuskan lain). PWA dan service worker hanya bekerja lewat HTTPS (atau `localhost`).
@@ -21,6 +22,8 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Gerak parabola memakai g dari modul gravitasi, jadi catatan Jupiter di atas (24,78 vs 23,1 m/s²) juga berlaku untuk tendangan di Jupiter.
   - Gerak parabola: seluruh teks `lesson` adalah draf Claude, termasuk penurunan sudut jangkauan terjauh (θopt) di tingkat Lanjut dan pernyataan bahwa dengan hambatan udara sudut terjauh biasanya di bawah 45°.
   - Gerak parabola: waktu putar dijepit 2–8 detik dan faktornya ditulis di layar ("diperlambat 57×"); penunjuk waktu t tetap detik fisika.
+  - Fluida statis: seluruh teks `lesson` adalah draf Claude. Massa jenis minyak zaitun (910 kg/m³) dan raksa (13.546 kg/m³) dibulatkan dari rentang antar sumber (909–920 dan 13.534–13.550), air laut 1025 kg/m³ adalah rata-rata permukaan, dan contoh bahan di teks (es 917, aluminium 2700, besi 7870 kg/m³) dari tabel umum, bukan dari CRC Handbook langsung. Konfirmasi atau ganti nilai itu di `core/physics/constants.js` (`LIQUIDS`).
+  - Fluida statis: benda dianggap setimbang saat `|ρ benda − ρ cairan| ≤ 0,5%` dari ρ cairan ("melayang", `NEUTRAL_TOLERANCE` di `core/physics/fluid.js`). Pemeriksa fisika menentukan apakah toleransi dan istilahnya sesuai.
 - [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
@@ -29,8 +32,8 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 1. Jalankan server lokal (lihat README) dan buka `http://localhost:8080/`.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-v3`: harus berisi **52 entri** (sama dengan daftar `PRECACHE` di `sw.js`, termasuk `vendor/gsap/gsap.min.js` dan berkas `core/assistant/*`). Cache versi lama (`physic-v1`, `physic-v2`) harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
-4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi dan gerak parabola, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
+3. Application → Cache Storage → `physic-v4`: harus berisi **60 entri** (sama dengan daftar `PRECACHE` di `sw.js`, termasuk `vendor/gsap/gsap.min.js` dan berkas `core/assistant/*`). Cache versi lama (`physic-v1` sampai `physic-v3`) harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
+4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, dan fluida statis, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 5. Matikan server lokal lalu muat ulang sebagai uji offline yang lebih keras.
 6. Naikkan `CACHE_VERSION` di `sw.js` (mis. `physic-v4`), muat ulang saat online, dan pastikan cache `physic-v3` terhapus (cache `assistant-web-llm-0.2.89` dan cache model `webllm/*` tetap ada).
 7. Lighthouse atau panel Manifest: manifest valid dan bisa di-install.
@@ -102,6 +105,28 @@ Cara menjalankan: `const p = await import('/core/physics/projectile.js')` di kon
 | Ganti tingkat atau geser slider saat cerita berjalan | cerita berhenti, keterangan hilang, tepat satu timeline GSAP tersisa |
 | Panah kecepatan (Menengah, Lanjut) | panjang vₓ tetap (27,6 px pada 40°/20 m/s); vy mengecil sampai 0 di puncak lalu berbalik |
 
+### 4c. Fluida statis (diperiksa 2026-11-26)
+
+Cara menjalankan: `const f = await import('/core/physics/fluid.js'); const c = await import('/core/physics/constants.js');` di konsol, serta `computeFloat`, `computePressure`, `computeCube` dari berkas adegan di `/modules/fluid-statics/scenes/`. g = 9,80665 m/s², P₀ = 101.325 Pa.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** air tawar (998,2), benda 600 kg/m³ | terapung, 60,1% tercelup; W = Fₐ = 47,07 N (kubus 8 liter) |
+| **Dasar:** air tawar, benda 7870 kg/m³ | tenggelam; W = 617,4 N; Fₐ = 78,31 N; N = 539,1 N |
+| **Dasar:** raksa, benda 7870 kg/m³ | terapung, 58,1% tercelup (besi terapung di raksa) |
+| **Dasar:** air tawar, benda 1000 kg/m³ | melayang (selisih 0,18% < 0,5%) |
+| **Dasar:** air laut (1025), benda 917 kg/m³ | terapung, 89,5% tercelup |
+| **Menengah:** air tawar, h = 4 m, F = 200 N | piston 20,00 kPa; ρ g h = 39,16 kPa; P = 160,48 kPa |
+| **Menengah:** air tawar, h = 10 m, F = 0 | ρ g h = 97,89 kPa (kira-kira satu atmosfer); P = 199,21 kPa |
+| **Menengah:** raksa, h = 1 m, F = 0 | ρ g h = 132,84 kPa |
+| **Menengah:** F = 1000 N | piston 100 kPa di semua kedalaman |
+| **Lanjut:** air tawar, ρ benda 600, L = 30 cm, h = 0,5 m | Fₐ = 264,30 N = ρ g L³; W = 158,87 N; a = +6,51 m/s² ke atas; akhirnya terapung |
+| **Lanjut:** ubah h (0 sampai 1 m) atau ρ benda | Fₐ tetap 264,30 N (tidak bergantung kedalaman) |
+| **Lanjut:** ρ benda 240 / 7870 di air tawar | a = +30,98 / −8,56 m/s², sama untuk L = 10 dan 50 cm |
+| Selisih gaya sisi bawah dan atas | sama dengan ρ g V (selisih < 10⁻⁹ N) |
+| Masukan tidak valid (ρ ≤ 0, h < 0, luas ≤ 0, NaN, Infinity) | melempar `RangeError` |
+| Teks asisten | pertanyaan "kenapa benda terapung" dan "hukum Pascal" menemukan bagian fluida statis; "siapa presiden pertama Indonesia" tidak menemukan materi |
+
 ## 5. Perintah verifikasi
 
 - **Cek URL eksternal** (hasil yang diharapkan: tidak ada keluaran. Baris `http://www.w3.org/2000/svg` di berkas adegan dikecualikan; `vendor/gsap/` dan `vendor/web-llm/` dikecualikan karena berisi URL di banner, komentar, dan alamat model; isi `vendor/web-llm/` yang relevan dicatat di `vendor/web-llm/NOTICE.md`):
@@ -112,7 +137,7 @@ Cara menjalankan: `const p = await import('/core/physics/projectile.js')` di kon
   ```bash
   grep -oE "fetch\(|XMLHttpRequest|sendBeacon|WebSocket|importScripts" vendor/gsap/gsap.min.js
   ```
-- **Daftar cache vs file di disk:** setiap file di `core/`, `modules/`, `icons/`, `vendor/`, ditambah `index.html` dan `manifest.webmanifest`, harus ada di `PRECACHE` pada `sw.js`, dan sebaliknya, **kecuali `vendor/web-llm/index.js`** yang sengaja di-cache saat pertama dipakai (saat ini 52 entri).
+- **Daftar cache vs file di disk:** setiap file di `core/`, `modules/`, `icons/`, `vendor/`, ditambah `index.html` dan `manifest.webmanifest`, harus ada di `PRECACHE` pada `sw.js`, dan sebaliknya, **kecuali `vendor/web-llm/index.js`** yang sengaja di-cache saat pertama dipakai (saat ini 60 entri).
 
 ## 7. Asisten AI (WebLLM)
 

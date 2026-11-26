@@ -33,6 +33,7 @@ core/             dipakai semua modul
 modules/
   gravity/        halaman, simulasi, dan manifest modul
   projectile/     gerak parabola
+  fluid-statics/  fluida statis (terapung, tekanan, Pascal, gaya apung)
 vendor/           library lokal (gsap/, web-llm/)
 ```
 - Tiap modul punya **manifest** (judul, slider per tingkat, rumus). Menambah modul = menambah satu folder dan satu baris di daftar, tanpa menyentuh modul lain.
@@ -53,7 +54,7 @@ vendor/           library lokal (gsap/, web-llm/)
 ## Non-goal
 - Bukan produk Farmacare, tidak terhubung ke sistem atau database Farmacare.
 - Tidak ada akun pengguna, backend, atau pengumpulan data pelajar. [USULAN]
-- Belum mencakup topik fisika selain gravitasi.
+- Belum mencakup topik fisika selain gravitasi, gerak parabola, dan fluida statis (fluida dinamis belum).
 
 ## Status
-Dua modul selesai (2026-11-26): hukum gravitasi dan gerak parabola, masing-masing tiga tingkat, di atas kerangka bersama dan PWA, ditambah widget asisten AI lokal (WebLLM). Belum dirilis. Menunggu: pemeriksa fisika (juga untuk jawaban asisten), uji service worker, offline, dan model asli di browser sendiri (lihat `docs/release-checklist.md`), verifikasi lisensi model, dan keputusan hosting. Repo git lokal ada (branch `main`, belum di-push). Commit lokal per tahap diizinkan Yopi; push belum.
+Tiga modul selesai (2026-11-26): hukum gravitasi, gerak parabola, dan fluida statis (spec `docs/specs/2026-11-26-fluid-statics-design.md`), masing-masing tiga tingkat, di atas kerangka bersama dan PWA, ditambah widget asisten AI lokal (WebLLM). Belum dirilis. Menunggu: pemeriksa fisika (juga untuk jawaban asisten), uji service worker, offline, dan model asli di browser sendiri (lihat `docs/release-checklist.md`), verifikasi lisensi model, dan keputusan hosting. Repo git lokal ada (branch `main`, belum di-push). Commit lokal per tahap diizinkan Yopi; push belum.

@@ -1,6 +1,6 @@
 # Physic
 
-Web belajar fisika offline (PWA). Pelajar mengubah variabel dan melihat langsung akibatnya. Modul saat ini: hukum gravitasi dan gerak parabola (tendangan bola), masing-masing dalam tiga tingkat (Dasar, Menengah, Lanjut).
+Web belajar fisika offline (PWA). Pelajar mengubah variabel dan melihat langsung akibatnya. Modul saat ini: hukum gravitasi, gerak parabola (tendangan bola), dan fluida statis (terapung, tekanan, hukum Pascal, gaya apung), masing-masing dalam tiga tingkat (Dasar, Menengah, Lanjut).
 
 HTML + CSS + JavaScript murni dengan ES modules dan Web Components. Tanpa framework dan tanpa build step. Dua dependensi, keduanya disimpan lokal di `vendor/`: GSAP 3.15.1 core (timeline gerak parabola, `vendor/gsap/NOTICE.md`) dan WebLLM 0.2.89 (asisten AI, `vendor/web-llm/NOTICE.md`).
 
@@ -20,10 +20,10 @@ Tombol mengambang "Asisten" di kanan bawah semua halaman membuka chat dengan asi
 ES modules dan service worker tidak jalan dari `file://`, jadi pakai server statis:
 
 ```bash
-python3 -m http.server 8080
+npm start
 ```
 
-Lalu buka `http://localhost:8080/`.
+Lalu buka `http://localhost:8080/`. `npm start` hanya menjalankan `python3 -m http.server 8080 --bind 127.0.0.1` (lihat `package.json`); tidak ada dependensi untuk di-install dan tidak ada build step. Tanpa npm, jalankan perintah itu langsung.
 
 Saat mengembangkan dengan service worker aktif, browser bisa menyajikan file lama dari cache. Di DevTools → Application → Service Workers centang **Update on reload**, atau naikkan `CACHE_VERSION` di `sw.js`.
 
@@ -38,11 +38,12 @@ index.html            daftar modul
 manifest.webmanifest  sw.js   PWA
 core/                 dipakai semua modul
   components/         slider, panggung, rumus, pemilih tingkat, halaman simulasi
-  physics/            fungsi hitung murni dan konstanta (gravity.js, projectile.js)
+  physics/            fungsi hitung murni dan konstanta (gravity.js, projectile.js, fluid.js)
   assistant/          asisten AI: widget, pencarian materi, prompt, mesin WebLLM, konfigurasi
   styles/             token desain dan gaya dasar
 modules/gravity/      manifest, halaman, dan adegan per tingkat
 modules/projectile/   gerak parabola: manifest, halaman, timing, pemuat GSAP, adegan tendangan
+modules/fluid-statics/ fluida statis: manifest, halaman, tiga adegan SVG statis (float, pressure, cube-forces) dan view.js
 vendor/gsap/          GSAP core lokal + NOTICE.md
 vendor/web-llm/       WebLLM 0.2.89 lokal + LICENSE + NOTICE.md
 icons/                ikon PWA

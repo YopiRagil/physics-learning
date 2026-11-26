@@ -42,3 +42,25 @@ export const BODIES = {
     source: 'NASA Planetary Fact Sheet, metric table (mass 1898e24 kg, diameter 142,984 km as printed)',
   },
 };
+
+/**
+ * Standard acceleration of gravity, m/s^2. Conventional exact value (CGPM 1901), listed as exact in
+ * NIST's table of adopted values. Used by the fluid module, which has no planet choice.
+ */
+export const STANDARD_GRAVITY = 9.80665;
+
+/** Standard atmosphere, Pa (exact by definition, adopted by the 10th CGPM in 1954). */
+export const STANDARD_ATMOSPHERE = 101325;
+
+/**
+ * Reference liquids, density in kg/m^3 at about 20 degrees C unless noted. Values are taken from common
+ * density tables (CRC Handbook style, Engineering ToolBox, HyperPhysics). Olive oil and mercury are rounded
+ * from the spread between sources (oil 909-920, mercury 13534-13550), and seawater is a typical surface
+ * average (35 PSU, 15 degrees C): a physics reviewer must confirm all four. `color` is the drawing color.
+ */
+export const LIQUIDS = {
+  air: { id: 'air', name: 'Air tawar', density: 998.2, color: '#38bdf8', source: 'water at 20 °C, common density tables' },
+  airlaut: { id: 'airlaut', name: 'Air laut', density: 1025, color: '#0ea5e9', source: 'typical surface seawater, 35 PSU, 15 °C' },
+  minyak: { id: 'minyak', name: 'Minyak zaitun', density: 910, color: '#eab308', source: 'olive oil, sources give 909 to 920 at about 20 °C' },
+  raksa: { id: 'raksa', name: 'Raksa', density: 13546, color: '#a8b3c4', source: 'mercury at 20 °C, sources give 13534 to 13550' },
+};

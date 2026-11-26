@@ -11,6 +11,8 @@ const STOPWORDS = new Set([
   'dalam', 'bisa', 'agar', 'karena', 'sebagai', 'saat', 'jika', 'apa', 'bagaimana', 'mengapa', 'kenapa', 'berapa',
   'apakah', 'saya', 'kamu', 'aku', 'kita', 'tolong', 'jelaskan', 'ada', 'tidak', 'oleh', 'sudah', 'sebuah', 'para',
   'nya', 'lah', 'kah', 'the', 'is', 'of',
+  // Ordinals appear in many lessons ("pertama, kedua") and say nothing about the topic.
+  'pertama', 'kedua', 'ketiga', 'keempat',
 ]);
 
 /** Turns the small HTML used in lesson formulas (<sub>, &nbsp;, ...) into plain text. */

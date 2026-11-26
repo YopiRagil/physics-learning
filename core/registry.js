@@ -15,4 +15,11 @@ export const MODULES = [
     manifestPath: './modules/projectile/manifest.js',
     href: './modules/projectile/',
   },
+  {
+    id: 'fluid-statics',
+    title: 'Fluida Statis',
+    summary: 'Celupkan benda ke dalam cairan, lihat apakah terapung atau tenggelam, dan pelajari tekanan cairan serta asal gaya apung.',
+    manifestPath: './modules/fluid-statics/manifest.js',
+    href: './modules/fluid-statics/',
+  },
 ];
