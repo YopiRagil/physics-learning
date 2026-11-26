@@ -8,6 +8,7 @@ import './phys-stage.js';
 import { createClock } from '../sim-clock.js';
 import { createController } from '../sim-controller.js';
 import { validateManifest } from '../manifest.js';
+import { isLevel } from '../levels.js';
 
 const STYLE = `
 :host { display: block; max-width: 72rem; margin-inline: auto; padding: var(--space-4); color: var(--c-text); }
@@ -95,6 +96,13 @@ function lessonNodes(sections) {
 }
 
 export class PhysSimPage extends HTMLElement {
+  #cleanups = [];
+
+  disconnectedCallback() {
+    for (const cleanup of this.#cleanups) cleanup();
+    this.#cleanups = [];
+  }
+
   async connectedCallback() {
     if (this.shadowRoot) return;
     const root = this.attachShadow({ mode: 'open' });
@@ -131,6 +139,31 @@ export class PhysSimPage extends HTMLElement {
     const sliderEls = new Map();
 
     let controller;
+    let currentSliders = [];
+    let lastContext = null;
+
+    // Tells other parts of the page (the assistant) which module, level and slider values are shown.
+    const announce = () => {
+      const values = controller.values;
+      lastContext = {
+        moduleId: manifest.id,
+        title: manifest.title,
+        level: controller.level,
+        values: currentSliders.map((slider) =>
+          slider.kind === 'choice'
+            ? { label: slider.label, value: slider.options.find((o) => o.value === values[slider.id])?.label ?? String(values[slider.id]) }
+            : { label: slider.label, value: values[slider.id], unit: slider.unit },
+        ),
+      };
+      this.dispatchEvent(new CustomEvent('phys-context', { bubbles: true, composed: true, detail: lastContext }));
+    };
+    // A widget that starts after this page can ask for the current context.
+    const onContextRequest = () => {
+      if (lastContext) this.dispatchEvent(new CustomEvent('phys-context', { bubbles: true, composed: true, detail: lastContext }));
+    };
+    document.addEventListener('phys-context-request', onContextRequest);
+    this.#cleanups.push(() => document.removeEventListener('phys-context-request', onContextRequest));
+
     const clock = createClock({ onFrame: (dt) => controller.tick(dt) });
     const syncRunning = () => {
       stage.running = clock.running;
@@ -152,6 +185,7 @@ export class PhysSimPage extends HTMLElement {
       },
       onLevelChange: (level, sliders, values) => {
         const config = manifest.levels[level];
+        currentSliders = sliders;
         levels.setAttribute('level', level);
         slidersBox.replaceChildren();
         sliderEls.clear();
@@ -177,6 +211,7 @@ export class PhysSimPage extends HTMLElement {
         );
         formula.readout = null;
         syncRunning();
+        announce();
       },
     });
 
@@ -185,6 +220,7 @@ export class PhysSimPage extends HTMLElement {
       controller.setValue(id, value);
       // Write the normalized value back so junk input reverts and out-of-range input is clamped.
       sliderEls.get(id).value = controller.values[id];
+      announce();
     });
     levels.addEventListener('phys-level', (event) => {
       controller.setLevel(event.detail.level).catch((error) => this.#showError(root, error));
@@ -211,7 +247,21 @@ export class PhysSimPage extends HTMLElement {
       syncRunning();
     });
 
-    await controller.setLevel('dasar');
+    // Links such as modules/projectile/#lanjut open that level; anything else keeps the default (Dasar).
+    const levelFromHash = () => {
+      const name = location.hash.replace(/^#/, '').toLowerCase();
+      return isLevel(name) ? name : null;
+    };
+    const onHashChange = () => {
+      const level = levelFromHash();
+      if (level && level !== controller.level) {
+        controller.setLevel(level).catch((error) => this.#showError(root, error));
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    this.#cleanups.push(() => window.removeEventListener('hashchange', onHashChange));
+
+    await controller.setLevel(levelFromHash() ?? 'dasar');
   }
 }
 
