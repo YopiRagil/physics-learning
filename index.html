@@ -19,12 +19,13 @@
     <noscript><p>Web ini membutuhkan JavaScript.</p></noscript>
   </main>
   <script type="module">
-    import { ensureSupported } from './core/boot.js';
+    import { ensureSupported, loadAssistant } from './core/boot.js';
     import { MODULES } from './core/registry.js';
     import { registerServiceWorker } from './core/register-sw.js';
 
     if (ensureSupported(window)) {
       registerServiceWorker();
+      loadAssistant();
       const list = document.getElementById('modules');
       for (const module of MODULES) {
         const card = document.createElement('a');

@@ -29,9 +29,24 @@ export function ensureSupported(win = window) {
   return false;
 }
 
+/**
+ * Adds the learning-assistant widget to the page. It only loads the small widget; the AI library and the
+ * model are requested after the learner opts in. A failure here must never break the page.
+ */
+export async function loadAssistant() {
+  try {
+    if (document.querySelector('phys-assistant')) return;
+    await import('./assistant/phys-assistant.js');
+    document.body.append(document.createElement('phys-assistant'));
+  } catch (error) {
+    console.warn('Assistant widget could not be added:', error);
+  }
+}
+
 /** Used by every module page: checks support, then registers the simulation page component. */
 export async function bootModulePage() {
   if (!ensureSupported()) return;
   registerServiceWorker();
   await import('./components/phys-sim-page.js');
+  loadAssistant();
 }
