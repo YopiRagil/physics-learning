@@ -28,6 +28,7 @@ const STYLE = `
 .kv-title { fill: var(--c-stage-muted); font: 700 10px var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; }
 .kv-timer { fill: var(--c-stage-text); font: 700 13px var(--font-body); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; }
 .kv-caption { fill: var(--c-stage-text); font: 600 11px var(--font-body); paint-order: stroke; stroke: var(--c-stage); stroke-width: 4px; }
+.kv-pulse { fill: none; stroke: var(--c-force); stroke-width: 2; }
 .kv-ground { stroke: var(--c-ground); stroke-width: 2; }
 .kv-platform { fill: var(--c-ground); }
 .kv-figure { stroke: var(--c-stage-text); stroke-width: 1.8; stroke-linecap: round; fill: none; }
@@ -137,10 +138,11 @@ export function createKickView(host, level) {
   const arrowVy = el('polygon', { class: 'kv-arrow-vy' });
   const labelVx = el('text', { class: 'kv-muted', 'text-anchor': 'middle' }, 'vₓ');
   const labelVy = el('text', { class: 'kv-muted', 'text-anchor': 'start' }, 'vᵧ');
+  const pulse = el('circle', { class: 'kv-pulse', cx: X0, cy: BASE_Y, r: 4, opacity: 0 });
   const ball = el('circle', { class: 'kv-ball', r: BALL_R });
   const shadowV = el('circle', { class: 'kv-shadow-v', r: 4, cx: VRULER_X });
   const shadowH = el('circle', { class: 'kv-shadow-h', r: 4, cy: HRULER_Y });
-  povM.append(staticM, ghost, predicted, marksM, trail, arrowVx, arrowVy, labelVx, labelVy, ball);
+  povM.append(staticM, ghost, predicted, marksM, trail, pulse, arrowVx, arrowVy, labelVx, labelVy, ball);
   povV.append(staticV, marksV, projV, shadowV);
   povH.append(staticH, marksH, projH, shadowH);
 
@@ -148,7 +150,8 @@ export function createKickView(host, level) {
   const timer = el('text', { class: 'kv-timer', x: X1, y: 16, 'text-anchor': 'end' });
   const playbackNote = el('text', { class: 'kv-muted', x: X1, y: 29, 'text-anchor': 'end' });
   const intervalNote = el('text', { class: 'kv-muted', x: X0, y: 28 });
-  const caption = el('text', { class: 'kv-caption', x: (X0 + X1) / 2, y: 52, 'text-anchor': 'middle' });
+  const CAPTION_X = (X0 + X1) / 2;
+  const caption = el('text', { class: 'kv-caption', x: CAPTION_X, y: 52, 'text-anchor': 'middle' });
   overlay.append(title, timer, playbackNote, intervalNote, caption);
   root.append(style, svg);
   host.append(root);
@@ -157,6 +160,15 @@ export function createKickView(host, level) {
   let scale = 1;
   let samples = [];
   let marks = []; // { t, m, v, h }
+
+  let captionLines = [];
+  let captionY = 52;
+  function layoutCaption() {
+    caption.setAttribute('y', captionY);
+    caption.replaceChildren(
+      ...captionLines.map((line, i) => el('tspan', { x: CAPTION_X, dy: i === 0 ? 0 : 14 }, line)),
+    );
+  }
 
   const toX = (x) => X0 + x * scale;
   const toY = (y) => BASE_Y - y * scale;
@@ -255,6 +267,11 @@ export function createKickView(host, level) {
       }
       buildMarks();
       intervalNote.textContent = `tanda tiap ${formatNumber(model.interval, 3)} s`;
+      pulse.setAttribute('cx', X0);
+      pulse.setAttribute('cy', toY(model.h0));
+      // Captions go where the path is not: at the top for flat paths, near the ground for tall ones.
+      captionY = toY(model.H) > TOP_Y + 75 ? 52 : GROUND_Y - 34;
+      layoutCaption();
     },
 
     /** Draws the ball, its shadows, the path so far and the marks reached at time t (physics seconds). */
@@ -315,10 +332,14 @@ export function createKickView(host, level) {
       playbackNote.textContent = text;
     },
 
-    /** Story caption in the field. Empty string clears it. */
+    /** Story caption in the field: a string or a list of lines. Empty string or list clears it. */
     setCaption(text) {
-      caption.textContent = text;
+      captionLines = Array.isArray(text) ? text : text ? [text] : [];
+      layoutCaption();
     },
+
+    /** The circle used for the decorative kick pulse (animated by the timeline). */
+    pulseElement: pulse,
 
     /** 'vertical' or 'horizontal' dims the other views; anything else shows all three equally. */
     setEmphasis(mode) {

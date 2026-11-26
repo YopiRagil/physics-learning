@@ -7,7 +7,7 @@ const speed = () => ({ id: 'speed', label: 'Kecepatan awal', kind: 'range', unit
 const level = (sliders) => ({
   reviewed: false,
   scene: './scenes/kick.js',
-  timeline: false,
+  timeline: true,
   sliders,
   explanation: [
     'Bola yang ditendang bergerak dalam dua gerak sekaligus. Ke samping, bola melaju dengan kecepatan tetap. Ke atas dan bawah, gravitasi terus memperlambat bola saat naik dan mempercepatnya saat turun.',

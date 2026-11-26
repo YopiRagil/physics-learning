@@ -1,10 +1,14 @@
 // Projectile motion scene: a football kick seen from three points of view.
 // One scene file serves all three levels; ctx.level selects what is shown.
+// Time: the shared simulation clock steps a paused GSAP timeline (see kick-timeline.js); the ball is
+// always drawn from the physics formulas at the physics time that matches the timeline position.
 import { BODIES } from '../../../core/physics/constants.js';
 import { surfaceGravity } from '../../../core/physics/gravity.js';
 import { flightTime, launchComponents, maxHeight, stateAt } from '../../../core/physics/projectile.js';
 import { niceInterval, playbackPlan } from '../timing.js';
+import { loadGsap } from '../gsap-loader.js';
 import { createKickView } from './kick-view.js';
+import { createKickTimeline } from './kick-timeline.js';
 import { buildReadout, playbackLabel } from './kick-readout.js';
 
 function buildModel(values, level) {
@@ -31,36 +35,44 @@ function buildModel(values, level) {
   };
 }
 
-export function createScene(host, ctx = {}) {
+export async function createScene(host, ctx = {}) {
   const level = ctx.level ?? 'dasar';
+  const gsap = await loadGsap();
   const view = createKickView(host, level);
+  const timeline = createKickTimeline({
+    gsap,
+    pulse: view.pulseElement,
+    reduceMotion: Boolean(ctx.reduceMotion),
+  });
 
   let model = null;
   let plan = null;
-  let p = 0; // playback seconds, 0..plan.duration
 
-  function physicsTime() {
-    return Math.min(model.T, p * plan.factor);
-  }
-
-  function render() {
-    view.renderAt(physicsTime());
+  /** Draws the current timeline position and returns the matching readout. */
+  function sync() {
+    const info = timeline.describe();
+    const t = Math.min(model.T, info.p * plan.factor);
+    view.renderAt(t);
     view.setPlaybackNote(playbackLabel(plan));
-  }
+    view.setEmphasis(info.emphasis);
+    view.setCaption(info.caption);
 
-  function readout() {
+    let status = '';
+    if (info.phase) status = info.done ? 'Cerita selesai. Tekan Mulai untuk menendang lagi.' : info.caption.join(': ');
+    else if (info.done) status = 'Bola mendarat.';
+    else if (timeline.time() === 0) status = 'Tekan Mulai untuk menendang bola.';
+
     return buildReadout(level, model, plan, {
-      t: physicsTime(),
-      p,
-      duration: plan.duration,
-      done: p >= plan.duration,
+      t,
+      status,
+      progress: info.progress,
+      done: info.done,
     });
   }
 
-  function goTo(playbackSeconds) {
-    p = Math.min(plan.duration, Math.max(0, playbackSeconds));
-    render();
-    return readout();
+  function rebuild(mode) {
+    timeline.configure(plan.duration, mode);
+    timeline.setTime(0);
   }
 
   return {
@@ -68,19 +80,31 @@ export function createScene(host, ctx = {}) {
       model = buildModel(values, level);
       plan = playbackPlan(model.T);
       view.fit(model);
-      return goTo(0);
+      rebuild('free');
+      return sync();
     },
     tick(dt) {
-      if (p >= plan.duration) return readout();
-      return goTo(p + dt);
+      if (timeline.time() < timeline.length) timeline.setTime(timeline.time() + dt);
+      return sync();
     },
     seek(fraction) {
-      return goTo(fraction * plan.duration);
+      timeline.setTime(fraction * timeline.length);
+      return sync();
+    },
+    startStory() {
+      rebuild('story');
+      const readout = sync();
+      // With prefers-reduced-motion the story is prepared but waits for the learner.
+      if (ctx.reduceMotion) readout.autoplay = false;
+      return readout;
     },
     reset() {
-      if (model) goTo(0);
+      if (!model) return;
+      rebuild('free');
+      sync();
     },
     destroy() {
+      timeline.destroy();
       view.destroy();
     },
   };

@@ -12,7 +12,8 @@ export function playbackLabel(plan) {
 
 /**
  * model: { T, H, R, g, h0, bodyName, angle, v0, vx, vy }
- * state: { t, p, duration, done, phaseNote? }  (t in physics seconds, p/duration playback seconds)
+ * state: { t, status, progress, done }  (t in physics seconds; status is a short sentence for the note;
+ * progress is the position on the whole timeline, 0..1)
  */
 export function buildReadout(level, model, plan, state) {
   const items = [
@@ -27,11 +28,6 @@ export function buildReadout(level, model, plan, state) {
     '<b>Vertikal:</b> naik makin pelan sampai berhenti di puncak, lalu turun makin cepat.';
 
   const rescale = playbackLabel(plan);
-  let status;
-  if (state.phaseNote) status = state.phaseNote;
-  else if (state.done) status = 'Bola mendarat.';
-  else if (state.p === 0) status = 'Tekan Mulai untuk menendang bola.';
-  else status = '';
   const scaleNote = rescale
     ? `Putaran ${rescale} agar nyaman dilihat; penunjuk waktu t tetap detik fisika yang sebenarnya.`
     : '';
@@ -39,8 +35,8 @@ export function buildReadout(level, model, plan, state) {
   return {
     formulaHtml,
     items,
-    note: [status, scaleNote, IDEAL_NOTE].filter(Boolean).join(' '),
-    progress: state.duration > 0 ? state.p / state.duration : 0,
+    note: [state.status, scaleNote, IDEAL_NOTE].filter(Boolean).join(' '),
+    progress: state.progress,
     done: state.done,
   };
 }
