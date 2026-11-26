@@ -22,4 +22,11 @@ export const MODULES = [
     manifestPath: './modules/fluid-statics/manifest.js',
     href: './modules/fluid-statics/',
   },
+  {
+    id: 'fluid-dynamics',
+    title: 'Fluida Dinamis',
+    summary: 'Lihat air mengalir di pipa yang menyempit, bagaimana tekanannya berubah (Bernoulli), dan berapa jauh pancaran dari tangki berlubang.',
+    manifestPath: './modules/fluid-dynamics/manifest.js',
+    href: './modules/fluid-dynamics/',
+  },
 ];

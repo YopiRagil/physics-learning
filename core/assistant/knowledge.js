@@ -9,7 +9,7 @@ const SITE_ROOT = new URL('../../', import.meta.url);
 const STOPWORDS = new Set([
   'yang', 'dan', 'di', 'ke', 'dari', 'untuk', 'pada', 'dengan', 'ini', 'itu', 'adalah', 'akan', 'atau', 'juga',
   'dalam', 'bisa', 'agar', 'karena', 'sebagai', 'saat', 'jika', 'apa', 'bagaimana', 'mengapa', 'kenapa', 'berapa',
-  'apakah', 'saya', 'kamu', 'aku', 'kita', 'tolong', 'jelaskan', 'ada', 'tidak', 'oleh', 'sudah', 'sebuah', 'para',
+  'apakah', 'siapa', 'saya', 'kamu', 'aku', 'kita', 'tolong', 'jelaskan', 'ada', 'tidak', 'oleh', 'sudah', 'sebuah', 'para',
   'nya', 'lah', 'kah', 'the', 'is', 'of',
   // Ordinals appear in many lessons ("pertama, kedua") and say nothing about the topic.
   'pertama', 'kedua', 'ketiga', 'keempat',
