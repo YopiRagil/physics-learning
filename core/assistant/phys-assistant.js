@@ -318,7 +318,8 @@ export class PhysAssistant extends HTMLElement {
       this.#focusFirst();
     } catch (error) {
       console.warn('Assistant failed to load:', error);
-      this.#showFallback('load-failed', String(error?.message ?? error).slice(0, 200));
+      const reason = FALLBACK_REASONS[error?.reason] ? error.reason : 'load-failed';
+      this.#showFallback(reason, String(error?.message ?? error).slice(0, 200));
     }
   }
 
