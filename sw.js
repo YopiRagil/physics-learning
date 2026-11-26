@@ -110,7 +110,13 @@ self.addEventListener('fetch', (event) => {
       return network.then((response) => {
         if (response.ok) {
           const copy = response.clone();
-          caches.open(LIB_CACHE).then((cache) => cache.put(request, copy));
+          // waitUntil keeps the worker alive until the 6.5 MiB write finishes; a failed write must not throw.
+          event.waitUntil(
+            caches
+              .open(LIB_CACHE)
+              .then((cache) => cache.put(request, copy))
+              .catch(() => {}),
+          );
         }
         return response;
       });

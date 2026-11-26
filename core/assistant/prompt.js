@@ -4,6 +4,7 @@ import {
   HISTORY_MAX_MESSAGES,
   HISTORY_MESSAGE_MAX_CHARS,
   QUESTION_MAX_CHARS,
+  RETRIEVAL_MAX_CHARS,
 } from './config.js';
 
 export const SYSTEM_PROMPT = [
@@ -42,12 +43,17 @@ function describeMaterial(hits) {
   if (!hits.length) {
     return '(Tidak ada bagian materi yang cocok dengan pertanyaan ini. Katakan terus terang bahwa materinya belum ada, dan sarankan bab dari BAB YANG TERSEDIA.)';
   }
-  return hits
-    .map(({ chunk }, i) => {
-      const where = [chunk.moduleTitle, chunk.levelLabel, chunk.heading].filter(Boolean).join(' · ');
-      return `[${i + 1}] ${where}\n${chunk.text}`;
-    })
-    .join('\n\n');
+  // The material never exceeds RETRIEVAL_MAX_CHARS in total, even if a single lesson section is longer.
+  let budget = RETRIEVAL_MAX_CHARS;
+  const parts = [];
+  hits.forEach(({ chunk }, i) => {
+    if (budget <= 0) return;
+    const text = clip(chunk.text, budget);
+    budget -= text.length;
+    const where = [chunk.moduleTitle, chunk.levelLabel, chunk.heading].filter(Boolean).join(' · ');
+    parts.push(`[${i + 1}] ${where}\n${text}`);
+  });
+  return parts.join('\n\n');
 }
 
 /**

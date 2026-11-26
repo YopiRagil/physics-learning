@@ -34,6 +34,7 @@ export async function isModelCached() {
 export function classifyError(error) {
   const message = String(error?.message ?? error ?? '');
   const result = error instanceof Error ? error : new Error(message);
+  if (error?.fatal) result.fatal = true;
   if (/shader-?f16/i.test(message) || /ShaderF16/i.test(String(error?.name ?? ''))) result.reason = 'no-shader-f16';
   else if (/webgpu/i.test(message) && /(not available|not supported|unavailable|support)/i.test(message)) result.reason = 'no-webgpu';
   else result.reason = 'load-failed';
@@ -47,13 +48,24 @@ export function classifyError(error) {
 export async function createEngine(onProgress) {
   const webllm = await loadLibrary();
   const worker = new Worker(WORKER_URL, { type: 'module' });
+  // WebLLM only settles its promises when the worker answers. If the worker fails to load or dies, nothing
+  // would ever settle, so a worker error is turned into a rejection that races every call below.
+  const workerFailure = new Promise((_, reject) => {
+    const fail = (event) => reject(Object.assign(new Error(event?.message || 'Worker asisten gagal dimuat atau berhenti.'), { fatal: true }));
+    worker.addEventListener('error', fail, { once: true });
+    worker.addEventListener('messageerror', fail, { once: true });
+  });
+  workerFailure.catch(() => {}); // the race below reports it; this only prevents an unhandled-rejection warning
   let engine;
   try {
-    engine = await webllm.CreateWebWorkerMLCEngine(worker, MODEL_ID, {
-      initProgressCallback: (report) => {
-        if (onProgress) onProgress({ fraction: report.progress, text: report.text });
-      },
-    });
+    engine = await Promise.race([
+      webllm.CreateWebWorkerMLCEngine(worker, MODEL_ID, {
+        initProgressCallback: (report) => {
+          if (onProgress) onProgress({ fraction: report.progress, text: report.text });
+        },
+      }),
+      workerFailure,
+    ]);
   } catch (error) {
     worker.terminate();
     throw classifyError(error);
@@ -70,7 +82,7 @@ export async function createEngine(onProgress) {
       let text = '';
       const stop = () => engine.interruptGenerate();
       if (signal) signal.addEventListener('abort', stop, { once: true });
-      try {
+      const generate = async () => {
         const stream = await engine.chat.completions.create({
           messages,
           stream: true,
@@ -84,6 +96,9 @@ export async function createEngine(onProgress) {
             if (onToken) onToken(text);
           }
         }
+      };
+      try {
+        await Promise.race([generate(), workerFailure]);
       } finally {
         if (signal) signal.removeEventListener('abort', stop);
       }

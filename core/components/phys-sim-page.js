@@ -223,7 +223,11 @@ export class PhysSimPage extends HTMLElement {
       announce();
     });
     levels.addEventListener('phys-level', (event) => {
-      controller.setLevel(event.detail.level).catch((error) => this.#showError(root, error));
+      const { level } = event.detail;
+      controller.setLevel(level).catch((error) => this.#showError(root, error));
+      // Keep the URL in step with the level so a link to the same #level still works and a reload stays put.
+      // replaceState does not fire hashchange and adds no history entry.
+      history.replaceState(null, '', `#${level}`);
     });
     stage.addEventListener('phys-run', () => {
       controller.run();

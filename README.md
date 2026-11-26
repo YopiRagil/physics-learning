@@ -12,7 +12,7 @@ Tombol mengambang "Asisten" di kanan bawah semua halaman membuka chat dengan asi
 - **Jawaban dari materi:** indeks dibangun saat runtime dari semua `manifest.js` (pencarian kata kunci sederhana, `core/assistant/knowledge.js`). Asisten tahu modul, tingkat, dan nilai slider yang sedang dibuka lewat event `phys-context` dari `<phys-sim-page>` (`detail = { moduleId, title, level, values }`).
 - **Mengganti model:** ubah `MODEL_ID` (dan `MODEL_LABEL`, `APPROX_DOWNLOAD_TEXT`) di `core/assistant/config.js`. Id harus ada di daftar bawaan WebLLM versi yang disimpan. Mengganti versi WebLLM: lihat `vendor/web-llm/NOTICE.md`, lalu samakan `WEBLLM_VERSION` dan nama cache di `sw.js`.
 - **Tanpa WebGPU atau gagal memuat:** panel menampilkan penyebab dan panduan tanpa AI (daftar modul dan tingkat).
-- **Tautan ke tingkat:** halaman modul membuka tingkat dari URL, mis. `modules/projectile/#lanjut`.
+- **Tautan ke tingkat:** halaman modul membuka tingkat dari URL, mis. `modules/projectile/#lanjut`. Memilih tingkat dengan pemilih di halaman juga memperbarui `#tingkat` di URL (tanpa menambah riwayat browser), sehingga tautan ke tingkat yang sama tetap bekerja dan muat ulang tidak melompat ke tingkat lain. Tautan dari asisten ke modul yang sedang dibuka hanya mengganti tingkat, tanpa memuat ulang halaman.
 - Aturan dan alasan lengkap: `docs/specs/2026-11-26-ai-assistant-design.md`. Aturan kerja dan keputusan desain ada di [CLAUDE.md](CLAUDE.md) dan [docs/specs](docs/specs/2026-11-25-physic-gravity-design.md).
 
 ## Menjalankan

@@ -92,6 +92,23 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
+/**
+ * Links to a level of the module that is already open only change the #level, so the page, the loaded model
+ * and the chat stay. Links to other pages navigate normally.
+ */
+function keepOnSamePage(link) {
+  link.addEventListener('click', (event) => {
+    const target = new URL(link.href);
+    const here = new URL(location.href);
+    const normalize = (path) => path.replace(/index\.html$/, '');
+    if (target.hash && normalize(target.pathname) === normalize(here.pathname) && target.search === here.search) {
+      event.preventDefault();
+      location.hash = target.hash;
+    }
+  });
+  return link;
+}
+
 export class PhysAssistant extends HTMLElement {
   /** Test hooks. Leave unset in production. */
   engineFactory = null;
@@ -110,6 +127,8 @@ export class PhysAssistant extends HTMLElement {
   #resetBtn;
   #chat = null;
   #view = 'intro';
+  #activating = false; // a load is in progress (also while the cache is being checked)
+  #generation = 0; // bumped by Reset so an answer that finishes later cannot touch the new conversation
 
   constructor() {
     super();
@@ -136,8 +155,9 @@ export class PhysAssistant extends HTMLElement {
     this.#fab.addEventListener('click', () => (this.#panel.hidden ? this.#open() : this.#close()));
     root.getElementById('close').addEventListener('click', () => this.#close());
     this.#resetBtn.addEventListener('click', () => this.#reset());
-    this.#panel.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') this.#close();
+    // On the shadow root so Escape also works when the floating button has focus.
+    root.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !this.#panel.hidden) this.#close();
     });
   }
 
@@ -196,9 +216,13 @@ export class PhysAssistant extends HTMLElement {
   // ---- views ----------------------------------------------------------------------------------
 
   #setView(name, node) {
+    // If the focused button is about to be replaced, keep focus inside the panel instead of dropping it to <body>.
+    const hadFocus = this.#body.contains(this.shadowRoot.activeElement);
     this.#view = name;
+    node.tabIndex = -1;
     this.#body.replaceChildren(node);
     this.#resetBtn.hidden = name !== 'chat';
+    if (hadFocus) node.focus();
   }
 
   #modelWasLoaded() {
@@ -223,7 +247,10 @@ export class PhysAssistant extends HTMLElement {
       ),
     );
     const button = el('button', { className: 'primary', type: 'button' }, remembered ? 'Muat Asisten (model tersimpan)' : 'Aktifkan Asisten');
-    button.addEventListener('click', () => this.#activate(false));
+    button.addEventListener('click', () => {
+      button.disabled = true; // a second click must not start a second load
+      this.#activate(false);
+    });
     scroll.append(button);
     this.#setView('intro', scroll);
   }
@@ -234,7 +261,10 @@ export class PhysAssistant extends HTMLElement {
       el('p', {}, `Model sudah tidak ada di penyimpanan browser (mungkin dihapus otomatis). Model perlu diunduh lagi: ${APPROX_DOWNLOAD_TEXT}.`),
     );
     const download = el('button', { className: 'primary', type: 'button' }, `Unduh ${APPROX_DOWNLOAD_TEXT}`);
-    download.addEventListener('click', () => this.#activate(true));
+    download.addEventListener('click', () => {
+      download.disabled = true;
+      this.#activate(true);
+    });
     const cancel = el('button', { className: 'secondary', type: 'button' }, 'Batal');
     cancel.addEventListener('click', () => this.#showIntro());
     scroll.append(download, cancel);
@@ -256,16 +286,17 @@ export class PhysAssistant extends HTMLElement {
     if (!bar || !text) return;
     const fraction = Number.isFinite(progress?.fraction) ? Math.min(1, Math.max(0, progress.fraction)) : 0;
     bar.value = fraction;
-    text.textContent = `${progress?.text || 'Memuat…'} (${Math.round(fraction * 100)}%)`;
+    // WebLLM's own progress text is English, so learners get an Indonesian label with the percentage.
+    text.textContent =
+      fraction < 1 ? `Mengunduh dan menyiapkan model… ${Math.round(fraction * 100)}%` : 'Memuat model ke kartu grafis…';
   }
 
   /** No-AI guide: why the assistant is unavailable, plus module and level links and short navigation tips. */
   #showFallback(reason, detail = '') {
     const scroll = el('div', { className: 'scroll' });
-    scroll.append(
-      el('p', {}, 'Asisten AI tidak tersedia saat ini.'),
-      el('p', {}, FALLBACK_REASONS[reason] ?? FALLBACK_REASONS['load-failed']),
-    );
+    const message = el('p', {}, FALLBACK_REASONS[reason] ?? FALLBACK_REASONS['load-failed']);
+    message.setAttribute('role', 'alert'); // screen readers hear why the assistant is unavailable
+    scroll.append(el('p', {}, 'Asisten AI tidak tersedia saat ini.'), message);
     if (detail) scroll.append(el('p', { className: 'muted' }, `Keterangan teknis: ${detail}`));
     scroll.append(el('p', {}, el('strong', {}, 'Kamu tetap bisa belajar tanpa asisten:')));
 
@@ -273,7 +304,7 @@ export class PhysAssistant extends HTMLElement {
     for (const module of MODULES) {
       const levelLinks = el('div', { className: 'levels' });
       for (const level of LEVELS) {
-        levelLinks.append(el('a', { href: `${new URL(module.href, SITE_ROOT).href}#${level}` }, LEVEL_LABELS[level]));
+        levelLinks.append(keepOnSamePage(el('a', { href: `${new URL(module.href, SITE_ROOT).href}#${level}` }, LEVEL_LABELS[level])));
       }
       list.append(el('li', {}, el('strong', {}, module.title), el('br'), module.summary, levelLinks));
     }
@@ -300,7 +331,13 @@ export class PhysAssistant extends HTMLElement {
   // ---- activation -----------------------------------------------------------------------------
 
   async #activate(confirmed) {
-    if (this.#view === 'loading') return;
+    if (this.#activating) return; // already loading (a double click must not start a second load)
+    if (this.#engine) {
+      this.#showChat();
+      this.#focusFirst();
+      return;
+    }
+    this.#activating = true;
     try {
       if (!confirmed && this.#modelWasLoaded()) {
         // The flag can be stale (the browser may evict the model). Check before downloading anything.
@@ -320,6 +357,8 @@ export class PhysAssistant extends HTMLElement {
       console.warn('Assistant failed to load:', error);
       const reason = FALLBACK_REASONS[error?.reason] ? error.reason : 'load-failed';
       this.#showFallback(reason, String(error?.message ?? error).slice(0, 200));
+    } finally {
+      this.#activating = false;
     }
   }
 
@@ -399,7 +438,7 @@ export class PhysAssistant extends HTMLElement {
       if (!module) continue;
       const base = new URL(module.href, SITE_ROOT).href;
       const label = [chunk.moduleTitle, chunk.levelLabel, chunk.heading].filter(Boolean).join(' · ');
-      links.push(el('a', { href: chunk.level ? `${base}#${chunk.level}` : base, textContent: label, title: label }));
+      links.push(keepOnSamePage(el('a', { href: chunk.level ? `${base}#${chunk.level}` : base, textContent: label, title: label })));
     }
     return links;
   }
@@ -414,6 +453,8 @@ export class PhysAssistant extends HTMLElement {
 
     const abort = new AbortController();
     this.#abort = abort;
+    const generation = this.#generation;
+    const stale = () => generation !== this.#generation; // Reset happened while this answer was running
     let hits = [];
     try {
       try {
@@ -430,6 +471,7 @@ export class PhysAssistant extends HTMLElement {
           this.#scrollToEnd();
         },
       });
+      if (stale()) return; // the conversation was reset: leave the new one untouched
       const final = (text ?? answer.textContent ?? '').trim();
       answer.textContent = abort.signal.aborted ? `${final || '…'} (dihentikan)` : final || 'Maaf, aku tidak punya jawaban untuk itu.';
       if (final) this.#history.push({ role: 'user', content: question }, { role: 'assistant', content: final });
@@ -438,18 +480,33 @@ export class PhysAssistant extends HTMLElement {
         if (sources.length) chat.messages.append(el('div', { className: 'sources' }, ...sources));
       }
     } catch (error) {
+      if (stale()) return;
       console.warn('Assistant answer failed:', error);
+      if (error?.fatal) {
+        // The worker died: this engine cannot answer any more. Drop it and offer the no-AI guide with a retry.
+        this.#engine?.dispose();
+        this.#engine = null;
+        answer.classList.add('error');
+        answer.textContent = 'Maaf, asisten berhenti bekerja.';
+        this.#showFallback('load-failed', String(error?.message ?? error).slice(0, 200));
+        return;
+      }
       answer.classList.add('error');
-      answer.textContent = 'Maaf, terjadi kesalahan saat menjawab. Coba kirim lagi, atau tekan Reset.';
+      answer.textContent = 'Maaf, terjadi kesalahan saat menjawab. Coba kirim lagi. Kalau terus gagal, muat ulang halaman.';
     } finally {
-      this.#abort = null;
-      this.#setBusy(false);
-      this.#scrollToEnd();
+      if (!stale()) {
+        this.#abort = null;
+        if (this.#chat) this.#setBusy(false);
+        this.#scrollToEnd();
+      }
     }
   }
 
   #reset() {
+    this.#generation += 1;
     if (this.#abort) this.#abort.abort();
+    this.#abort = null;
+    this.#busy = false;
     this.#history = [];
     this.#chat = null;
     this.#showChat();
