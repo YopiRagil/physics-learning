@@ -136,8 +136,14 @@ export function createKickView(host, level) {
   const projH = el('line', { class: 'kv-proj kv-proj-h' });
   const arrowVx = el('polygon', { class: 'kv-arrow-vx' });
   const arrowVy = el('polygon', { class: 'kv-arrow-vy' });
-  const labelVx = el('text', { class: 'kv-muted', 'text-anchor': 'middle' }, 'vₓ');
-  const labelVy = el('text', { class: 'kv-muted', 'text-anchor': 'start' }, 'vᵧ');
+  // There is no Unicode subscript y (the look-alike is Greek gamma), so labels use a real subscript tspan.
+  const subLabel = (base, sub, anchor) => {
+    const text = el('text', { class: 'kv-muted', 'text-anchor': anchor });
+    text.append(base, el('tspan', { 'baseline-shift': 'sub', 'font-size': 8 }, sub));
+    return text;
+  };
+  const labelVx = subLabel('v', 'x', 'middle');
+  const labelVy = subLabel('v', 'y', 'start');
   const pulse = el('circle', { class: 'kv-pulse', cx: X0, cy: BASE_Y, r: 4, opacity: 0 });
   const ball = el('circle', { class: 'kv-ball', r: BALL_R });
   const shadowV = el('circle', { class: 'kv-shadow-v', r: 4, cx: VRULER_X });

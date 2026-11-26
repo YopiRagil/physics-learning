@@ -64,6 +64,7 @@ export async function createScene(host, ctx = {}) {
 
     return buildReadout(level, model, plan, {
       t,
+      now: model.stateAt(t),
       status,
       progress: info.progress,
       done: info.done,
