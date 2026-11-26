@@ -4,12 +4,22 @@
 // always drawn from the physics formulas at the physics time that matches the timeline position.
 import { BODIES } from '../../../core/physics/constants.js';
 import { surfaceGravity } from '../../../core/physics/gravity.js';
-import { flightTime, launchComponents, maxHeight, stateAt } from '../../../core/physics/projectile.js';
+import {
+  flightTime,
+  impact,
+  launchComponents,
+  maxHeight,
+  optimalAngle,
+  rangeOf,
+  stateAt,
+} from '../../../core/physics/projectile.js';
 import { niceInterval, playbackPlan } from '../timing.js';
 import { loadGsap } from '../gsap-loader.js';
 import { createKickView } from './kick-view.js';
 import { createKickTimeline } from './kick-timeline.js';
 import { buildReadout, playbackLabel } from './kick-readout.js';
+
+const GHOST_SAMPLES = 100;
 
 function buildModel(values, level) {
   const body = BODIES[values.body ?? 'bumi'];
@@ -18,7 +28,7 @@ function buildModel(values, level) {
   const h0 = values.h0 ?? 0;
   const { vx, vy } = launchComponents(values.speed, values.angle);
   const T = flightTime(vy, g, h0);
-  return {
+  const model = {
     v0: values.speed,
     angle: values.angle,
     g,
@@ -33,6 +43,20 @@ function buildModel(values, level) {
     stateAt: (t) => stateAt(values.speed, values.angle, g, h0, t),
     showVectors: level !== 'dasar',
   };
+  if (level === 'lanjut') {
+    // Landing values and the longest-range angle, drawn as a faint ghost path (no marks) for comparison.
+    model.landing = impact(values.speed, values.angle, g, h0);
+    model.thetaOpt = optimalAngle(values.speed, g, h0);
+    model.Ropt = rangeOf(values.speed, model.thetaOpt, g, h0);
+    const optVy = launchComponents(values.speed, model.thetaOpt).vy;
+    const optT = flightTime(optVy, g, h0);
+    model.ghostPath = [];
+    for (let i = 0; i <= GHOST_SAMPLES; i += 1) {
+      const s = stateAt(values.speed, model.thetaOpt, g, h0, (i / GHOST_SAMPLES) * optT);
+      model.ghostPath.push([s.x, s.y]);
+    }
+  }
+  return model;
 }
 
 export async function createScene(host, ctx = {}) {

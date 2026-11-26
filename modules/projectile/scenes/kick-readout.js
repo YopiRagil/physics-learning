@@ -66,13 +66,66 @@ function menengahReadout(model, state) {
   };
 }
 
+/** General case with a starting height h0: path equation, landing, and the longest-range angle. */
+function lanjutReadout(model, state) {
+  const sub = (s) => `<sub>${s}</sub>`;
+  const theta = (model.angle * Math.PI) / 180;
+  const tan = Math.tan(theta);
+  const k = model.g / (2 * model.v0 * model.v0 * Math.cos(theta) ** 2);
+  const formulaHtml =
+    `T = (v${sub('0y')} + √(v${sub('0y')}² + 2 g h${sub('0')})) / g = <b>${f2(model.T)}</b> s &nbsp;·&nbsp; ` +
+    `H = h${sub('0')} + v${sub('0y')}² / (2g) = <b>${f2(model.H)}</b> m &nbsp;·&nbsp; ` +
+    `R = v${sub('0x')} · T = <b>${f2(model.R)}</b> m<br>` +
+    `y(x) = h${sub('0')} + x tan θ − g x² / (2 v${sub('0')}² cos² θ) = ` +
+    `<b>${f2(model.h0)} + ${formatFixed(tan, 3)}·x − ${formatFixed(k, 4)}·x²</b> (m)<br>` +
+    `v${sub('mendarat')} = √(v${sub('0')}² + 2 g h${sub('0')}) = <b>${f2(model.landing.speed)}</b> m/s &nbsp;·&nbsp; ` +
+    `sudut mendarat = arctan(|v${sub('y')}| / v${sub('x')}) = <b>${f2(model.landing.angleBelowHorizontal)}</b>°<br>` +
+    `θ${sub('opt')} = arctan( v${sub('0')} / √(v${sub('0')}² + 2 g h${sub('0')}) ) = <b>${f2(model.thetaOpt)}</b>° ` +
+    `&nbsp;→&nbsp; R${sub('maks')} = <b>${f2(model.Ropt)}</b> m`;
+
+  const shortfall = Math.max(0, model.Ropt - model.R);
+  const nearOptimal = Math.abs(model.angle - model.thetaOpt) < 0.5;
+  const extraNote =
+    `Garis putus-putus samar di panggung adalah lintasan pada θopt = ${f2(model.thetaOpt)}°, sudut dengan jangkauan terjauh. ` +
+    (nearOptimal
+      ? 'Sudut yang kamu pilih hampir sama dengan sudut itu.'
+      : `Dengan ${formatNumber(model.angle, 0)}°, jangkauan kurang ${f2(shortfall)} m dari yang terjauh.`) +
+    (model.h0 > 0 ? ' Karena ada ketinggian awal, sudut terjauh lebih kecil dari 45°.' : '');
+
+  return {
+    formulaHtml,
+    items: [
+      { label: 'Benda langit', value: model.bodyName, unit: '' },
+      { label: 'Percepatan gravitasi (g)', value: f2(model.g), unit: 'm/s²' },
+      { label: 'Ketinggian awal (h₀)', value: f2(model.h0), unit: 'm' },
+      { label: 'Waktu di udara', value: f2(model.T), unit: 's' },
+      { label: 'Tinggi maksimum (di atas tanah)', value: f2(model.H), unit: 'm' },
+      { label: 'Jangkauan', value: f2(model.R), unit: 'm' },
+      { label: 'Kecepatan mendarat', value: f2(model.landing.speed), unit: 'm/s' },
+      { label: 'Sudut mendarat (di bawah horizontal)', value: f2(model.landing.angleBelowHorizontal), unit: '°' },
+      { label: 'Sudut jangkauan terjauh (θopt)', value: f2(model.thetaOpt), unit: '°' },
+      { label: 'Jangkauan pada θopt', value: f2(model.Ropt), unit: 'm' },
+      { label: 'Kurang dari jangkauan terjauh', value: f2(shortfall), unit: 'm' },
+      { label: 'Waktu sekarang (t)', value: f2(state.t), unit: 's' },
+      { label: 'Kecepatan horizontal sekarang (vₓ)', value: f2(state.now.vx), unit: 'm/s' },
+      { label: 'Kecepatan vertikal sekarang (vy)', value: f2(state.now.vy), unit: 'm/s' },
+    ],
+    extraNote,
+  };
+}
+
 /**
- * model: { T, H, R, g, h0, bodyName, angle, v0, vx, vy }
+ * model: { T, H, R, g, h0, bodyName, angle, v0, vx, vy } plus, for Lanjut: landing, thetaOpt, Ropt
  * state: { t, now, status, progress, done }  (t in physics seconds; now = stateAt(t); status is a short
  * sentence for the note; progress is the position on the whole timeline, 0..1)
  */
 export function buildReadout(level, model, plan, state) {
-  const part = level === 'dasar' ? dasarReadout(model, state) : menengahReadout(model, state);
+  const part =
+    level === 'dasar'
+      ? dasarReadout(model, state)
+      : level === 'menengah'
+        ? menengahReadout(model, state)
+        : lanjutReadout(model, state);
 
   const rescale = playbackLabel(plan);
   const scaleNote = rescale
