@@ -31,6 +31,10 @@ h1 { margin: 0; font-size: var(--fs-xl); }
 #host { position: relative; width: 100%; height: 100%; }
 .learn h2 { margin-top: 0; font-size: var(--fs-lg); }
 .learn h3 { font-size: var(--fs-md); }
+.learn .lesson-heading { margin: var(--space-5) 0 var(--space-2); font-size: var(--fs-lg); }
+.learn .lesson-heading:first-child { margin-top: 0; }
+.lesson-formula { margin: var(--space-3) 0; padding: var(--space-3); text-align: center; font-size: var(--fs-lg);
+  background: var(--c-bg); border: 1px solid var(--c-border); border-radius: var(--radius-sm); overflow-x: auto; }
 #error { margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); color: var(--c-warn);
   background: var(--c-warn-bg); border: 1px solid var(--c-warn); border-radius: var(--radius-sm); }
 @media (max-width: 719px) {
@@ -62,6 +66,27 @@ const TEMPLATE = `
   </section>
 </div>
 `;
+
+/** Builds the DOM for `lesson` sections. Formula lines are trusted HTML from our own manifests. */
+function lessonNodes(sections) {
+  const nodes = [];
+  for (const section of sections) {
+    const heading = document.createElement('h3');
+    heading.className = 'lesson-heading';
+    heading.textContent = section.heading;
+    nodes.push(heading);
+    for (const text of section.body) {
+      nodes.push(Object.assign(document.createElement('p'), { textContent: text }));
+    }
+    for (const html of section.formulas ?? []) {
+      const line = document.createElement('div');
+      line.className = 'lesson-formula';
+      line.innerHTML = html;
+      nodes.push(line);
+    }
+  }
+  return nodes;
+}
 
 export class PhysSimPage extends HTMLElement {
   async connectedCallback() {
@@ -107,7 +132,7 @@ export class PhysSimPage extends HTMLElement {
 
     const mountScene = async (level, sceneUrl) => {
       const module = await import(new URL(sceneUrl, manifestUrl).href);
-      return module.createScene(host, { reduceMotion });
+      return module.createScene(host, { reduceMotion, level });
     };
 
     controller = createController({
@@ -116,6 +141,7 @@ export class PhysSimPage extends HTMLElement {
       clock,
       onReadout: (readout) => {
         formula.readout = readout;
+        if (typeof readout.progress === 'number') stage.progress = readout.progress;
         syncRunning();
       },
       onLevelChange: (level, sliders, values) => {
@@ -131,9 +157,14 @@ export class PhysSimPage extends HTMLElement {
           slidersBox.append(el);
         }
         stage.controls = config.animated !== false;
+        stage.timeline = config.timeline === true;
+        stage.story = config.timeline === true;
+        stage.progress = 0;
+        stage.resetSpeed();
         $('badge').hidden = config.reviewed === true;
         $('explanation').replaceChildren(
-          ...config.explanation.map((text) => Object.assign(document.createElement('p'), { textContent: text })),
+          ...(config.lesson ? lessonNodes(config.lesson) : []),
+          ...(config.explanation ?? []).map((text) => Object.assign(document.createElement('p'), { textContent: text })),
         );
         $('tryThis').replaceChildren(
           ...config.tryThis.map((text) => Object.assign(document.createElement('li'), { textContent: text })),
@@ -162,6 +193,15 @@ export class PhysSimPage extends HTMLElement {
     });
     stage.addEventListener('phys-reset', () => {
       controller.reset();
+      syncRunning();
+    });
+    stage.addEventListener('phys-seek', (event) => {
+      controller.seek(event.detail.fraction);
+      syncRunning();
+    });
+    stage.addEventListener('phys-speed', (event) => controller.setSpeed(event.detail.speed));
+    stage.addEventListener('phys-story', () => {
+      controller.startStory();
       syncRunning();
     });
 

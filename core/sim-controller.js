@@ -5,8 +5,11 @@
 //   tick(dt): Readout         advance by dt seconds while the clock runs
 //   reset(): void             return to the start state with the current values
 //   destroy(): void           remove everything the scene added
-// Readout = { formulaHtml, items: {label, value, unit}[], note?, done? }
-// A readout with done === true pauses the clock.
+//   seek(fraction): Readout   optional: jump to a fraction (0..1) of the scene's timeline
+//   startStory(): Readout     optional: start the guided story from the beginning
+// Readout = { formulaHtml, items: {label, value, unit}[], note?, done?, progress?, autoplay? }
+// A readout with done === true pauses the clock. `progress` (0..1) moves the time scrubber.
+// A readout from startStory() with autoplay === false leaves the clock stopped.
 import { isLevel } from './levels.js';
 import { normalizeValue } from './components/normalize-value.js';
 
@@ -17,6 +20,7 @@ export function createController({ manifest, mountScene, clock, onReadout, onLev
   let values = {};
   let token = 0;
   let finished = false; // the scene's last readout said done
+  let speed = 1; // playback speed multiplier applied to every dt passed to the scene
 
   function emit(readout) {
     if (!readout) return;
@@ -35,6 +39,7 @@ export function createController({ manifest, mountScene, clock, onReadout, onLev
 
     const config = manifest.levels[next];
     level = next;
+    speed = 1;
     sliders = config.sliders;
     values = Object.fromEntries(sliders.map((s) => [s.id, s.default]));
     if (onLevelChange) onLevelChange(level, sliders, { ...values });
@@ -62,7 +67,30 @@ export function createController({ manifest, mountScene, clock, onReadout, onLev
   }
 
   function tick(dt) {
-    if (scene) emit(scene.tick(dt));
+    if (scene) emit(scene.tick(dt * speed));
+  }
+
+  function setSpeed(multiplier) {
+    if (Number.isFinite(multiplier) && multiplier > 0) speed = multiplier;
+  }
+
+  /** Moves the scene to a fraction (0..1) of its timeline. Pauses first. Needs scene.seek. */
+  function seek(fraction) {
+    if (!scene || typeof scene.seek !== 'function') return;
+    clock.pause();
+    const f = Number.isFinite(fraction) ? Math.min(1, Math.max(0, fraction)) : 0;
+    emit(scene.seek(f));
+  }
+
+  /** Starts the scene's guided story from the beginning. Needs scene.startStory. */
+  function startStory() {
+    if (!scene || typeof scene.startStory !== 'function') return;
+    clock.pause();
+    const readout = scene.startStory();
+    emit(readout);
+    // A scene can ask not to autoplay (for example with prefers-reduced-motion).
+    if (readout && readout.autoplay === false) return;
+    clock.start();
   }
 
   function run() {
@@ -93,6 +121,12 @@ export function createController({ manifest, mountScene, clock, onReadout, onLev
     run,
     pause,
     reset,
+    setSpeed,
+    seek,
+    startStory,
+    get speed() {
+      return speed;
+    },
     get values() {
       return { ...values };
     },

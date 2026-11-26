@@ -8,8 +8,11 @@
 //       reviewed: boolean,          // true only after a human checked the physics and text
 //       scene: string,              // scene module path, relative to the manifest file
 //       sliders: Slider[],
-//       explanation: string[],
+//       explanation: string[],      // short paragraphs; optional when `lesson` is present
+//       lesson?: { heading: string, body: string[], formulas?: string[] }[],  // detailed lesson sections
 //       tryThis: string[],
+//       animated?: boolean,         // false hides the Mulai/Ulang buttons (static scene)
+//       timeline?: boolean,         // true shows the time scrubber, speed choices and story button
 //     }
 //   }
 // }
@@ -63,6 +66,17 @@ function validateSlider(slider, path) {
   }
 }
 
+function validateLesson(lesson, path) {
+  if (!Array.isArray(lesson) || lesson.length === 0) fail(path, 'must be a non-empty array of sections');
+  lesson.forEach((section, i) => {
+    const where = `${path}[${i}]`;
+    if (!section || typeof section !== 'object') fail(where, 'must be an object');
+    requireText(section.heading, `${where}.heading`);
+    requireTextList(section.body, `${where}.body`);
+    if (section.formulas !== undefined) requireTextList(section.formulas, `${where}.formulas`);
+  });
+}
+
 function validateLevel(config, path) {
   if (!config || typeof config !== 'object') fail(path, 'must be an object');
   if (typeof config.reviewed !== 'boolean') fail(`${path}.reviewed`, 'must be a boolean');
@@ -70,7 +84,12 @@ function validateLevel(config, path) {
   if (config.animated !== undefined && typeof config.animated !== 'boolean') {
     fail(`${path}.animated`, 'must be a boolean when present (false hides the Mulai/Ulang buttons)');
   }
-  requireTextList(config.explanation, `${path}.explanation`);
+  if (config.timeline !== undefined && typeof config.timeline !== 'boolean') {
+    fail(`${path}.timeline`, 'must be a boolean when present (true shows the time scrubber, speeds and story button)');
+  }
+  if (config.lesson !== undefined) validateLesson(config.lesson, `${path}.lesson`);
+  if (config.explanation !== undefined) requireTextList(config.explanation, `${path}.explanation`);
+  else if (config.lesson === undefined) fail(`${path}.explanation`, 'is required unless lesson is present');
   requireTextList(config.tryThis, `${path}.tryThis`);
   if (!Array.isArray(config.sliders)) fail(`${path}.sliders`, 'must be an array');
   const seen = new Set();
