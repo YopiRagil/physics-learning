@@ -1,0 +1,172 @@
+// <phys-sim-page manifest-src="./manifest.js">: the shared simulation page (layout A).
+// Stage on the left, sliders on the right, live formula below, level switch on top.
+// Wires the manifest, the controller, the clock and the other components together.
+import './phys-slider.js';
+import './phys-formula.js';
+import './phys-level-switch.js';
+import './phys-stage.js';
+import { createClock } from '../sim-clock.js';
+import { createController } from '../sim-controller.js';
+import { validateManifest } from '../manifest.js';
+
+const STYLE = `
+:host { display: block; max-width: 72rem; margin-inline: auto; padding: var(--space-4); color: var(--c-text); }
+header { display: grid; gap: var(--space-2); justify-items: start; margin-bottom: var(--space-5); }
+h1 { margin: 0; font-size: var(--fs-xl); }
+#summary { margin: 0; color: var(--c-muted); }
+.back { color: var(--c-accent); font-size: var(--fs-sm); }
+.grid {
+  display: grid; gap: var(--space-4);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-areas: "stage controls" "formula formula" "learn learn";
+}
+.stage { grid-area: stage; }
+.controls { grid-area: controls; }
+.formula { grid-area: formula; }
+.learn { grid-area: learn; }
+.panel { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius-md); padding: var(--space-4); }
+.controls #sliders > :first-child { margin-top: 0; }
+.badge { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); font-size: var(--fs-sm);
+  color: var(--c-warn); background: var(--c-warn-bg); border: 1px solid var(--c-warn); border-radius: var(--radius-sm); }
+#host { position: relative; width: 100%; height: 100%; }
+.learn h2 { margin-top: 0; font-size: var(--fs-lg); }
+.learn h3 { font-size: var(--fs-md); }
+#error { margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); color: var(--c-warn);
+  background: var(--c-warn-bg); border: 1px solid var(--c-warn); border-radius: var(--radius-sm); }
+@media (max-width: 719px) {
+  .grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "controls" "formula" "learn"; }
+}
+`;
+
+const TEMPLATE = `
+<style>${STYLE}</style>
+<div id="error" role="alert" hidden></div>
+<header>
+  <a class="back" href="../../">← Semua modul</a>
+  <h1 id="title"></h1>
+  <p id="summary"></p>
+  <phys-level-switch id="levels" level="dasar"></phys-level-switch>
+</header>
+<div class="grid">
+  <div class="stage"><phys-stage id="stage"><div id="host"></div></phys-stage></div>
+  <aside class="panel controls" aria-label="Kontrol simulasi">
+    <p id="badge" class="badge" hidden>Draf belum diperiksa oleh pemeriksa fisika</p>
+    <div id="sliders"></div>
+  </aside>
+  <section class="formula" aria-label="Rumus"><phys-formula id="formula"></phys-formula></section>
+  <section class="panel learn" aria-label="Penjelasan">
+    <h2>Penjelasan</h2>
+    <div id="explanation"></div>
+    <h3>Coba ini</h3>
+    <ol id="tryThis"></ol>
+  </section>
+</div>
+`;
+
+export class PhysSimPage extends HTMLElement {
+  async connectedCallback() {
+    if (this.shadowRoot) return;
+    const root = this.attachShadow({ mode: 'open' });
+    root.innerHTML = TEMPLATE;
+    try {
+      await this.#start(root);
+    } catch (error) {
+      this.#showError(root, error);
+    }
+  }
+
+  #showError(root, error) {
+    console.error(error);
+    const box = root.getElementById('error');
+    box.hidden = false;
+    box.textContent = `Modul tidak bisa dimuat. Coba muat ulang halaman. (${error.message})`;
+  }
+
+  async #start(root) {
+    const $ = (id) => root.getElementById(id);
+    const manifestUrl = new URL(this.getAttribute('manifest-src'), document.baseURI);
+    const manifest = validateManifest((await import(manifestUrl.href)).default);
+
+    document.title = `${manifest.title} · Physic`;
+    $('title').textContent = manifest.title;
+    $('summary').textContent = manifest.summary;
+
+    const stage = $('stage');
+    const host = $('host');
+    const formula = $('formula');
+    const levels = $('levels');
+    const slidersBox = $('sliders');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sliderEls = new Map();
+
+    let controller;
+    const clock = createClock({ onFrame: (dt) => controller.tick(dt) });
+    const syncRunning = () => {
+      stage.running = clock.running;
+    };
+
+    const mountScene = async (level, sceneUrl) => {
+      const module = await import(new URL(sceneUrl, manifestUrl).href);
+      return module.createScene(host, { reduceMotion });
+    };
+
+    controller = createController({
+      manifest,
+      mountScene,
+      clock,
+      onReadout: (readout) => {
+        formula.readout = readout;
+        syncRunning();
+      },
+      onLevelChange: (level, sliders, values) => {
+        const config = manifest.levels[level];
+        levels.setAttribute('level', level);
+        slidersBox.replaceChildren();
+        sliderEls.clear();
+        for (const slider of sliders) {
+          const el = document.createElement('phys-slider');
+          el.slider = slider;
+          el.value = values[slider.id];
+          sliderEls.set(slider.id, el);
+          slidersBox.append(el);
+        }
+        stage.controls = config.animated !== false;
+        $('badge').hidden = config.reviewed === true;
+        $('explanation').replaceChildren(
+          ...config.explanation.map((text) => Object.assign(document.createElement('p'), { textContent: text })),
+        );
+        $('tryThis').replaceChildren(
+          ...config.tryThis.map((text) => Object.assign(document.createElement('li'), { textContent: text })),
+        );
+        formula.readout = null;
+        syncRunning();
+      },
+    });
+
+    slidersBox.addEventListener('phys-change', (event) => {
+      const { id, value } = event.detail;
+      controller.setValue(id, value);
+      // Write the normalized value back so junk input reverts and out-of-range input is clamped.
+      sliderEls.get(id).value = controller.values[id];
+    });
+    levels.addEventListener('phys-level', (event) => {
+      controller.setLevel(event.detail.level).catch((error) => this.#showError(root, error));
+    });
+    stage.addEventListener('phys-run', () => {
+      controller.run();
+      syncRunning();
+    });
+    stage.addEventListener('phys-pause', () => {
+      controller.pause();
+      syncRunning();
+    });
+    stage.addEventListener('phys-reset', () => {
+      controller.reset();
+      syncRunning();
+    });
+
+    await controller.setLevel('dasar');
+  }
+}
+
+customElements.define('phys-sim-page', PhysSimPage);

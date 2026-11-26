@@ -1,0 +1,56 @@
+<!-- DRAFT: menunggu review dan persetujuan Yopi. Item bertanda [USULAN] belum diputuskan. -->
+
+# Physic: Web Belajar Fisika (Offline)
+
+## Tujuan
+Web interaktif untuk belajar fisika dengan fokus pada **visualisasi yang mudah dipahami**. Pelajar bisa mengubah variabel (massa, jarak, dll.) lalu melihat efeknya langsung. Modul pertama: **hukum gravitasi**. Modul fisika lain akan ditambahkan satu per satu, jadi arsitekturnya harus **scalable**.
+
+## Pengguna
+Pelajar SMP sampai mahasiswa. Satu halaman yang sama dengan **pilihan tingkat** (Dasar / Menengah / Lanjut) yang mengatur kedalaman materi, slider yang tampil, dan rumus yang ditampilkan.
+
+## Aturan kerja (penting)
+- **Jangan mulai membuat kode, scaffolding, atau menginstal dependency sebelum Yopi secara eksplisit bilang "mulai".** Diskusi, desain, dan penyusunan dokumen ini boleh.
+- Ikuti aturan organisasi Farmacare. Project ini hanya berisi konten edukasi, tidak ada data pasien, pelanggan, atau rahasia. Jangan pernah membaca atau menulis file secret (`.env`, key, credentials).
+- Balas dalam bahasa yang dipakai Yopi (Bahasa Indonesia atau Inggris), singkat dan praktis.
+- Kode, komentar, dan commit message ditulis dalam **bahasa Inggris**. Teks yang dibaca pelajar (UI dan penjelasan materi) dalam **Bahasa Indonesia**.
+
+## Keputusan yang sudah diambil
+- **Akses:** pelajar membuka lewat alamat web, bukan file lokal. Setelah kunjungan pertama, web harus bisa dipakai penuh **offline** sebagai **PWA** (service worker + manifest).
+- **Stack:** HTML + CSS + JavaScript murni dengan **ES modules**, **tanpa framework dan tanpa build step**. Komponen UI dibuat dengan **Web Components** (tag sendiri seperti `<phys-slider>`).
+- **Pembagian tugas:** JavaScript menghitung fisika, CSS/SVG menampilkan dan menganimasikan (nilai dikirim lewat variabel CSS). Canvas 2D hanya dipakai di modul yang memang butuh (misalnya orbit banyak benda).
+- **Layout halaman simulasi (pilihan A):** panggung simulasi di kiri, panel slider di kanan, rumus hidup di bawah, dan pemilih tingkat di atas. Layout ini jadi komponen bersama yang dipakai semua modul.
+- **Tanpa CDN:** semua library, font, dan aset disimpan lokal (`vendor/`). Tidak ada API eksternal.
+
+## Struktur proyek (scalable) [USULAN, bisa disesuaikan saat desain]
+```
+index.html        daftar semua modul
+core/             dipakai semua modul
+  components/     slider, panggung simulasi, rumus, pemilih tingkat
+  styles/         token desain (warna, ukuran), satu tema
+  physics/        fungsi hitung murni dan konstanta
+modules/
+  gravity/        halaman, simulasi, dan manifest modul
+vendor/           library lokal (mis. untuk rumus matematika)
+```
+- Tiap modul punya **manifest** (judul, slider per tingkat, rumus). Menambah modul = menambah satu folder dan satu baris di daftar, tanpa menyentuh modul lain.
+- Logika fisika dipisah dari kode tampilan agar mudah diverifikasi.
+
+## Standar teknis
+- Satuan SI konsisten (m, kg, s, N). Tampilkan satuan di setiap angka.
+- Rumus dan konstanta (G, g, massa bumi, dll.) harus akurat dan mencantumkan sumbernya. Jika ragu, tanyakan, jangan menebak.
+- **Tidak ada unit test otomatis** (keputusan Yopi, 2026-11-25). Verifikasi manual per tugas di browser dengan tabel nilai acuan fisika di `docs/release-checklist.md`, dan pemeriksa fisika manusia sebelum rilis publik.
+- Pilih perubahan yang aman dan mudah dibatalkan.
+
+## Belum diputuskan
+- Hosting (PWA butuh HTTPS). Ini bukan produk atau sistem Farmacare kecuali diputuskan lain.
+- Gaya visual (warna, tema) dan library rumus matematika (diserahkan ke pembuat).
+- Siapa yang memeriksa ketepatan fisika dan teks pelajaran sebelum rilis publik (wajib, harus dinamai Yopi).
+- Isi per tingkat modul gravitasi, isi belajar, dan browser minimal sudah diputuskan di `docs/specs/2026-11-25-physic-gravity-design.md`.
+
+## Non-goal
+- Bukan produk Farmacare, tidak terhubung ke sistem atau database Farmacare.
+- Tidak ada akun pengguna, backend, atau pengumpulan data pelajar. [USULAN]
+- Belum mencakup topik fisika selain gravitasi.
+
+## Status
+Implementasi awal selesai (2026-11-26): kerangka, modul gravitasi tiga tingkat, dan PWA. Belum dirilis. Menunggu: pemeriksa fisika, uji service worker dan offline di browser sendiri (lihat `docs/release-checklist.md`), dan keputusan hosting. Belum ada git repo.

@@ -1,0 +1,11 @@
+// All modules shown on the home page. Add one entry per module.
+// Paths are relative to the site root (where index.html lives).
+export const MODULES = [
+  {
+    id: 'gravity',
+    title: 'Hukum Gravitasi',
+    summary: 'Lihat bagaimana massa dan jarak mengubah gaya tarik gravitasi, dari benda jatuh sampai orbit.',
+    manifestPath: './modules/gravity/manifest.js',
+    href: './modules/gravity/',
+  },
+];

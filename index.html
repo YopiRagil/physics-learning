@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Physic</title>
+  <meta name="theme-color" content="#2563eb">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./core/styles/tokens.css">
+  <link rel="stylesheet" href="./core/styles/base.css">
+</head>
+<body>
+  <main class="page">
+    <h1>Physic</h1>
+    <p class="lead">Belajar fisika dengan mengubah variabel dan melihat langsung akibatnya.</p>
+    <div class="cards" id="modules"></div>
+    <noscript><p>Web ini membutuhkan JavaScript.</p></noscript>
+  </main>
+  <script type="module">
+    import { ensureSupported } from './core/boot.js';
+    import { MODULES } from './core/registry.js';
+    import { registerServiceWorker } from './core/register-sw.js';
+
+    if (ensureSupported(window)) {
+      registerServiceWorker();
+      const list = document.getElementById('modules');
+      for (const module of MODULES) {
+        const card = document.createElement('a');
+        card.className = 'card';
+        card.href = module.href;
+        const title = document.createElement('h2');
+        title.textContent = module.title;
+        const summary = document.createElement('p');
+        summary.textContent = module.summary;
+        card.append(title, summary);
+        list.append(card);
+      }
+    }
+  </script>
+</body>
+</html>
