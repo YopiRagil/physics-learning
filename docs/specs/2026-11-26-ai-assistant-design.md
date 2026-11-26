@@ -19,14 +19,14 @@ Asisten AI pemandu belajar di website fisika ini, yang berjalan **sepenuhnya di 
 |---|---|---|
 | Versi terbaru dan versi yang dikunci | `@mlc-ai/web-llm` **0.2.89** (rilis GitHub 2026-11-17); satu-satunya dist-tag `latest`. Saya mengunci **0.2.89**, bukan `@latest`. | terverifikasi (npm + GitHub) |
 | Lisensi pustaka | Apache-2.0; paket menyertakan berkas `LICENSE` (11.726 byte) | terverifikasi (npm) |
-| Berkas yang dipakai | `lib/index.js`, 6.822.309 byte (≈ 6,5 MiB), bundel ESM yang tampak mandiri. Peta sumber 7,3 MB tidak dipakai. | **[Belum terverifikasi]**: hanya ±40 ribu karakter pertama yang terbaca; apakah seluruh bundel bebas `import` telanjang diperiksa setelah diunduh (Task 1) |
-| Id model | `Qwen2.5-1.5B-Instruct-q4f16_1-MLC` ada di konfigurasi bawaan 0.2.89 | **[Belum terverifikasi]**: berasal dari ringkasan, bukan kutipan; diperiksa di bundel (Task 1) |
-| Memori GPU | `vram_required_MB` ≈ 1630 (q4f16_1) dan ≈ 1889 (q4f32_1) | **[Belum terverifikasi]** (ringkasan) |
+| Berkas yang dipakai | `lib/index.js`, 6.822.309 byte (≈ 6,5 MiB), bundel ESM yang tampak mandiri. Peta sumber 7,3 MB tidak dipakai. | terverifikasi 2026-11-26 (Task 1): seluruh berkas diperiksa, tidak ada `import` telanjang |
+| Id model | `Qwen2.5-1.5B-Instruct-q4f16_1-MLC` ada di konfigurasi bawaan 0.2.89 | terverifikasi di bundel 0.2.89 (Task 1) |
+| Memori GPU | `vram_required_MB` ≈ 1630 (q4f16_1) dan ≈ 1889 (q4f32_1) | terverifikasi di bundel: 1629,75 untuk q4f16_1 (Task 1) |
 | Ukuran unduhan model | 39 berkas, total **880.289.238 byte (≈ 0,88 GB, ≈ 840 MiB)**; belum termasuk satu berkas model-lib `.wasm` | terverifikasi (API Hugging Face) untuk bobot; ukuran `.wasm` tidak diketahui |
 | Lisensi model | API Hugging Face repo MLC tidak menampilkan lisensi; model dasarnya `Qwen/Qwen2.5-1.5B-Instruct` | **[Belum terverifikasi]**: periksa lisensi model dasar sebelum rilis (checklist) |
-| Fitur WebGPU | model q4f16 biasanya butuh fitur `shader-f16` | **[Belum terverifikasi]** terhadap konfigurasi 0.2.89 |
+| Fitur WebGPU | model q4f16 biasanya butuh fitur `shader-f16` | entri model ini tidak punya `required_features`, tetapi pustaka melempar `ShaderF16SupportError` bila perangkat tanpa `shader-f16`; Physic memeriksa `shader-f16` sendiri sebelum menawarkan model (Task 1) |
 | Host yang dihubungi saat unduh | `huggingface.co` (bobot, mungkin juga host penyimpanan filenya) dan `raw.githubusercontent.com` (model-lib `.wasm`, awalan `…/binary-mlc-llm-libs/main/web-llm-models/`) | host penyimpanan Hugging Face yang tepat **[Belum terverifikasi]** |
-| Nama API (`CreateWebWorkerMLCEngine`, `hasModelInCache`, `initProgressCallback`, `prebuiltAppConfig`) | ada di seri 0.2.x menurut pengetahuan saya | **[Belum terverifikasi]** terhadap 0.2.89; dicek lewat `lib/index.d.ts` dan bundel di Task 1 |
+| Nama API (`CreateWebWorkerMLCEngine`, `hasModelInCache`, `initProgressCallback`, `prebuiltAppConfig`) | ada di seri 0.2.x menurut pengetahuan saya | terverifikasi di bundel 0.2.89: semua ada; cache Cache API bernama `webllm/model`, `webllm/wasm`, `webllm/config` (Task 1) |
 
 ## 4. Keputusan desain dan pendekatan
 

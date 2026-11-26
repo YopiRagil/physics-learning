@@ -104,9 +104,9 @@ Cara menjalankan: `const p = await import('/core/physics/projectile.js')` di kon
 
 ## 5. Perintah verifikasi
 
-- **Cek URL eksternal** (hasil yang diharapkan: tidak ada keluaran. Baris `http://www.w3.org/2000/svg` di berkas adegan dikecualikan; `vendor/gsap/` dikecualikan karena banner dan namespace-nya memuat URL):
+- **Cek URL eksternal** (hasil yang diharapkan: tidak ada keluaran. Baris `http://www.w3.org/2000/svg` di berkas adegan dikecualikan; `vendor/gsap/` dan `vendor/web-llm/` dikecualikan karena berisi URL di banner, komentar, dan alamat model; isi `vendor/web-llm/` yang relevan dicatat di `vendor/web-llm/NOTICE.md`):
   ```bash
-  grep -rEn "https?://" --include='*.html' --include='*.css' --include='*.js' --include='*.webmanifest' . | grep -Ev '^(\./)?(docs|\.superpowers|vendor/gsap)/' | grep -v "SVG_NS = 'http://www.w3.org/2000/svg'"
+  grep -rEn "https?://" --include='*.html' --include='*.css' --include='*.js' --include='*.webmanifest' . | grep -Ev '^(\./)?(docs|\.superpowers|vendor/gsap|vendor/web-llm)/' | grep -v "SVG_NS = 'http://www.w3.org/2000/svg'"
   ```
 - **Pemeriksaan GSAP tidak memanggil jaringan** (hasil yang diharapkan: tidak ada keluaran; jalankan ulang setiap kali `gsap.min.js` diganti):
   ```bash
