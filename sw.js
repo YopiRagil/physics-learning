@@ -3,7 +3,14 @@
 //
 // MAINTENANCE: every file the site loads must be listed in PRECACHE, and CACHE_VERSION must be
 // bumped whenever any listed file changes. Otherwise returning visitors keep the old copy.
-const CACHE_VERSION = 'physic-v2';
+const CACHE_VERSION = 'physic-v3';
+
+// The WebLLM library (about 6.5 MiB) is NOT precached: it is cached the first time the learner turns the
+// assistant on. Its cache name must not start with "physic-" (activate deletes old "physic-*" caches), and it
+// must match LIB_CACHE_PREFIX and WEBLLM_VERSION in core/assistant/config.js.
+const LIB_CACHE_PREFIX = 'assistant-web-llm-';
+const LIB_CACHE = `${LIB_CACHE_PREFIX}0.2.89`;
+const LIB_PATH = '/vendor/web-llm/';
 
 const PRECACHE = [
   './',
@@ -13,6 +20,13 @@ const PRECACHE = [
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
   'core/boot.js',
+  'core/assistant/config.js',
+  'core/assistant/engine.js',
+  'core/assistant/engine.worker.js',
+  'core/assistant/knowledge.js',
+  'core/assistant/phys-assistant.js',
+  'core/assistant/prompt.js',
+  'core/assistant/support.js',
   'core/format.js',
   'core/levels.js',
   'core/manifest.js',
@@ -34,6 +48,8 @@ const PRECACHE = [
   'core/styles/tokens.css',
   'vendor/gsap/NOTICE.md',
   'vendor/gsap/gsap.min.js',
+  'vendor/web-llm/LICENSE',
+  'vendor/web-llm/NOTICE.md',
   'modules/gravity/',
   'modules/gravity/index.html',
   'modules/gravity/manifest.js',
@@ -66,7 +82,15 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key.startsWith('physic-') && key !== CACHE_VERSION).map((key) => caches.delete(key))),
+        Promise.all(
+          keys
+            .filter(
+              (key) =>
+                (key.startsWith('physic-') && key !== CACHE_VERSION) ||
+                (key.startsWith(LIB_CACHE_PREFIX) && key !== LIB_CACHE),
+            )
+            .map((key) => caches.delete(key)),
+        ),
       )
       .then(() => self.clients.claim()),
   );
@@ -75,8 +99,21 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
-  if (new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then((cached) => cached || fetch(request)),
+    caches.match(request, { ignoreSearch: true }).then((cached) => {
+      if (cached) return cached;
+      const network = fetch(request);
+      if (!url.pathname.includes(LIB_PATH)) return network;
+      // First use of the assistant library: keep it so the assistant also loads offline later.
+      return network.then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(LIB_CACHE).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      });
+    }),
   );
 });
