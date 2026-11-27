@@ -2,9 +2,23 @@
   "name": "physic",
   "version": "0.1.0",
   "private": true,
-  "description": "Offline physics learning site (PWA). Static files only: no dependencies and no build step.",
+  "description": "Physic: offline physics learning site (PWA) built with Next.js and TypeScript, exported as static files.",
   "scripts": {
-    "start": "python3 -m http.server 8080 --bind 127.0.0.1",
-    "dev": "npm start"
+    "dev": "next dev -p 8080",
+    "build": "next build && node scripts/generate-sw.mjs",
+    "start": "python3 -m http.server 8080 --bind 127.0.0.1 --directory out",
+    "typecheck": "tsc --noEmit",
+    "check:precache": "node scripts/check-precache.mjs"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
   }
 }

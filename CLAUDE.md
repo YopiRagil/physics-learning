@@ -16,35 +16,29 @@ Pelajar SMP sampai mahasiswa. Satu halaman yang sama dengan **pilihan tingkat** 
 
 ## Keputusan yang sudah diambil
 - **Akses:** pelajar membuka lewat alamat web, bukan file lokal. Setelah kunjungan pertama, web harus bisa dipakai penuh **offline** sebagai **PWA** (service worker + manifest).
-- **Stack:** HTML + CSS + JavaScript murni dengan **ES modules**, **tanpa framework dan tanpa build step**. Komponen UI dibuat dengan **Web Components** (tag sendiri seperti `<phys-slider>`). Satu pengecualian dependensi: **GSAP 3.15.1 core**, disimpan lokal di `vendor/gsap/` untuk timeline modul gerak parabola (lisensi "Standard No Charge", lihat `vendor/gsap/NOTICE.md`; keputusan Yopi 2026-11-26). Posisi benda tetap dihitung dari rumus, bukan dari easing GSAP.
+- **Stack:** **Next.js 16 (App Router) + React 19 + TypeScript strict**, diekspor statis (`output: 'export'`, hasil build di `out/`, tanpa server). Migrasi dari HTML/JS murni dikerjakan di cabang `next-migration` atas permintaan Yopi (2026-11-27); versi lama tetap di cabang `main`. Fisika murni (`src/core/physics/`) dan adegan SVG (`src/modules/*/scenes/`) tetap TypeScript imperatif biasa tanpa React supaya animasi dan hasil verifikasi tidak berubah; React dipakai untuk halaman, slider, panggung, rumus, dan penjelasan. Asisten AI tetap Web Component TypeScript (`phys-assistant`). Build: `npm run build` (menjalankan `next build` lalu `scripts/generate-sw.mjs` yang membuat `out/sw.js` dengan daftar cache otomatis). Versi paket dipatok persis di `package.json`. Satu pengecualian dependensi: **GSAP 3.15.1 core**, disimpan lokal di `public/vendor/gsap/` untuk timeline modul gerak parabola (lisensi "Standard No Charge", lihat `public/vendor/gsap/NOTICE.md`; keputusan Yopi 2026-11-26). Posisi benda tetap dihitung dari rumus, bukan dari easing GSAP.
 - **Pembagian tugas:** JavaScript menghitung fisika, CSS/SVG menampilkan dan menganimasikan (nilai dikirim lewat variabel CSS). Canvas 2D hanya dipakai di modul yang memang butuh (misalnya orbit banyak benda).
 - **Layout halaman simulasi (pilihan A):** panggung simulasi di kiri, panel slider di kanan, rumus hidup di bawah, dan pemilih tingkat di atas. Layout ini jadi komponen bersama yang dipakai semua modul.
-- **Tanpa CDN:** semua library, font, dan aset disimpan lokal (`vendor/`). Tidak ada API eksternal.
-- **Satu pengecualian jaringan (disetujui Yopi 2026-11-26):** asisten AI (WebLLM 0.2.89, disimpan lokal di `vendor/web-llm/`, dimuat hanya setelah pengguna menekan "Aktifkan Asisten") mengunduh model dari `huggingface.co` dan model-lib dari `raw.githubusercontent.com`. Tidak ada request keluar lain, tidak ada analytics, riwayat chat hanya di memori; `localStorage` hanya menyimpan satu penanda boolean "model pernah termuat". Nama model hanya ada di `core/assistant/config.js`. Lihat `docs/specs/2026-11-26-ai-assistant-design.md`.
+- **Tanpa CDN:** semua library, font, dan aset disimpan lokal (`public/vendor/`). Tidak ada API eksternal.
+- **Satu pengecualian jaringan (disetujui Yopi 2026-11-26):** asisten AI (WebLLM 0.2.89, disimpan lokal di `public/vendor/web-llm/`, dimuat hanya setelah pengguna menekan "Aktifkan Asisten") mengunduh model dari `huggingface.co` dan model-lib dari `raw.githubusercontent.com`. Tidak ada request keluar lain, tidak ada analytics, riwayat chat hanya di memori; `localStorage` hanya menyimpan satu penanda boolean "model pernah termuat". Nama model hanya ada di `core/assistant/config.js`. Lihat `docs/specs/2026-11-26-ai-assistant-design.md`.
 
-## Struktur proyek (scalable) [USULAN, bisa disesuaikan saat desain]
+## Struktur proyek
 ```
-index.html        daftar semua modul
-core/             dipakai semua modul
-  components/     slider, panggung simulasi, rumus, pemilih tingkat
-  styles/         token desain (warna, ukuran), satu tema
-  physics/        fungsi hitung murni dan konstanta
-  assistant/      asisten AI: widget, pencarian materi, prompt, mesin WebLLM, konfigurasi
-modules/
-  gravity/        halaman, simulasi, dan manifest modul
-  projectile/     gerak parabola
-  fluid-statics/  fluida statis (terapung, tekanan, Pascal, gaya apung)
-  fluid-dynamics/ fluida dinamis (kontinuitas, Bernoulli, Torricelli)
-  newton/         hukum Newton (gaya, gesekan, dua benda bertali)
-  energy/         kerja dan energi (kekekalan energi, kerja-energi, pegas)
-  waves/          gelombang (gelombang berjalan, interferensi, celah ganda)
-  electrostatics/ listrik statis (gaya Coulomb, medan listrik, elektron dalam medan listrik)
-  quantum/        fisika kuantum awal (efek fotolistrik, atom hidrogen model Bohr, gelombang materi)
-  magnetism/      medan magnet dan induksi (gaya Lorentz, generator, batang pada rel)
-  sound/          bunyi dan gelombang berdiri (bunyi longitudinal, dawai, pipa organa)
-vendor/           library lokal (gsap/, web-llm/)
+src/
+  app/            halaman Next.js: layout, beranda, /modules/[id], token desain dan gaya (tokens.css, base.css, sim.css)
+  components/     komponen React: SimPage, Stage, SliderControl, LevelSwitch, FormulaPanel, Lesson, SupportGate, PwaClient
+  core/           dipakai semua modul
+    types.ts      tipe bersama (Scene, Readout, Slider, ModuleManifest...)
+    physics/      fungsi hitung murni dan konstanta
+    assistant/    asisten AI: widget, pencarian materi, prompt, mesin WebLLM, konfigurasi
+    sim-clock.ts, sim-controller.ts, manifest.ts, registry.ts, ...
+  modules/<id>/   manifest.ts dan scenes/ untuk tiap modul (gravity, projectile, fluid-statics, fluid-dynamics, newton,
+                  energy, waves, electrostatics, quantum, magnetism, sound)
+public/           aset statis: icons/, manifest.webmanifest, vendor/ (gsap, web-llm), assistant/engine.worker.js
+scripts/          sw.template.js dan generate-sw.mjs (service worker dibuat saat build)
+docs/             desain, rencana, daftar periksa rilis
 ```
-- Tiap modul punya **manifest** (judul, slider per tingkat, rumus). Menambah modul = menambah satu folder dan satu baris di daftar, tanpa menyentuh modul lain.
+- Tiap modul punya **manifest** (judul, slider per tingkat, rumus). Menambah modul = menambah satu folder di `src/modules/` dan satu entri di `src/core/registry.ts`, tanpa menyentuh modul lain (service worker dan daftar cache dibuat otomatis oleh build).
 - Logika fisika dipisah dari kode tampilan agar mudah diverifikasi.
 
 ## Standar teknis
@@ -65,4 +59,4 @@ vendor/           library lokal (gsap/, web-llm/)
 - Belum mencakup topik fisika selain gravitasi, gerak parabola, fluida statis, fluida dinamis, hukum Newton, kerja dan energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, dan bunyi dan gelombang berdiri.
 
 ## Status
-Sebelas modul selesai (2026-11-27): hukum gravitasi, gerak parabola, fluida statis (spec `docs/specs/2026-11-26-fluid-statics-design.md`), fluida dinamis (spec `docs/specs/2026-11-26-fluid-dynamics-design.md`), hukum Newton (spec `docs/specs/2026-11-27-newton-design.md`), kerja dan energi (spec `docs/specs/2026-11-27-energy-design.md`), gelombang (spec `docs/specs/2026-11-27-waves-design.md`), listrik statis (spec `docs/specs/2026-11-27-electrostatics-design.md`), fisika kuantum awal (spec `docs/specs/2026-11-27-quantum-design.md`), medan magnet dan induksi (spec `docs/specs/2026-11-27-magnetism-design.md`), dan bunyi dan gelombang berdiri (spec `docs/specs/2026-11-27-sound-design.md`), masing-masing tiga tingkat, di atas kerangka bersama dan PWA, ditambah widget asisten AI lokal (WebLLM). Belum dirilis. Menunggu: pemeriksa fisika (juga untuk jawaban asisten), uji service worker, offline, dan model asli di browser sendiri (lihat `docs/release-checklist.md`), verifikasi lisensi model, dan keputusan hosting. Repo git lokal ada (branch `main`, belum di-push). Commit lokal per tahap diizinkan Yopi; push belum.
+Sebelas modul selesai (2026-11-27): hukum gravitasi, gerak parabola, fluida statis (spec `docs/specs/2026-11-26-fluid-statics-design.md`), fluida dinamis (spec `docs/specs/2026-11-26-fluid-dynamics-design.md`), hukum Newton (spec `docs/specs/2026-11-27-newton-design.md`), kerja dan energi (spec `docs/specs/2026-11-27-energy-design.md`), gelombang (spec `docs/specs/2026-11-27-waves-design.md`), listrik statis (spec `docs/specs/2026-11-27-electrostatics-design.md`), fisika kuantum awal (spec `docs/specs/2026-11-27-quantum-design.md`), medan magnet dan induksi (spec `docs/specs/2026-11-27-magnetism-design.md`), dan bunyi dan gelombang berdiri (spec `docs/specs/2026-11-27-sound-design.md`), masing-masing tiga tingkat, di atas kerangka bersama dan PWA, ditambah widget asisten AI lokal (WebLLM). Belum dirilis. Menunggu: pemeriksa fisika (juga untuk jawaban asisten), uji service worker, offline, dan model asli di browser sendiri (lihat `docs/release-checklist.md`), verifikasi lisensi model, dan keputusan hosting. Repo git lokal ada. Cabang `main` adalah versi HTML/JS murni; cabang `next-migration` adalah migrasi ke Next.js + TypeScript (2026-11-27): `tsc` strict 0 error, `next build` berhasil, 391 kombinasi slider di 33 adegan menghasilkan readout dan SVG identik dengan versi lama, 33 halaman diuji di browser; belum diuji: service worker dan offline sungguhan di browser sendiri. Belum di-push. Commit lokal per tahap diizinkan Yopi; push belum.

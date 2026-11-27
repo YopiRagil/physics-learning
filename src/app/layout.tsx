@@ -1,0 +1,36 @@
+import type { Metadata, Viewport } from 'next';
+import type { ReactNode } from 'react';
+import './tokens.css';
+import './base.css';
+import './sim.css';
+import { PwaClient } from '@/components/PwaClient';
+import { SupportGate } from '@/components/SupportGate';
+
+export const metadata: Metadata = {
+  title: { default: 'Physic', template: '%s · Physic' },
+  description: 'Belajar fisika dengan mengubah variabel dan melihat langsung akibatnya.',
+  manifest: '/manifest.webmanifest',
+  icons: { icon: '/icons/icon-192.png', apple: '/icons/icon-192.png' },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#2563eb',
+  width: 'device-width',
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="id">
+      <body>
+        <SupportGate>
+          {children}
+          <PwaClient />
+        </SupportGate>
+        <noscript>
+          <p>Web ini membutuhkan JavaScript.</p>
+        </noscript>
+      </body>
+    </html>
+  );
+}

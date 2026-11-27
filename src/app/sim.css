@@ -1,0 +1,83 @@
+/* Styles of the simulation page and its components (they used to live inside Web Component shadow roots). */
+
+.sim-page { display: block; max-width: 72rem; margin-inline: auto; padding: var(--space-4); color: var(--c-text); }
+.sim-header { display: grid; gap: var(--space-2); justify-items: start; margin-bottom: var(--space-5); }
+.sim-header h1 { margin: 0; font-size: var(--fs-xl); }
+.sim-summary { margin: 0; color: var(--c-muted); }
+.sim-back { color: var(--c-accent); font-size: var(--fs-sm); }
+.sim-grid {
+  display: grid; gap: var(--space-4);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-areas: "stage controls" "formula formula" "learn learn";
+}
+.sim-stage { grid-area: stage; }
+.sim-controls { grid-area: controls; }
+.sim-formula { grid-area: formula; }
+.sim-learn { grid-area: learn; }
+.panel { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius-md); padding: var(--space-4); }
+.sim-controls .slider:first-child { margin-top: 0; }
+.sim-badge { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); font-size: var(--fs-sm);
+  color: var(--c-warn); background: var(--c-warn-bg); border: 1px solid var(--c-warn); border-radius: var(--radius-sm); }
+.sim-host { position: relative; width: 100%; height: 100%; }
+.sim-learn h2 { margin-top: 0; font-size: var(--fs-lg); }
+.sim-learn h3 { font-size: var(--fs-md); }
+.sim-learn .lesson-heading { margin: var(--space-5) 0 var(--space-2); font-size: var(--fs-lg); }
+.sim-learn .lesson-heading:first-child { margin-top: 0; }
+.lesson-formula { margin: var(--space-3) 0; padding: var(--space-3); text-align: center; font-size: var(--fs-lg);
+  background: var(--c-bg); border: 1px solid var(--c-border); border-radius: var(--radius-sm); overflow-x: auto; }
+.sim-error { margin-bottom: var(--space-4); padding: var(--space-3) var(--space-4); color: var(--c-warn);
+  background: var(--c-warn-bg); border: 1px solid var(--c-warn); border-radius: var(--radius-sm); }
+@media (max-width: 719px) {
+  .sim-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "controls" "formula" "learn"; }
+}
+
+/* Level switch */
+.level-group { display: inline-flex; gap: var(--space-1); padding: var(--space-1); background: var(--c-surface);
+  border: 1px solid var(--c-border); border-radius: 999px; }
+.level-group button { padding: var(--space-2) var(--space-4); font: inherit; font-size: var(--fs-sm); font-weight: 600;
+  color: var(--c-text); background: transparent; border: 0; border-radius: 999px; cursor: pointer; }
+.level-group button[aria-checked="true"] { background: var(--c-accent); color: var(--c-accent-text); }
+
+/* Stage: frame, buttons, timeline */
+.stage-frame { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--c-stage);
+  color: var(--c-stage-text); border-radius: var(--radius-md); }
+.stage-frame > * { width: 100%; height: 100%; }
+.stage-bar { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+.stage-timeline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-3); }
+.stage-timeline input[type="range"] { flex: 1 1 100%; margin: 0; accent-color: var(--c-accent); }
+.stage-speeds { display: inline-flex; gap: var(--space-1); }
+.stage-bar button, .stage-timeline button { padding: var(--space-2) var(--space-4); font: inherit; font-weight: 600;
+  color: var(--c-text); background: var(--c-surface); border: 1px solid var(--c-border);
+  border-radius: var(--radius-sm); cursor: pointer; }
+.stage-bar button.primary { background: var(--c-accent); color: var(--c-accent-text); border-color: var(--c-accent); min-width: 6rem; }
+.stage-speeds button { padding: var(--space-1) var(--space-3); font-size: var(--fs-sm); }
+.stage-speeds button[aria-checked="true"] { background: var(--c-accent); color: var(--c-accent-text); border-color: var(--c-accent); }
+.stage-story { margin-left: auto; }
+
+/* Sliders */
+.slider { display: block; margin-block: var(--space-4); }
+.slider-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-2); }
+.slider label, .slider-label { font-size: var(--fs-sm); font-weight: 600; color: var(--c-text); }
+.slider-num { display: inline-flex; align-items: baseline; gap: var(--space-2); font-size: var(--fs-sm); color: var(--c-muted); }
+.slider-num input[type="text"] {
+  width: 6ch; padding: var(--space-1) var(--space-2); text-align: right;
+  font: inherit; color: var(--c-text); background: var(--c-surface);
+  border: 1px solid var(--c-border); border-radius: var(--radius-sm);
+}
+.slider input[type="range"] { width: 100%; margin: 0; accent-color: var(--c-accent); }
+.slider-choices { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.slider-choices button {
+  padding: var(--space-2) var(--space-3); font: inherit; font-size: var(--fs-sm);
+  color: var(--c-text); background: var(--c-surface);
+  border: 1px solid var(--c-border); border-radius: var(--radius-sm); cursor: pointer;
+}
+.slider-choices button[aria-checked="true"] { background: var(--c-accent); color: var(--c-accent-text); border-color: var(--c-accent); }
+
+/* Live formula */
+.formula-line { font-size: var(--fs-lg); text-align: center; padding: var(--space-3); background: var(--c-surface);
+  border: 1px solid var(--c-border); border-radius: var(--radius-md); overflow-x: auto; }
+.formula-items { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); margin: var(--space-3) 0 0; padding: 0; }
+.formula-items div { display: flex; flex-direction: column; }
+.formula-items dt { font-size: var(--fs-sm); color: var(--c-muted); }
+.formula-items dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.formula-note { margin: var(--space-3) 0 0; color: var(--c-muted); font-size: var(--fs-sm); }

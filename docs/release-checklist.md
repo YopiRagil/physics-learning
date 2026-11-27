@@ -5,7 +5,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `modules/gravity/manifest.js`, `modules/projectile/manifest.js`, `modules/fluid-statics/manifest.js`, `modules/fluid-dynamics/manifest.js`, `modules/newton/manifest.js`, `modules/energy/manifest.js`, `modules/waves/manifest.js`, `modules/electrostatics/manifest.js`, `modules/quantum/manifest.js`, `modules/magnetism/manifest.js`, dan `modules/sound/manifest.js`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, dan `src/modules/sound/manifest.ts`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
@@ -30,8 +30,8 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Gerak parabola memakai g dari modul gravitasi, jadi catatan Jupiter di atas (24,78 vs 23,1 m/s²) juga berlaku untuk tendangan di Jupiter.
   - Gerak parabola: seluruh teks `lesson` adalah draf Claude, termasuk penurunan sudut jangkauan terjauh (θopt) di tingkat Lanjut dan pernyataan bahwa dengan hambatan udara sudut terjauh biasanya di bawah 45°.
   - Gerak parabola: waktu putar dijepit 2–8 detik dan faktornya ditulis di layar ("diperlambat 57×"); penunjuk waktu t tetap detik fisika.
-  - Fluida statis: seluruh teks `lesson` adalah draf Claude. Massa jenis minyak zaitun (910 kg/m³) dan raksa (13.546 kg/m³) dibulatkan dari rentang antar sumber (909–920 dan 13.534–13.550), air laut 1025 kg/m³ adalah rata-rata permukaan, dan contoh bahan di teks (es 917, aluminium 2700, besi 7870 kg/m³) dari tabel umum, bukan dari CRC Handbook langsung. Konfirmasi atau ganti nilai itu di `core/physics/constants.js` (`LIQUIDS`).
-  - Fluida statis: benda dianggap setimbang saat `|ρ benda − ρ cairan| ≤ 0,5%` dari ρ cairan ("melayang", `NEUTRAL_TOLERANCE` di `core/physics/fluid.js`). Pemeriksa fisika menentukan apakah toleransi dan istilahnya sesuai.
+  - Fluida statis: seluruh teks `lesson` adalah draf Claude. Massa jenis minyak zaitun (910 kg/m³) dan raksa (13.546 kg/m³) dibulatkan dari rentang antar sumber (909–920 dan 13.534–13.550), air laut 1025 kg/m³ adalah rata-rata permukaan, dan contoh bahan di teks (es 917, aluminium 2700, besi 7870 kg/m³) dari tabel umum, bukan dari CRC Handbook langsung. Konfirmasi atau ganti nilai itu di `src/core/physics/constants.ts` (`LIQUIDS`).
+  - Fluida statis: benda dianggap setimbang saat `|ρ benda − ρ cairan| ≤ 0,5%` dari ρ cairan ("melayang", `NEUTRAL_TOLERANCE` di `src/core/physics/fluid.ts`). Pemeriksa fisika menentukan apakah toleransi dan istilahnya sesuai.
   - Fluida dinamis: seluruh teks `lesson` adalah draf Claude. Panjang pipa 8 m berskala dan diameter diperbesar; diameter bagian lebar tetap 10 cm. Tekanan uap air 2,3 kPa pada 20 °C (disebut di teks sebagai batas kavitasi) perlu dikonfirmasi pemeriksa. Batang tekanan di Menengah digambar dari batas bawah yang dipotong (tertulis di layar) supaya selisih kecil terlihat; pemeriksa menilai apakah itu menyesatkan. Torricelli memakai tangki lebar dengan permukaan tetap, dan jumlah koefisien lubang nyata hanya disebut kualitatif.
   - Hukum Newton: seluruh teks `lesson` adalah draf Claude. Gesekan memakai model Coulomb dengan μs dan μk sebagai masukan (tidak ada nilai bahan); bila μk > μs perhitungan memakai μk = μs dan itu ditulis di layar. Di tingkat Lanjut μs = μk. Skala panah: horizontal dan vertikal di Dasar memakai skala berbeda.
   - Kerja dan energi: seluruh teks `lesson` adalah draf Claude. Menengah memakai satu koefisien gesekan μ; kerja gesekan tidak dicatat sebagai panas. Pernyataan di tingkat Lanjut bahwa energi getaran molekul terkuantisasi adalah catatan pengantar, bukan materi; pemeriksa menilai apakah perlu dipertahankan.
@@ -40,18 +40,18 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Fisika kuantum awal: seluruh teks `lesson` adalah draf Claude. Fungsi kerja (cesium 2,14; natrium 2,36; seng 4,33; tembaga 4,65 eV) adalah nilai pembulatan dari tabel umum dan bergantung permukaan. Energi ionisasi hidrogen 13,5984 eV (NIST, termasuk massa tereduksi) dan panjang gelombang dalam vakum (Hα = 656,46 nm; di udara sekitar 0,03% lebih kecil) perlu dikonfirmasi, begitu juga batas tampak 380 sampai 780 nm. Pernyataan sejarah (Einstein 1905, Millikan 1916, Bohr 1913, de Broglie 1924, Davisson-Germer 1927, Jönsson 1961, Tonomura 1989; catatan reviewer: percobaan Tonomura memakai biprisma elektron, bukan celah, dan pembentukan pola dari satu elektron sudah ditunjukkan Merli dkk. pada 1974 sampai 1976), serta pernyataan bahwa hidrogen dingin terutama menyerap deret Lyman, pernyataan bahwa pola hilang bila diketahui lewat celah mana, dan gambaran awan kemungkinan sebagai pengganti orbit Bohr adalah catatan pengantar yang perlu dinilai. Dasar: tiap foton dianggap melepas satu elektron (idealisasi yang ditulis di layar). Lanjut: titik elektron diacak dengan benih tetap (hasil selalu sama), lebar celah tetap 0,1 µm, dan bukan salinan percobaan tertentu. Warna garis spektrum adalah perkiraan, daerah ultraungu dan inframerah memakai warna penanda.
   - Medan magnet dan induksi: seluruh teks `lesson` adalah draf Claude. Positron dipakai sebagai pasangan elektron bermuatan positif (tidak ada konstanta baru; massa positron dianggap sama dengan massa elektron). Perlu dikonfirmasi: nilai orde medan magnet (Bumi 25 sampai 65 µT, magnet kulkas beberapa mT, MRI 1,5 sampai 3 T), tegangan listrik PLN sekitar 220 sampai 230 V efektif pada 50 Hz (SPLN menyebut 230/400 V), arah putar muatan (positif berlawanan arah jarum jam untuk medan masuk bidang), dan arah arus induksi pada batang (berlawanan arah jarum jam untuk batang bergerak ke kanan dan medan masuk bidang). Animasi elektron diperlambat 2 × 10⁸ kali dan kumparan diputar pelan (0,5 sampai 2 Hz); skala grafik GGL mengikuti nilai puncak. Batang 1,00 m dan 1,00 kg tetap, tanpa gesekan dan induktansi diri; panjang rel menyesuaikan jarak yang ditempuh selama 5 detik.
   - Bunyi dan gelombang berdiri: seluruh teks `lesson` adalah draf Claude. Rumus cepat rambat bunyi v = 331,3 √(1 + T/273,15) (udara kering sebagai gas ideal; 331,3 m/s pada 0 °C, 343,2 m/s pada 20 °C) perlu dikonfirmasi. Pernyataan pendengaran manusia sekitar 20 sampai 20.000 Hz, penurunan gelombang berdiri, syarat simpul dan perut di ujung pipa, pipa tertutup satu oktaf di bawah pipa terbuka sama panjang, dan alat tiup menjadi lebih tinggi nadanya bila hangat perlu dinilai. Koreksi ujung pipa (sekitar 0,6 kali jari-jari) diabaikan dan dinyatakan di teks. Gerak diperlambat 200 kali (Dasar) dan 500 kali (Menengah dan Lanjut), dan simpangan digambar jauh lebih besar dari aslinya; keduanya ditulis di layar. Tanda C dan R disembunyikan bila λ di bawah sekitar 0,62 m.
-- [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
+- [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `public/vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
 
 Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker, jadi **pendaftaran service worker dan uji offline sungguhan belum pernah dijalankan**. Lakukan ini di Chrome, Edge, atau Safari:
 
-1. Jalankan server lokal (lihat README) dan buka `http://localhost:8080/`.
+1. Jalankan `npm run build`, lalu `npm start`, dan buka `http://localhost:8080/`. Service worker hanya didaftarkan pada build produksi; `npm run dev` tidak bisa dipakai untuk uji ini.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-v12`: harus berisi **127 entri** (sama dengan daftar `PRECACHE` di `sw.js`, termasuk `vendor/gsap/gsap.min.js` dan berkas `core/assistant/*`). Cache versi lama (`physic-v1` sampai `physic-v11`) harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
+3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 148, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 5. Matikan server lokal lalu muat ulang sebagai uji offline yang lebih keras.
-6. Naikkan `CACHE_VERSION` di `sw.js` (mis. `physic-v4`), muat ulang saat online, dan pastikan cache `physic-v3` terhapus (cache `assistant-web-llm-0.2.89` dan cache model `webllm/*` tetap ada).
+6. Ubah satu berkas (mis. satu kalimat di sebuah `manifest.ts`), jalankan `npm run build` lagi, muat ulang saat online, dan pastikan cache `physic-<hash lama>` terhapus dan muncul `physic-<hash baru>` (tidak perlu menaikkan nomor versi manual) (cache `assistant-web-llm-0.2.89` dan cache model `webllm/*` tetap ada).
 7. Lighthouse atau panel Manifest: manifest valid dan bisa di-install.
 
 - [ ] Selesai dan lolos (tanggal dan browser: ______________________)
@@ -65,7 +65,7 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 ## 4. Tabel nilai acuan fisika (pengganti unit test)
 
-Cara menjalankan: buka server lokal, lalu di konsol browser pada halaman mana pun jalankan
+Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Next.js atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung): buka server lokal, lalu di konsol browser pada halaman mana pun jalankan
 `const m = await import('/core/physics/gravity.js'); const c = await import('/core/physics/constants.js');`
 dan seterusnya. Nilai di bawah sudah diperiksa pada 2026-11-26.
 
@@ -96,7 +96,7 @@ dan seterusnya. Nilai di bawah sudah diperiksa pada 2026-11-26.
 
 ### 4b. Gerak parabola (diperiksa 2026-11-26)
 
-Cara menjalankan: `const p = await import('/core/physics/projectile.js')` di konsol, dengan g Bumi 9,799 m/s² dan Bulan 1,623 m/s² dari `surfaceGravity`. `h₀` = 0 kecuali disebut.
+Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Next.js atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung): `const p = await import('/core/physics/projectile.js')` di konsol, dengan g Bumi 9,799 m/s² dan Bulan 1,623 m/s² dari `surfaceGravity`. `h₀` = 0 kecuali disebut.
 
 | Pemeriksaan | Hasil yang diharapkan |
 |---|---|
@@ -123,7 +123,7 @@ Cara menjalankan: `const p = await import('/core/physics/projectile.js')` di kon
 
 ### 4c. Fluida statis (diperiksa 2026-11-26)
 
-Cara menjalankan: `const f = await import('/core/physics/fluid.js'); const c = await import('/core/physics/constants.js');` di konsol, serta `computeFloat`, `computePressure`, `computeCube` dari berkas adegan di `/modules/fluid-statics/scenes/`. g = 9,80665 m/s², P₀ = 101.325 Pa.
+Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Next.js atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung): `const f = await import('/core/physics/fluid.js'); const c = await import('/core/physics/constants.js');` di konsol, serta `computeFloat`, `computePressure`, `computeCube` dari berkas adegan di `/modules/fluid-statics/scenes/`. g = 9,80665 m/s², P₀ = 101.325 Pa.
 
 | Pemeriksaan | Hasil yang diharapkan |
 |---|---|
@@ -145,7 +145,7 @@ Cara menjalankan: `const f = await import('/core/physics/fluid.js'); const c = a
 
 ### 4d. Fluida dinamis (diperiksa 2026-11-26)
 
-Cara menjalankan: `const f = await import('/core/physics/flow.js')` di konsol, serta `computeContinuity`, `computeBernoulli`, `computeJet` dari berkas adegan di `/modules/fluid-dynamics/scenes/`. g = 9,80665 m/s², P₀ = 101.325 Pa, air tawar 998,2 kg/m³, diameter bagian lebar 10 cm.
+Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Next.js atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung): `const f = await import('/core/physics/flow.js')` di konsol, serta `computeContinuity`, `computeBernoulli`, `computeJet` dari berkas adegan di `/modules/fluid-dynamics/scenes/`. g = 9,80665 m/s², P₀ = 101.325 Pa, air tawar 998,2 kg/m³, diameter bagian lebar 10 cm.
 
 | Pemeriksaan | Hasil yang diharapkan |
 |---|---|
@@ -169,7 +169,7 @@ Cara menjalankan: `const f = await import('/core/physics/flow.js')` di konsol, s
 
 ### 4e. Hukum Newton (diperiksa 2026-11-27)
 
-Cara menjalankan: `const n = await import('/core/physics/newton.js')` di konsol, serta `computePush`, `computeFriction`, `computeAtwood` dari berkas adegan di `/modules/newton/scenes/`. g = 9,80665 m/s².
+Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Next.js atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung): `const n = await import('/core/physics/newton.js')` di konsol, serta `computePush`, `computeFriction`, `computeAtwood` dari berkas adegan di `/modules/newton/scenes/`. g = 9,80665 m/s².
 
 | Pemeriksaan | Hasil yang diharapkan |
 |---|---|
@@ -189,7 +189,7 @@ Cara menjalankan: `const n = await import('/core/physics/newton.js')` di konsol,
 
 ### 4f. Kerja dan energi (diperiksa 2026-11-27)
 
-Cara menjalankan: `const e = await import('/core/physics/energy.js')` di konsol, serta `computeSlide`, `computeWork`, `computeSpring` dari berkas adegan di `/modules/energy/scenes/`. g = 9,80665 m/s².
+Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Next.js atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung): `const e = await import('/core/physics/energy.js')` di konsol, serta `computeSlide`, `computeWork`, `computeSpring` dari berkas adegan di `/modules/energy/scenes/`. g = 9,80665 m/s².
 
 | Pemeriksaan | Hasil yang diharapkan |
 |---|---|
@@ -210,7 +210,7 @@ Cara menjalankan: `const e = await import('/core/physics/energy.js')` di konsol,
 
 ### 4g. Gelombang (diperiksa 2026-11-27)
 
-Cara menjalankan: `const w = await import('/core/physics/waves.js')` di konsol, serta `computeTravelling`, `computeSuperposition`, `computeDoubleSlit` dari berkas adegan di `/modules/waves/scenes/`.
+Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Next.js atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung): `const w = await import('/core/physics/waves.js')` di konsol, serta `computeTravelling`, `computeSuperposition`, `computeDoubleSlit` dari berkas adegan di `/modules/waves/scenes/`.
 
 | Pemeriksaan | Hasil yang diharapkan |
 |---|---|
@@ -232,7 +232,7 @@ Cara menjalankan: `const w = await import('/core/physics/waves.js')` di konsol, 
 
 ### 4h. Listrik statis (diperiksa 2026-11-27)
 
-Cara menjalankan: `const e = await import('/core/physics/electric.js')` di konsol, serta `computeCoulomb`, `computeField`, `computeBeam`, `positionAt` dari berkas adegan di `/modules/electrostatics/scenes/`.
+Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Next.js atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung): `const e = await import('/core/physics/electric.js')` di konsol, serta `computeCoulomb`, `computeField`, `computeBeam`, `positionAt` dari berkas adegan di `/modules/electrostatics/scenes/`.
 
 | Pemeriksaan | Hasil yang diharapkan |
 |---|---|
@@ -256,7 +256,7 @@ Cara menjalankan: `const e = await import('/core/physics/electric.js')` di konso
 
 ### 4i. Fisika kuantum awal (diperiksa 2026-11-27)
 
-Cara menjalankan: `const q = await import('/core/physics/quantum.js')` di konsol, serta `computePhotoelectric`, `computeHydrogen`, `computeMatterWave`, `sampleArrivals` dari berkas adegan di `/modules/quantum/scenes/`.
+Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Next.js atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung): `const q = await import('/core/physics/quantum.js')` di konsol, serta `computePhotoelectric`, `computeHydrogen`, `computeMatterWave`, `sampleArrivals` dari berkas adegan di `/modules/quantum/scenes/`.
 
 | Pemeriksaan | Hasil yang diharapkan |
 |---|---|
@@ -285,7 +285,7 @@ Cara menjalankan: `const q = await import('/core/physics/quantum.js')` di konsol
 
 ### 4j. Medan magnet dan induksi (diperiksa 2026-11-27)
 
-Cara menjalankan: `const m = await import('/core/physics/magnetism.js')` di konsol, serta `computeLorentz`, `computeGenerator`, `computeRod` dari berkas adegan di `/modules/magnetism/scenes/`.
+Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Next.js atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung): `const m = await import('/core/physics/magnetism.js')` di konsol, serta `computeLorentz`, `computeGenerator`, `computeRod` dari berkas adegan di `/modules/magnetism/scenes/`.
 
 | Pemeriksaan | Hasil yang diharapkan |
 |---|---|
@@ -309,7 +309,7 @@ Cara menjalankan: `const m = await import('/core/physics/magnetism.js')` di kons
 
 ### 4k. Bunyi dan gelombang berdiri (diperiksa 2026-11-27)
 
-Cara menjalankan: `const s = await import('/core/physics/sound.js')` di konsol, serta `computeLongitudinal`, `computeString`, `computePipe`, `nodePositions` dari berkas adegan di `/modules/sound/scenes/`.
+Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Next.js atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung): `const s = await import('/core/physics/sound.js')` di konsol, serta `computeLongitudinal`, `computeString`, `computePipe`, `nodePositions` dari berkas adegan di `/modules/sound/scenes/`.
 
 | Pemeriksaan | Hasil yang diharapkan |
 |---|---|
@@ -336,13 +336,13 @@ Cara menjalankan: `const s = await import('/core/physics/sound.js')` di konsol, 
 
 - **Cek URL eksternal** (hasil yang diharapkan: tidak ada keluaran. Baris `http://www.w3.org/2000/svg` di berkas adegan dikecualikan; `vendor/gsap/` dan `vendor/web-llm/` dikecualikan karena berisi URL di banner, komentar, dan alamat model; isi `vendor/web-llm/` yang relevan dicatat di `vendor/web-llm/NOTICE.md`):
   ```bash
-  grep -rEn "https?://" --include='*.html' --include='*.css' --include='*.js' --include='*.webmanifest' . | grep -Ev '^(\./)?(docs|\.superpowers|vendor/gsap|vendor/web-llm)/' | grep -v "SVG_NS = 'http://www.w3.org/2000/svg'"
+  grep -rEn "https?://" src next.config.ts public/manifest.webmanifest public/assistant | grep -v "SVG_NS = 'http://www.w3.org/2000/svg'"
   ```
 - **Pemeriksaan GSAP tidak memanggil jaringan** (hasil yang diharapkan: tidak ada keluaran; jalankan ulang setiap kali `gsap.min.js` diganti):
   ```bash
-  grep -oE "fetch\(|XMLHttpRequest|sendBeacon|WebSocket|importScripts" vendor/gsap/gsap.min.js
+  grep -oE "fetch\(|XMLHttpRequest|sendBeacon|WebSocket|importScripts" public/vendor/gsap/gsap.min.js
   ```
-- **Daftar cache vs file di disk:** setiap file di `core/`, `modules/`, `icons/`, `vendor/`, ditambah `index.html` dan `manifest.webmanifest`, harus ada di `PRECACHE` pada `sw.js`, dan sebaliknya, **kecuali `vendor/web-llm/index.js`** yang sengaja di-cache saat pertama dipakai (saat ini 127 entri).
+- **Daftar cache (otomatis):** `npm run build` membuat `out/sw.js` dengan semua berkas di `out/` kecuali `vendor/web-llm/index.js` (sengaja di-cache saat pertama dipakai). Periksa dengan `npm start` di satu terminal dan `npm run check:precache` di terminal lain: semua URL cache harus bisa diunduh dan semua berkas yang dirujuk halaman harus ada di daftar (hasil yang diharapkan: `failures: 0`, `referenced but not precached: []`). Selain itu `npm run typecheck` harus bersih.
 
 ## 7. Asisten AI (WebLLM)
 
@@ -380,4 +380,4 @@ Cara menjalankan: `const s = await import('/core/physics/sound.js')` di konsol, 
 
 ## 6. Setiap kali file berubah
 
-Naikkan `CACHE_VERSION` di `sw.js` dan perbarui `PRECACHE` bila ada file baru atau dihapus. Kalau lupa, pengunjung lama tetap melihat versi lama.
+Tidak ada yang perlu dipelihara manual: jalankan `npm run build` lagi. `out/sw.js` dibuat ulang dengan daftar berkas yang sebenarnya dan nama cache baru dari hash isinya, jadi pengunjung lama otomatis mendapat versi baru.

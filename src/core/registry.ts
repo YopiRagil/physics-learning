@@ -1,0 +1,82 @@
+// All modules shown on the home page. Add one entry per module: its manifest is loaded on demand with `load`.
+import type { ModuleManifest } from './types';
+
+export interface ModuleEntry {
+  id: string;
+  title: string;
+  summary: string;
+  /** Loads the manifest (a separate chunk per module, so a module page only downloads its own text and scenes). */
+  load: () => Promise<{ default: ModuleManifest }>;
+}
+
+export const MODULES: ModuleEntry[] = [
+  {
+    id: 'gravity',
+    title: 'Hukum Gravitasi',
+    summary: 'Lihat bagaimana massa dan jarak mengubah gaya tarik gravitasi, dari benda jatuh sampai orbit.',
+    load: () => import('@/modules/gravity/manifest'),
+  },
+  {
+    id: 'projectile',
+    title: 'Gerak Parabola',
+    summary: 'Tendang bola dan lihat gerak vertikal dan horizontalnya terpisah, lalu bersatu menjadi parabola.',
+    load: () => import('@/modules/projectile/manifest'),
+  },
+  {
+    id: 'fluid-statics',
+    title: 'Fluida Statis',
+    summary: 'Celupkan benda ke dalam cairan, lihat apakah terapung atau tenggelam, dan pelajari tekanan cairan serta asal gaya apung.',
+    load: () => import('@/modules/fluid-statics/manifest'),
+  },
+  {
+    id: 'fluid-dynamics',
+    title: 'Fluida Dinamis',
+    summary: 'Lihat air mengalir di pipa yang menyempit, bagaimana tekanannya berubah (Bernoulli), dan berapa jauh pancaran dari tangki berlubang.',
+    load: () => import('@/modules/fluid-dynamics/manifest'),
+  },
+  {
+    id: 'newton',
+    title: 'Hukum Newton',
+    summary: 'Dorong balok dan lihat bagaimana gaya, massa, dan gesekan menentukan geraknya, dari lantai licin sampai dua benda bertali.',
+    load: () => import('@/modules/newton/manifest'),
+  },
+  {
+    id: 'energy',
+    title: 'Kerja dan Energi',
+    summary: 'Lihat energi kinetik dan potensial saling bertukar, kerja oleh gaya dan gesekan, dan energi pada pegas yang bergetar.',
+    load: () => import('@/modules/energy/manifest'),
+  },
+  {
+    id: 'waves',
+    title: 'Gelombang',
+    summary: 'Lihat gelombang berjalan, penjumlahan dua gelombang (interferensi), dan pola terang-gelap dari celah ganda.',
+    load: () => import('@/modules/waves/manifest'),
+  },
+  {
+    id: 'electrostatics',
+    title: 'Listrik Statis',
+    summary: 'Lihat gaya Coulomb antar dua muatan, medan listrik dari beberapa muatan, dan elektron yang dipercepat lalu dibelokkan oleh tegangan.',
+    load: () => import('@/modules/electrostatics/manifest'),
+  },
+  {
+    id: 'quantum',
+    title: 'Fisika Kuantum Awal',
+    summary: 'Lihat cahaya melepaskan elektron dari logam (foton), loncatan elektron pada atom hidrogen, dan elektron yang membentuk pola gelombang di celah ganda.',
+    load: () => import('@/modules/quantum/manifest'),
+  },
+  {
+    id: 'magnetism',
+    title: 'Medan Magnet dan Induksi',
+    summary: 'Lihat partikel bermuatan berputar dalam medan magnet, GGL pada kumparan yang berputar (generator), dan batang yang ditarik di atas rel dengan hukum Lenz.',
+    load: () => import('@/modules/magnetism/manifest'),
+  },
+  {
+    id: 'sound',
+    title: 'Bunyi dan Gelombang Berdiri',
+    summary: 'Lihat bunyi sebagai rapatan dan renggangan udara, gelombang berdiri pada dawai dengan simpul dan perut, dan nada dari pipa terbuka dan tertutup.',
+    load: () => import('@/modules/sound/manifest'),
+  },
+];
+
+/** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
+export const moduleHref = (id: string): string => `/modules/${id}/`;
