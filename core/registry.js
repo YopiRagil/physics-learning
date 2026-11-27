@@ -29,4 +29,11 @@ export const MODULES = [
     manifestPath: './modules/fluid-dynamics/manifest.js',
     href: './modules/fluid-dynamics/',
   },
+  {
+    id: 'newton',
+    title: 'Hukum Newton',
+    summary: 'Dorong balok dan lihat bagaimana gaya, massa, dan gesekan menentukan geraknya, dari lantai licin sampai dua benda bertali.',
+    manifestPath: './modules/newton/manifest.js',
+    href: './modules/newton/',
+  },
 ];

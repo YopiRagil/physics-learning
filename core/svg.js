@@ -45,3 +45,24 @@ export function subLabel(base, sub, attrs = {}, tail = '') {
   if (tail) text.append(svgEl('tspan', { dy: -3 }, tail));
   return text;
 }
+
+/**
+ * Creates a scene root (div with a <style> and an empty 400x300 SVG) and appends it to `host`. `css` is the
+ * scene's own stylesheet text. Returns { root, svg }; call root.remove() on destroy.
+ */
+export function mountSvgRoot(host, ariaLabel, css = '') {
+  const root = document.createElement('div');
+  root.style.cssText = 'width:100%;height:100%;';
+  const style = document.createElement('style');
+  style.textContent = css;
+  const svg = svgEl('svg', {
+    viewBox: '0 0 400 300',
+    preserveAspectRatio: 'xMidYMid meet',
+    role: 'img',
+    'aria-label': ariaLabel,
+  });
+  svg.style.cssText = 'width:100%;height:100%;display:block;';
+  root.append(style, svg);
+  host.append(root);
+  return { root, svg };
+}

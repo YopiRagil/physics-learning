@@ -1,15 +1,16 @@
-# Daftar periksa rilis: Physic (modul gravitasi, gerak parabola, fluida statis, dan fluida dinamis)
+# Daftar periksa rilis: Physic (modul gravitasi, gerak parabola, fluida statis, fluida dinamis, dan Hukum Newton)
 
 Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini menggantikan peran test: tabel nilai acuan fisika, perintah verifikasi, dan hal yang harus dicek manusia sebelum rilis publik.
 
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `modules/gravity/manifest.js`, `modules/projectile/manifest.js`, `modules/fluid-statics/manifest.js`, dan `modules/fluid-dynamics/manifest.js`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `modules/gravity/manifest.js`, `modules/projectile/manifest.js`, `modules/fluid-statics/manifest.js`, `modules/fluid-dynamics/manifest.js`, dan `modules/newton/manifest.js`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
   - [ ] Fluida dinamis: Dasar, Menengah, Lanjut (termasuk penurunan Bernoulli dari usaha-energi dan Torricelli)
+  - [ ] Hukum Newton: Dasar, Menengah, Lanjut (termasuk gesekan statis menyesuaikan diri, syarat tan θ > μs, dan penurunan a dan T untuk dua benda bertali)
 
   Selama `reviewed` bernilai `false`, halaman menampilkan lencana "Draf belum diperiksa oleh pemeriksa fisika".
 - [ ] **Hosting HTTPS dipilih dan dicatat di sini:** ______________________ (belum ditentukan; bukan infrastruktur Farmacare kecuali diputuskan lain). PWA dan service worker hanya bekerja lewat HTTPS (atau `localhost`).
@@ -26,6 +27,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Fluida statis: seluruh teks `lesson` adalah draf Claude. Massa jenis minyak zaitun (910 kg/m³) dan raksa (13.546 kg/m³) dibulatkan dari rentang antar sumber (909–920 dan 13.534–13.550), air laut 1025 kg/m³ adalah rata-rata permukaan, dan contoh bahan di teks (es 917, aluminium 2700, besi 7870 kg/m³) dari tabel umum, bukan dari CRC Handbook langsung. Konfirmasi atau ganti nilai itu di `core/physics/constants.js` (`LIQUIDS`).
   - Fluida statis: benda dianggap setimbang saat `|ρ benda − ρ cairan| ≤ 0,5%` dari ρ cairan ("melayang", `NEUTRAL_TOLERANCE` di `core/physics/fluid.js`). Pemeriksa fisika menentukan apakah toleransi dan istilahnya sesuai.
   - Fluida dinamis: seluruh teks `lesson` adalah draf Claude. Panjang pipa 8 m berskala dan diameter diperbesar; diameter bagian lebar tetap 10 cm. Tekanan uap air 2,3 kPa pada 20 °C (disebut di teks sebagai batas kavitasi) perlu dikonfirmasi pemeriksa. Batang tekanan di Menengah digambar dari batas bawah yang dipotong (tertulis di layar) supaya selisih kecil terlihat; pemeriksa menilai apakah itu menyesatkan. Torricelli memakai tangki lebar dengan permukaan tetap, dan jumlah koefisien lubang nyata hanya disebut kualitatif.
+  - Hukum Newton: seluruh teks `lesson` adalah draf Claude. Gesekan memakai model Coulomb dengan μs dan μk sebagai masukan (tidak ada nilai bahan); bila μk > μs perhitungan memakai μk = μs dan itu ditulis di layar. Di tingkat Lanjut μs = μk. Skala panah: horizontal dan vertikal di Dasar memakai skala berbeda.
 - [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
@@ -34,8 +36,8 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 1. Jalankan server lokal (lihat README) dan buka `http://localhost:8080/`.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-v5`: harus berisi **70 entri** (sama dengan daftar `PRECACHE` di `sw.js`, termasuk `vendor/gsap/gsap.min.js` dan berkas `core/assistant/*`). Cache versi lama (`physic-v1` sampai `physic-v4`) harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
-4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, dan fluida dinamis, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
+3. Application → Cache Storage → `physic-v6`: harus berisi **78 entri** (sama dengan daftar `PRECACHE` di `sw.js`, termasuk `vendor/gsap/gsap.min.js` dan berkas `core/assistant/*`). Cache versi lama (`physic-v1` sampai `physic-v5`) harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
+4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, dan Hukum Newton, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 5. Matikan server lokal lalu muat ulang sebagai uji offline yang lebih keras.
 6. Naikkan `CACHE_VERSION` di `sw.js` (mis. `physic-v4`), muat ulang saat online, dan pastikan cache `physic-v3` terhapus (cache `assistant-web-llm-0.2.89` dan cache model `webllm/*` tetap ada).
 7. Lighthouse atau panel Manifest: manifest valid dan bisa di-install.
@@ -153,6 +155,26 @@ Cara menjalankan: `const f = await import('/core/physics/flow.js')` di konsol, s
 | Masukan tidak valid (diameter ≤ 0, kedalaman ≥ tinggi, NaN, Infinity) | melempar `RangeError` |
 | Teks asisten | "persamaan kontinuitas", "Bernoulli", dan "Torricelli" menemukan bagian fluida dinamis |
 
+### 4e. Hukum Newton (diperiksa 2026-11-27)
+
+Cara menjalankan: `const n = await import('/core/physics/newton.js')` di konsol, serta `computePush`, `computeFriction`, `computeAtwood` dari berkas adegan di `/modules/newton/scenes/`. g = 9,80665 m/s².
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** F = 10 N, m = 2 kg, v₀ = 0 | a = 5,00 m/s²; setelah 1,00 s: v = 5,00 m/s, s = 2,50 m; mencapai ujung lintasan 5 m pada t = 1,41 s (v = 7,07 m/s) |
+| **Dasar:** F = 0, v₀ = 2 m/s | a = 0; setelah 1 s v = 2,00 m/s dan s = 2,00 m; tangan tidak digambar (tidak ada kontak) |
+| **Dasar:** F = 0, v₀ = 0 | balok tetap diam; tidak berakhir sendiri |
+| **Dasar:** panah F pada balok dan F′ pada tangan | sama panjang untuk setiap F |
+| **Menengah:** m = 5, θ = 20°, F = 20, μs = 0,5, μk = 0,35 | W = 49,03 N; W∥ = 16,77 N; N = 46,08 N; μs N = 23,04 N; diam, gesekan statis 3,23 N ke bawah lereng |
+| **Menengah:** sama, F = 60 N | meluncur naik; gesekan kinetis 16,13 N; ΣF = 27,10 N; a = 5,42 m/s²; mencapai batas 3,5 m |
+| **Menengah:** F = 0, θ = 40° | meluncur turun, a = −3,67 m/s² (tan 40° = 0,84 > μs = 0,5) |
+| **Menengah:** F = 0, θ = 20° | diam (tan 20° = 0,36 < 0,5) |
+| **Menengah:** μs = 0,3, μk = 0,5, θ = 30°, F = 0 | catatan "dihitung dengan μk = μs"; a = −2,36 m/s² |
+| **Lanjut:** m₁ = 4, m₂ = 2, μ = 0,2 | a = 1,96 m/s²; T = 15,69 N (= m₂(g − a) = m₁(a + μg)); gesekan 7,85 N |
+| **Lanjut:** μ = 0,6 | diam; T = f = 19,61 N (= m₂ g) |
+| **Lanjut:** μ = 0, m₁ = m₂ = 3 | a = g/2 = 4,90 m/s²; T = m₁ m₂ g/(m₁ + m₂) = 14,71 N |
+| Masukan tidak valid (massa ≤ 0, μ < 0, sudut ≥ 90°, NaN, Infinity) | melempar `RangeError` |
+
 ## 5. Perintah verifikasi
 
 - **Cek URL eksternal** (hasil yang diharapkan: tidak ada keluaran. Baris `http://www.w3.org/2000/svg` di berkas adegan dikecualikan; `vendor/gsap/` dan `vendor/web-llm/` dikecualikan karena berisi URL di banner, komentar, dan alamat model; isi `vendor/web-llm/` yang relevan dicatat di `vendor/web-llm/NOTICE.md`):
@@ -163,7 +185,7 @@ Cara menjalankan: `const f = await import('/core/physics/flow.js')` di konsol, s
   ```bash
   grep -oE "fetch\(|XMLHttpRequest|sendBeacon|WebSocket|importScripts" vendor/gsap/gsap.min.js
   ```
-- **Daftar cache vs file di disk:** setiap file di `core/`, `modules/`, `icons/`, `vendor/`, ditambah `index.html` dan `manifest.webmanifest`, harus ada di `PRECACHE` pada `sw.js`, dan sebaliknya, **kecuali `vendor/web-llm/index.js`** yang sengaja di-cache saat pertama dipakai (saat ini 70 entri).
+- **Daftar cache vs file di disk:** setiap file di `core/`, `modules/`, `icons/`, `vendor/`, ditambah `index.html` dan `manifest.webmanifest`, harus ada di `PRECACHE` pada `sw.js`, dan sebaliknya, **kecuali `vendor/web-llm/index.js`** yang sengaja di-cache saat pertama dipakai (saat ini 78 entri).
 
 ## 7. Asisten AI (WebLLM)
 
