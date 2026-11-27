@@ -15,10 +15,16 @@ function getFormatter(digits) {
   return formatters.get(digits);
 }
 
+/** Rounds to `digits` decimals and turns -0 (and tiny negatives that round to zero) into 0, so "-0,00" never shows. */
+function roundedForDisplay(value, digits) {
+  const factor = 10 ** digits;
+  return Math.round(value * factor) / factor + 0;
+}
+
 /** Format a number with up to `digits` decimals, e.g. 1234.5 -> "1.234,5". */
 export function formatNumber(value, digits = 2) {
   if (!Number.isFinite(value)) return '–';
-  return getFormatter(digits).format(value);
+  return getFormatter(digits).format(roundedForDisplay(value, digits));
 }
 
 /** Format with exactly `digits` decimals, e.g. 9.8 -> "9,80". */
@@ -27,7 +33,7 @@ export function formatFixed(value, digits = 2) {
   return new Intl.NumberFormat('id-ID', {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
-  }).format(value);
+  }).format(roundedForDisplay(value, digits));
 }
 
 /** Format in scientific notation, e.g. 1.5e19 -> "1,5 × 10¹⁹". */

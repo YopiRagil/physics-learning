@@ -36,4 +36,11 @@ export const MODULES = [
     manifestPath: './modules/newton/manifest.js',
     href: './modules/newton/',
   },
+  {
+    id: 'energy',
+    title: 'Kerja dan Energi',
+    summary: 'Lihat energi kinetik dan potensial saling bertukar, kerja oleh gaya dan gesekan, dan energi pada pegas yang bergetar.',
+    manifestPath: './modules/energy/manifest.js',
+    href: './modules/energy/',
+  },
 ];
