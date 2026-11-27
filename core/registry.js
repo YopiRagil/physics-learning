@@ -57,4 +57,11 @@ export const MODULES = [
     manifestPath: './modules/electrostatics/manifest.js',
     href: './modules/electrostatics/',
   },
+  {
+    id: 'quantum',
+    title: 'Fisika Kuantum Awal',
+    summary: 'Lihat cahaya melepaskan elektron dari logam (foton), loncatan elektron pada atom hidrogen, dan elektron yang membentuk pola gelombang di celah ganda.',
+    manifestPath: './modules/quantum/manifest.js',
+    href: './modules/quantum/',
+  },
 ];

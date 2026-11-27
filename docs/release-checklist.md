@@ -1,17 +1,18 @@
-# Daftar periksa rilis: Physic (modul gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, dan listrik statis)
+# Daftar periksa rilis: Physic (modul gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, dan fisika kuantum awal)
 
 Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini menggantikan peran test: tabel nilai acuan fisika, perintah verifikasi, dan hal yang harus dicek manusia sebelum rilis publik.
 
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `modules/gravity/manifest.js`, `modules/projectile/manifest.js`, `modules/fluid-statics/manifest.js`, `modules/fluid-dynamics/manifest.js`, `modules/newton/manifest.js`, `modules/energy/manifest.js`, `modules/waves/manifest.js`, dan `modules/electrostatics/manifest.js`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `modules/gravity/manifest.js`, `modules/projectile/manifest.js`, `modules/fluid-statics/manifest.js`, `modules/fluid-dynamics/manifest.js`, `modules/newton/manifest.js`, `modules/energy/manifest.js`, `modules/waves/manifest.js`, `modules/electrostatics/manifest.js`, dan `modules/quantum/manifest.js`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
   - [ ] Fluida dinamis: Dasar, Menengah, Lanjut (termasuk penurunan Bernoulli dari usaha-energi dan Torricelli)
   - [ ] Gelombang: Dasar, Menengah, Lanjut (termasuk penurunan amplitudo hasil interferensi, rumus celah ganda dan difraksi, dan catatan jembatan ke percobaan elektron)
   - [ ] Listrik statis: Dasar, Menengah, Lanjut (termasuk hukum Coulomb, penjumlahan medan, penurunan simpangan di layar `Y`, dan catatan jembatan ke fisika modern)
+  - [ ] Fisika kuantum awal: Dasar, Menengah, Lanjut (termasuk fungsi kerja logam, model Bohr, gelombang de Broglie, dan semua pernyataan sejarah)
   - [ ] Kerja dan energi: Dasar, Menengah, Lanjut (termasuk teorema kerja-energi, penurunan Ep pegas dari gaya rata-rata, dan catatan jembatan ke fisika kuantum)
   - [ ] Hukum Newton: Dasar, Menengah, Lanjut (termasuk gesekan statis menyesuaikan diri, syarat tan θ > μs, dan penurunan a dan T untuk dua benda bertali)
 
@@ -34,6 +35,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Kerja dan energi: seluruh teks `lesson` adalah draf Claude. Menengah memakai satu koefisien gesekan μ; kerja gesekan tidak dicatat sebagai panas. Pernyataan di tingkat Lanjut bahwa energi getaran molekul terkuantisasi adalah catatan pengantar, bukan materi; pemeriksa menilai apakah perlu dipertahankan.
   - Gelombang: seluruh teks `lesson` adalah draf Claude. Frekuensi 1 Hz dan panjang gelombang 2 m tetap di Menengah. Di Dasar, frekuensi dan panjang gelombang bisa diatur bebas padahal pada tali nyata cepat rambat ditentukan oleh tali; hal itu dinyatakan di teks. Warna cahaya di Lanjut dihitung dengan perkiraan panjang gelombang ke RGB (Bruton) dan ditulis sebagai perkiraan. Pernyataan bahwa pola celah ganda juga muncul pada elektron adalah catatan pengantar, bukan materi; pemeriksa menilai apakah perlu dipertahankan.
   - Listrik statis: seluruh teks `lesson` adalah draf Claude. Konstanta bersumber CODATA 2018 (`k`, massa elektron dan proton; `e` dan `c` eksak) dan perlu dikonfirmasi; nilai CODATA 2022 berbeda hanya di digit yang tidak ditampilkan. Pernyataan bahwa gaya listrik antar dua proton sekitar 10³⁶ kali gaya gravitasinya (dihitung 1,24 × 10³⁶), batas relativistik (selisih sekitar 0,3% pada elektron 2000 eV), cerita sejarah J. J. Thomson 1897, dan energi ionisasi hidrogen 13,6 eV serta foton cahaya tampak 1,8 sampai 3,1 eV perlu dikonfirmasi. Geometri tabung (celah 2,0 cm, pelat 4,0 cm berjarak 2,0 cm, layar 10,0 cm) tetap dan dinyatakan di teks. Animasi elektron diperlambat sekitar 10⁸ kali dan itu ditulis di layar. Kisi anak panah di Menengah bukan garis medan.
+  - Fisika kuantum awal: seluruh teks `lesson` adalah draf Claude. Fungsi kerja (cesium 2,14; natrium 2,36; seng 4,33; tembaga 4,65 eV) adalah nilai pembulatan dari tabel umum dan bergantung permukaan. Energi ionisasi hidrogen 13,5984 eV (NIST, termasuk massa tereduksi) dan panjang gelombang dalam vakum (Hα = 656,46 nm; di udara sekitar 0,03% lebih kecil) perlu dikonfirmasi, begitu juga batas tampak 380 sampai 780 nm. Pernyataan sejarah (Einstein 1905, Millikan 1916, Bohr 1913, de Broglie 1924, Davisson-Germer 1927, Jönsson 1961, Tonomura 1989; catatan reviewer: percobaan Tonomura memakai biprisma elektron, bukan celah, dan pembentukan pola dari satu elektron sudah ditunjukkan Merli dkk. pada 1974 sampai 1976), serta pernyataan bahwa hidrogen dingin terutama menyerap deret Lyman, pernyataan bahwa pola hilang bila diketahui lewat celah mana, dan gambaran awan kemungkinan sebagai pengganti orbit Bohr adalah catatan pengantar yang perlu dinilai. Dasar: tiap foton dianggap melepas satu elektron (idealisasi yang ditulis di layar). Lanjut: titik elektron diacak dengan benih tetap (hasil selalu sama), lebar celah tetap 0,1 µm, dan bukan salinan percobaan tertentu. Warna garis spektrum adalah perkiraan, daerah ultraungu dan inframerah memakai warna penanda.
 - [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
@@ -42,8 +44,8 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 1. Jalankan server lokal (lihat README) dan buka `http://localhost:8080/`.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-v9`: harus berisi **102 entri** (sama dengan daftar `PRECACHE` di `sw.js`, termasuk `vendor/gsap/gsap.min.js` dan berkas `core/assistant/*`). Cache versi lama (`physic-v1` sampai `physic-v8`) harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
-4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, dan listrik statis, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
+3. Application → Cache Storage → `physic-v10`: harus berisi **111 entri** (sama dengan daftar `PRECACHE` di `sw.js`, termasuk `vendor/gsap/gsap.min.js` dan berkas `core/assistant/*`). Cache versi lama (`physic-v1` sampai `physic-v9`) harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
+4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, dan fisika kuantum awal, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 5. Matikan server lokal lalu muat ulang sebagai uji offline yang lebih keras.
 6. Naikkan `CACHE_VERSION` di `sw.js` (mis. `physic-v4`), muat ulang saat online, dan pastikan cache `physic-v3` terhapus (cache `assistant-web-llm-0.2.89` dan cache model `webllm/*` tetap ada).
 7. Lighthouse atau panel Manifest: manifest valid dan bisa di-install.
@@ -248,6 +250,35 @@ Cara menjalankan: `const e = await import('/core/physics/electric.js')` di konso
 | **Lanjut:** posisi titik di layar setelah animasi selesai | tepat di y = 150 − Y · 2100 px; garis putus berakhir di titik yang sama |
 | Masukan tidak valid (r ≤ 0, NaN, muatan nol pada partikel, tegangan pemercepat ≤ 0) | melempar `RangeError` |
 
+### 4i. Fisika kuantum awal (diperiksa 2026-11-27)
+
+Cara menjalankan: `const q = await import('/core/physics/quantum.js')` di konsol, serta `computePhotoelectric`, `computeHydrogen`, `computeMatterWave`, `sampleArrivals` dari berkas adegan di `/modules/quantum/scenes/`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** natrium, λ = 400 nm, intensitas 60% | E = 3,10 eV; φ = 2,36 eV; Ek maks = 0,74 eV; V₀ = 0,74 V; v maks = 5,10 × 10⁵ m/s; f = 7,49 × 10¹⁴ Hz; f₀ = 5,71 × 10¹⁴ Hz; λ₀ = 525 nm; 3 foton dan 3 elektron digambar |
+| **Dasar:** natrium, λ = 500 nm | E = 2,48 eV; Ek maks = 0,12 eV |
+| **Dasar:** natrium, λ = 600 nm | E = 2,07 eV < φ; "Tidak ada elektron terlepas"; penanda grafik di sumbu (merah) |
+| **Dasar:** seng, λ = 400 nm, intensitas 100% | tidak ada elektron (λ₀ = 286 nm) walau 5 foton digambar |
+| **Dasar:** cesium, λ = 200 nm | E = 6,20 eV; Ek maks = 4,06 eV (titik tertinggi grafik; warna foton penanda ultraungu, catatan menyebut tidak tampak) |
+| **Dasar:** ubah intensitas 20% → 40% → 100% | jumlah foton dan elektron 1 → 2 → 5 (satu per 20%); panjang panah elektron dan Ek maks tidak berubah |
+| **Dasar:** garis grafik | lurus, berpotongan sumbu di f₀, kemiringan h / e = 4,136 × 10⁻¹⁵ eV·s (0,4136 eV per 10¹⁴ Hz) |
+| **Menengah:** n = 3 → 2 | E = 1,89 eV; λ = 656,5 nm (vakum); merah; deret Balmer; f = 4,57 × 10¹⁴ Hz; pemancaran |
+| **Menengah:** n = 4, 5, 6, 7 → 2 | λ = 486,3; 434,2; 410,3; 397,1 nm (semua tampak; garis penanda pada strip jatuh di tanda Balmer) |
+| **Menengah:** n = 2 → 1 | E = 10,20 eV; λ = 121,6 nm; deret Lyman; ultraungu (tidak ada garis pada strip, catatan menyebut tidak tampak) |
+| **Menengah:** n = 4 → 3 / 5 → 4 / 6 → 5 | 1876 / 4052 / 7460 nm (Paschen, Brackett, Pfund; inframerah; E = 0,66 eV untuk 4 → 3) |
+| **Menengah:** n = 2 → 3 (serapan) | foton 1,89 eV, 656,5 nm diserap; panah ke atas, foton menuju atom |
+| **Menengah:** n = 7 → 6 / 5 → 4 | panah tetap terlihat (panjang minimal), label tingkat tidak saling tumpang dan label "n = ∞" disembunyikan |
+| **Menengah:** n awal = n akhir | "Tidak ada loncatan"; tanpa panah dan foton |
+| **Menengah:** energi tingkat | E₁ = −13,60; E₂ = −3,40; E₃ = −1,51; E₄ = −0,85; E₅ = −0,54; E₆ = −0,38; E₇ = −0,28 eV |
+| **Lanjut:** V = 5000 V, d = 1,0 µm, L = 0,50 m | p = 3,82 × 10⁻²³ kg·m/s; λ = 17,34 pm; v = 4,19 × 10⁷ m/s (0,140 c); Δy = 8,67 µm; 3000 elektron selesai dalam 8 detik layar |
+| **Lanjut:** V = 1000 V, d = 0,5 µm, L = 0,6 m | λ = 38,78 pm; Δy = 46,5 µm; catatan menyebut hanya sedikit pita dalam jendela ±30 µm |
+| **Lanjut:** V = 10.000 V, d = 1,5 µm, L = 0,2 m | λ = 12,26 pm; Δy = 1,64 µm (pita paling rapat) |
+| **Lanjut:** pertengahan jalan (1500 elektron) | batang histogram sekitar setengah tinggi kurva putus; seluruhnya bergerak menuju kurva |
+| **Lanjut:** ulangi dengan pengaturan yang sama | titik dan histogram persis sama (benih tetap) |
+| **Lanjut:** koreksi relativistik | pada 10.000 V λ nonrelativistik sekitar 0,5% lebih besar daripada relativistik (dinyatakan di teks) |
+| Masukan tidak valid (λ ≤ 0, n bukan bilangan bulat ≥ 1, momentum ≤ 0, muatan nol) | melempar `RangeError` |
+
 ## 5. Perintah verifikasi
 
 - **Cek URL eksternal** (hasil yang diharapkan: tidak ada keluaran. Baris `http://www.w3.org/2000/svg` di berkas adegan dikecualikan; `vendor/gsap/` dan `vendor/web-llm/` dikecualikan karena berisi URL di banner, komentar, dan alamat model; isi `vendor/web-llm/` yang relevan dicatat di `vendor/web-llm/NOTICE.md`):
@@ -258,7 +289,7 @@ Cara menjalankan: `const e = await import('/core/physics/electric.js')` di konso
   ```bash
   grep -oE "fetch\(|XMLHttpRequest|sendBeacon|WebSocket|importScripts" vendor/gsap/gsap.min.js
   ```
-- **Daftar cache vs file di disk:** setiap file di `core/`, `modules/`, `icons/`, `vendor/`, ditambah `index.html` dan `manifest.webmanifest`, harus ada di `PRECACHE` pada `sw.js`, dan sebaliknya, **kecuali `vendor/web-llm/index.js`** yang sengaja di-cache saat pertama dipakai (saat ini 102 entri).
+- **Daftar cache vs file di disk:** setiap file di `core/`, `modules/`, `icons/`, `vendor/`, ditambah `index.html` dan `manifest.webmanifest`, harus ada di `PRECACHE` pada `sw.js`, dan sebaliknya, **kecuali `vendor/web-llm/index.js`** yang sengaja di-cache saat pertama dipakai (saat ini 111 entri).
 
 ## 7. Asisten AI (WebLLM)
 

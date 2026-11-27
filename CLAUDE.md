@@ -39,6 +39,7 @@ modules/
   energy/         kerja dan energi (kekekalan energi, kerja-energi, pegas)
   waves/          gelombang (gelombang berjalan, interferensi, celah ganda)
   electrostatics/ listrik statis (gaya Coulomb, medan listrik, elektron dalam medan listrik)
+  quantum/        fisika kuantum awal (efek fotolistrik, atom hidrogen model Bohr, gelombang materi)
 vendor/           library lokal (gsap/, web-llm/)
 ```
 - Tiap modul punya **manifest** (judul, slider per tingkat, rumus). Menambah modul = menambah satu folder dan satu baris di daftar, tanpa menyentuh modul lain.
@@ -59,7 +60,7 @@ vendor/           library lokal (gsap/, web-llm/)
 ## Non-goal
 - Bukan produk Farmacare, tidak terhubung ke sistem atau database Farmacare.
 - Tidak ada akun pengguna, backend, atau pengumpulan data pelajar. [USULAN]
-- Belum mencakup topik fisika selain gravitasi, gerak parabola, fluida statis, fluida dinamis, hukum Newton, kerja dan energi, gelombang, dan listrik statis.
+- Belum mencakup topik fisika selain gravitasi, gerak parabola, fluida statis, fluida dinamis, hukum Newton, kerja dan energi, gelombang, listrik statis, dan fisika kuantum awal.
 
 ## Status
-Delapan modul selesai (2026-11-27): hukum gravitasi, gerak parabola, fluida statis (spec `docs/specs/2026-11-26-fluid-statics-design.md`), fluida dinamis (spec `docs/specs/2026-11-26-fluid-dynamics-design.md`), hukum Newton (spec `docs/specs/2026-11-27-newton-design.md`), kerja dan energi (spec `docs/specs/2026-11-27-energy-design.md`), gelombang (spec `docs/specs/2026-11-27-waves-design.md`), dan listrik statis (spec `docs/specs/2026-11-27-electrostatics-design.md`), masing-masing tiga tingkat, di atas kerangka bersama dan PWA, ditambah widget asisten AI lokal (WebLLM). Belum dirilis. Menunggu: pemeriksa fisika (juga untuk jawaban asisten), uji service worker, offline, dan model asli di browser sendiri (lihat `docs/release-checklist.md`), verifikasi lisensi model, dan keputusan hosting. Repo git lokal ada (branch `main`, belum di-push). Commit lokal per tahap diizinkan Yopi; push belum.
+Sembilan modul selesai (2026-11-27): hukum gravitasi, gerak parabola, fluida statis (spec `docs/specs/2026-11-26-fluid-statics-design.md`), fluida dinamis (spec `docs/specs/2026-11-26-fluid-dynamics-design.md`), hukum Newton (spec `docs/specs/2026-11-27-newton-design.md`), kerja dan energi (spec `docs/specs/2026-11-27-energy-design.md`), gelombang (spec `docs/specs/2026-11-27-waves-design.md`), listrik statis (spec `docs/specs/2026-11-27-electrostatics-design.md`), dan fisika kuantum awal (spec `docs/specs/2026-11-27-quantum-design.md`), masing-masing tiga tingkat, di atas kerangka bersama dan PWA, ditambah widget asisten AI lokal (WebLLM). Belum dirilis. Menunggu: pemeriksa fisika (juga untuk jawaban asisten), uji service worker, offline, dan model asli di browser sendiri (lihat `docs/release-checklist.md`), verifikasi lisensi model, dan keputusan hosting. Repo git lokal ada (branch `main`, belum di-push). Commit lokal per tahap diizinkan Yopi; push belum.

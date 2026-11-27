@@ -79,3 +79,24 @@ export const LIQUIDS = {
   minyak: { id: 'minyak', name: 'Minyak zaitun', density: 910, color: '#eab308', source: 'olive oil, sources give 909 to 920 at about 20 °C' },
   raksa: { id: 'raksa', name: 'Raksa', density: 13546, color: '#a8b3c4', source: 'mercury at 20 °C, sources give 13534 to 13550' },
 };
+
+/** Planck constant, J s. Exact since the 2019 SI redefinition. */
+export const PLANCK_CONSTANT = 6.62607015e-34;
+
+/**
+ * Ionization energy of hydrogen (ground state to free electron), eV. Source: NIST Atomic Spectra Database. It already
+ * includes the finite proton mass (reduced mass), which is why the Bohr levels E_n = -13.5984 eV / n^2 reproduce the
+ * measured line wavelengths (for example 656.46 nm in vacuum for the Balmer H-alpha line). A physics reviewer must confirm.
+ */
+export const HYDROGEN_IONIZATION_EV = 13.5984346;
+
+/**
+ * Work function (minimum energy to free an electron from the surface), eV. Rounded common table values (CRC Handbook
+ * style); the real value depends on the crystal face and surface cleanliness, so a physics reviewer must confirm.
+ */
+export const METALS = {
+  cesium: { id: 'cesium', name: 'Cesium', workFunction: 2.14 },
+  natrium: { id: 'natrium', name: 'Natrium', workFunction: 2.36 },
+  seng: { id: 'seng', name: 'Seng', workFunction: 4.33 },
+  tembaga: { id: 'tembaga', name: 'Tembaga', workFunction: 4.65 },
+};
