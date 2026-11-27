@@ -53,6 +53,21 @@ export const STANDARD_GRAVITY = 9.80665;
 export const STANDARD_ATMOSPHERE = 101325;
 
 /**
+ * Electromagnetic and atomic constants (SI). Source: CODATA 2018 recommended values, like G above; the CODATA 2022
+ * values differ only in digits the site never shows, but a physics reviewer must confirm.
+ * COULOMB_CONSTANT k = 1 / (4 pi epsilon0), N m^2 C^-2 (vacuum).
+ */
+export const COULOMB_CONSTANT = 8.9875517923e9;
+/** Elementary charge, C. Exact since the 2019 SI redefinition. */
+export const ELEMENTARY_CHARGE = 1.602176634e-19;
+/** Electron mass, kg (CODATA 2018). */
+export const ELECTRON_MASS = 9.1093837015e-31;
+/** Proton mass, kg (CODATA 2018). */
+export const PROTON_MASS = 1.67262192369e-27;
+/** Speed of light in vacuum, m/s. Exact by definition of the metre. */
+export const SPEED_OF_LIGHT = 299792458;
+
+/**
  * Reference liquids, density in kg/m^3 at about 20 degrees C unless noted. Values are taken from common
  * density tables (CRC Handbook style, Engineering ToolBox, HyperPhysics). Olive oil and mercury are rounded
  * from the spread between sources (oil 909-920, mercury 13534-13550), and seawater is a typical surface

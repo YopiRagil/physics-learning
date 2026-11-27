@@ -3,7 +3,7 @@
 //
 // MAINTENANCE: every file the site loads must be listed in PRECACHE, and CACHE_VERSION must be
 // bumped whenever any listed file changes. Otherwise returning visitors keep the old copy.
-const CACHE_VERSION = 'physic-v8';
+const CACHE_VERSION = 'physic-v9';
 
 // The WebLLM library (about 6.5 MiB) is NOT precached: it is cached the first time the learner turns the
 // assistant on. Its cache name must not start with "physic-" (activate deletes old "physic-*" caches), and it
@@ -42,6 +42,7 @@ const PRECACHE = [
   'core/components/phys-slider.js',
   'core/components/phys-stage.js',
   'core/physics/constants.js',
+  'core/physics/electric.js',
   'core/physics/energy.js',
   'core/physics/flow.js',
   'core/physics/fluid.js',
@@ -56,6 +57,13 @@ const PRECACHE = [
   'vendor/gsap/gsap.min.js',
   'vendor/web-llm/LICENSE',
   'vendor/web-llm/NOTICE.md',
+  'modules/electrostatics/',
+  'modules/electrostatics/index.html',
+  'modules/electrostatics/manifest.js',
+  'modules/electrostatics/scenes/beam.js',
+  'modules/electrostatics/scenes/coulomb.js',
+  'modules/electrostatics/scenes/field.js',
+  'modules/electrostatics/scenes/view.js',
   'modules/energy/',
   'modules/energy/index.html',
   'modules/energy/manifest.js',

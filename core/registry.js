@@ -50,4 +50,11 @@ export const MODULES = [
     manifestPath: './modules/waves/manifest.js',
     href: './modules/waves/',
   },
+  {
+    id: 'electrostatics',
+    title: 'Listrik Statis',
+    summary: 'Lihat gaya Coulomb antar dua muatan, medan listrik dari beberapa muatan, dan elektron yang dipercepat lalu dibelokkan oleh tegangan.',
+    manifestPath: './modules/electrostatics/manifest.js',
+    href: './modules/electrostatics/',
+  },
 ];
