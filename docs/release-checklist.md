@@ -1,11 +1,11 @@
-# Daftar periksa rilis: Physic (modul gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi)
+# Daftar periksa rilis: Physic (modul gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, dan bunyi dan gelombang berdiri)
 
 Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini menggantikan peran test: tabel nilai acuan fisika, perintah verifikasi, dan hal yang harus dicek manusia sebelum rilis publik.
 
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `modules/gravity/manifest.js`, `modules/projectile/manifest.js`, `modules/fluid-statics/manifest.js`, `modules/fluid-dynamics/manifest.js`, `modules/newton/manifest.js`, `modules/energy/manifest.js`, `modules/waves/manifest.js`, `modules/electrostatics/manifest.js`, `modules/quantum/manifest.js`, dan `modules/magnetism/manifest.js`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `modules/gravity/manifest.js`, `modules/projectile/manifest.js`, `modules/fluid-statics/manifest.js`, `modules/fluid-dynamics/manifest.js`, `modules/newton/manifest.js`, `modules/energy/manifest.js`, `modules/waves/manifest.js`, `modules/electrostatics/manifest.js`, `modules/quantum/manifest.js`, `modules/magnetism/manifest.js`, dan `modules/sound/manifest.js`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
@@ -14,6 +14,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - [ ] Listrik statis: Dasar, Menengah, Lanjut (termasuk hukum Coulomb, penjumlahan medan, penurunan simpangan di layar `Y`, dan catatan jembatan ke fisika modern)
   - [ ] Fisika kuantum awal: Dasar, Menengah, Lanjut (termasuk fungsi kerja logam, model Bohr, gelombang de Broglie, dan semua pernyataan sejarah)
   - [ ] Medan magnet dan induksi: Dasar, Menengah, Lanjut (termasuk gaya Lorentz, fluks dan hukum Faraday, dan penurunan kecepatan terminal batang)
+  - [ ] Bunyi dan gelombang berdiri: Dasar, Menengah, Lanjut (termasuk rumus kecepatan bunyi, penurunan gelombang berdiri, dan syarat ujung pipa)
   - [ ] Kerja dan energi: Dasar, Menengah, Lanjut (termasuk teorema kerja-energi, penurunan Ep pegas dari gaya rata-rata, dan catatan jembatan ke fisika kuantum)
   - [ ] Hukum Newton: Dasar, Menengah, Lanjut (termasuk gesekan statis menyesuaikan diri, syarat tan θ > μs, dan penurunan a dan T untuk dua benda bertali)
 
@@ -38,6 +39,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Listrik statis: seluruh teks `lesson` adalah draf Claude. Konstanta bersumber CODATA 2018 (`k`, massa elektron dan proton; `e` dan `c` eksak) dan perlu dikonfirmasi; nilai CODATA 2022 berbeda hanya di digit yang tidak ditampilkan. Pernyataan bahwa gaya listrik antar dua proton sekitar 10³⁶ kali gaya gravitasinya (dihitung 1,24 × 10³⁶), batas relativistik (selisih sekitar 0,3% pada elektron 2000 eV), cerita sejarah J. J. Thomson 1897, dan energi ionisasi hidrogen 13,6 eV serta foton cahaya tampak 1,8 sampai 3,1 eV perlu dikonfirmasi. Geometri tabung (celah 2,0 cm, pelat 4,0 cm berjarak 2,0 cm, layar 10,0 cm) tetap dan dinyatakan di teks. Animasi elektron diperlambat sekitar 10⁸ kali dan itu ditulis di layar. Kisi anak panah di Menengah bukan garis medan.
   - Fisika kuantum awal: seluruh teks `lesson` adalah draf Claude. Fungsi kerja (cesium 2,14; natrium 2,36; seng 4,33; tembaga 4,65 eV) adalah nilai pembulatan dari tabel umum dan bergantung permukaan. Energi ionisasi hidrogen 13,5984 eV (NIST, termasuk massa tereduksi) dan panjang gelombang dalam vakum (Hα = 656,46 nm; di udara sekitar 0,03% lebih kecil) perlu dikonfirmasi, begitu juga batas tampak 380 sampai 780 nm. Pernyataan sejarah (Einstein 1905, Millikan 1916, Bohr 1913, de Broglie 1924, Davisson-Germer 1927, Jönsson 1961, Tonomura 1989; catatan reviewer: percobaan Tonomura memakai biprisma elektron, bukan celah, dan pembentukan pola dari satu elektron sudah ditunjukkan Merli dkk. pada 1974 sampai 1976), serta pernyataan bahwa hidrogen dingin terutama menyerap deret Lyman, pernyataan bahwa pola hilang bila diketahui lewat celah mana, dan gambaran awan kemungkinan sebagai pengganti orbit Bohr adalah catatan pengantar yang perlu dinilai. Dasar: tiap foton dianggap melepas satu elektron (idealisasi yang ditulis di layar). Lanjut: titik elektron diacak dengan benih tetap (hasil selalu sama), lebar celah tetap 0,1 µm, dan bukan salinan percobaan tertentu. Warna garis spektrum adalah perkiraan, daerah ultraungu dan inframerah memakai warna penanda.
   - Medan magnet dan induksi: seluruh teks `lesson` adalah draf Claude. Positron dipakai sebagai pasangan elektron bermuatan positif (tidak ada konstanta baru; massa positron dianggap sama dengan massa elektron). Perlu dikonfirmasi: nilai orde medan magnet (Bumi 25 sampai 65 µT, magnet kulkas beberapa mT, MRI 1,5 sampai 3 T), tegangan listrik PLN sekitar 220 sampai 230 V efektif pada 50 Hz (SPLN menyebut 230/400 V), arah putar muatan (positif berlawanan arah jarum jam untuk medan masuk bidang), dan arah arus induksi pada batang (berlawanan arah jarum jam untuk batang bergerak ke kanan dan medan masuk bidang). Animasi elektron diperlambat 2 × 10⁸ kali dan kumparan diputar pelan (0,5 sampai 2 Hz); skala grafik GGL mengikuti nilai puncak. Batang 1,00 m dan 1,00 kg tetap, tanpa gesekan dan induktansi diri; panjang rel menyesuaikan jarak yang ditempuh selama 5 detik.
+  - Bunyi dan gelombang berdiri: seluruh teks `lesson` adalah draf Claude. Rumus cepat rambat bunyi v = 331,3 √(1 + T/273,15) (udara kering sebagai gas ideal; 331,3 m/s pada 0 °C, 343,2 m/s pada 20 °C) perlu dikonfirmasi. Pernyataan pendengaran manusia sekitar 20 sampai 20.000 Hz, penurunan gelombang berdiri, syarat simpul dan perut di ujung pipa, pipa tertutup satu oktaf di bawah pipa terbuka sama panjang, dan alat tiup menjadi lebih tinggi nadanya bila hangat perlu dinilai. Koreksi ujung pipa (sekitar 0,6 kali jari-jari) diabaikan dan dinyatakan di teks. Gerak diperlambat 200 kali (Dasar) dan 500 kali (Menengah dan Lanjut), dan simpangan digambar jauh lebih besar dari aslinya; keduanya ditulis di layar. Tanda C dan R disembunyikan bila λ di bawah sekitar 0,62 m.
 - [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
@@ -46,8 +48,8 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 1. Jalankan server lokal (lihat README) dan buka `http://localhost:8080/`.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-v11`: harus berisi **119 entri** (sama dengan daftar `PRECACHE` di `sw.js`, termasuk `vendor/gsap/gsap.min.js` dan berkas `core/assistant/*`). Cache versi lama (`physic-v1` sampai `physic-v10`) harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
-4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
+3. Application → Cache Storage → `physic-v12`: harus berisi **127 entri** (sama dengan daftar `PRECACHE` di `sw.js`, termasuk `vendor/gsap/gsap.min.js` dan berkas `core/assistant/*`). Cache versi lama (`physic-v1` sampai `physic-v11`) harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
+4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 5. Matikan server lokal lalu muat ulang sebagai uji offline yang lebih keras.
 6. Naikkan `CACHE_VERSION` di `sw.js` (mis. `physic-v4`), muat ulang saat online, dan pastikan cache `physic-v3` terhapus (cache `assistant-web-llm-0.2.89` dan cache model `webllm/*` tetap ada).
 7. Lighthouse atau panel Manifest: manifest valid dan bisa di-install.
@@ -305,6 +307,31 @@ Cara menjalankan: `const m = await import('/core/physics/magnetism.js')` di kons
 | **Lanjut:** arah arus | berlawanan arah jarum jam: ke atas pada batang, ke kiri di rel atas, ke bawah melalui R |
 | Masukan tidak valid (nilai ≤ 0, muatan nol, t < 0) | melempar `RangeError` |
 
+### 4k. Bunyi dan gelombang berdiri (diperiksa 2026-11-27)
+
+Cara menjalankan: `const s = await import('/core/physics/sound.js')` di konsol, serta `computeLongitudinal`, `computeString`, `computePipe`, `nodePositions` dari berkas adegan di `/modules/sound/scenes/`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** suhu 0 / 20 / 40 °C | v = 331,30 / 343,21 / 354,73 m/s |
+| **Dasar:** f = 440 Hz, 20 °C | λ = 0,780 m (3 desimal di layar); periode 2,27 ms; k = 8,06 rad/m |
+| **Dasar:** f = 100 / 1000 Hz, 20 °C | λ = 3,43 m / 0,343 m; tanda C dan R muncul pada 100 Hz dan hilang di bawah λ sekitar 0,62 m (56 px) |
+| **Dasar:** C dan R | C di tempat garis lapisan paling rapat, R di tempat paling renggang; keduanya berjalan ke kanan dengan kecepatan v × 90 px/m ÷ 200 |
+| **Dasar:** lapisan kuning | hanya bergetar maju mundur di sekitar tempatnya |
+| **Dasar:** ubah suhu | kecepatan rambat pola berubah, periode tidak |
+| **Menengah:** L = 0,65 m, F = 80 N, μ = 0,5 g/m, n = 2 | v = 400,0 m/s; f₁ = 307,7 Hz; f₂ = 615,4 Hz; λ = 0,65 m; 3 simpul dan 2 perut; enam harmonik: 308; 615; 923; 1.231; 1.538; 1.846 Hz |
+| **Menengah:** n = 1 / n = 6 | 2 simpul, 1 perut / 7 simpul, 6 perut; bracket λ/2 = L / n |
+| **Menengah:** rentang | f₁ terkecil 100 Hz (L = 1,0 m, F = 40 N, μ = 1,0 g/m) dan f₆ terbesar 3286 Hz (L = 0,5 m, F = 120 N, μ = 0,4 g/m) |
+| **Menengah:** gandakan F / gandakan μ | v naik √2 kali / v turun √2 kali (bukan 2 kali) |
+| **Lanjut:** tertutup, L = 0,50 m, 20 °C, mode 1 | f = 171,6 Hz (harmonik ke-1); λ = 2,00 m; satu simpul (ujung tertutup) dan satu perut (ujung terbuka) |
+| **Lanjut:** tertutup, mode 2 | harmonik ke-3: f = 514,8 Hz; λ = 0,667 m; simpul di s = 0 dan 2/3, perut di s = 1/3 dan 1 |
+| **Lanjut:** deret tertutup (L = 0,5, 20 °C) | 171,6; 514,8; 858,0; 1201,3 Hz (harmonik ganjil) |
+| **Lanjut:** terbuka, L = 0,50 m, 20 °C | 343,2; 686,4; 1029,6; 1372,9 Hz; perut simpangan di kedua ujung (s = 0, 1/2, 1 untuk n = 2) |
+| **Lanjut:** tertutup L = 0,50 m, 0 °C / 40 °C | nada dasar 165,7 Hz / 177,4 Hz |
+| **Lanjut:** profil tekanan | kebalikan simpangan: perut tekanan di simpul simpangan (ujung tertutup), simpul tekanan di ujung terbuka |
+| **Lanjut:** frekuensi tertinggi dalam rentang | 3547 Hz (terbuka, L = 0,2 m, mode 4, 40 °C; pada 0 °C 3313 Hz): layar 7,1 putaran per detik, masih terbaca |
+| Masukan tidak valid (v ≤ 0, f ≤ 0, n < 1 atau bukan bulat, jenis pipa salah, suhu ≤ −273,15 °C) | melempar `RangeError` |
+
 ## 5. Perintah verifikasi
 
 - **Cek URL eksternal** (hasil yang diharapkan: tidak ada keluaran. Baris `http://www.w3.org/2000/svg` di berkas adegan dikecualikan; `vendor/gsap/` dan `vendor/web-llm/` dikecualikan karena berisi URL di banner, komentar, dan alamat model; isi `vendor/web-llm/` yang relevan dicatat di `vendor/web-llm/NOTICE.md`):
@@ -315,7 +342,7 @@ Cara menjalankan: `const m = await import('/core/physics/magnetism.js')` di kons
   ```bash
   grep -oE "fetch\(|XMLHttpRequest|sendBeacon|WebSocket|importScripts" vendor/gsap/gsap.min.js
   ```
-- **Daftar cache vs file di disk:** setiap file di `core/`, `modules/`, `icons/`, `vendor/`, ditambah `index.html` dan `manifest.webmanifest`, harus ada di `PRECACHE` pada `sw.js`, dan sebaliknya, **kecuali `vendor/web-llm/index.js`** yang sengaja di-cache saat pertama dipakai (saat ini 119 entri).
+- **Daftar cache vs file di disk:** setiap file di `core/`, `modules/`, `icons/`, `vendor/`, ditambah `index.html` dan `manifest.webmanifest`, harus ada di `PRECACHE` pada `sw.js`, dan sebaliknya, **kecuali `vendor/web-llm/index.js`** yang sengaja di-cache saat pertama dipakai (saat ini 127 entri).
 
 ## 7. Asisten AI (WebLLM)
 

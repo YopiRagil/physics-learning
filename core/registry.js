@@ -71,4 +71,11 @@ export const MODULES = [
     manifestPath: './modules/magnetism/manifest.js',
     href: './modules/magnetism/',
   },
+  {
+    id: 'sound',
+    title: 'Bunyi dan Gelombang Berdiri',
+    summary: 'Lihat bunyi sebagai rapatan dan renggangan udara, gelombang berdiri pada dawai dengan simpul dan perut, dan nada dari pipa terbuka dan tertutup.',
+    manifestPath: './modules/sound/manifest.js',
+    href: './modules/sound/',
+  },
 ];

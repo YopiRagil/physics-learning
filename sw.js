@@ -3,7 +3,7 @@
 //
 // MAINTENANCE: every file the site loads must be listed in PRECACHE, and CACHE_VERSION must be
 // bumped whenever any listed file changes. Otherwise returning visitors keep the old copy.
-const CACHE_VERSION = 'physic-v11';
+const CACHE_VERSION = 'physic-v12';
 
 // The WebLLM library (about 6.5 MiB) is NOT precached: it is cached the first time the learner turns the
 // assistant on. Its cache name must not start with "physic-" (activate deletes old "physic-*" caches), and it
@@ -52,6 +52,7 @@ const PRECACHE = [
   'core/physics/newton.js',
   'core/physics/projectile.js',
   'core/physics/quantum.js',
+  'core/physics/sound.js',
   'core/physics/waves.js',
   'core/svg.js',
   'core/styles/base.css',
@@ -123,6 +124,13 @@ const PRECACHE = [
   'modules/quantum/scenes/matter-wave.js',
   'modules/quantum/scenes/photoelectric.js',
   'modules/quantum/scenes/view.js',
+  'modules/sound/',
+  'modules/sound/index.html',
+  'modules/sound/manifest.js',
+  'modules/sound/scenes/longitudinal.js',
+  'modules/sound/scenes/pipe.js',
+  'modules/sound/scenes/string.js',
+  'modules/sound/scenes/view.js',
   'modules/projectile/',
   'modules/projectile/index.html',
   'modules/projectile/manifest.js',
