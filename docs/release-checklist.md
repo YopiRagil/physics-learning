@@ -1,15 +1,16 @@
-# Daftar periksa rilis: Physic (modul gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, dan kerja-energi)
+# Daftar periksa rilis: Physic (modul gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, dan gelombang)
 
 Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini menggantikan peran test: tabel nilai acuan fisika, perintah verifikasi, dan hal yang harus dicek manusia sebelum rilis publik.
 
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `modules/gravity/manifest.js`, `modules/projectile/manifest.js`, `modules/fluid-statics/manifest.js`, `modules/fluid-dynamics/manifest.js`, `modules/newton/manifest.js`, dan `modules/energy/manifest.js`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `modules/gravity/manifest.js`, `modules/projectile/manifest.js`, `modules/fluid-statics/manifest.js`, `modules/fluid-dynamics/manifest.js`, `modules/newton/manifest.js`, `modules/energy/manifest.js`, dan `modules/waves/manifest.js`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
   - [ ] Fluida dinamis: Dasar, Menengah, Lanjut (termasuk penurunan Bernoulli dari usaha-energi dan Torricelli)
+  - [ ] Gelombang: Dasar, Menengah, Lanjut (termasuk penurunan amplitudo hasil interferensi, rumus celah ganda dan difraksi, dan catatan jembatan ke percobaan elektron)
   - [ ] Kerja dan energi: Dasar, Menengah, Lanjut (termasuk teorema kerja-energi, penurunan Ep pegas dari gaya rata-rata, dan catatan jembatan ke fisika kuantum)
   - [ ] Hukum Newton: Dasar, Menengah, Lanjut (termasuk gesekan statis menyesuaikan diri, syarat tan θ > μs, dan penurunan a dan T untuk dua benda bertali)
 
@@ -30,6 +31,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Fluida dinamis: seluruh teks `lesson` adalah draf Claude. Panjang pipa 8 m berskala dan diameter diperbesar; diameter bagian lebar tetap 10 cm. Tekanan uap air 2,3 kPa pada 20 °C (disebut di teks sebagai batas kavitasi) perlu dikonfirmasi pemeriksa. Batang tekanan di Menengah digambar dari batas bawah yang dipotong (tertulis di layar) supaya selisih kecil terlihat; pemeriksa menilai apakah itu menyesatkan. Torricelli memakai tangki lebar dengan permukaan tetap, dan jumlah koefisien lubang nyata hanya disebut kualitatif.
   - Hukum Newton: seluruh teks `lesson` adalah draf Claude. Gesekan memakai model Coulomb dengan μs dan μk sebagai masukan (tidak ada nilai bahan); bila μk > μs perhitungan memakai μk = μs dan itu ditulis di layar. Di tingkat Lanjut μs = μk. Skala panah: horizontal dan vertikal di Dasar memakai skala berbeda.
   - Kerja dan energi: seluruh teks `lesson` adalah draf Claude. Menengah memakai satu koefisien gesekan μ; kerja gesekan tidak dicatat sebagai panas. Pernyataan di tingkat Lanjut bahwa energi getaran molekul terkuantisasi adalah catatan pengantar, bukan materi; pemeriksa menilai apakah perlu dipertahankan.
+  - Gelombang: seluruh teks `lesson` adalah draf Claude. Frekuensi 1 Hz dan panjang gelombang 2 m tetap di Menengah. Di Dasar, frekuensi dan panjang gelombang bisa diatur bebas padahal pada tali nyata cepat rambat ditentukan oleh tali; hal itu dinyatakan di teks. Warna cahaya di Lanjut dihitung dengan perkiraan panjang gelombang ke RGB (Bruton) dan ditulis sebagai perkiraan. Pernyataan bahwa pola celah ganda juga muncul pada elektron adalah catatan pengantar, bukan materi; pemeriksa menilai apakah perlu dipertahankan.
 - [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
@@ -38,8 +40,8 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 1. Jalankan server lokal (lihat README) dan buka `http://localhost:8080/`.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-v7`: harus berisi **86 entri** (sama dengan daftar `PRECACHE` di `sw.js`, termasuk `vendor/gsap/gsap.min.js` dan berkas `core/assistant/*`). Cache versi lama (`physic-v1` sampai `physic-v6`) harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
-4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, dan kerja-energi, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
+3. Application → Cache Storage → `physic-v8`: harus berisi **94 entri** (sama dengan daftar `PRECACHE` di `sw.js`, termasuk `vendor/gsap/gsap.min.js` dan berkas `core/assistant/*`). Cache versi lama (`physic-v1` sampai `physic-v7`) harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
+4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, dan gelombang, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 5. Matikan server lokal lalu muat ulang sebagai uji offline yang lebih keras.
 6. Naikkan `CACHE_VERSION` di `sw.js` (mis. `physic-v4`), muat ulang saat online, dan pastikan cache `physic-v3` terhapus (cache `assistant-web-llm-0.2.89` dan cache model `webllm/*` tetap ada).
 7. Lighthouse atau panel Manifest: manifest valid dan bisa di-install.
@@ -198,6 +200,28 @@ Cara menjalankan: `const e = await import('/core/physics/energy.js')` di konsol,
 | **Lanjut:** gandakan A / gandakan m / naikkan k empat kali | E × 4 / T × 1,414 / T × 0,5 |
 | Masukan tidak valid (massa ≤ 0, k ≤ 0, sudut di luar rentang, NaN, Infinity) | melempar `RangeError` |
 
+### 4g. Gelombang (diperiksa 2026-11-27)
+
+Cara menjalankan: `const w = await import('/core/physics/waves.js')` di konsol, serta `computeTravelling`, `computeSuperposition`, `computeDoubleSlit` dari berkas adegan di `/modules/waves/scenes/`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** λ = 2,0 m, f = 1,0 Hz | v = 2,00 m/s; T = 1,00 s; k = π rad/m; ω = 2π rad/s |
+| **Dasar:** puncak pertama pada t = 0,95 s | di x = λ ((0,25 + f t) mod 1) = 0,40 m |
+| **Dasar:** titik kuning | hanya bergerak vertikal pada x tetap (3 m); puncak (garis putus) bergerak ke kanan |
+| **Menengah:** A₁ = A₂ = 0,5, φ = 90° | A = 0,71 m (= 2 · 0,5 · cos 45°); "interferensi sebagian" |
+| **Menengah:** φ = 0° / 180° / 360°, A₁ = A₂ = 0,5 | A = 1,00 m konstruktif / 0 m destruktif ("saling meniadakan") / 1,00 m konstruktif |
+| **Menengah:** A₁ = 0,8, A₂ = 0,3, φ = 180° | A = 0,50 m (= \|A₁ − A₂\|) |
+| **Menengah:** gelombang atas setelah φ = 180° | kedua gelombang di atas tetap berjalan; hanya gelombang putih yang datar |
+| **Lanjut:** λ = 550 nm, d = 0,20 mm, a = 0,05 mm, L = 2,0 m | Δy = 5,5 mm; minimum difraksi pertama 22,0 mm; lebar pusat difraksi 44,0 mm; d/a = 4; pita ke-4 hilang (I/I₀ ≈ 4 × 10⁻⁹ di y = 22 mm) |
+| **Lanjut:** I/I₀ di y = 0, Δy, 2Δy, 3Δy (nilai awal) | 1,000; 0,811; 0,405; 0,090 (= sinc²(π/4), sinc²(π/2), sinc²(3π/4)) |
+| **Lanjut:** a = 0,06 mm | tidak ada pita hilang di dalam layar (d/a = 3,33; pita ke-10 jatuh di luar ±30 mm) |
+| **Lanjut:** d = 0,25 mm, a = 0,10 mm | d/a = 2,5; pita ke-5 hilang bila terlihat di dalam layar |
+| **Lanjut:** λ = 400 nm, d = 0,50 mm, L = 1,0 m | Δy = 0,8 mm; pola halus dan merata (tidak bergerigi) |
+| **Lanjut:** λ = 450 nm, d = 0,30 mm, L = 2,0 m | Δy = 3,0 mm; pita biru |
+| **Lanjut:** gandakan d / naikkan λ dari 400 ke 700 nm | Δy menjadi setengah / Δy naik 1,75 kali |
+| Masukan tidak valid (λ ≤ 0, d ≤ 0, NaN, Infinity) | melempar `RangeError` |
+
 ## 5. Perintah verifikasi
 
 - **Cek URL eksternal** (hasil yang diharapkan: tidak ada keluaran. Baris `http://www.w3.org/2000/svg` di berkas adegan dikecualikan; `vendor/gsap/` dan `vendor/web-llm/` dikecualikan karena berisi URL di banner, komentar, dan alamat model; isi `vendor/web-llm/` yang relevan dicatat di `vendor/web-llm/NOTICE.md`):
@@ -208,7 +232,7 @@ Cara menjalankan: `const e = await import('/core/physics/energy.js')` di konsol,
   ```bash
   grep -oE "fetch\(|XMLHttpRequest|sendBeacon|WebSocket|importScripts" vendor/gsap/gsap.min.js
   ```
-- **Daftar cache vs file di disk:** setiap file di `core/`, `modules/`, `icons/`, `vendor/`, ditambah `index.html` dan `manifest.webmanifest`, harus ada di `PRECACHE` pada `sw.js`, dan sebaliknya, **kecuali `vendor/web-llm/index.js`** yang sengaja di-cache saat pertama dipakai (saat ini 86 entri).
+- **Daftar cache vs file di disk:** setiap file di `core/`, `modules/`, `icons/`, `vendor/`, ditambah `index.html` dan `manifest.webmanifest`, harus ada di `PRECACHE` pada `sw.js`, dan sebaliknya, **kecuali `vendor/web-llm/index.js`** yang sengaja di-cache saat pertama dipakai (saat ini 94 entri).
 
 ## 7. Asisten AI (WebLLM)
 

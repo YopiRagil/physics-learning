@@ -43,4 +43,11 @@ export const MODULES = [
     manifestPath: './modules/energy/manifest.js',
     href: './modules/energy/',
   },
+  {
+    id: 'waves',
+    title: 'Gelombang',
+    summary: 'Lihat gelombang berjalan, penjumlahan dua gelombang (interferensi), dan pola terang-gelap dari celah ganda.',
+    manifestPath: './modules/waves/manifest.js',
+    href: './modules/waves/',
+  },
 ];

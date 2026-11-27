@@ -1,6 +1,6 @@
 # Physic
 
-Web belajar fisika offline (PWA). Pelajar mengubah variabel dan melihat langsung akibatnya. Modul saat ini: hukum gravitasi, gerak parabola (tendangan bola), dan fluida statis (terapung, tekanan, hukum Pascal, gaya apung), fluida dinamis (kontinuitas, Bernoulli, Torricelli), Hukum Newton (gaya, gesekan, dua benda bertali), dan kerja dan energi (kekekalan energi, teorema kerja-energi, pegas), masing-masing dalam tiga tingkat (Dasar, Menengah, Lanjut).
+Web belajar fisika offline (PWA). Pelajar mengubah variabel dan melihat langsung akibatnya. Modul saat ini: hukum gravitasi, gerak parabola (tendangan bola), dan fluida statis (terapung, tekanan, hukum Pascal, gaya apung), fluida dinamis (kontinuitas, Bernoulli, Torricelli), Hukum Newton (gaya, gesekan, dua benda bertali), kerja dan energi (kekekalan energi, teorema kerja-energi, pegas), dan gelombang (gelombang berjalan, interferensi, celah ganda), masing-masing dalam tiga tingkat (Dasar, Menengah, Lanjut).
 
 HTML + CSS + JavaScript murni dengan ES modules dan Web Components. Tanpa framework dan tanpa build step. Dua dependensi, keduanya disimpan lokal di `vendor/`: GSAP 3.15.1 core (timeline gerak parabola, `vendor/gsap/NOTICE.md`) dan WebLLM 0.2.89 (asisten AI, `vendor/web-llm/NOTICE.md`).
 
@@ -38,12 +38,13 @@ index.html            daftar modul
 manifest.webmanifest  sw.js   PWA
 core/                 dipakai semua modul
   components/         slider, panggung, rumus, pemilih tingkat, halaman simulasi
-  physics/            fungsi hitung murni dan konstanta (gravity.js, projectile.js, fluid.js, flow.js, newton.js, energy.js)
+  physics/            fungsi hitung murni dan konstanta (gravity.js, projectile.js, fluid.js, flow.js, newton.js, energy.js, waves.js)
   assistant/          asisten AI: widget, pencarian materi, prompt, mesin WebLLM, konfigurasi
   styles/             token desain dan gaya dasar
 modules/gravity/      manifest, halaman, dan adegan per tingkat
 modules/projectile/   gerak parabola: manifest, halaman, timing, pemuat GSAP, adegan tendangan
 modules/fluid-statics/ fluida statis: manifest, halaman, tiga adegan SVG statis (float, pressure, cube-forces) dan view.js
+modules/waves/         gelombang: manifest, halaman, gelombang berjalan (travelling), superposisi (superposition), dan celah ganda (double-slit)
 modules/energy/        kerja dan energi: manifest, halaman, adegan luncuran (slide), kerja dan gesekan (work), dan pegas (spring)
 modules/newton/        hukum Newton: manifest, halaman, adegan dorong (push), gesekan di bidang miring (friction), dan dua benda bertali (atwood)
 modules/fluid-dynamics/ fluida dinamis: manifest, halaman, pipa dengan titik air (pipe.js, continuity.js, bernoulli.js) dan tangki berlubang (jet.js)
