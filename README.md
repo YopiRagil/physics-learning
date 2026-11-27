@@ -1,6 +1,6 @@
 # Physic
 
-Web belajar fisika offline (PWA). Pelajar mengubah variabel dan melihat langsung akibatnya. Modul saat ini: hukum gravitasi, gerak parabola (tendangan bola), dan fluida statis (terapung, tekanan, hukum Pascal, gaya apung), fluida dinamis (kontinuitas, Bernoulli, Torricelli), Hukum Newton (gaya, gesekan, dua benda bertali), kerja dan energi (kekekalan energi, teorema kerja-energi, pegas), gelombang (gelombang berjalan, interferensi, celah ganda), listrik statis (gaya Coulomb, medan listrik, elektron dalam medan), dan fisika kuantum awal (efek fotolistrik, atom hidrogen model Bohr, gelombang materi), masing-masing dalam tiga tingkat (Dasar, Menengah, Lanjut).
+Web belajar fisika offline (PWA). Pelajar mengubah variabel dan melihat langsung akibatnya. Modul saat ini: hukum gravitasi, gerak parabola (tendangan bola), dan fluida statis (terapung, tekanan, hukum Pascal, gaya apung), fluida dinamis (kontinuitas, Bernoulli, Torricelli), Hukum Newton (gaya, gesekan, dua benda bertali), kerja dan energi (kekekalan energi, teorema kerja-energi, pegas), gelombang (gelombang berjalan, interferensi, celah ganda), listrik statis (gaya Coulomb, medan listrik, elektron dalam medan), fisika kuantum awal (efek fotolistrik, atom hidrogen model Bohr, gelombang materi), dan medan magnet dan induksi (gaya Lorentz, generator, batang pada rel), masing-masing dalam tiga tingkat (Dasar, Menengah, Lanjut).
 
 HTML + CSS + JavaScript murni dengan ES modules dan Web Components. Tanpa framework dan tanpa build step. Dua dependensi, keduanya disimpan lokal di `vendor/`: GSAP 3.15.1 core (timeline gerak parabola, `vendor/gsap/NOTICE.md`) dan WebLLM 0.2.89 (asisten AI, `vendor/web-llm/NOTICE.md`).
 
@@ -38,13 +38,14 @@ index.html            daftar modul
 manifest.webmanifest  sw.js   PWA
 core/                 dipakai semua modul
   components/         slider, panggung, rumus, pemilih tingkat, halaman simulasi
-  physics/            fungsi hitung murni dan konstanta (gravity.js, projectile.js, fluid.js, flow.js, newton.js, energy.js, waves.js, electric.js, quantum.js)
+  physics/            fungsi hitung murni dan konstanta (gravity.js, projectile.js, fluid.js, flow.js, newton.js, energy.js, waves.js, electric.js, quantum.js, magnetism.js)
   assistant/          asisten AI: widget, pencarian materi, prompt, mesin WebLLM, konfigurasi
   styles/             token desain dan gaya dasar
 modules/gravity/      manifest, halaman, dan adegan per tingkat
 modules/projectile/   gerak parabola: manifest, halaman, timing, pemuat GSAP, adegan tendangan
 modules/fluid-statics/ fluida statis: manifest, halaman, tiga adegan SVG statis (float, pressure, cube-forces) dan view.js
 modules/electrostatics/ listrik statis: manifest, halaman, hukum Coulomb (coulomb), medan dua muatan (field), dan berkas elektron dalam pelat (beam)
+modules/magnetism/     medan magnet dan induksi: manifest, halaman, gaya Lorentz (lorentz), generator (generator), dan batang pada rel (rod)
 modules/quantum/       fisika kuantum awal: manifest, halaman, efek fotolistrik (photoelectric), atom hidrogen (hydrogen), dan celah ganda elektron (matter-wave)
 modules/waves/         gelombang: manifest, halaman, gelombang berjalan (travelling), superposisi (superposition), dan celah ganda (double-slit)
 modules/energy/        kerja dan energi: manifest, halaman, adegan luncuran (slide), kerja dan gesekan (work), dan pegas (spring)

@@ -64,4 +64,11 @@ export const MODULES = [
     manifestPath: './modules/quantum/manifest.js',
     href: './modules/quantum/',
   },
+  {
+    id: 'magnetism',
+    title: 'Medan Magnet dan Induksi',
+    summary: 'Lihat partikel bermuatan berputar dalam medan magnet, GGL pada kumparan yang berputar (generator), dan batang yang ditarik di atas rel dengan hukum Lenz.',
+    manifestPath: './modules/magnetism/manifest.js',
+    href: './modules/magnetism/',
+  },
 ];
