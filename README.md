@@ -59,3 +59,4 @@ docs/                 desain, rencana, daftar periksa rilis
 5. Jalankan `npm run typecheck` dan `npm run build`. Service worker dan daftar cache dibuat otomatis.
 6. Jalankan verifikasi manual dan tambahkan nilai acuan modul baru ke `docs/release-checklist.md`.
 # Belajar-fisika
+# physics-learning
