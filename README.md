@@ -33,7 +33,7 @@ Service worker dibuat otomatis saat build: daftar cache berisi semua berkas di `
 
 ## Deploy
 
-Rencana: Vercel (paket Hobby gratis) dengan domain `fisika.online`, diterbitkan otomatis setiap push ke `main` memakai `vercel.json`; GitHub Pages tersedia sebagai alternatif lewat `.github/workflows/deploy.yml`. Langkah GitHub, DNS, dan verifikasi ada di [docs/deployment.md](docs/deployment.md). Situs sengaja `noindex` sampai pemeriksa fisika menyetujui materi.
+Rencana: GitHub Pages (gratis) dengan domain `fisika.online`, diterbitkan otomatis oleh `.github/workflows/deploy.yml` setiap push ke `main`. Langkah GitHub, DNS, dan verifikasi ada di [docs/deployment.md](docs/deployment.md). Situs sengaja `noindex` sampai pemeriksa fisika menyetujui materi.
 
 ## Memverifikasi
 
