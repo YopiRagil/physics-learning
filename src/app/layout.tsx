@@ -4,6 +4,7 @@ import './tokens.css';
 import './base.css';
 import './sim.css';
 import { PwaClient } from '@/components/PwaClient';
+import { SiteFooter } from '@/components/SiteFooter';
 import { SupportGate } from '@/components/SupportGate';
 
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <SupportGate>
           {children}
+          <SiteFooter />
           <PwaClient />
         </SupportGate>
         <noscript>

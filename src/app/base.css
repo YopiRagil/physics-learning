@@ -88,3 +88,27 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Footer with the author's name and profile links, on every page */
+.site-footer {
+  max-width: 72rem;
+  margin: var(--space-6) auto 0;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  border-top: 1px solid var(--c-border);
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.site-footer p {
+  margin: 0 0 var(--space-2);
+}
+
+.site-footer ul {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

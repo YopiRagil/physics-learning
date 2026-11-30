@@ -334,9 +334,9 @@ Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Ne
 
 ## 5. Perintah verifikasi
 
-- **Cek URL eksternal** (hasil yang diharapkan: tidak ada keluaran. Baris `http://www.w3.org/2000/svg` di berkas adegan dikecualikan; `vendor/gsap/` dan `vendor/web-llm/` dikecualikan karena berisi URL di banner, komentar, dan alamat model; isi `vendor/web-llm/` yang relevan dicatat di `vendor/web-llm/NOTICE.md`):
+- **Cek URL eksternal** (hasil yang diharapkan: tidak ada keluaran. Baris `http://www.w3.org/2000/svg` di berkas adegan dan `src/core/author.ts` (tautan LinkedIn dan GitHub pembuat di footer; hanya tautan yang dibuka saat diklik, bukan request) dan baris `metadataBase` di `src/app/layout.tsx` (alamat dasar metadata, bukan request) dikecualikan; `vendor/gsap/` dan `vendor/web-llm/` dikecualikan karena berisi URL di banner, komentar, dan alamat model; isi `vendor/web-llm/` yang relevan dicatat di `vendor/web-llm/NOTICE.md`):
   ```bash
-  grep -rEn "https?://" src next.config.ts public/manifest.webmanifest public/assistant | grep -v "SVG_NS = 'http://www.w3.org/2000/svg'"
+  grep -rEn "https?://" src next.config.ts public/manifest.webmanifest public/assistant | grep -v "SVG_NS = 'http://www.w3.org/2000/svg'" | grep -v "^src/core/author.ts" | grep -v "metadataBase"
   ```
 - **Pemeriksaan GSAP tidak memanggil jaringan** (hasil yang diharapkan: tidak ada keluaran; jalankan ulang setiap kali `gsap.min.js` diganti):
   ```bash
