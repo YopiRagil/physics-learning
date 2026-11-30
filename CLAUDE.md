@@ -48,7 +48,7 @@ docs/             desain, rencana, daftar periksa rilis
 - Pilih perubahan yang aman dan mudah dibatalkan.
 
 ## Belum diputuskan
-- Hosting (PWA butuh HTTPS): usulan GitHub Pages dengan domain `fisika.online` (repo `YopiRagil/physics-learning`, panduan di `docs/deployment.md`), menunggu konfirmasi Yopi dan langkah DNS yang dilakukan Yopi sendiri. Situs `noindex` sampai pemeriksa fisika menyetujui. Ini bukan produk atau sistem Farmacare kecuali diputuskan lain.
+- Hosting (PWA butuh HTTPS): usulan Vercel (paket Hobby gratis; syaratnya non-komersial) atau GitHub Pages sebagai alternatif, dengan domain `fisika.online` (repo `YopiRagil/physics-learning`, panduan di `docs/deployment.md`), menunggu konfirmasi Yopi dan langkah akun, DNS, dan deploy yang dilakukan Yopi sendiri. Situs `noindex` sampai pemeriksa fisika menyetujui. Ini bukan produk atau sistem Farmacare kecuali diputuskan lain.
 - Gaya visual (warna, tema) dan library rumus matematika (diserahkan ke pembuat).
 - Siapa yang memeriksa ketepatan fisika dan teks pelajaran sebelum rilis publik (wajib, harus dinamai Yopi).
 - Isi per tingkat modul gravitasi, isi belajar, dan browser minimal sudah diputuskan di `docs/specs/2026-11-25-physic-gravity-design.md`.

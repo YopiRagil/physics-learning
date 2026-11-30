@@ -1,10 +1,10 @@
-# Builds the static site (next build -> out/) and publishes it to GitHub Pages on every push to main.
+# Builds the static site (next build -> out/) and publishes it to GitHub Pages.
+# This is the alternative to Vercel (see docs/deployment.md), so it only runs when started by hand (Actions -> Run workflow).
+# To publish on every push to main instead, add `push: { branches: [main] }` under `on:`.
 # No secrets are used. One-time setup in the repository: Settings -> Pages -> Source: GitHub Actions.
 name: Deploy to GitHub Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
