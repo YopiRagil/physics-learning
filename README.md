@@ -58,3 +58,4 @@ docs/                 desain, rencana, daftar periksa rilis
 4. Tambahkan satu entri di `src/core/registry.ts` (dengan `load: () => import('@/modules/<id>/manifest')`).
 5. Jalankan `npm run typecheck` dan `npm run build`. Service worker dan daftar cache dibuat otomatis.
 6. Jalankan verifikasi manual dan tambahkan nilai acuan modul baru ke `docs/release-checklist.md`.
+# Belajar-fisika
