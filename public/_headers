@@ -1,0 +1,16 @@
+# Response headers for hosts that read this file (Cloudflare Pages, Netlify). GitHub Pages ignores it.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# The service worker file must always be re-checked, or visitors keep an old copy.
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: no-cache
+
+# Next.js build assets have content hashes in their names, so they can be cached for a year.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

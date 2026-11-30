@@ -31,6 +31,10 @@ Buka `http://localhost:8080/`. Perintah lain:
 
 Service worker dibuat otomatis saat build: daftar cache berisi semua berkas di `out/` dan versinya adalah hash isinya, jadi tidak ada lagi daftar yang harus dipelihara manual atau nomor versi yang harus dinaikkan. Untuk hosting di sub-path, atur `basePath` di `next.config.ts` (dan alamat `/sw.js`, `/manifest.webmanifest`, `/vendor/...` perlu mengikuti).
 
+## Deploy
+
+Rencana: GitHub Pages dengan domain `fisika.online`, diterbitkan otomatis oleh `.github/workflows/deploy.yml` setiap push ke `main`. Langkah GitHub, DNS, dan verifikasi ada di [docs/deployment.md](docs/deployment.md). Situs sengaja `noindex` sampai pemeriksa fisika menyetujui materi.
+
 ## Memverifikasi
 
 Tidak ada unit test otomatis. Pakai [docs/release-checklist.md](docs/release-checklist.md): tabel nilai acuan fisika, perintah cek URL eksternal, dan langkah uji offline.
