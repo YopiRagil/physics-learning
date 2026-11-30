@@ -9,7 +9,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const outDir = join(root, 'out');
-const EXCLUDED = new Set(['sw.js', 'vendor/web-llm/index.js']);
+// Files that only the hosting platform needs. A host may not serve some of them (dot files are often dropped), and one URL that
+// returns 404 makes the whole service worker install fail, so none of them may be in the precache list.
+const EXCLUDED = new Set(['sw.js', 'vendor/web-llm/index.js', 'CNAME', '_headers', 'robots.txt']);
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -20,7 +22,7 @@ function walk(dir) {
 
 const files = walk(outDir)
   .map((path) => relative(outDir, path).split(sep).join('/'))
-  .filter((file) => !EXCLUDED.has(file) && !file.endsWith('.map') && !file.endsWith('.DS_Store'))
+  .filter((file) => !EXCLUDED.has(file) && !file.split('/').some((part) => part.startsWith('.')) && !file.endsWith('.map'))
   .sort();
 
 // URLs to cache: every file by its own URL, and each page (dir/index.html) also by its directory URL, which is what

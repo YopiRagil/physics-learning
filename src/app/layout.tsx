@@ -7,6 +7,9 @@ import { PwaClient } from '@/components/PwaClient';
 import { SupportGate } from '@/components/SupportGate';
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://fisika.online'),
+  // Not indexed until a physics reviewer has signed off the lessons; see src/app/robots.ts for how to open it.
+  robots: { index: false, follow: false },
   title: { default: 'Physic', template: '%s · Physic' },
   description: 'Belajar fisika dengan mengubah variabel dan melihat langsung akibatnya.',
   manifest: '/manifest.webmanifest',
