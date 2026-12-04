@@ -76,6 +76,12 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Lihat bunyi sebagai rapatan dan renggangan udara, gelombang berdiri pada dawai dengan simpul dan perut, dan nada dari pipa terbuka dan tertutup.',
     load: () => import('@/modules/sound/manifest'),
   },
+  {
+    id: 'momentum',
+    title: 'Momentum dan Tumbukan',
+    summary: 'Lihat momentum yang kekal pada tumbukan satu garis, sudut arah dua bola biliar sesudah bertumbukan, dan sudut pantul serta gaya saat bola menumbuk lantai.',
+    load: () => import('@/modules/momentum/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
