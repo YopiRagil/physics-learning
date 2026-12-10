@@ -1,4 +1,4 @@
-# Daftar periksa rilis: Physic (modul gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, dan bunyi dan gelombang berdiri)
+# Daftar periksa rilis: Physic (modul gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, bunyi dan gelombang berdiri, dan kalor dan termodinamika)
 
 Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini menggantikan peran test: tabel nilai acuan fisika, perintah verifikasi, dan hal yang harus dicek manusia sebelum rilis publik.
 
@@ -15,6 +15,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - [ ] Fisika kuantum awal: Dasar, Menengah, Lanjut (termasuk fungsi kerja logam, model Bohr, gelombang de Broglie, dan semua pernyataan sejarah)
   - [ ] Medan magnet dan induksi: Dasar, Menengah, Lanjut (termasuk gaya Lorentz, fluks dan hukum Faraday, dan penurunan kecepatan terminal batang)
   - [ ] Bunyi dan gelombang berdiri: Dasar, Menengah, Lanjut (termasuk rumus kecepatan bunyi, penurunan gelombang berdiri, dan syarat ujung pipa)
+  - [ ] Kalor dan termodinamika: Dasar, Menengah, Lanjut (termasuk kalor jenis dan kalor laten, asas Black, dan tanda usaha pada hukum pertama)
   - [ ] Kerja dan energi: Dasar, Menengah, Lanjut (termasuk teorema kerja-energi, penurunan Ep pegas dari gaya rata-rata, dan catatan jembatan ke fisika kuantum)
   - [ ] Hukum Newton: Dasar, Menengah, Lanjut (termasuk gesekan statis menyesuaikan diri, syarat tan θ > μs, dan penurunan a dan T untuk dua benda bertali)
 
@@ -40,6 +41,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Fisika kuantum awal: seluruh teks `lesson` adalah draf Claude. Fungsi kerja (cesium 2,14; natrium 2,36; seng 4,33; tembaga 4,65 eV) adalah nilai pembulatan dari tabel umum dan bergantung permukaan. Energi ionisasi hidrogen 13,5984 eV (NIST, termasuk massa tereduksi) dan panjang gelombang dalam vakum (Hα = 656,46 nm; di udara sekitar 0,03% lebih kecil) perlu dikonfirmasi, begitu juga batas tampak 380 sampai 780 nm. Pernyataan sejarah (Einstein 1905, Millikan 1916, Bohr 1913, de Broglie 1924, Davisson-Germer 1927, Jönsson 1961, Tonomura 1989; catatan reviewer: percobaan Tonomura memakai biprisma elektron, bukan celah, dan pembentukan pola dari satu elektron sudah ditunjukkan Merli dkk. pada 1974 sampai 1976), serta pernyataan bahwa hidrogen dingin terutama menyerap deret Lyman, pernyataan bahwa pola hilang bila diketahui lewat celah mana, dan gambaran awan kemungkinan sebagai pengganti orbit Bohr adalah catatan pengantar yang perlu dinilai. Dasar: tiap foton dianggap melepas satu elektron (idealisasi yang ditulis di layar). Lanjut: titik elektron diacak dengan benih tetap (hasil selalu sama), lebar celah tetap 0,1 µm, dan bukan salinan percobaan tertentu. Warna garis spektrum adalah perkiraan, daerah ultraungu dan inframerah memakai warna penanda.
   - Medan magnet dan induksi: seluruh teks `lesson` adalah draf Claude. Positron dipakai sebagai pasangan elektron bermuatan positif (tidak ada konstanta baru; massa positron dianggap sama dengan massa elektron). Perlu dikonfirmasi: nilai orde medan magnet (Bumi 25 sampai 65 µT, magnet kulkas beberapa mT, MRI 1,5 sampai 3 T), tegangan listrik PLN sekitar 220 sampai 230 V efektif pada 50 Hz (SPLN menyebut 230/400 V), arah putar muatan (positif berlawanan arah jarum jam untuk medan masuk bidang), dan arah arus induksi pada batang (berlawanan arah jarum jam untuk batang bergerak ke kanan dan medan masuk bidang). Animasi elektron diperlambat 2 × 10⁸ kali dan kumparan diputar pelan (0,5 sampai 2 Hz); skala grafik GGL mengikuti nilai puncak. Batang 1,00 m dan 1,00 kg tetap, tanpa gesekan dan induktansi diri; panjang rel menyesuaikan jarak yang ditempuh selama 5 detik.
   - Bunyi dan gelombang berdiri: seluruh teks `lesson` adalah draf Claude. Rumus cepat rambat bunyi v = 331,3 √(1 + T/273,15) (udara kering sebagai gas ideal; 331,3 m/s pada 0 °C, 343,2 m/s pada 20 °C) perlu dikonfirmasi. Pernyataan pendengaran manusia sekitar 20 sampai 20.000 Hz, penurunan gelombang berdiri, syarat simpul dan perut di ujung pipa, pipa tertutup satu oktaf di bawah pipa terbuka sama panjang, dan alat tiup menjadi lebih tinggi nadanya bila hangat perlu dinilai. Koreksi ujung pipa (sekitar 0,6 kali jari-jari) diabaikan dan dinyatakan di teks. Gerak diperlambat 200 kali (Dasar) dan 500 kali (Menengah dan Lanjut), dan simpangan digambar jauh lebih besar dari aslinya; keduanya ditulis di layar. Tanda C dan R disembunyikan bila λ di bawah sekitar 0,62 m.
+  - Kalor dan termodinamika: seluruh teks `lesson` adalah draf Claude. **Konstanta adalah nilai buku teks yang dibulatkan dan perlu dikonfirmasi:** kalor jenis es 2100, air 4186, uap 2010, aluminium 900, besi 450, tembaga 385 J/(kg·K); kalor lebur es 334 kJ/kg; kalor uap air 2260 kJ/kg; R = 8,314462618 J/(mol·K) (CODATA 2018). Model yang perlu dinilai: tekanan 1 atm dan kalor jenis tetap pada tiap wujud (Dasar); wadah ideal dan kurva suhu eksponensial dengan konduktansi tetap, hanya bentuk kurvanya yang model (suhu akhir dan kalor eksak) (Menengah); gas ideal kuasi-statis, C_v = 3R/2 (monoatomik) dan 5R/2 (diatomik, tanpa getaran), satu proses per simulasi (Lanjut). Perlu dinilai juga: tanda W sebagai usaha oleh gas dengan ΔU = Q − W, pernyataan bahwa kalor bukan zat yang disimpan, dan perbandingan kalor uap dengan kalor lebur (sekitar 6,8 kali). Waktu di layar tidak sebanding dengan kalor (Dasar, tiap tahap punya waktu minimum) dan dipercepat (Menengah); keduanya ditulis di layar.
 - [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `public/vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
@@ -49,7 +51,7 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 1. Jalankan `npm run build`, lalu `npm start`, dan buka `http://localhost:8080/`. Service worker hanya didaftarkan pada build produksi; `npm run dev` tidak bisa dipakai untuk uji ini.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
 3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 148, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
-4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
+4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, kalor dan termodinamika, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 5. Matikan server lokal lalu muat ulang sebagai uji offline yang lebih keras.
 6. Ubah satu berkas (mis. satu kalimat di sebuah `manifest.ts`), jalankan `npm run build` lagi, muat ulang saat online, dan pastikan cache `physic-<hash lama>` terhapus dan muncul `physic-<hash baru>` (tidak perlu menaikkan nomor versi manual) (cache `assistant-web-llm-0.2.89` dan cache model `webllm/*` tetap ada).
 7. Lighthouse atau panel Manifest: manifest valid dan bisa di-install.
@@ -331,6 +333,34 @@ Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Ne
 | **Lanjut:** profil tekanan | kebalikan simpangan: perut tekanan di simpul simpangan (ujung tertutup), simpul tekanan di ujung terbuka |
 | **Lanjut:** frekuensi tertinggi dalam rentang | 3547 Hz (terbuka, L = 0,2 m, mode 4, 40 °C; pada 0 °C 3313 Hz): layar 7,1 putaran per detik, masih terbaca |
 | Masukan tidak valid (v ≤ 0, f ≤ 0, n < 1 atau bukan bulat, jenis pipa salah, suhu ≤ −273,15 °C) | melempar `RangeError` |
+
+### 4m. Kalor dan termodinamika (diperiksa 2026-12-10)
+
+Cara menjalankan: atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung. Fungsi hitung murni ada di `src/core/physics/thermo.ts` (`heatingCurve`, `heatingState`, `calorimetry`, `gasProcess`) dan dibungkus `computeHeating`, `computeCalorimeter`, `computeGas` di berkas adegan.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** m = 0,5 kg, −20 → 120 °C | tahap: es 21,0 kJ; melebur 167,0 kJ; air 209,3 kJ; mendidih 1130,0 kJ; uap 20,1 kJ; total 1547,4 kJ |
+| **Dasar:** kalor jenis dan laten | 2100 / 4186 / 2010 J/(kg·K); 334 / 2260 kJ/kg; kalor uap ÷ kalor lebur = 6,77 |
+| **Dasar:** suhu akhir 100 °C (m = 1 kg, −30 °C) | tiga tahap (es, melebur, air); berhenti di 100 °C sebelum mendidih; total 815,6 kJ |
+| **Dasar:** suhu akhir 10 sampai 90 °C | tahap mendidih dan uap tidak ada; daftar hanya memuat tahap yang dilalui |
+| **Dasar:** grafik | bagian datar tepat di 0 °C dan 100 °C; suhu tidak pernah turun; ujung grafik = suhu akhir |
+| **Dasar:** ubah massa | semua kalor tahap sebanding dengan m |
+| **Menengah:** aluminium 0,5 kg 150 °C, air 0,5 kg 20 °C | C₁ = 450 J/K; C₂ = 2093 J/K; T_f = 43,0 °C; Q = 48,15 kJ; τ = 18,5 s |
+| **Menengah:** besi / tembaga (data sama) | T_f = 32,62 / 30,95 °C; Q = 26,41 / 22,92 kJ |
+| **Menengah:** batang kalor | kalor dilepas logam (m₁c₁ΔT₁) dan kalor diterima air (m₂c₂ΔT₂) dihitung terpisah dan sama panjang sepanjang simulasi; keduanya penuh di akhir (= Q) |
+| **Menengah:** suhu akhir | selalu di antara T₂ dan T₁ dan tidak sama dengan rata-rata suhu awal (85 °C pada contoh di atas) |
+| **Menengah:** kurva | dua kurva bertemu di T_f (di akhir simulasi nilai tepat T_f); suhu air dan logam saling mendekat secara eksponensial; waktu dipercepat (ditulis di layar) |
+| **Lanjut:** isotermal, 1 mol monoatomik, 300 K, 20 L, r = 2,0 | P₁ = 124,7 kPa; P₂ = 62,4 kPa; W = Q = 1,73 kJ; ΔU = 0 |
+| **Lanjut:** isobarik (data sama) | T₂ = 600 K; W = 2,49 kJ; ΔU = 3,74 kJ; Q = 6,24 kJ |
+| **Lanjut:** isokhorik (data sama, r = 2,0 menggandakan tekanan) | P₂ = 249,4 kPa; T₂ = 600 K; W = 0; ΔU = Q = 3,74 kJ |
+| **Lanjut:** adiabatik (data sama) | P₂ = 39,3 kPa; T₂ = 189,0 K; W = 1,38 kJ; ΔU = −1,38 kJ; Q = 0 |
+| **Lanjut:** adiabatik diatomik | γ = 1,400; T₂ = 227,4 K |
+| **Lanjut:** γ | monoatomik 1,667; diatomik 1,400 |
+| **Lanjut:** r < 1 (dimampatkan; isotermal, isobarik, adiabatik) | W negatif; isotermal: Q = W negatif (kalor keluar); isobarik: Q = n C_p ΔT negatif; adiabatik: Q = 0 dan suhu naik. Isokhorik dengan r < 1: tekanan turun, W = 0, Q = ΔU negatif |
+| **Lanjut:** r = 1,0 | semua perubahan nol, tidak ada tampilan rusak |
+| **Lanjut:** hukum pertama | isobarik: Q (batang) = n C_p ΔT dihitung terpisah, dan ΔU = n C_v ΔT; pada setiap titik proses batang W, ΔU, Q memenuhi ΔU = Q − W; tidak pernah tampil "−0,00" |
+| Masukan tidak valid (massa atau mol ≤ 0, suhu awal es > 0 °C, suhu akhir ≤ suhu awal, proses atau gas salah, T ≤ 0 K, konduktansi ≤ 0) | melempar `RangeError` |
 
 ## 5. Perintah verifikasi
 

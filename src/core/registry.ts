@@ -76,6 +76,12 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Lihat bunyi sebagai rapatan dan renggangan udara, gelombang berdiri pada dawai dengan simpul dan perut, dan nada dari pipa terbuka dan tertutup.',
     load: () => import('@/modules/sound/manifest'),
   },
+  {
+    id: 'thermo',
+    title: 'Kalor dan Termodinamika',
+    summary: 'Lihat es dipanaskan menjadi air dan uap, kalor berpindah dari logam panas ke air (asas Black), dan gas dalam silinder pada empat proses (hukum pertama termodinamika).',
+    load: () => import('@/modules/thermo/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
