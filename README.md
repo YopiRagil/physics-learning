@@ -1,6 +1,6 @@
 # Physic
 
-Web belajar fisika offline (PWA). Pelajar mengubah variabel dan melihat langsung akibatnya. Modul saat ini: hukum gravitasi, gerak parabola (tendangan bola), dan fluida statis (terapung, tekanan, hukum Pascal, gaya apung), fluida dinamis (kontinuitas, Bernoulli, Torricelli), Hukum Newton (gaya, gesekan, dua benda bertali), kerja dan energi (kekekalan energi, teorema kerja-energi, pegas), gelombang (gelombang berjalan, interferensi, celah ganda), listrik statis (gaya Coulomb, medan listrik, elektron dalam medan), fisika kuantum awal (efek fotolistrik, atom hidrogen model Bohr, gelombang materi), medan magnet dan induksi (gaya Lorentz, generator, batang pada rel), dan bunyi dan gelombang berdiri (bunyi longitudinal, dawai, pipa organa), masing-masing dalam tiga tingkat (Dasar, Menengah, Lanjut).
+Web belajar fisika offline (PWA). Pelajar mengubah variabel dan melihat langsung akibatnya. Modul saat ini: hukum gravitasi, gerak parabola (tendangan bola), dan fluida statis (terapung, tekanan, hukum Pascal, gaya apung), fluida dinamis (kontinuitas, Bernoulli, Torricelli), Hukum Newton (gaya, gesekan, dua benda bertali), kerja dan energi (kekekalan energi, teorema kerja-energi, pegas), gelombang (gelombang berjalan, interferensi, celah ganda), listrik statis (gaya Coulomb, medan listrik, elektron dalam medan), fisika kuantum awal (efek fotolistrik, atom hidrogen model Bohr, gelombang materi), medan magnet dan induksi (gaya Lorentz, generator, batang pada rel), bunyi dan gelombang berdiri (bunyi longitudinal, dawai, pipa organa), dan kalor dan termodinamika (kurva pemanasan, asas Black, gas ideal), masing-masing dalam tiga tingkat (Dasar, Menengah, Lanjut).
 
 Next.js 16 (App Router) + React 19 + TypeScript strict, diekspor sebagai situs statis (`output: 'export'`, hasil di `out/`, tanpa server). Fisika murni dan adegan SVG adalah TypeScript biasa tanpa React; React dipakai untuk halaman, slider, panggung, rumus, dan penjelasan. Dua dependensi di luar Next/React, keduanya disimpan lokal di `public/vendor/`: GSAP 3.15.1 core (timeline gerak parabola, `public/vendor/gsap/NOTICE.md`) dan WebLLM 0.2.89 (asisten AI, `public/vendor/web-llm/NOTICE.md`).
 
@@ -45,10 +45,10 @@ Tidak ada unit test otomatis. Pakai [docs/release-checklist.md](docs/release-che
 src/app/              halaman Next.js (layout, beranda, /modules/[id]) dan gaya (tokens.css, base.css, sim.css)
 src/components/       komponen React: SimPage, Stage, SliderControl, LevelSwitch, FormulaPanel, Lesson, SupportGate, PwaClient
 src/core/             dipakai semua modul: types.ts, sim-clock.ts, sim-controller.ts, manifest.ts, registry.ts, format.ts, svg.ts
-src/core/physics/     fungsi hitung murni dan konstanta (gravity, projectile, fluid, flow, newton, energy, waves, electric, quantum, magnetism, sound)
+src/core/physics/     fungsi hitung murni dan konstanta (gravity, projectile, fluid, flow, newton, energy, waves, electric, quantum, magnetism, sound, thermo)
 src/core/assistant/   asisten AI: widget, pencarian materi, prompt, mesin WebLLM, konfigurasi
 src/modules/<id>/     manifest.ts dan scenes/ tiap modul (gravity, projectile, fluid-statics, fluid-dynamics, newton, energy,
-                      waves, electrostatics, quantum, magnetism, sound)
+                      waves, electrostatics, quantum, magnetism, sound, thermo)
 public/               aset statis: icons/, manifest.webmanifest, vendor/ (gsap, web-llm), assistant/engine.worker.js
 scripts/              sw.template.js dan generate-sw.mjs (membuat out/sw.js saat build)
 docs/                 desain, rencana, daftar periksa rilis
