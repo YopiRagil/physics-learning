@@ -1,11 +1,11 @@
-# Daftar periksa rilis: Physic (modul gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, dan bunyi dan gelombang berdiri)
+# Daftar periksa rilis: Physic (modul gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, bunyi dan gelombang berdiri, dan momentum dan tumbukan)
 
 Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini menggantikan peran test: tabel nilai acuan fisika, perintah verifikasi, dan hal yang harus dicek manusia sebelum rilis publik.
 
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, dan `src/modules/sound/manifest.ts`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, dan `src/modules/momentum/manifest.ts`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
@@ -15,6 +15,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - [ ] Fisika kuantum awal: Dasar, Menengah, Lanjut (termasuk fungsi kerja logam, model Bohr, gelombang de Broglie, dan semua pernyataan sejarah)
   - [ ] Medan magnet dan induksi: Dasar, Menengah, Lanjut (termasuk gaya Lorentz, fluks dan hukum Faraday, dan penurunan kecepatan terminal batang)
   - [ ] Bunyi dan gelombang berdiri: Dasar, Menengah, Lanjut (termasuk rumus kecepatan bunyi, penurunan gelombang berdiri, dan syarat ujung pipa)
+  - [ ] Momentum dan tumbukan: Dasar, Menengah, Lanjut (termasuk kekekalan momentum, rumus tumbukan dengan koefisien lenting, penguraian sepanjang garis pusat, pernyataan sudut 90° dan kurang atau lebih dari 90°, tan θ′ = tan θ / e, dan model gaya setengah sinus)
   - [ ] Kerja dan energi: Dasar, Menengah, Lanjut (termasuk teorema kerja-energi, penurunan Ep pegas dari gaya rata-rata, dan catatan jembatan ke fisika kuantum)
   - [ ] Hukum Newton: Dasar, Menengah, Lanjut (termasuk gesekan statis menyesuaikan diri, syarat tan θ > μs, dan penurunan a dan T untuk dua benda bertali)
 
@@ -40,6 +41,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Fisika kuantum awal: seluruh teks `lesson` adalah draf Claude. Fungsi kerja (cesium 2,14; natrium 2,36; seng 4,33; tembaga 4,65 eV) adalah nilai pembulatan dari tabel umum dan bergantung permukaan. Energi ionisasi hidrogen 13,5984 eV (NIST, termasuk massa tereduksi) dan panjang gelombang dalam vakum (Hα = 656,46 nm; di udara sekitar 0,03% lebih kecil) perlu dikonfirmasi, begitu juga batas tampak 380 sampai 780 nm. Pernyataan sejarah (Einstein 1905, Millikan 1916, Bohr 1913, de Broglie 1924, Davisson-Germer 1927, Jönsson 1961, Tonomura 1989; catatan reviewer: percobaan Tonomura memakai biprisma elektron, bukan celah, dan pembentukan pola dari satu elektron sudah ditunjukkan Merli dkk. pada 1974 sampai 1976), serta pernyataan bahwa hidrogen dingin terutama menyerap deret Lyman, pernyataan bahwa pola hilang bila diketahui lewat celah mana, dan gambaran awan kemungkinan sebagai pengganti orbit Bohr adalah catatan pengantar yang perlu dinilai. Dasar: tiap foton dianggap melepas satu elektron (idealisasi yang ditulis di layar). Lanjut: titik elektron diacak dengan benih tetap (hasil selalu sama), lebar celah tetap 0,1 µm, dan bukan salinan percobaan tertentu. Warna garis spektrum adalah perkiraan, daerah ultraungu dan inframerah memakai warna penanda.
   - Medan magnet dan induksi: seluruh teks `lesson` adalah draf Claude. Positron dipakai sebagai pasangan elektron bermuatan positif (tidak ada konstanta baru; massa positron dianggap sama dengan massa elektron). Perlu dikonfirmasi: nilai orde medan magnet (Bumi 25 sampai 65 µT, magnet kulkas beberapa mT, MRI 1,5 sampai 3 T), tegangan listrik PLN sekitar 220 sampai 230 V efektif pada 50 Hz (SPLN menyebut 230/400 V), arah putar muatan (positif berlawanan arah jarum jam untuk medan masuk bidang), dan arah arus induksi pada batang (berlawanan arah jarum jam untuk batang bergerak ke kanan dan medan masuk bidang). Animasi elektron diperlambat 2 × 10⁸ kali dan kumparan diputar pelan (0,5 sampai 2 Hz); skala grafik GGL mengikuti nilai puncak. Batang 1,00 m dan 1,00 kg tetap, tanpa gesekan dan induktansi diri; panjang rel menyesuaikan jarak yang ditempuh selama 5 detik.
   - Bunyi dan gelombang berdiri: seluruh teks `lesson` adalah draf Claude. Rumus cepat rambat bunyi v = 331,3 √(1 + T/273,15) (udara kering sebagai gas ideal; 331,3 m/s pada 0 °C, 343,2 m/s pada 20 °C) perlu dikonfirmasi. Pernyataan pendengaran manusia sekitar 20 sampai 20.000 Hz, penurunan gelombang berdiri, syarat simpul dan perut di ujung pipa, pipa tertutup satu oktaf di bawah pipa terbuka sama panjang, dan alat tiup menjadi lebih tinggi nadanya bila hangat perlu dinilai. Koreksi ujung pipa (sekitar 0,6 kali jari-jari) diabaikan dan dinyatakan di teks. Gerak diperlambat 200 kali (Dasar) dan 500 kali (Menengah dan Lanjut), dan simpangan digambar jauh lebih besar dari aslinya; keduanya ditulis di layar. Tanda C dan R disembunyikan bila λ di bawah sekitar 0,62 m.
+  - Momentum dan tumbukan: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: rumus tumbukan satu garis dengan koefisien lenting e (0 = menyatu, 1 = lenting sempurna) dan energi yang hilang ½ μ (1 − e²)(v₁ − v₂)²; model cakram licin (gaya hanya sepanjang garis pusat, komponen tegak lurus tidak berubah), definisi sudut kontak φ dan jarak (r₁ + r₂) sin φ; aturan umum sudut di antara kedua bola: kurang dari 90° bila m₁ > e m₂, tepat 90° bila m₁ = e m₂, lebih dari 90° bila m₁ < e m₂ (massa sama dan e = 1 memberi 90°); pernyataan bahwa bola biliar berpisah siku hanya sesaat sesudah tumbukan bila bola yang menumbuk meluncur tanpa berputar (bola menggelinding berbelok sehingga sudut akhirnya lebih kecil; e bola biliar sedikit di bawah 1); tan θ′ = tan θ / e untuk lantai licin tanpa putaran; pulsa gaya setengah sinus sebagai model (F_maks = π/2 kali gaya rata-rata); pernyataan bahwa gaya kontak pada contoh jauh lebih besar dari berat bola sehingga berat diabaikan (tidak berlaku bila F̄ hanya beberapa kali m g; teks menunjuk ke nilai "× g"); kalimat bahwa bahan lunak memperpanjang kontak sehingga gaya mengecil; catatan bahwa angka percepatan dalam g bukan batas aman manusia. Gerak digambar dengan kecepatan layar dan kontak digambar 0,25 detik layar (aslinya milidetik; faktor perlambatan 250 ÷ Δt ditulis di layar Lanjut dan di teks).
 - [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `public/vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
@@ -49,7 +51,7 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 1. Jalankan `npm run build`, lalu `npm start`, dan buka `http://localhost:8080/`. Service worker hanya didaftarkan pada build produksi; `npm run dev` tidak bisa dipakai untuk uji ini.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
 3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 148, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
-4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
+4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, bunyi dan gelombang berdiri, momentum dan tumbukan, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 5. Matikan server lokal lalu muat ulang sebagai uji offline yang lebih keras.
 6. Ubah satu berkas (mis. satu kalimat di sebuah `manifest.ts`), jalankan `npm run build` lagi, muat ulang saat online, dan pastikan cache `physic-<hash lama>` terhapus dan muncul `physic-<hash baru>` (tidak perlu menaikkan nomor versi manual) (cache `assistant-web-llm-0.2.89` dan cache model `webllm/*` tetap ada).
 7. Lighthouse atau panel Manifest: manifest valid dan bisa di-install.
@@ -331,6 +333,41 @@ Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Ne
 | **Lanjut:** profil tekanan | kebalikan simpangan: perut tekanan di simpul simpangan (ujung tertutup), simpul tekanan di ujung terbuka |
 | **Lanjut:** frekuensi tertinggi dalam rentang | 3547 Hz (terbuka, L = 0,2 m, mode 4, 40 °C; pada 0 °C 3313 Hz): layar 7,1 putaran per detik, masih terbaca |
 | Masukan tidak valid (v ≤ 0, f ≤ 0, n < 1 atau bukan bulat, jenis pipa salah, suhu ≤ −273,15 °C) | melempar `RangeError` |
+
+### 4l. Momentum dan tumbukan (dibuat 2026-12-04)
+
+Cara memeriksa: atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung. Fungsi hitung ada di `src/core/physics/momentum.ts` (`collide1D`, `collide2D`, `wallBounce`); adegan mengekspor `computeCollision`, `computeBilliard`, `computeBounce`. Sudut Menengah diukur dari arah gerak awal bola 1 (positif ke atas, negatif ke bawah); sudut Lanjut diukur dari garis tegak lurus lantai.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** menyatu, m₁ = 2, v₁ = 4, m₂ = 3, v₂ = 0 (default) | v′ = 1,60 m/s untuk keduanya; p = 8,00 sebelum dan sesudah; Ek 16,00 J → 6,40 J; hilang 9,60 J |
+| **Dasar:** memantul, nilai yang sama | v₁′ = −0,80 m/s, v₂′ = 3,20 m/s; p = 8,00; Ek 16,00 J → 16,00 J; hilang 0 |
+| **Dasar:** memantul, m₁ = m₂ = 2, v₂ = 0 | v₁′ = 0, v₂′ = 4,00 m/s (kecepatan bertukar) |
+| **Dasar:** memantul, m₁ = 0,5, m₂ = 5, v₁ = 6, v₂ = 0 | v₁′ = −4,91 m/s (terpantul balik), v₂′ = 1,09 m/s |
+| **Dasar:** memantul, m₁ = 5, m₂ = 0,5, v₁ = 6, v₂ = 0 | v₁′ = 4,91 m/s, v₂′ = 10,91 m/s; adegan berhenti saat salah satu benda hampir keluar layar |
+| **Dasar:** menyatu, m₁ = 2, v₁ = 4, m₂ = 3, v₂ = −2 | v′ = 0,40 m/s; p = 2,00; hilang 21,60 J |
+| **Dasar:** menyatu, m₁ = 0,5, v₁ = 6, m₂ = 5, v₂ = −4 | p = −17,00 kg·m/s; v′ = −3,09 m/s; batang momentum total di kiri nol; hilang 22,73 J |
+| **Dasar:** batang | momentum tiap benda dijajarkan ujung ke ujung; garis tebal "sebelum" dan "sesudah" di tempat yang sama; batang "sesudah" pudar sebelum tumbukan; batang hijau sesudah lebih pendek dari garis putus hanya bila energi hilang |
+| **Menengah:** m₁ = m₂ = 2, v = 4, φ = 30°, e = 1 (default) | bola 1: 2,00 m/s pada 60,0° ke bawah; bola 2: 3,46 m/s pada 30,0° ke atas; sudut antara kedua bola 90,0°; p = (8,00 ; 0,00) sebelum dan sesudah; Ek 16,00 J → 16,00 J |
+| **Menengah:** m₁ = 2, m₂ = 3, v = 4, φ = 30°, e = 0,5 | bola 1: 2,03 m/s pada 50,2° ke bawah; bola 2: 2,08 m/s pada 30,0° ke atas; sudut antara kedua bola 80,2°; p sesudah = (8,00 ; 0,00); hilang 5,40 J |
+| **Menengah:** m₁ = m₂ = 2, φ = 30°, e = 0 | bola 1: 2,65 m/s pada 19,1° ke bawah; bola 2: 1,73 m/s pada 30,0° ke atas; sudut antara 49,1°; hilang 6,00 J |
+| **Menengah:** m₁ = 0,5, m₂ = 4, v = 4, φ = 30°, e = 1 | bola 1: 3,36 m/s pada 113,4° ke bawah (terpantul ke belakang); bola 2: 0,77 m/s pada 30,0°; sudut antara 143,4° (lebih dari 90°) |
+| **Menengah:** m₁ = 4, m₂ = 0,5, v = 4, φ = 30°, e = 1 | bola 1: 3,36 m/s pada 6,6° ke bawah; bola 2: 6,16 m/s pada 30,0°; sudut antara 36,6° (kurang dari 90°) |
+| **Menengah:** m₁ = m₂ = 2, φ = 80°, e = 1 | bola 1: 3,94 m/s pada 10,0° ke bawah; bola 2: 0,69 m/s pada 80,0°; sudut antara 90,0° |
+| **Menengah:** m₁ = m₂ = 2, φ = 0°, e = 1 | bola 1 berhenti (arah "diam", tanpa garis arah); bola 2: 4,00 m/s pada 0° (lurus); sudut antara kedua bola "–" |
+| **Menengah:** m₁ = 2, m₂ = 3, φ = 0°, e = 1 | bola 1: 0,80 m/s berbalik arah (180°); bola 2: 3,20 m/s; sama dengan tumbukan satu garis di Dasar |
+| **Menengah:** semua kombinasi | p sesudah = p sebelum (selisih di bawah 10⁻¹⁴); Ek tidak pernah naik; Ek tetap bila e = 1 |
+| **Menengah:** garis dan busur | garis arah pudar sebelum tumbukan dan tegas sesudahnya; busur biru di bola 1 sebesar θ₁, busur oranye di bola 2 sebesar φ; bola 2 bergerak tepat sepanjang garis pusat |
+| **Lanjut:** m = 0,5, v = 15, θ = 40°, e = 0,8, Δt = 8 ms (default) | θ′ = 46,4°; v′ = 13,32 m/s; J = 10,34 kg·m/s; F̄ = 1.293 N; F_maks = 2.031 N; 263,6 g; Ek 56,25 J → 44,37 J; hilang 11,88 J |
+| **Lanjut:** e = 1, nilai lain default | θ′ = 40,0° (sama dengan θ); v′ = 15,00 m/s; J = 11,49; hilang 0 |
+| **Lanjut:** e = 0, nilai lain default | θ′ = 90° ("meluncur sepanjang lantai"); v′ = 9,64 m/s (komponen sejajar tetap); J = 5,75; hilang 33,01 J |
+| **Lanjut:** θ = 0°, e = 1 | θ′ = 0°; J = 15,00 kg·m/s = 2 m v; v′ = 15,00 m/s |
+| **Lanjut:** θ = 0°, e = 0 | bola berhenti (θ′ "berhenti"); J = 7,50 = m v; hilang seluruh Ek 56,25 J |
+| **Lanjut:** θ = 80°, e = 0,8 | θ′ = 82,0°; J = 2,34; hilang 0,61 J |
+| **Lanjut:** Δt = 2 ms / 30 ms, lainnya default | J tetap 10,34; F̄ = 5.171 N / 345 N; F_maks = 8.122 N / 541 N |
+| **Lanjut:** m = 1, v = 30, θ = 0°, e = 1, Δt = 2 ms | J = 60,00; F̄ = 30.000 N; F_maks = 47.124 N; teks di samping grafik masih muat |
+| **Lanjut:** grafik | bentuk setengah sinus selalu sama; garis putus putih di tinggi 2/π dari puncak; luas kuning bertambah selama bola gepeng dan penuh sesudahnya; bola gepeng sekitar 0,25 detik layar |
+| Masukan tidak valid (massa ≤ 0, kelajuan ≤ 0 atau bukan angka, v₁ ≤ v₂, e di luar 0 sampai 1, sudut di luar 0 sampai kurang dari 90°, Δt ≤ 0) | melempar `RangeError` |
 
 ## 5. Perintah verifikasi
 
