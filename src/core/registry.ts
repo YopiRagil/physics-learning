@@ -76,6 +76,12 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Lihat bunyi sebagai rapatan dan renggangan udara, gelombang berdiri pada dawai dengan simpul dan perut, dan nada dari pipa terbuka dan tertutup.',
     load: () => import('@/modules/sound/manifest'),
   },
+  {
+    id: 'optics',
+    title: 'Optik Geometri',
+    summary: 'Lihat cahaya memantul dan membias menurut hukum Snell, pemantulan sempurna dan sudut kritis, serta bayangan yang dibentuk lensa dan cermin lengkung.',
+    load: () => import('@/modules/optics/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

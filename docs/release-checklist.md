@@ -1,4 +1,4 @@
-# Daftar periksa rilis: Physic (modul gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, dan bunyi dan gelombang berdiri)
+# Daftar periksa rilis: Physic (modul gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, bunyi dan gelombang berdiri, dan optik geometri)
 
 Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini menggantikan peran test: tabel nilai acuan fisika, perintah verifikasi, dan hal yang harus dicek manusia sebelum rilis publik.
 
@@ -15,6 +15,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - [ ] Fisika kuantum awal: Dasar, Menengah, Lanjut (termasuk fungsi kerja logam, model Bohr, gelombang de Broglie, dan semua pernyataan sejarah)
   - [ ] Medan magnet dan induksi: Dasar, Menengah, Lanjut (termasuk gaya Lorentz, fluks dan hukum Faraday, dan penurunan kecepatan terminal batang)
   - [ ] Bunyi dan gelombang berdiri: Dasar, Menengah, Lanjut (termasuk rumus kecepatan bunyi, penurunan gelombang berdiri, dan syarat ujung pipa)
+  - [ ] Optik geometri: Dasar, Menengah, Lanjut (termasuk hukum Snell, sudut kritis, aturan tanda cermin dan lensa, dan sinar istimewa)
   - [ ] Kerja dan energi: Dasar, Menengah, Lanjut (termasuk teorema kerja-energi, penurunan Ep pegas dari gaya rata-rata, dan catatan jembatan ke fisika kuantum)
   - [ ] Hukum Newton: Dasar, Menengah, Lanjut (termasuk gesekan statis menyesuaikan diri, syarat tan θ > μs, dan penurunan a dan T untuk dua benda bertali)
 
@@ -40,6 +41,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Fisika kuantum awal: seluruh teks `lesson` adalah draf Claude. Fungsi kerja (cesium 2,14; natrium 2,36; seng 4,33; tembaga 4,65 eV) adalah nilai pembulatan dari tabel umum dan bergantung permukaan. Energi ionisasi hidrogen 13,5984 eV (NIST, termasuk massa tereduksi) dan panjang gelombang dalam vakum (Hα = 656,46 nm; di udara sekitar 0,03% lebih kecil) perlu dikonfirmasi, begitu juga batas tampak 380 sampai 780 nm. Pernyataan sejarah (Einstein 1905, Millikan 1916, Bohr 1913, de Broglie 1924, Davisson-Germer 1927, Jönsson 1961, Tonomura 1989; catatan reviewer: percobaan Tonomura memakai biprisma elektron, bukan celah, dan pembentukan pola dari satu elektron sudah ditunjukkan Merli dkk. pada 1974 sampai 1976), serta pernyataan bahwa hidrogen dingin terutama menyerap deret Lyman, pernyataan bahwa pola hilang bila diketahui lewat celah mana, dan gambaran awan kemungkinan sebagai pengganti orbit Bohr adalah catatan pengantar yang perlu dinilai. Dasar: tiap foton dianggap melepas satu elektron (idealisasi yang ditulis di layar). Lanjut: titik elektron diacak dengan benih tetap (hasil selalu sama), lebar celah tetap 0,1 µm, dan bukan salinan percobaan tertentu. Warna garis spektrum adalah perkiraan, daerah ultraungu dan inframerah memakai warna penanda.
   - Medan magnet dan induksi: seluruh teks `lesson` adalah draf Claude. Positron dipakai sebagai pasangan elektron bermuatan positif (tidak ada konstanta baru; massa positron dianggap sama dengan massa elektron). Perlu dikonfirmasi: nilai orde medan magnet (Bumi 25 sampai 65 µT, magnet kulkas beberapa mT, MRI 1,5 sampai 3 T), tegangan listrik PLN sekitar 220 sampai 230 V efektif pada 50 Hz (SPLN menyebut 230/400 V), arah putar muatan (positif berlawanan arah jarum jam untuk medan masuk bidang), dan arah arus induksi pada batang (berlawanan arah jarum jam untuk batang bergerak ke kanan dan medan masuk bidang). Animasi elektron diperlambat 2 × 10⁸ kali dan kumparan diputar pelan (0,5 sampai 2 Hz); skala grafik GGL mengikuti nilai puncak. Batang 1,00 m dan 1,00 kg tetap, tanpa gesekan dan induktansi diri; panjang rel menyesuaikan jarak yang ditempuh selama 5 detik.
   - Bunyi dan gelombang berdiri: seluruh teks `lesson` adalah draf Claude. Rumus cepat rambat bunyi v = 331,3 √(1 + T/273,15) (udara kering sebagai gas ideal; 331,3 m/s pada 0 °C, 343,2 m/s pada 20 °C) perlu dikonfirmasi. Pernyataan pendengaran manusia sekitar 20 sampai 20.000 Hz, penurunan gelombang berdiri, syarat simpul dan perut di ujung pipa, pipa tertutup satu oktaf di bawah pipa terbuka sama panjang, dan alat tiup menjadi lebih tinggi nadanya bila hangat perlu dinilai. Koreksi ujung pipa (sekitar 0,6 kali jari-jari) diabaikan dan dinyatakan di teks. Gerak diperlambat 200 kali (Dasar) dan 500 kali (Menengah dan Lanjut), dan simpangan digambar jauh lebih besar dari aslinya; keduanya ditulis di layar. Tanda C dan R disembunyikan bila λ di bawah sekitar 0,62 m.
+  - Optik geometri: seluruh teks `lesson` adalah draf Claude. **Indeks bias adalah nilai buku teks yang dibulatkan dan perlu dikonfirmasi:** udara 1,00 (sebenarnya 1,000293), air 1,33, kaca biasa 1,50 (kaca nyata sekitar 1,45 sampai 1,9), intan 2,42, untuk cahaya kuning sekitar 589 nm. Perlu dinilai: aturan tanda (f positif untuk lensa cembung dan cermin cekung, s′ positif bila nyata, M = −s′/s), pendekatan paraksial untuk cermin lengkung, penjelasan sinar istimewa nomor 2 pada cermin (lewat puncak cermin (titik potong cermin dengan sumbu), dipantulkan simetris, dipantulkan simetris), pernyataan bahwa sinar pantul yang redup menandakan sebagian kecil cahaya dipantulkan (intensitas tidak dihitung), kilau intan dari sudut kritis yang kecil bersama bentuk potongannya, pernyataan tentang bagian cahaya yang dipantulkan (makin besar sudut datang atau makin dekat sudut kritis, makin besar bagiannya), skema cermin dengan kelengkungan gambar yang tidak sebenarnya, dan pemakaian cermin cembung sebagai spion. Semua tingkat berupa diagram statis (tanpa Mulai/Ulang); skala diagram Lanjut 6 piksel per cm dan bayangan yang terlalu jauh tidak digambar.
 - [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `public/vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
@@ -49,7 +51,7 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 1. Jalankan `npm run build`, lalu `npm start`, dan buka `http://localhost:8080/`. Service worker hanya didaftarkan pada build produksi; `npm run dev` tidak bisa dipakai untuk uji ini.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
 3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 148, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
-4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
+4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, optik geometri, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 5. Matikan server lokal lalu muat ulang sebagai uji offline yang lebih keras.
 6. Ubah satu berkas (mis. satu kalimat di sebuah `manifest.ts`), jalankan `npm run build` lagi, muat ulang saat online, dan pastikan cache `physic-<hash lama>` terhapus dan muncul `physic-<hash baru>` (tidak perlu menaikkan nomor versi manual) (cache `assistant-web-llm-0.2.89` dan cache model `webllm/*` tetap ada).
 7. Lighthouse atau panel Manifest: manifest valid dan bisa di-install.
@@ -331,6 +333,34 @@ Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Ne
 | **Lanjut:** profil tekanan | kebalikan simpangan: perut tekanan di simpul simpangan (ujung tertutup), simpul tekanan di ujung terbuka |
 | **Lanjut:** frekuensi tertinggi dalam rentang | 3547 Hz (terbuka, L = 0,2 m, mode 4, 40 °C; pada 0 °C 3313 Hz): layar 7,1 putaran per detik, masih terbaca |
 | Masukan tidak valid (v ≤ 0, f ≤ 0, n < 1 atau bukan bulat, jenis pipa salah, suhu ≤ −273,15 °C) | melempar `RangeError` |
+
+### 4n. Optik geometri (diperiksa 2026-12-16)
+
+Cara menjalankan: atur penggeser seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung. Fungsi hitung murni ada di `src/core/physics/optics.ts` (`atInterface`, `criticalAngle`, `imageOf`) dan dibungkus `computeInterface` dan `computeLens` di berkas adegan. Semua tingkat statis (tanpa Mulai/Ulang).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** kaca (1,50), θᵢ = 40° | θᵣ = 40,0°; θₜ = 25,4°; sinar bias mendekati normal |
+| **Dasar:** air / intan, θᵢ = 40° | θₜ = 28,9° / 15,4° |
+| **Dasar:** kaca, θᵢ = 80° | θₜ = 41,0° |
+| **Dasar:** θᵢ = 0° | semua sinar lurus; θₜ = 0°; busur sudut tidak digambar; "lurus (tidak membelok)" |
+| **Dasar:** semua sudut diukur dari normal | busur di antara sinar dan garis putus-putus tegak, bukan permukaan |
+| **Menengah:** sudut kritis air / kaca / intan | 48,8° / 41,8° / 24,4° |
+| **Menengah:** kaca, θᵢ = 30° | θₜ = 48,6°; sinar bias menjauhi normal; sinar pantul redup |
+| **Menengah:** kaca, θᵢ = 41° | θₜ = 79,8° (hampir menyusuri batas) |
+| **Menengah:** kaca, θᵢ = 42° | tidak ada sinar bias; sin θ₂ = 1,004 > 1; teks "Pemantulan sempurna" |
+| **Menengah:** θᵢ = 0° | θₜ = 0°; tidak ada pemantulan sempurna pada medium apa pun |
+| **Menengah:** garis putus-putus oranye | arah θc tepat sama dengan nilai sudut kritis yang tertulis |
+| **Lanjut:** lensa cembung, f = 8, s = 18, h = 3 | s′ = 14,40 cm; M = −0,80; |h′| = 2,40 cm; nyata, terbalik, diperkecil |
+| **Lanjut:** lensa cembung, f = 8, s = 16 | s′ = 16,00 cm; M = −1,00; nyata, terbalik, sama besar |
+| **Lanjut:** lensa cembung, f = 8, s = 8 | s′ = tak hingga; sinar ① dan ② keluar sejajar (sinar ③ tidak digambar karena benda tepat di fokus); tidak ada anak panah bayangan |
+| **Lanjut:** lensa cembung, f = 8, s = 5 | s′ = −13,33 cm; M = +2,67; maya, tegak, diperbesar; garis putus-putus di belakang lensa |
+| **Lanjut:** lensa cekung, f = 8, s = 18 | s′ = −5,54 cm; M = +0,31; maya, tegak, diperkecil |
+| **Lanjut:** cermin cekung (data sama dengan lensa cembung) | sama dengan lensa cembung, tetapi bayangan nyata berada di kiri cermin |
+| **Lanjut:** cermin cembung, f = 8, s = 18 | s′ = −5,54 cm; M = +0,31; bayangan maya di belakang cermin |
+| **Lanjut:** ketiga sinar | berpotongan tepat di ujung bayangan (nyata) atau perpanjangannya (maya) |
+| **Lanjut:** bayangan terlalu jauh (misalnya f = 12, s = 13) | bayangan tidak digambar, teks "bayangan di luar gambar", angka tetap tampil |
+| Masukan tidak valid (n < 1, sudut ≥ 90° atau negatif, f, s, atau h ≤ 0, alat tidak dikenal) | melempar `RangeError` |
 
 ## 5. Perintah verifikasi
 
