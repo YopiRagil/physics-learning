@@ -1,0 +1,110 @@
+// Learning path for the home page: modules grouped by topic and ordered from the most basic to the most advanced.
+// This file only lists ids, so a module that is not registered yet (for example one still on its own branch) is skipped,
+// and a registered module that is missing here still shows up, in a final group, so nothing is ever hidden.
+import type { ModuleEntry } from './registry';
+
+export interface CurriculumGroup {
+  id: string;
+  title: string;
+  blurb: string;
+  /** Module ids in learning order. */
+  moduleIds: string[];
+}
+
+export const CURRICULUM: CurriculumGroup[] = [
+  {
+    id: 'mekanika',
+    title: 'Mekanika',
+    blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
+    moduleIds: ['projectile', 'newton', 'gravity', 'energy', 'momentum'],
+  },
+  {
+    id: 'fluida',
+    title: 'Fluida',
+    blurb: 'Zat cair dan gas yang diam, lalu yang mengalir.',
+    moduleIds: ['fluid-statics', 'fluid-dynamics'],
+  },
+  {
+    id: 'gelombang',
+    title: 'Gelombang, bunyi, dan cahaya',
+    blurb: 'Getaran yang merambat, dari tali dan udara sampai sinar cahaya.',
+    moduleIds: ['waves', 'sound', 'optics'],
+  },
+  {
+    id: 'panas',
+    title: 'Panas',
+    blurb: 'Kalor, suhu, dan energi pada gas.',
+    moduleIds: ['thermo'],
+  },
+  {
+    id: 'listrik-magnet',
+    title: 'Listrik dan magnet',
+    blurb: 'Muatan, medan, dan induksi.',
+    moduleIds: ['electrostatics', 'magnetism'],
+  },
+  {
+    id: 'modern',
+    title: 'Fisika modern',
+    blurb: 'Perilaku cahaya dan materi pada skala atom.',
+    moduleIds: ['quantum'],
+  },
+];
+
+/** Modules worth knowing first, for the "Sebaiknya setelah" line on each card. Only ids that are registered are shown. */
+export const RECOMMENDED_BEFORE: Record<string, string[]> = {
+  gravity: ['newton'],
+  energy: ['newton'],
+  momentum: ['newton', 'energy'],
+  'fluid-statics': ['newton'],
+  'fluid-dynamics': ['fluid-statics', 'energy'],
+  sound: ['waves'],
+  optics: ['waves'],
+  thermo: ['energy'],
+  electrostatics: ['newton', 'energy'],
+  magnetism: ['electrostatics'],
+  quantum: ['electrostatics', 'waves', 'energy'],
+};
+
+export interface PlacedModule {
+  module: ModuleEntry;
+  /** 1-based position in the whole learning path. */
+  number: number;
+  /** Titles of the registered modules worth knowing first. */
+  after: string[];
+}
+
+export interface PlacedGroup {
+  id: string;
+  title: string;
+  blurb: string;
+  modules: PlacedModule[];
+}
+
+/** Groups the registered modules in learning order; unlisted modules go into a last group so none disappears. */
+export function groupModules(modules: ModuleEntry[]): PlacedGroup[] {
+  const byId = new Map(modules.map((module) => [module.id, module]));
+  const listed = new Set(CURRICULUM.flatMap((group) => group.moduleIds));
+  const groups: { id: string; title: string; blurb: string; ids: string[] }[] = CURRICULUM.map((group) => ({
+    id: group.id,
+    title: group.title,
+    blurb: group.blurb,
+    ids: group.moduleIds,
+  }));
+  const leftover = modules.filter((module) => !listed.has(module.id)).map((module) => module.id);
+  if (leftover.length > 0) groups.push({ id: 'lainnya', title: 'Topik lain', blurb: '', ids: leftover });
+
+  let counter = 0;
+  const placed: PlacedGroup[] = [];
+  for (const group of groups) {
+    const entries: PlacedModule[] = [];
+    for (const id of group.ids) {
+      const module = byId.get(id);
+      if (!module) continue;
+      counter += 1;
+      const after = (RECOMMENDED_BEFORE[id] ?? []).map((prior) => byId.get(prior)?.title).filter((title): title is string => Boolean(title));
+      entries.push({ module, number: counter, after });
+    }
+    if (entries.length > 0) placed.push({ id: group.id, title: group.title, blurb: group.blurb, modules: entries });
+  }
+  return placed;
+}

@@ -44,7 +44,7 @@ Tidak ada unit test otomatis. Pakai [docs/release-checklist.md](docs/release-che
 ```
 src/app/              halaman Next.js (layout, beranda, /modules/[id]) dan gaya (tokens.css, base.css, sim.css)
 src/components/       komponen React: SimPage, Stage, SliderControl, LevelSwitch, FormulaPanel, Lesson, SupportGate, PwaClient
-src/core/             dipakai semua modul: types.ts, sim-clock.ts, sim-controller.ts, manifest.ts, registry.ts, format.ts, svg.ts
+src/core/             dipakai semua modul: types.ts, sim-clock.ts, sim-controller.ts, manifest.ts, registry.ts, curriculum.ts, format.ts, svg.ts
 src/core/physics/     fungsi hitung murni dan konstanta (gravity, projectile, fluid, flow, newton, energy, waves, electric, quantum, magnetism, sound)
 src/core/assistant/   asisten AI: widget, pencarian materi, prompt, mesin WebLLM, konfigurasi
 src/modules/<id>/     manifest.ts dan scenes/ tiap modul (gravity, projectile, fluid-statics, fluid-dynamics, newton, energy,
@@ -60,7 +60,8 @@ docs/                 desain, rencana, daftar periksa rilis
 2. `manifest.ts` mengekspor satu objek bertipe `ModuleManifest` (lihat `src/core/types.ts`): `id`, `title`, `summary`, dan `levels` dengan tiga kunci `dasar`, `menengah`, `lanjut`. Tiap tingkat berisi `reviewed` (mulai dengan `false`), `scene` (fungsi pemuat, misalnya `() => import('./scenes/x')`), `sliders`, `tryThis`, dan `lesson` (bagian rinci: `{ heading, body[]?, formulas[]?, steps[]? }`, rumus berupa HTML tepercaya) atau `explanation` (paragraf pendek). Opsional: `animated: false` untuk adegan statis dan `timeline: true` untuk penggeser waktu, pilihan kecepatan, dan tombol "Putar cerita". Skemanya divalidasi saat halaman dibuka oleh `src/core/manifest.ts`.
 3. Setiap adegan mengekspor `createScene(host, ctx)` (boleh `async`; `ctx = { reduceMotion, level }`) yang mengembalikan `Scene<Nilai>`: `{ update(values), tick(dt), reset(), destroy() }`, ditambah opsional `seek(fraction)` dan `startStory()`. `update`, `tick`, dan `seek` mengembalikan `Readout` (`{ formulaHtml, items, note?, done?, progress?, autoplay? }`). Kontraknya ada di komentar `src/core/sim-controller.ts`. Contoh adegan dengan timeline GSAP: `src/modules/projectile/scenes/`.
 4. Tambahkan satu entri di `src/core/registry.ts` (dengan `load: () => import('@/modules/<id>/manifest')`).
-5. Jalankan `npm run typecheck` dan `npm run build`. Service worker dan daftar cache dibuat otomatis.
-6. Jalankan verifikasi manual dan tambahkan nilai acuan modul baru ke `docs/release-checklist.md`.
+5. Tempatkan id modul di grup dan urutan belajar pada `src/core/curriculum.ts` (modul yang belum dicantumkan tetap tampil di grup "Topik lain" di beranda).
+6. Jalankan `npm run typecheck` dan `npm run build`. Service worker dan daftar cache dibuat otomatis.
+7. Jalankan verifikasi manual dan tambahkan nilai acuan modul baru ke `docs/release-checklist.md`.
 # Belajar-fisika
 # physics-learning
