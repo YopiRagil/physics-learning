@@ -76,6 +76,12 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Lihat bunyi sebagai rapatan dan renggangan udara, gelombang berdiri pada dawai dengan simpul dan perut, dan nada dari pipa terbuka dan tertutup.',
     load: () => import('@/modules/sound/manifest'),
   },
+  {
+    id: 'vibration',
+    title: 'Getaran dan Gerak Harmonik',
+    summary: 'Lepaskan balok pada pegas dan lihat periodenya, pertukaran energinya, dan bagaimana redaman membuat getaran mereda.',
+    load: () => import('@/modules/vibration/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

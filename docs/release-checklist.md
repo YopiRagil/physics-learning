@@ -5,7 +5,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, dan `src/modules/sound/manifest.ts`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, dan `src/modules/vibration/manifest.ts`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
@@ -15,6 +15,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - [ ] Fisika kuantum awal: Dasar, Menengah, Lanjut (termasuk fungsi kerja logam, model Bohr, gelombang de Broglie, dan semua pernyataan sejarah)
   - [ ] Medan magnet dan induksi: Dasar, Menengah, Lanjut (termasuk gaya Lorentz, fluks dan hukum Faraday, dan penurunan kecepatan terminal batang)
   - [ ] Bunyi dan gelombang berdiri: Dasar, Menengah, Lanjut (termasuk rumus kecepatan bunyi, penurunan gelombang berdiri, dan syarat ujung pipa)
+  - [ ] Getaran dan gerak harmonik: Dasar, Menengah, Lanjut (termasuk T = 2π√(m/k), v dan a pada gerak harmonik, energi pegas, dan tiga kasus redaman)
   - [ ] Kerja dan energi: Dasar, Menengah, Lanjut (termasuk teorema kerja-energi, penurunan Ep pegas dari gaya rata-rata, dan catatan jembatan ke fisika kuantum)
   - [ ] Hukum Newton: Dasar, Menengah, Lanjut (termasuk gesekan statis menyesuaikan diri, syarat tan θ > μs, dan penurunan a dan T untuk dua benda bertali)
 
@@ -40,6 +41,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Fisika kuantum awal: seluruh teks `lesson` adalah draf Claude. Fungsi kerja (cesium 2,14; natrium 2,36; seng 4,33; tembaga 4,65 eV) adalah nilai pembulatan dari tabel umum dan bergantung permukaan. Energi ionisasi hidrogen 13,5984 eV (NIST, termasuk massa tereduksi) dan panjang gelombang dalam vakum (Hα = 656,46 nm; di udara sekitar 0,03% lebih kecil) perlu dikonfirmasi, begitu juga batas tampak 380 sampai 780 nm. Pernyataan sejarah (Einstein 1905, Millikan 1916, Bohr 1913, de Broglie 1924, Davisson-Germer 1927, Jönsson 1961, Tonomura 1989; catatan reviewer: percobaan Tonomura memakai biprisma elektron, bukan celah, dan pembentukan pola dari satu elektron sudah ditunjukkan Merli dkk. pada 1974 sampai 1976), serta pernyataan bahwa hidrogen dingin terutama menyerap deret Lyman, pernyataan bahwa pola hilang bila diketahui lewat celah mana, dan gambaran awan kemungkinan sebagai pengganti orbit Bohr adalah catatan pengantar yang perlu dinilai. Dasar: tiap foton dianggap melepas satu elektron (idealisasi yang ditulis di layar). Lanjut: titik elektron diacak dengan benih tetap (hasil selalu sama), lebar celah tetap 0,1 µm, dan bukan salinan percobaan tertentu. Warna garis spektrum adalah perkiraan, daerah ultraungu dan inframerah memakai warna penanda.
   - Medan magnet dan induksi: seluruh teks `lesson` adalah draf Claude. Positron dipakai sebagai pasangan elektron bermuatan positif (tidak ada konstanta baru; massa positron dianggap sama dengan massa elektron). Perlu dikonfirmasi: nilai orde medan magnet (Bumi 25 sampai 65 µT, magnet kulkas beberapa mT, MRI 1,5 sampai 3 T), tegangan listrik PLN sekitar 220 sampai 230 V efektif pada 50 Hz (SPLN menyebut 230/400 V), arah putar muatan (positif berlawanan arah jarum jam untuk medan masuk bidang), dan arah arus induksi pada batang (berlawanan arah jarum jam untuk batang bergerak ke kanan dan medan masuk bidang). Animasi elektron diperlambat 2 × 10⁸ kali dan kumparan diputar pelan (0,5 sampai 2 Hz); skala grafik GGL mengikuti nilai puncak. Batang 1,00 m dan 1,00 kg tetap, tanpa gesekan dan induktansi diri; panjang rel menyesuaikan jarak yang ditempuh selama 5 detik.
   - Bunyi dan gelombang berdiri: seluruh teks `lesson` adalah draf Claude. Rumus cepat rambat bunyi v = 331,3 √(1 + T/273,15) (udara kering sebagai gas ideal; 331,3 m/s pada 0 °C, 343,2 m/s pada 20 °C) perlu dikonfirmasi. Pernyataan pendengaran manusia sekitar 20 sampai 20.000 Hz, penurunan gelombang berdiri, syarat simpul dan perut di ujung pipa, pipa tertutup satu oktaf di bawah pipa terbuka sama panjang, dan alat tiup menjadi lebih tinggi nadanya bila hangat perlu dinilai. Koreksi ujung pipa (sekitar 0,6 kali jari-jari) diabaikan dan dinyatakan di teks. Gerak diperlambat 200 kali (Dasar) dan 500 kali (Menengah dan Lanjut), dan simpangan digambar jauh lebih besar dari aslinya; keduanya ditulis di layar. Tanda C dan R disembunyikan bila λ di bawah sekitar 0,62 m.
+  - Getaran dan gerak harmonik: seluruh teks `lesson` adalah draf Claude. Rumus T = 2π√(m/k), x = A cos ωt, v = A ω √(1 − (x/A)²), E = ½kA², tiga kasus redaman (x = x₀e^(−γt)(...) untuk kurang, kritis, dan lewat teredam), redaman kritis b_k = 2√(mk), dan pernyataan bahwa Ep dan Ek berosilasi dua kali per periode, bahwa redaman kritis kembali paling cepat tanpa melewati titik seimbang (dilepas dari diam), serta contoh peredam kejut perlu dinilai. Pegas ideal tanpa massa, lantai licin, gaya redaman sebanding dengan kecepatan; semuanya ditulis di layar. Waktu pada layar diperlambat atau dipercepat supaya satu run sekitar 12 detik nyata, dan faktornya ditulis.
 - [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `public/vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
@@ -331,6 +333,36 @@ Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Ne
 | **Lanjut:** profil tekanan | kebalikan simpangan: perut tekanan di simpul simpangan (ujung tertutup), simpul tekanan di ujung terbuka |
 | **Lanjut:** frekuensi tertinggi dalam rentang | 3547 Hz (terbuka, L = 0,2 m, mode 4, 40 °C; pada 0 °C 3313 Hz): layar 7,1 putaran per detik, masih terbaca |
 | Masukan tidak valid (v ≤ 0, f ≤ 0, n < 1 atau bukan bulat, jenis pipa salah, suhu ≤ −273,15 °C) | melempar `RangeError` |
+
+### 4p. Getaran dan gerak harmonik (diperiksa 2026-12-17)
+
+Cara menjalankan: atur slider seperti pada kolom "Pemeriksaan" lalu baca angka di bawah panggung. Nilai acuan dihitung dari `src/core/physics/oscillation.ts` dan dicek dengan skrip Node di luar repo (500 kombinasi redaman diperiksa terhadap persamaan gerak m x″ + b x′ + k x = 0 lewat selisih hingga; energi tidak pernah naik; x(0) = x₀ dan v(0) = 0). Waktu di layar adalah detik simulasi; satu run selalu sekitar 12 detik nyata.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** m = 0,5, k = 20, A = 0,10 | ω = 6,325 rad/s; T = 0,993 s; f = 1,007 Hz; run 3,97 s (4 getaran), "3,0 kali lebih lambat" |
+| **Dasar:** m = 2,0, k = 20 | T = 1,987 s (dua kali T untuk m = 0,5); f = 0,503 Hz |
+| **Dasar:** m = 0,1, k = 50 | T = 0,281 s; f = 3,559 Hz; "11 kali lebih lambat" |
+| **Dasar:** m = 2,0, k = 5 | T = 3,974 s; run 15,9 s; "1,3 kali lebih cepat" |
+| **Dasar:** ubah A dari 0,02 ke 0,20 | T dan f tidak berubah; hanya ukuran getaran dan skala sumbu x |
+| **Dasar:** t = T/4 (jeda) | x = 0; v = −0,632 m/s (m = 0,5, k = 20, A = 0,10); a = 0 |
+| **Dasar:** di awal (t = 0) | x = +A, v = 0, a = −ω²A = −4,00 m/s²; garis putus-putus penuh 4 getaran dan batang T di atas grafik |
+| **Menengah:** m = 0,5, k = 20, A = 0,10 | E = 0,1000 J; v maks = 0,632 m/s; a maks = 4,00 m/s²; Ep + Ek = 0,1000 J di setiap saat |
+| **Menengah:** A = 0,20 | E = 0,4000 J (4 kali); v maks = 1,265 m/s (2 kali); T tidak berubah |
+| **Menengah:** di x = 0 (t = T/4) | Ek = 0,1000 J, Ep = 0, a = 0 |
+| **Menengah:** di x = ±A (t = 0 atau T/2) | Ep = 0,1000 J, Ek = 0, |a| maks |
+| **Menengah:** grafik energi | Ep dan Ek masing-masing dua puncak per T; jumlahnya garis datar abu-abu |
+| **Menengah:** k = 5, A = 0,02 (E = 0,0010 J) | sumbu energi memakai desimal yang cukup (mis. 0,0005) tanpa label ganda; label +A dan −A disembunyikan karena terlalu rapat |
+| **Lanjut:** m = 0,5, k = 20, b = 1 | kurang teredam; γ = 1,00 s⁻¹; ω₀ = 6,325; ω_d = 6,245 rad/s; periode teredam 1,006 s; b_k = 6,325; run 5,0 s ("2,4 kali lebih lambat"); selimut ungu tampak |
+| **Lanjut:** b = 1 pada t = 1 s | amplitudo selimut 0,0368 m (1/e dari 0,10 m); energi tersisa sekitar 13,4% |
+| **Lanjut:** b = 0 | amplitudo tetap, energi tersisa 100%, tidak ada selimut; run 7,95 s (8 getaran) |
+| **Lanjut:** b = 6,0 | masih kurang teredam (ω_d = 2,000 rad/s); run 9,42 s |
+| **Lanjut:** b = 6,5 | lewat teredam (γ = 6,5, β = 1,5 s⁻¹); tidak melewati x = 0; run 1,20 s |
+| **Lanjut:** b = 8 | lewat teredam; γ = 8,00; β = 4,90 s⁻¹; run 1,93 s |
+| **Lanjut:** m = 1,0, k = 25, b = 10 | teredam kritis (b = b_k = 10,00); γ = 5,00 s⁻¹; run 1,20 s; tidak berosilasi |
+| **Lanjut:** m = 0,1, k = 5, b = 12 | lewat teredam sangat kuat (γ = 60 s⁻¹, β sekitar 59,58 s⁻¹); run 14,35 s; tidak ada NaN atau Infinity |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; balok dan pegas tidak keluar kotak; tidak ada "−0"; periode dan satuan tertulis |
+| Masukan tidak valid (m ≤ 0, k ≤ 0, A ≤ 0, b < 0, t < 0, bukan angka) | melempar `RangeError` |
 
 ## 5. Perintah verifikasi
 
