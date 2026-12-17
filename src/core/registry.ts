@@ -11,6 +11,12 @@ export interface ModuleEntry {
 
 export const MODULES: ModuleEntry[] = [
   {
+    id: 'linear-motion',
+    title: 'Gerak Lurus',
+    summary: 'Jalankan mobil dan lihat grafik posisinya terbentuk, dari kecepatan tetap, percepatan tetap, sampai dua mobil yang berkejaran.',
+    load: () => import('@/modules/linear-motion/manifest'),
+  },
+  {
     id: 'gravity',
     title: 'Hukum Gravitasi',
     summary: 'Lihat bagaimana massa dan jarak mengubah gaya tarik gravitasi, dari benda jatuh sampai orbit.',

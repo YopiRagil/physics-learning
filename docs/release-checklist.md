@@ -5,7 +5,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, dan `src/modules/sound/manifest.ts`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, dan `src/modules/linear-motion/manifest.ts`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
@@ -15,6 +15,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - [ ] Fisika kuantum awal: Dasar, Menengah, Lanjut (termasuk fungsi kerja logam, model Bohr, gelombang de Broglie, dan semua pernyataan sejarah)
   - [ ] Medan magnet dan induksi: Dasar, Menengah, Lanjut (termasuk gaya Lorentz, fluks dan hukum Faraday, dan penurunan kecepatan terminal batang)
   - [ ] Bunyi dan gelombang berdiri: Dasar, Menengah, Lanjut (termasuk rumus kecepatan bunyi, penurunan gelombang berdiri, dan syarat ujung pipa)
+  - [ ] Gerak lurus: Dasar, Menengah, Lanjut (termasuk rumus GLB dan GLBB, luas di bawah grafik v–t, titik balik, dan persamaan kuadrat pertemuan dua mobil)
   - [ ] Kerja dan energi: Dasar, Menengah, Lanjut (termasuk teorema kerja-energi, penurunan Ep pegas dari gaya rata-rata, dan catatan jembatan ke fisika kuantum)
   - [ ] Hukum Newton: Dasar, Menengah, Lanjut (termasuk gesekan statis menyesuaikan diri, syarat tan θ > μs, dan penurunan a dan T untuk dua benda bertali)
 
@@ -40,6 +41,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Fisika kuantum awal: seluruh teks `lesson` adalah draf Claude. Fungsi kerja (cesium 2,14; natrium 2,36; seng 4,33; tembaga 4,65 eV) adalah nilai pembulatan dari tabel umum dan bergantung permukaan. Energi ionisasi hidrogen 13,5984 eV (NIST, termasuk massa tereduksi) dan panjang gelombang dalam vakum (Hα = 656,46 nm; di udara sekitar 0,03% lebih kecil) perlu dikonfirmasi, begitu juga batas tampak 380 sampai 780 nm. Pernyataan sejarah (Einstein 1905, Millikan 1916, Bohr 1913, de Broglie 1924, Davisson-Germer 1927, Jönsson 1961, Tonomura 1989; catatan reviewer: percobaan Tonomura memakai biprisma elektron, bukan celah, dan pembentukan pola dari satu elektron sudah ditunjukkan Merli dkk. pada 1974 sampai 1976), serta pernyataan bahwa hidrogen dingin terutama menyerap deret Lyman, pernyataan bahwa pola hilang bila diketahui lewat celah mana, dan gambaran awan kemungkinan sebagai pengganti orbit Bohr adalah catatan pengantar yang perlu dinilai. Dasar: tiap foton dianggap melepas satu elektron (idealisasi yang ditulis di layar). Lanjut: titik elektron diacak dengan benih tetap (hasil selalu sama), lebar celah tetap 0,1 µm, dan bukan salinan percobaan tertentu. Warna garis spektrum adalah perkiraan, daerah ultraungu dan inframerah memakai warna penanda.
   - Medan magnet dan induksi: seluruh teks `lesson` adalah draf Claude. Positron dipakai sebagai pasangan elektron bermuatan positif (tidak ada konstanta baru; massa positron dianggap sama dengan massa elektron). Perlu dikonfirmasi: nilai orde medan magnet (Bumi 25 sampai 65 µT, magnet kulkas beberapa mT, MRI 1,5 sampai 3 T), tegangan listrik PLN sekitar 220 sampai 230 V efektif pada 50 Hz (SPLN menyebut 230/400 V), arah putar muatan (positif berlawanan arah jarum jam untuk medan masuk bidang), dan arah arus induksi pada batang (berlawanan arah jarum jam untuk batang bergerak ke kanan dan medan masuk bidang). Animasi elektron diperlambat 2 × 10⁸ kali dan kumparan diputar pelan (0,5 sampai 2 Hz); skala grafik GGL mengikuti nilai puncak. Batang 1,00 m dan 1,00 kg tetap, tanpa gesekan dan induktansi diri; panjang rel menyesuaikan jarak yang ditempuh selama 5 detik.
   - Bunyi dan gelombang berdiri: seluruh teks `lesson` adalah draf Claude. Rumus cepat rambat bunyi v = 331,3 √(1 + T/273,15) (udara kering sebagai gas ideal; 331,3 m/s pada 0 °C, 343,2 m/s pada 20 °C) perlu dikonfirmasi. Pernyataan pendengaran manusia sekitar 20 sampai 20.000 Hz, penurunan gelombang berdiri, syarat simpul dan perut di ujung pipa, pipa tertutup satu oktaf di bawah pipa terbuka sama panjang, dan alat tiup menjadi lebih tinggi nadanya bila hangat perlu dinilai. Koreksi ujung pipa (sekitar 0,6 kali jari-jari) diabaikan dan dinyatakan di teks. Gerak diperlambat 200 kali (Dasar) dan 500 kali (Menengah dan Lanjut), dan simpangan digambar jauh lebih besar dari aslinya; keduanya ditulis di layar. Tanda C dan R disembunyikan bila λ di bawah sekitar 0,62 m.
+  - Gerak lurus: seluruh teks `lesson` adalah draf Claude. Rumus x = x₀ + v t, v = v₀ + a t, x = v₀ t + ½ a t², titik balik t = −v₀/a, dan pembahasan diskriminan untuk jumlah pertemuan dua mobil (p² − 2 a_B d dengan p = v_A − v_B0) perlu dinilai. Pernyataan bahwa percepatan negatif tidak selalu berarti melambat, perbedaan jarak tempuh dan perpindahan, dan bahwa v = 0 di titik balik tidak berarti a = 0 perlu dinilai. Mobil dianggap titik, hambatan diabaikan, percepatan tetap di tiap adegan, dan gerak hanya satu dimensi; semuanya ditulis di layar.
 - [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `public/vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
@@ -331,6 +333,38 @@ Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Ne
 | **Lanjut:** profil tekanan | kebalikan simpangan: perut tekanan di simpul simpangan (ujung tertutup), simpul tekanan di ujung terbuka |
 | **Lanjut:** frekuensi tertinggi dalam rentang | 3547 Hz (terbuka, L = 0,2 m, mode 4, 40 °C; pada 0 °C 3313 Hz): layar 7,1 putaran per detik, masih terbaca |
 | Masukan tidak valid (v ≤ 0, f ≤ 0, n < 1 atau bukan bulat, jenis pipa salah, suhu ≤ −273,15 °C) | melempar `RangeError` |
+
+### 4o. Gerak lurus (diperiksa 2026-12-17)
+
+Cara menjalankan: atur slider seperti pada kolom "Pemeriksaan" lalu baca angka di bawah panggung (Dasar dan Menengah berjalan 10 s dan 8 s; Lanjut berjalan selama yang diperlukan, kolom "T"). Nilai acuan dihitung dari `src/core/physics/kinematics.ts` dan dicek dengan skrip Node di luar repo (27.300 kombinasi Lanjut: akar selalu positif, berurutan, dan membuat selisih posisi nol).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** v = 3 m/s, x₀ = −15 m, t = 10 s | x = 15,00 m; Δx = +30,00 m; jarak tempuh 30,00 m |
+| **Dasar:** v = −8 m/s, x₀ = 20 m, t = 10 s | x = −60,00 m; Δx = −80,00 m; jarak tempuh 80,00 m; mobil bergerak ke kiri, garis grafik turun |
+| **Dasar:** v = 0 | grafik mendatar; Δx = 0; jarak tempuh 0; arah "diam" |
+| **Dasar:** titik di jalan | satu titik tiap detik, jarak antar titik sama; garis putus-putus penuh 10 s |
+| **Menengah:** v₀ = 2, a = 2, t = 4 s | v = 10,00 m/s; x = 24,00 m; perpindahan = jarak tempuh = 24,00 m; luas v–t (trapesium) = 24 m |
+| **Menengah:** v₀ = 2, a = 2, t = 8 s | v = 18,00 m/s; x = 80,00 m |
+| **Menengah:** v₀ = 0, a = 2, t = 8 s | v = 16,00 m/s; x = 64,00 m |
+| **Menengah:** v₀ = 10, a = −2 | titik balik t = 5 s, x = 25 m (garis dan titik merah muncul); v = 0 tetapi a = −2 |
+| **Menengah:** v₀ = 10, a = −2, t = 8 s | v = −6,00 m/s; x = 16,00 m; jarak tempuh 34,00 m; luas merah (negatif) tampak setelah t = 5 s |
+| **Menengah:** v₀ = −6, a = −2, t = 8 s | sifat "dipercepat"; v = −22,00 m/s; x = −112,00 m; tidak ada titik balik; catatan "percepatan negatif tidak selalu melambat" |
+| **Menengah:** v₀ = −10, a = 4, t = 8 s | titik balik t = 2,5 s, x = −12,5 m; v = 22,00 m/s; x = 48,00 m; jarak tempuh 73,00 m |
+| **Menengah:** a = 0 | sifat "kecepatan tetap (GLB)"; grafik v–t mendatar |
+| **Lanjut:** d = 100, v_A = 20, v_B0 = 5, a_B = 1 | dua pertemuan: t = 10 s (x = 200 m) dan t = 20 s (x = 400 m); T = 26 s |
+| **Lanjut:** a_B = 0, lainnya sama | satu pertemuan: t = 6,67 s, x = 133,3 m; T = 10 s |
+| **Lanjut:** d = 100, v_A = 15, v_B0 = 5, a_B = 0,5 | bersinggungan: t = 20 s, x = 300 m (satu titik, diberi keterangan "hanya bersinggungan") |
+| **Lanjut:** d = 100, v_A = 10, v_B0 = 5, a_B = 2 | tidak pernah bertemu; T = 20 s; teks "B yang dipercepat lebih dulu menjauh" |
+| **Lanjut:** v_A = 5, v_B0 = 5, a_B = 0 | tidak pernah bertemu; teks "A tidak lebih cepat dari B" |
+| **Lanjut:** d = 200, v_A = 5, v_B0 = 0, a_B = 0 | satu pertemuan t = 40 s, x = 200 m; T = 52 s |
+| **Lanjut:** d = 20, v_A = 30, v_B0 = 0, a_B = 2 | pertemuan t = 0,68 s (x = 20,5 m) dan t = 29,32 s (x = 879,5 m); T = 40 s |
+| **Lanjut:** d = 20, v_A = 18, v_B0 = 0, a_B = 0,5 | dua pertemuan, yang kedua pada t ≈ 70,9 s: kedua penanda tetap muncul (durasi tidak dipotong; animasi dipercepat)  |
+| **Menengah:** v₀ = 0, a = 0 | sifat "diam (v = 0, a = 0)"; label sumbu v memakai satu desimal (0; 0,5; 1 …) |
+| **Menengah:** v₀ = 8, a = −1 | titik balik tepat t = 8 s, x = 32 m: titik merah muncul di akhir |
+| **Lanjut:** durasi panjang (d = 200, v_A = 5, v_B0 = 0, a_B = 0; T = 52 s) | animasi selesai dalam sekitar 20 detik nyata; layar menulis "berjalan 2,6 kali lebih cepat"; t di layar tetap dalam detik simulasi |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; penggaris dan grafik memakai skala yang sama; tidak ada "−0" |
+| Masukan tidak valid (t < 0, bukan angka, d ≤ 0, kecepatan negatif atau a_B negatif pada Lanjut) | melempar `RangeError` |
 
 ## 5. Perintah verifikasi
 
