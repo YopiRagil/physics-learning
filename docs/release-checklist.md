@@ -7,7 +7,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, dan `src/modules/vibration/manifest.ts`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, dan `src/modules/linear-motion/manifest.ts`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
@@ -346,91 +346,6 @@ Cara menjalankan (cara lama, hanya untuk cabang `main` yang vanilla; di versi Ne
 | **Lanjut:** frekuensi tertinggi dalam rentang | 3547 Hz (terbuka, L = 0,2 m, mode 4, 40 °C; pada 0 °C 3313 Hz): layar 7,1 putaran per detik, masih terbaca |
 | Masukan tidak valid (v ≤ 0, f ≤ 0, n < 1 atau bukan bulat, jenis pipa salah, suhu ≤ −273,15 °C) | melempar `RangeError` |
 
-### 4o. Gerak lurus (diperiksa 2026-12-17)
-
-Cara menjalankan: atur slider seperti pada kolom "Pemeriksaan" lalu baca angka di bawah panggung (Dasar dan Menengah berjalan 10 s dan 8 s; Lanjut berjalan selama yang diperlukan, kolom "T"). Nilai acuan dihitung dari `src/core/physics/kinematics.ts` dan dicek dengan skrip Node di luar repo (27.300 kombinasi Lanjut: akar selalu positif, berurutan, dan membuat selisih posisi nol).
-
-| Pemeriksaan | Hasil yang diharapkan |
-|---|---|
-| **Dasar:** v = 3 m/s, x₀ = −15 m, t = 10 s | x = 15,00 m; Δx = +30,00 m; jarak tempuh 30,00 m |
-| **Dasar:** v = −8 m/s, x₀ = 20 m, t = 10 s | x = −60,00 m; Δx = −80,00 m; jarak tempuh 80,00 m; mobil bergerak ke kiri, garis grafik turun |
-| **Dasar:** v = 0 | grafik mendatar; Δx = 0; jarak tempuh 0; arah "diam" |
-| **Dasar:** titik di jalan | satu titik tiap detik, jarak antar titik sama; garis putus-putus penuh 10 s |
-| **Menengah:** v₀ = 2, a = 2, t = 4 s | v = 10,00 m/s; x = 24,00 m; perpindahan = jarak tempuh = 24,00 m; luas v–t (trapesium) = 24 m |
-| **Menengah:** v₀ = 2, a = 2, t = 8 s | v = 18,00 m/s; x = 80,00 m |
-| **Menengah:** v₀ = 0, a = 2, t = 8 s | v = 16,00 m/s; x = 64,00 m |
-| **Menengah:** v₀ = 10, a = −2 | titik balik t = 5 s, x = 25 m (garis dan titik merah muncul); v = 0 tetapi a = −2 |
-| **Menengah:** v₀ = 10, a = −2, t = 8 s | v = −6,00 m/s; x = 16,00 m; jarak tempuh 34,00 m; luas merah (negatif) tampak setelah t = 5 s |
-| **Menengah:** v₀ = −6, a = −2, t = 8 s | sifat "dipercepat"; v = −22,00 m/s; x = −112,00 m; tidak ada titik balik; catatan "percepatan negatif tidak selalu melambat" |
-| **Menengah:** v₀ = −10, a = 4, t = 8 s | titik balik t = 2,5 s, x = −12,5 m; v = 22,00 m/s; x = 48,00 m; jarak tempuh 73,00 m |
-| **Menengah:** a = 0 | sifat "kecepatan tetap (GLB)"; grafik v–t mendatar |
-| **Lanjut:** d = 100, v_A = 20, v_B0 = 5, a_B = 1 | dua pertemuan: t = 10 s (x = 200 m) dan t = 20 s (x = 400 m); T = 26 s |
-| **Lanjut:** a_B = 0, lainnya sama | satu pertemuan: t = 6,67 s, x = 133,3 m; T = 10 s |
-| **Lanjut:** d = 100, v_A = 15, v_B0 = 5, a_B = 0,5 | bersinggungan: t = 20 s, x = 300 m (satu titik, diberi keterangan "hanya bersinggungan") |
-| **Lanjut:** d = 100, v_A = 10, v_B0 = 5, a_B = 2 | tidak pernah bertemu; T = 20 s; teks "B yang dipercepat lebih dulu menjauh" |
-| **Lanjut:** v_A = 5, v_B0 = 5, a_B = 0 | tidak pernah bertemu; teks "A tidak lebih cepat dari B" |
-| **Lanjut:** d = 200, v_A = 5, v_B0 = 0, a_B = 0 | satu pertemuan t = 40 s, x = 200 m; T = 52 s |
-| **Lanjut:** d = 20, v_A = 30, v_B0 = 0, a_B = 2 | pertemuan t = 0,68 s (x = 20,5 m) dan t = 29,32 s (x = 879,5 m); T = 40 s |
-| **Lanjut:** d = 20, v_A = 18, v_B0 = 0, a_B = 0,5 | dua pertemuan, yang kedua pada t ≈ 70,9 s: kedua penanda tetap muncul (durasi tidak dipotong; animasi dipercepat)  |
-| **Menengah:** v₀ = 0, a = 0 | sifat "diam (v = 0, a = 0)"; label sumbu v memakai satu desimal (0; 0,5; 1 …) |
-| **Menengah:** v₀ = 8, a = −1 | titik balik tepat t = 8 s, x = 32 m: titik merah muncul di akhir |
-| **Lanjut:** durasi panjang (d = 200, v_A = 5, v_B0 = 0, a_B = 0; T = 52 s) | animasi selesai dalam sekitar 20 detik nyata; layar menulis "berjalan 2,6 kali lebih cepat"; t di layar tetap dalam detik simulasi |
-| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; penggaris dan grafik memakai skala yang sama; tidak ada "−0" |
-| Masukan tidak valid (t < 0, bukan angka, d ≤ 0, kecepatan negatif atau a_B negatif pada Lanjut) | melempar `RangeError` |
-### 4n. Optik geometri (diperiksa 2026-12-16)
-
-Cara menjalankan: atur penggeser seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung. Fungsi hitung murni ada di `src/core/physics/optics.ts` (`atInterface`, `criticalAngle`, `imageOf`) dan dibungkus `computeInterface` dan `computeLens` di berkas adegan. Semua tingkat statis (tanpa Mulai/Ulang).
-
-| Pemeriksaan | Hasil yang diharapkan |
-|---|---|
-| **Dasar:** kaca (1,50), θᵢ = 40° | θᵣ = 40,0°; θₜ = 25,4°; sinar bias mendekati normal |
-| **Dasar:** air / intan, θᵢ = 40° | θₜ = 28,9° / 15,4° |
-| **Dasar:** kaca, θᵢ = 80° | θₜ = 41,0° |
-| **Dasar:** θᵢ = 0° | semua sinar lurus; θₜ = 0°; busur sudut tidak digambar; "lurus (tidak membelok)" |
-| **Dasar:** semua sudut diukur dari normal | busur di antara sinar dan garis putus-putus tegak, bukan permukaan |
-| **Menengah:** sudut kritis air / kaca / intan | 48,8° / 41,8° / 24,4° |
-| **Menengah:** kaca, θᵢ = 30° | θₜ = 48,6°; sinar bias menjauhi normal; sinar pantul redup |
-| **Menengah:** kaca, θᵢ = 41° | θₜ = 79,8° (hampir menyusuri batas) |
-| **Menengah:** kaca, θᵢ = 42° | tidak ada sinar bias; sin θ₂ = 1,004 > 1; teks "Pemantulan sempurna" |
-| **Menengah:** θᵢ = 0° | θₜ = 0°; tidak ada pemantulan sempurna pada medium apa pun |
-| **Menengah:** garis putus-putus oranye | arah θc tepat sama dengan nilai sudut kritis yang tertulis |
-| **Lanjut:** lensa cembung, f = 8, s = 18, h = 3 | s′ = 14,40 cm; M = −0,80; |h′| = 2,40 cm; nyata, terbalik, diperkecil |
-| **Lanjut:** lensa cembung, f = 8, s = 16 | s′ = 16,00 cm; M = −1,00; nyata, terbalik, sama besar |
-| **Lanjut:** lensa cembung, f = 8, s = 8 | s′ = tak hingga; sinar ① dan ② keluar sejajar (sinar ③ tidak digambar karena benda tepat di fokus); tidak ada anak panah bayangan |
-| **Lanjut:** lensa cembung, f = 8, s = 5 | s′ = −13,33 cm; M = +2,67; maya, tegak, diperbesar; garis putus-putus di belakang lensa |
-| **Lanjut:** lensa cekung, f = 8, s = 18 | s′ = −5,54 cm; M = +0,31; maya, tegak, diperkecil |
-| **Lanjut:** cermin cekung (data sama dengan lensa cembung) | sama dengan lensa cembung, tetapi bayangan nyata berada di kiri cermin |
-| **Lanjut:** cermin cembung, f = 8, s = 18 | s′ = −5,54 cm; M = +0,31; bayangan maya di belakang cermin |
-| **Lanjut:** ketiga sinar | berpotongan tepat di ujung bayangan (nyata) atau perpanjangannya (maya) |
-| **Lanjut:** bayangan terlalu jauh (misalnya f = 12, s = 13) | bayangan tidak digambar, teks "bayangan di luar gambar", angka tetap tampil |
-| Masukan tidak valid (n < 1, sudut ≥ 90° atau negatif, f, s, atau h ≤ 0, alat tidak dikenal) | melempar `RangeError` |
-### 4m. Kalor dan termodinamika (diperiksa 2026-12-10)
-
-Cara menjalankan: atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung. Fungsi hitung murni ada di `src/core/physics/thermo.ts` (`heatingCurve`, `heatingState`, `calorimetry`, `gasProcess`) dan dibungkus `computeHeating`, `computeCalorimeter`, `computeGas` di berkas adegan.
-
-| Pemeriksaan | Hasil yang diharapkan |
-|---|---|
-| **Dasar:** m = 0,5 kg, −20 → 120 °C | tahap: es 21,0 kJ; melebur 167,0 kJ; air 209,3 kJ; mendidih 1130,0 kJ; uap 20,1 kJ; total 1547,4 kJ |
-| **Dasar:** kalor jenis dan laten | 2100 / 4186 / 2010 J/(kg·K); 334 / 2260 kJ/kg; kalor uap ÷ kalor lebur = 6,77 |
-| **Dasar:** suhu akhir 100 °C (m = 1 kg, −30 °C) | tiga tahap (es, melebur, air); berhenti di 100 °C sebelum mendidih; total 815,6 kJ |
-| **Dasar:** suhu akhir 10 sampai 90 °C | tahap mendidih dan uap tidak ada; daftar hanya memuat tahap yang dilalui |
-| **Dasar:** grafik | bagian datar tepat di 0 °C dan 100 °C; suhu tidak pernah turun; ujung grafik = suhu akhir |
-| **Dasar:** ubah massa | semua kalor tahap sebanding dengan m |
-| **Menengah:** aluminium 0,5 kg 150 °C, air 0,5 kg 20 °C | C₁ = 450 J/K; C₂ = 2093 J/K; T_f = 43,0 °C; Q = 48,15 kJ; τ = 18,5 s |
-| **Menengah:** besi / tembaga (data sama) | T_f = 32,62 / 30,95 °C; Q = 26,41 / 22,92 kJ |
-| **Menengah:** batang kalor | kalor dilepas logam (m₁c₁ΔT₁) dan kalor diterima air (m₂c₂ΔT₂) dihitung terpisah dan sama panjang sepanjang simulasi; keduanya penuh di akhir (= Q) |
-| **Menengah:** suhu akhir | selalu di antara T₂ dan T₁ dan tidak sama dengan rata-rata suhu awal (85 °C pada contoh di atas) |
-| **Menengah:** kurva | dua kurva bertemu di T_f (di akhir simulasi nilai tepat T_f); suhu air dan logam saling mendekat secara eksponensial; waktu dipercepat (ditulis di layar) |
-| **Lanjut:** isotermal, 1 mol monoatomik, 300 K, 20 L, r = 2,0 | P₁ = 124,7 kPa; P₂ = 62,4 kPa; W = Q = 1,73 kJ; ΔU = 0 |
-| **Lanjut:** isobarik (data sama) | T₂ = 600 K; W = 2,49 kJ; ΔU = 3,74 kJ; Q = 6,24 kJ |
-| **Lanjut:** isokhorik (data sama, r = 2,0 menggandakan tekanan) | P₂ = 249,4 kPa; T₂ = 600 K; W = 0; ΔU = Q = 3,74 kJ |
-| **Lanjut:** adiabatik (data sama) | P₂ = 39,3 kPa; T₂ = 189,0 K; W = 1,38 kJ; ΔU = −1,38 kJ; Q = 0 |
-| **Lanjut:** adiabatik diatomik | γ = 1,400; T₂ = 227,4 K |
-| **Lanjut:** γ | monoatomik 1,667; diatomik 1,400 |
-| **Lanjut:** r < 1 (dimampatkan; isotermal, isobarik, adiabatik) | W negatif; isotermal: Q = W negatif (kalor keluar); isobarik: Q = n C_p ΔT negatif; adiabatik: Q = 0 dan suhu naik. Isokhorik dengan r < 1: tekanan turun, W = 0, Q = ΔU negatif |
-| **Lanjut:** r = 1,0 | semua perubahan nol, tidak ada tampilan rusak |
-| **Lanjut:** hukum pertama | isobarik: Q (batang) = n C_p ΔT dihitung terpisah, dan ΔU = n C_v ΔT; pada setiap titik proses batang W, ΔU, Q memenuhi ΔU = Q − W; tidak pernah tampil "−0,00" |
-| Masukan tidak valid (massa atau mol ≤ 0, suhu awal es > 0 °C, suhu akhir ≤ suhu awal, proses atau gas salah, T ≤ 0 K, konduktansi ≤ 0) | melempar `RangeError` |
 ### 4l. Momentum dan tumbukan (dibuat 2026-12-04)
 
 Cara memeriksa: atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung. Fungsi hitung ada di `src/core/physics/momentum.ts` (`collide1D`, `collide2D`, `wallBounce`); adegan mengekspor `computeCollision`, `computeBilliard`, `computeBounce`. Sudut Menengah diukur dari arah gerak awal bola 1 (positif ke atas, negatif ke bawah); sudut Lanjut diukur dari garis tegak lurus lantai.
@@ -465,6 +380,91 @@ Cara memeriksa: atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya d
 | **Lanjut:** m = 1, v = 30, θ = 0°, e = 1, Δt = 2 ms | J = 60,00; F̄ = 30.000 N; F_maks = 47.124 N; teks di samping grafik masih muat |
 | **Lanjut:** grafik | bentuk setengah sinus selalu sama; garis putus putih di tinggi 2/π dari puncak; luas kuning bertambah selama bola gepeng dan penuh sesudahnya; bola gepeng sekitar 0,25 detik layar |
 | Masukan tidak valid (massa ≤ 0, kelajuan ≤ 0 atau bukan angka, v₁ ≤ v₂, e di luar 0 sampai 1, sudut di luar 0 sampai kurang dari 90°, Δt ≤ 0) | melempar `RangeError` |
+### 4m. Kalor dan termodinamika (diperiksa 2026-12-10)
+
+Cara menjalankan: atur slider seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung. Fungsi hitung murni ada di `src/core/physics/thermo.ts` (`heatingCurve`, `heatingState`, `calorimetry`, `gasProcess`) dan dibungkus `computeHeating`, `computeCalorimeter`, `computeGas` di berkas adegan.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** m = 0,5 kg, −20 → 120 °C | tahap: es 21,0 kJ; melebur 167,0 kJ; air 209,3 kJ; mendidih 1130,0 kJ; uap 20,1 kJ; total 1547,4 kJ |
+| **Dasar:** kalor jenis dan laten | 2100 / 4186 / 2010 J/(kg·K); 334 / 2260 kJ/kg; kalor uap ÷ kalor lebur = 6,77 |
+| **Dasar:** suhu akhir 100 °C (m = 1 kg, −30 °C) | tiga tahap (es, melebur, air); berhenti di 100 °C sebelum mendidih; total 815,6 kJ |
+| **Dasar:** suhu akhir 10 sampai 90 °C | tahap mendidih dan uap tidak ada; daftar hanya memuat tahap yang dilalui |
+| **Dasar:** grafik | bagian datar tepat di 0 °C dan 100 °C; suhu tidak pernah turun; ujung grafik = suhu akhir |
+| **Dasar:** ubah massa | semua kalor tahap sebanding dengan m |
+| **Menengah:** aluminium 0,5 kg 150 °C, air 0,5 kg 20 °C | C₁ = 450 J/K; C₂ = 2093 J/K; T_f = 43,0 °C; Q = 48,15 kJ; τ = 18,5 s |
+| **Menengah:** besi / tembaga (data sama) | T_f = 32,62 / 30,95 °C; Q = 26,41 / 22,92 kJ |
+| **Menengah:** batang kalor | kalor dilepas logam (m₁c₁ΔT₁) dan kalor diterima air (m₂c₂ΔT₂) dihitung terpisah dan sama panjang sepanjang simulasi; keduanya penuh di akhir (= Q) |
+| **Menengah:** suhu akhir | selalu di antara T₂ dan T₁ dan tidak sama dengan rata-rata suhu awal (85 °C pada contoh di atas) |
+| **Menengah:** kurva | dua kurva bertemu di T_f (di akhir simulasi nilai tepat T_f); suhu air dan logam saling mendekat secara eksponensial; waktu dipercepat (ditulis di layar) |
+| **Lanjut:** isotermal, 1 mol monoatomik, 300 K, 20 L, r = 2,0 | P₁ = 124,7 kPa; P₂ = 62,4 kPa; W = Q = 1,73 kJ; ΔU = 0 |
+| **Lanjut:** isobarik (data sama) | T₂ = 600 K; W = 2,49 kJ; ΔU = 3,74 kJ; Q = 6,24 kJ |
+| **Lanjut:** isokhorik (data sama, r = 2,0 menggandakan tekanan) | P₂ = 249,4 kPa; T₂ = 600 K; W = 0; ΔU = Q = 3,74 kJ |
+| **Lanjut:** adiabatik (data sama) | P₂ = 39,3 kPa; T₂ = 189,0 K; W = 1,38 kJ; ΔU = −1,38 kJ; Q = 0 |
+| **Lanjut:** adiabatik diatomik | γ = 1,400; T₂ = 227,4 K |
+| **Lanjut:** γ | monoatomik 1,667; diatomik 1,400 |
+| **Lanjut:** r < 1 (dimampatkan; isotermal, isobarik, adiabatik) | W negatif; isotermal: Q = W negatif (kalor keluar); isobarik: Q = n C_p ΔT negatif; adiabatik: Q = 0 dan suhu naik. Isokhorik dengan r < 1: tekanan turun, W = 0, Q = ΔU negatif |
+| **Lanjut:** r = 1,0 | semua perubahan nol, tidak ada tampilan rusak |
+| **Lanjut:** hukum pertama | isobarik: Q (batang) = n C_p ΔT dihitung terpisah, dan ΔU = n C_v ΔT; pada setiap titik proses batang W, ΔU, Q memenuhi ΔU = Q − W; tidak pernah tampil "−0,00" |
+| Masukan tidak valid (massa atau mol ≤ 0, suhu awal es > 0 °C, suhu akhir ≤ suhu awal, proses atau gas salah, T ≤ 0 K, konduktansi ≤ 0) | melempar `RangeError` |
+### 4n. Optik geometri (diperiksa 2026-12-16)
+
+Cara menjalankan: atur penggeser seperti pada kolom "Pemeriksaan" dan baca nilainya di daftar angka di bawah panggung. Fungsi hitung murni ada di `src/core/physics/optics.ts` (`atInterface`, `criticalAngle`, `imageOf`) dan dibungkus `computeInterface` dan `computeLens` di berkas adegan. Semua tingkat statis (tanpa Mulai/Ulang).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** kaca (1,50), θᵢ = 40° | θᵣ = 40,0°; θₜ = 25,4°; sinar bias mendekati normal |
+| **Dasar:** air / intan, θᵢ = 40° | θₜ = 28,9° / 15,4° |
+| **Dasar:** kaca, θᵢ = 80° | θₜ = 41,0° |
+| **Dasar:** θᵢ = 0° | semua sinar lurus; θₜ = 0°; busur sudut tidak digambar; "lurus (tidak membelok)" |
+| **Dasar:** semua sudut diukur dari normal | busur di antara sinar dan garis putus-putus tegak, bukan permukaan |
+| **Menengah:** sudut kritis air / kaca / intan | 48,8° / 41,8° / 24,4° |
+| **Menengah:** kaca, θᵢ = 30° | θₜ = 48,6°; sinar bias menjauhi normal; sinar pantul redup |
+| **Menengah:** kaca, θᵢ = 41° | θₜ = 79,8° (hampir menyusuri batas) |
+| **Menengah:** kaca, θᵢ = 42° | tidak ada sinar bias; sin θ₂ = 1,004 > 1; teks "Pemantulan sempurna" |
+| **Menengah:** θᵢ = 0° | θₜ = 0°; tidak ada pemantulan sempurna pada medium apa pun |
+| **Menengah:** garis putus-putus oranye | arah θc tepat sama dengan nilai sudut kritis yang tertulis |
+| **Lanjut:** lensa cembung, f = 8, s = 18, h = 3 | s′ = 14,40 cm; M = −0,80; |h′| = 2,40 cm; nyata, terbalik, diperkecil |
+| **Lanjut:** lensa cembung, f = 8, s = 16 | s′ = 16,00 cm; M = −1,00; nyata, terbalik, sama besar |
+| **Lanjut:** lensa cembung, f = 8, s = 8 | s′ = tak hingga; sinar ① dan ② keluar sejajar (sinar ③ tidak digambar karena benda tepat di fokus); tidak ada anak panah bayangan |
+| **Lanjut:** lensa cembung, f = 8, s = 5 | s′ = −13,33 cm; M = +2,67; maya, tegak, diperbesar; garis putus-putus di belakang lensa |
+| **Lanjut:** lensa cekung, f = 8, s = 18 | s′ = −5,54 cm; M = +0,31; maya, tegak, diperkecil |
+| **Lanjut:** cermin cekung (data sama dengan lensa cembung) | sama dengan lensa cembung, tetapi bayangan nyata berada di kiri cermin |
+| **Lanjut:** cermin cembung, f = 8, s = 18 | s′ = −5,54 cm; M = +0,31; bayangan maya di belakang cermin |
+| **Lanjut:** ketiga sinar | berpotongan tepat di ujung bayangan (nyata) atau perpanjangannya (maya) |
+| **Lanjut:** bayangan terlalu jauh (misalnya f = 12, s = 13) | bayangan tidak digambar, teks "bayangan di luar gambar", angka tetap tampil |
+| Masukan tidak valid (n < 1, sudut ≥ 90° atau negatif, f, s, atau h ≤ 0, alat tidak dikenal) | melempar `RangeError` |
+### 4o. Gerak lurus (diperiksa 2026-12-17)
+
+Cara menjalankan: atur slider seperti pada kolom "Pemeriksaan" lalu baca angka di bawah panggung (Dasar dan Menengah berjalan 10 s dan 8 s; Lanjut berjalan selama yang diperlukan, kolom "T"). Nilai acuan dihitung dari `src/core/physics/kinematics.ts` dan dicek dengan skrip Node di luar repo (27.300 kombinasi Lanjut: akar selalu positif, berurutan, dan membuat selisih posisi nol).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** v = 3 m/s, x₀ = −15 m, t = 10 s | x = 15,00 m; Δx = +30,00 m; jarak tempuh 30,00 m |
+| **Dasar:** v = −8 m/s, x₀ = 20 m, t = 10 s | x = −60,00 m; Δx = −80,00 m; jarak tempuh 80,00 m; mobil bergerak ke kiri, garis grafik turun |
+| **Dasar:** v = 0 | grafik mendatar; Δx = 0; jarak tempuh 0; arah "diam" |
+| **Dasar:** titik di jalan | satu titik tiap detik, jarak antar titik sama; garis putus-putus penuh 10 s |
+| **Menengah:** v₀ = 2, a = 2, t = 4 s | v = 10,00 m/s; x = 24,00 m; perpindahan = jarak tempuh = 24,00 m; luas v–t (trapesium) = 24 m |
+| **Menengah:** v₀ = 2, a = 2, t = 8 s | v = 18,00 m/s; x = 80,00 m |
+| **Menengah:** v₀ = 0, a = 2, t = 8 s | v = 16,00 m/s; x = 64,00 m |
+| **Menengah:** v₀ = 10, a = −2 | titik balik t = 5 s, x = 25 m (garis dan titik merah muncul); v = 0 tetapi a = −2 |
+| **Menengah:** v₀ = 10, a = −2, t = 8 s | v = −6,00 m/s; x = 16,00 m; jarak tempuh 34,00 m; luas merah (negatif) tampak setelah t = 5 s |
+| **Menengah:** v₀ = −6, a = −2, t = 8 s | sifat "dipercepat"; v = −22,00 m/s; x = −112,00 m; tidak ada titik balik; catatan "percepatan negatif tidak selalu melambat" |
+| **Menengah:** v₀ = −10, a = 4, t = 8 s | titik balik t = 2,5 s, x = −12,5 m; v = 22,00 m/s; x = 48,00 m; jarak tempuh 73,00 m |
+| **Menengah:** a = 0 | sifat "kecepatan tetap (GLB)"; grafik v–t mendatar |
+| **Lanjut:** d = 100, v_A = 20, v_B0 = 5, a_B = 1 | dua pertemuan: t = 10 s (x = 200 m) dan t = 20 s (x = 400 m); T = 26 s |
+| **Lanjut:** a_B = 0, lainnya sama | satu pertemuan: t = 6,67 s, x = 133,3 m; T = 10 s |
+| **Lanjut:** d = 100, v_A = 15, v_B0 = 5, a_B = 0,5 | bersinggungan: t = 20 s, x = 300 m (satu titik, diberi keterangan "hanya bersinggungan") |
+| **Lanjut:** d = 100, v_A = 10, v_B0 = 5, a_B = 2 | tidak pernah bertemu; T = 20 s; teks "B yang dipercepat lebih dulu menjauh" |
+| **Lanjut:** v_A = 5, v_B0 = 5, a_B = 0 | tidak pernah bertemu; teks "A tidak lebih cepat dari B" |
+| **Lanjut:** d = 200, v_A = 5, v_B0 = 0, a_B = 0 | satu pertemuan t = 40 s, x = 200 m; T = 52 s |
+| **Lanjut:** d = 20, v_A = 30, v_B0 = 0, a_B = 2 | pertemuan t = 0,68 s (x = 20,5 m) dan t = 29,32 s (x = 879,5 m); T = 40 s |
+| **Lanjut:** d = 20, v_A = 18, v_B0 = 0, a_B = 0,5 | dua pertemuan, yang kedua pada t ≈ 70,9 s: kedua penanda tetap muncul (durasi tidak dipotong; animasi dipercepat)  |
+| **Menengah:** v₀ = 0, a = 0 | sifat "diam (v = 0, a = 0)"; label sumbu v memakai satu desimal (0; 0,5; 1 …) |
+| **Menengah:** v₀ = 8, a = −1 | titik balik tepat t = 8 s, x = 32 m: titik merah muncul di akhir |
+| **Lanjut:** durasi panjang (d = 200, v_A = 5, v_B0 = 0, a_B = 0; T = 52 s) | animasi selesai dalam sekitar 20 detik nyata; layar menulis "berjalan 2,6 kali lebih cepat"; t di layar tetap dalam detik simulasi |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; penggaris dan grafik memakai skala yang sama; tidak ada "−0" |
+| Masukan tidak valid (t < 0, bukan angka, d ≤ 0, kecepatan negatif atau a_B negatif pada Lanjut) | melempar `RangeError` |
 ### 4p. Getaran dan gerak harmonik (diperiksa 2026-12-17)
 
 Cara menjalankan: atur slider seperti pada kolom "Pemeriksaan" lalu baca angka di bawah panggung. Nilai acuan dihitung dari `src/core/physics/oscillation.ts` dan dicek dengan skrip Node di luar repo (500 kombinasi redaman diperiksa terhadap persamaan gerak m x″ + b x′ + k x = 0 lewat selisih hingga; energi tidak pernah naik; x(0) = x₀ dan v(0) = 0). Waktu di layar adalah detik simulasi; satu run selalu sekitar 12 detik nyata.

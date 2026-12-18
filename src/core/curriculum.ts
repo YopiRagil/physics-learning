@@ -16,7 +16,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['projectile', 'newton', 'gravity', 'energy', 'momentum'],
+    moduleIds: ['linear-motion', 'projectile', 'newton', 'gravity', 'energy', 'momentum'],
   },
   {
     id: 'fluida',
@@ -26,9 +26,9 @@ export const CURRICULUM: CurriculumGroup[] = [
   },
   {
     id: 'gelombang',
-    title: 'Gelombang, bunyi, dan cahaya',
-    blurb: 'Getaran yang merambat, dari tali dan udara sampai sinar cahaya.',
-    moduleIds: ['waves', 'sound', 'optics'],
+    title: 'Getaran, gelombang, bunyi, dan cahaya',
+    blurb: 'Getaran, lalu getaran yang merambat, dari tali dan udara sampai sinar cahaya.',
+    moduleIds: ['vibration', 'waves', 'sound', 'optics'],
   },
   {
     id: 'panas',
@@ -52,6 +52,10 @@ export const CURRICULUM: CurriculumGroup[] = [
 
 /** Modules worth knowing first, for the "Sebaiknya setelah" line on each card. Only ids that are registered are shown. */
 export const RECOMMENDED_BEFORE: Record<string, string[]> = {
+  projectile: ['linear-motion'],
+  newton: ['linear-motion'],
+  vibration: ['newton', 'energy'],
+  waves: ['vibration'],
   gravity: ['newton'],
   energy: ['newton'],
   momentum: ['newton', 'energy'],
