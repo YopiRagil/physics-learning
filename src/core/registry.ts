@@ -85,6 +85,10 @@ export const MODULES: ModuleEntry[] = [
     title: 'Momentum dan Tumbukan',
     summary: 'Lihat momentum yang kekal pada tumbukan satu garis, sudut arah dua bola biliar sesudah bertumbukan, dan sudut pantul serta gaya saat bola menumbuk lantai.',
     load: () => import('@/modules/momentum/manifest'),
+    id: 'thermo',
+    title: 'Kalor dan Termodinamika',
+    summary: 'Lihat es dipanaskan menjadi air dan uap, kalor berpindah dari logam panas ke air (asas Black), dan gas dalam silinder pada empat proses (hukum pertama termodinamika).',
+    load: () => import('@/modules/thermo/manifest'),
   },
 ];
 
