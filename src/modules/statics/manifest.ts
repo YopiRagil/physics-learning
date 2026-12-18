@@ -54,7 +54,7 @@ const dasar: LevelConfig = {
       heading: 'Membaca simulasi',
       body: [
         'Panah kuning adalah gaya berat tiap beban; panjangnya sebanding massa. Garis tipis pada papan berjarak 0,5 m. Garis hijau putus-putus menandai jarak seimbang untuk m₂ bila jarak itu tidak lebih dari 3,0 m.',
-        'Papan yang tidak seimbang digambar sedikit miring ke sisi yang turun. Kemiringan itu hanya menunjukkan arah putar, bukan keadaan akhirnya. Torsi di layar dihitung saat papan datar. Bila papan miring, lengan gaya kedua beban berkurang dengan faktor yang sama, jadi sisi yang menang tidak berubah.',
+        'Papan yang tidak seimbang digambar sedikit miring ke sisi yang turun. Kemiringan itu hanya menunjukkan arah putar, bukan keadaan akhirnya. Torsi di layar dihitung saat papan datar. Bila papan miring, untuk beban titik yang dianggap tepat di papan, lengan gaya kedua beban berkurang dengan faktor yang sama, jadi sisi yang menang tidak berubah.',
       ],
     },
   ],
@@ -107,9 +107,9 @@ const menengah: LevelConfig = {
       heading: 'Contoh hitungan',
       body: ['Ambil pengaturan awal: M = 20 kg, m = 50 kg, x = 2,0 m. Berat balok 196,1 N dan berat beban 490,3 N.'],
       steps: [
-        { text: 'Torsi terhadap A:', formula: 'N<sub>2</sub> × 3,0 = 196,1 × 1,5 + 490,3 × 1,5 = 1.029,7 N·m' },
+        { text: 'Torsi terhadap A:', formula: 'N<sub>2</sub> × 3,0 = 196,1 × 1,5 + 490,3 × 1,5 = 1.029,7 N·m (dari nilai tak dibulatkan)' },
         { text: 'Gaya tumpuan B:', formula: 'N<sub>2</sub> = 1.029,7 / 3,0 = 343,2 N' },
-        { text: 'Gaya tumpuan A:', formula: 'N<sub>1</sub> = 686,5 − 343,2 = 343,2 N' },
+        { text: 'Gaya tumpuan A:', formula: 'N<sub>1</sub> = 686,5 − 343,2 = 343,2 N (dari nilai tak dibulatkan)' },
         { text: 'Beban di tengah, jadi kedua tumpuan sama. Sekarang geser beban ke x = 3,0 m: N₂ = (294,2 + 490,3 × 2,5) / 3,0 = 506,7 N dan N₁ = 686,5 − 506,7 = 179,8 N. Jumlahnya tetap 686,5 N; hanya pembagiannya yang berubah.' },
         { text: 'Beban tepat di atas tumpuan B (x = 3,5 m): seluruh berat beban ditahan B. N₁ = 98,1 N (setengah berat balok) dan N₂ = 98,1 + 490,3 = 588,4 N.' },
         { text: 'Pada nilai terbesar (M = 50 kg, m = 100 kg, x = 3,5 m), layar menunjukkan N₁ = 245,2 N dan N₂ = 1.225,8 N.' },
@@ -146,7 +146,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Tangga yang bersandar',
       body: [
-        'Sebuah tangga seragam sepanjang L = 4 m bersandar pada dinding dengan sudut θ terhadap lantai. Dindingnya dianggap licin (tanpa gesek), lantainya kasar. Seorang bermassa m berdiri di tangga pada fraksi s dari panjangnya: s = 0 di kaki tangga, s = 1 di puncak.',
+        'Sebuah tangga seragam sepanjang L = 4 m bersandar pada dinding dengan sudut θ terhadap lantai. Dindingnya dianggap licin (tanpa gesek), lantainya kasar. Seseorang bermassa m berdiri di tangga pada fraksi s dari panjangnya: s = 0 di kaki tangga, s = 1 di puncak.',
         'Pertanyaannya: seberapa besar gesek lantai yang dibutuhkan agar kaki tangga tidak bergeser menjauhi dinding?',
       ],
     },
@@ -190,7 +190,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Apa yang menentukan μ minimum?',
       body: [
-        'μ minimum tidak bergantung pada massa saja. Bila orang berdiri tepat di tengah (s = 0,5), rumus menjadi 1 / (2 tan θ), sama seperti tangga tanpa orang, berapa pun massanya: pada θ = 60° hasilnya 0,289. Yang menaikkan μ minimum adalah tangga yang lebih landai (θ kecil, tan θ kecil) dan orang yang naik lebih tinggi (s besar).',
+        'μ minimum tidak ditentukan oleh massa saja. Bila orang berdiri tepat di tengah (s = 0,5), rumus menjadi 1 / (2 tan θ), sama seperti tangga tanpa orang, berapa pun massanya: pada θ = 60° hasilnya 0,289. Yang menaikkan μ minimum adalah tangga yang lebih landai (θ kecil, tan θ kecil) dan orang yang naik lebih tinggi (s besar).',
         'Koefisien gesek statis bergantung pada pasangan permukaan dan keadaannya. Nilai buku teks untuk kebanyakan pasangan permukaan biasa kurang dari 1, walau ada pasangan dengan nilai lebih besar. Karena itu layar memberi peringatan merah bila μ minimum lebih dari 1. Simulasi tidak memodelkan tangga yang tergelincir; ia hanya menghitung gesek yang dibutuhkan.',
       ],
     },

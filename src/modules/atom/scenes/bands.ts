@@ -66,7 +66,7 @@ export function createScene(host: HTMLElement): Scene<BandsValues> {
   svg.append(gapLine, gapTop, gapBottom, gapLabel);
 
   const title = svgEl('text', { class: 'at-strong', x: COL_X, y: 36 });
-  const lines = Array.from({ length: 7 }, (_, i) => svgEl('text', { class: 'at-text', x: COL_X, y: 54 + i * 15 }));
+  const lines = Array.from({ length: 6 }, (_, i) => svgEl('text', { class: 'at-text', x: COL_X, y: 54 + i * 15 }));
   const classText = svgEl('text', { class: 'at-strong', x: COL_X, y: 166 });
   svg.append(title, ...lines, classText);
 
@@ -132,7 +132,6 @@ export function createScene(host: HTMLElement): Scene<BandsValues> {
       `Relatif ke 300 K: ×${sig3(r.relative)}`,
       `λ batas = hc / Eg = ${formatNumber(r.cutoff, 0)} nm`,
       `(${regionText})`,
-      '',
     ];
     lines.forEach((line, i) => { line.textContent = texts[i]; });
     classText.textContent = r.insulator ? 'Isolator pada suhu kamar' : 'Semikonduktor';

@@ -8,21 +8,20 @@ function requirePositive(value: number, name: string): void {
   if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) throw new RangeError(`${name} must be a positive finite number, got ${value}`);
 }
 
-/** A liquid in a clean glass tube: surface tension (N/m), density (kg/m^3), assumed contact angle (degrees), viscosity (Pa·s). */
+/** A liquid in a clean glass tube: surface tension (N/m), density (kg/m^3), assumed contact angle (degrees). */
 export interface Liquid {
   id: string;
   name: string;
   tension: number;
   density: number;
   contactAngle: number;
-  viscosity: number;
 }
 
-/** Liquids for the sliders; rounded textbook values near 20 °C. The contact angles are typical assumed values, not measured. */
+/** Liquids for the sliders; rounded textbook values near 20–25 °C. The contact angles are typical assumed values, not measured. */
 export const LIQUIDS: Liquid[] = [
-  { id: 'water', name: 'Air', tension: 0.0728, density: 998, contactAngle: 0, viscosity: 1.0e-3 },
-  { id: 'ethanol', name: 'Etanol', tension: 0.0223, density: 789, contactAngle: 0, viscosity: 1.2e-3 },
-  { id: 'mercury', name: 'Raksa', tension: 0.485, density: 13534, contactAngle: 140, viscosity: 1.55e-3 },
+  { id: 'water', name: 'Air', tension: 0.0728, density: 998, contactAngle: 0 },
+  { id: 'ethanol', name: 'Etanol', tension: 0.0223, density: 789, contactAngle: 0 },
+  { id: 'mercury', name: 'Raksa', tension: 0.485, density: 13534, contactAngle: 140 },
 ];
 
 /** Fluids for Stokes' law: density (kg/m^3) and viscosity (Pa·s), rounded near 20 °C. */

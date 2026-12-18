@@ -10,7 +10,6 @@ export const COLORS = {
   weight: '#facc15',
   support: '#4ade80',
   friction: '#c084fc',
-  warning: '#f87171',
 };
 
 const STYLE = `
@@ -27,7 +26,6 @@ const STYLE = `
 .st-pivot { fill: #334155; stroke: var(--c-stage-muted); stroke-width: 1.5; stroke-linejoin: round; }
 .st-support { fill: none; stroke: var(--c-stage-muted); stroke-width: 1.5; stroke-linejoin: round; }
 .st-tick { stroke: #fde68a; stroke-width: 1; opacity: 0.7; }
-.st-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .st-balance { stroke: #4ade80; stroke-width: 2; stroke-dasharray: 4 3; fill: none; }
 .st-dim { stroke: var(--c-stage-muted); stroke-width: 1.2; fill: none; }
 .st-ladder { stroke: #e2e8f0; stroke-width: 4; stroke-linecap: round; }
@@ -42,7 +40,7 @@ export function mountSvg(host: HTMLElement, ariaLabel: string) {
 }
 
 /** Force or torque with one decimal, e.g. 1225.8 -> "1.225,8". */
-export const one = (value: number): string => formatFixed(value, 1);
+export const one = (value: number): string => formatFixed(value, 1).replace('-', '−');
 
 /** SVG number attribute with one decimal. */
 export const px = (value: number): string => value.toFixed(1);
@@ -89,4 +87,3 @@ export function place(text: SVGTextElement, x: number, y: number, content: strin
   text.textContent = content;
 }
 
-export const clamp = (value: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, value));

@@ -9,9 +9,9 @@ import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { COLORS, createArrow, ground, mountSvg, one, place, px } from './view';
 
-export const BEAM_LENGTH = 4; // m
-export const SUPPORT_A = 0.5; // m from the left end
-export const SUPPORT_B = 3.5; // m from the left end
+const BEAM_LENGTH = 4; // m
+const SUPPORT_A = 0.5; // m from the left end
+const SUPPORT_B = 3.5; // m from the left end
 const LEFT_X = 40;
 const PX_PER_M = 80;
 const BEAM_TOP = 130;
@@ -148,7 +148,7 @@ export function createScene(host: HTMLElement): Scene<BeamValues> {
     readout = {
       formulaHtml:
         `N<sub>2</sub> = [M g (L/2 − a) + m g (x − a)] / (b − a) = (${one(r.beamWeight)} × 1,5 + ${one(r.loadWeight)} × ${formatFixed(position - SUPPORT_A, 2)}) / 3,0 = <b>${one(r.right)}</b> N<br>` +
-        `N<sub>1</sub> = (M + m) g − N<sub>2</sub> = ${one(r.totalWeight)} − ${one(r.right)} = <b>${one(r.left)}</b> N`,
+        `N<sub>1</sub> = (M + m) g − N<sub>2</sub> = ${one(r.totalWeight)} − ${one(r.right)} = <b>${one(r.left)}</b> N (dari nilai tak dibulatkan)`,
       items: [
         { label: 'Berat balok (M g)', value: one(r.beamWeight), unit: 'N' },
         { label: 'Berat beban (m g)', value: one(r.loadWeight), unit: 'N' },

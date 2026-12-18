@@ -10,7 +10,7 @@ import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { COLORS, createArrow, ground, mountSvg, one, place, px, wall } from './view';
 
-export const LADDER_LENGTH = 4; // m (drawing only; the forces do not depend on the length)
+const LADDER_LENGTH = 4; // m (drawing only; the forces do not depend on the length)
 const WALL_X = 330;
 const FLOOR_Y = 250;
 const PX_PER_M = 50;
@@ -125,10 +125,10 @@ export function createScene(host: HTMLElement): Scene<LadderValues> {
     ladderWeightArrow.set(mid.x, mid.y, mid.x, mid.y + mgLen);
     place(ladderWeightLabel, mid.x + 7, mid.y + mgLen + 2, 'Mg');
 
-    // person: body above the rung, the weight it puts on the ladder drawn just left of the body
+    // person: body above the rung, the weight it puts on the ladder drawn exactly on the contact point (its line of action sets the lever arm)
     if (personMass > 0) {
       const p = at(position);
-      const bx = Math.min(p.x, WALL_X - 8);
+      const bx = p.x;
       body.setAttribute('visibility', 'visible');
       head.setAttribute('visibility', 'visible');
       body.setAttribute('x1', px(bx));
@@ -138,8 +138,8 @@ export function createScene(host: HTMLElement): Scene<LadderValues> {
       head.setAttribute('cx', px(bx));
       head.setAttribute('cy', px(p.y - 26));
       const len = r.personWeight * PX_PER_N;
-      personArrow.set(bx - 12, p.y - len, bx - 12, p.y);
-      place(personLabel, bx - 19, p.y - len / 2 + 4, 'mg');
+      personArrow.set(bx, p.y - len, bx, p.y);
+      place(personLabel, bx - 7, p.y - len / 2 + 4, 'mg');
     } else {
       body.setAttribute('visibility', 'hidden');
       head.setAttribute('visibility', 'hidden');

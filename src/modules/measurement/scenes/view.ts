@@ -35,10 +35,12 @@ export function sig3(value: number): string {
  */
 export function roundResult(value: number, uncertainty: number): { value: string; uncertainty: string; decimals: number } {
   if (!(uncertainty > 0)) return { value: formatFixed(value, 2), uncertainty: '0', decimals: 2 };
-  let decimals = Math.max(0, 1 - Math.floor(Math.log10(uncertainty) + 1e-9));
+  let decimals = 1 - Math.floor(Math.log10(uncertainty) + 1e-9); // may be negative for uncertainties of 100 or more
   // rounding can carry into a third digit (0.0996 -> 0.100): then one decimal fewer keeps two significant digits
-  if (Math.round(uncertainty * 10 ** decimals) >= 100 && decimals > 0) decimals -= 1;
-  return { value: formatFixed(value, decimals), uncertainty: formatFixed(uncertainty, decimals), decimals };
+  if (Math.round(uncertainty * 10 ** decimals) >= 100) decimals -= 1;
+  const round = (x: number): number => (decimals >= 0 ? x : Math.round(x * 10 ** decimals) / 10 ** decimals);
+  const shown = Math.max(0, decimals);
+  return { value: formatFixed(round(value), shown), uncertainty: formatFixed(round(uncertainty), shown), decimals };
 }
 
 /** Number of decimals needed to show a reading of an instrument with the given resolution (1 -> 0, 0.1 -> 1, 0.01 -> 2). */

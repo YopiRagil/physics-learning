@@ -89,7 +89,7 @@ export function createScene(host: HTMLElement): Scene<LevelsValues> {
         { label: 'Jari-jari Bohr (a₀)', value: formatFixed(BOHR_RADIUS * 1e9, 5), unit: 'nm' },
       ],
       note:
-        `Pada n = ${n} elektron berjarak ${nm4(r.radius)} nm dari inti dan energinya ${energyText(r.energy)} eV. Energi negatif berarti elektron terikat: acuan nol adalah elektron yang sudah lepas (garis putus-putus di atas), dan panah kuning menunjukkan ${formatFixed(r.ionisation, 2)} eV yang diperlukan untuk melepasnya. Makin besar n, orbit makin jauh (sebanding n²) dan tingkat energi makin rapat menuju nol. Gambar orbit tidak berskala, dan model Bohr hanya gambaran sederhana untuk hidrogen.`,
+        `Pada n = ${n} elektron berjarak ${nm4(r.radius)} nm dari inti dan energinya ${energyText(r.energy)} eV. Energi negatif berarti elektron terikat: acuan nol adalah elektron yang sudah lepas (garis putus-putus di atas), dan energi yang diperlukan untuk melepasnya adalah ${formatFixed(r.ionisation, 2)} eV (panah kuning, bila cukup panjang untuk digambar). Makin besar n, orbit makin jauh (sebanding n²) dan tingkat energi makin rapat menuju nol. Gambar orbit tidak berskala, dan model Bohr hanya gambaran sederhana untuk hidrogen.`,
       done: true,
     };
     return readout;

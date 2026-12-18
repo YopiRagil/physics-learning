@@ -125,13 +125,6 @@ export function createDim(layer: SVGElement): Dim {
   };
 }
 
-export interface PlotBox {
-  x0: number;
-  x1: number;
-  y0: number;
-  y1: number;
-}
-
 /** Points attribute for samples [x, y] mapped by the given pixel functions. */
 export function pointsAttr(samples: [number, number][], px: (x: number) => number, py: (y: number) => number): string {
   return samples.map(([x, y]) => `${px(x).toFixed(1)},${py(y).toFixed(1)}`).join(' ');

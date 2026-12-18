@@ -135,7 +135,7 @@ export function createScene(host: HTMLElement): Scene<UncertaintyValues> {
     head.textContent = `${r.tool.name} (skala terkecil ${formatNumber(r.tool.resolution, 2)} mm), n = ${r.n}`;
     meanText.textContent = `x̄ = ${meanShown} mm`;
     sText.textContent = `s = ${sShown}`;
-    seText.textContent = `s/√n = ${sig3(r.se)} mm`;
+    seText.textContent = r.n > 1 ? `s/√n = ${sig3(r.se)} mm` : 's/√n: tidak ada (n = 1)';
     scaleText.textContent = `½ skala terkecil = ${scaleShown} mm`;
     uText.textContent = `u = ${sig3(r.u)} mm`;
     resultText.textContent = `Hasil: x = (${res.value} ± ${res.uncertainty}) mm`;
@@ -145,7 +145,7 @@ export function createScene(host: HTMLElement): Scene<UncertaintyValues> {
     const allSame = r.n > 1 && r.s === 0;
     readout = {
       formulaHtml:
-        `x̄ = Σx / n = <b>${meanShown}</b> mm, s = √[Σ(x − x̄)² / (n − 1)] = <b>${r.n > 1 ? sig3(r.s) : '–'}</b> mm, s/√n = <b>${sig3(r.se)}</b> mm<br>` +
+        `x̄ = Σx / n = <b>${meanShown}</b> mm, s = √[Σ(x − x̄)² / (n − 1)] = <b>${r.n > 1 ? sig3(r.s) : '–'}</b> mm, s/√n = <b>${r.n > 1 ? sig3(r.se) + '</b> mm' : 'tidak ada</b>'}<br>` +
         `u<sub>skala</sub> = ½ × ${formatNumber(r.tool.resolution, 2)} mm = <b>${scaleShown}</b> mm, u = √[(s/√n)² + u<sub>skala</sub>²] = <b>${sig3(r.u)}</b> mm<br>` +
         `x = (<b>${res.value}</b> ± <b>${res.uncertainty}</b>) mm`,
       items: [
@@ -156,7 +156,7 @@ export function createScene(host: HTMLElement): Scene<UncertaintyValues> {
         { label: 'Pembacaan', value: readingsShown, unit: 'mm' },
         { label: 'Rata-rata (x̄)', value: meanShown, unit: 'mm' },
         r.n > 1 ? { label: 'Simpangan baku sampel (s)', value: sig3(r.s), unit: 'mm' } : { label: 'Simpangan baku sampel (s)', value: 'tidak ada (n = 1)' },
-        { label: 'Galat baku rata-rata (s/√n)', value: sig3(r.se), unit: 'mm' },
+        r.n > 1 ? { label: 'Galat baku rata-rata (s/√n)', value: sig3(r.se), unit: 'mm' } : { label: 'Galat baku rata-rata (s/√n)', value: 'tidak ada (n = 1)' },
         { label: 'Ketidakpastian skala (½ skala terkecil)', value: scaleShown, unit: 'mm' },
         { label: 'Ketidakpastian gabungan (u)', value: sig3(r.u), unit: 'mm' },
         { label: 'Hasil', value: `(${res.value} ± ${res.uncertainty})`, unit: 'mm' },
@@ -164,11 +164,11 @@ export function createScene(host: HTMLElement): Scene<UncertaintyValues> {
       ],
       note:
         (r.n === 1
-          ? 'Dengan satu pembacaan, hamburan tidak bisa dihitung; yang tersisa hanya ketidakpastian skala, setengah skala terkecil. '
+          ? 'Dengan satu pembacaan, hamburan tidak bisa dihitung; yang tersisa hanya ketidakpastian skala, setengah skala terkecil, yang jelas terlalu kecil: hamburan 0,3 mm belum terlihat, jadi hasil satu pembacaan tidak bisa dipercaya. '
           : allSame
             ? 'Semua pembacaan sama karena hamburannya lebih kecil daripada skala terkecil alat; s = 0, jadi ketidakpastian skala yang menentukan u. '
             : `Galat baku s/√n mengecil bila n diperbesar, tetapi ketidakpastian skala ${scaleShown} mm tetap. `) +
-        `Hamburan acak ${formatNumber(SPREAD, 1)} mm sama untuk ketiga alat: skala yang lebih halus membuat pembacaan lebih teliti, tetapi tidak menghilangkan hamburan itu. ` +
+        `Hamburan acak ${formatNumber(SPREAD, 1)} mm sama untuk ketiga alat: skala yang lebih halus tidak menghilangkan hamburan itu. ` +
         `Rata-rata dari sedikit pengukuran bisa meleset dari nilai sebenarnya (di sini ${errorShown} mm).`,
     };
     return readout;

@@ -51,7 +51,7 @@ const dasar: LevelConfig = {
       heading: 'Diagram tingkat energi',
       body: [
         'Diagram di kanan menggambar setiap tingkat sebagai garis mendatar, dengan skala energi yang sebanding. Garis putus-putus paling atas adalah E = 0 (ionisasi). Panah kuning menunjukkan energi yang diperlukan untuk melepas elektron dari tingkat terpilih.',
-        'Tingkat-tingkatnya makin rapat ke atas. Selisih energi n = 1 dan n = 2 adalah 10,20 eV, sedangkan selisih n = 5 dan n = 6 hanya 0,17 eV. Karena itu, di diagram hanya tingkat 1 sampai 3 dan tingkat terpilih yang diberi label.',
+        'Tingkat-tingkatnya makin rapat ke atas. Selisih energi n = 1 dan n = 2 adalah 10,20 eV, sedangkan selisih n = 5 dan n = 6 hanya sekitar 0,17 eV. Karena itu, di diagram hanya tingkat 1 sampai 3 dan tingkat terpilih yang diberi label.',
       ],
     },
     {
@@ -97,7 +97,7 @@ const menengah: LevelConfig = {
       steps: [
         { text: 'Energi kedua tingkat adalah E₃ = −1,51 eV dan E₂ = −3,40 eV. Selisihnya:', formula: 'E<sub>foton</sub> = |(−3,40) − (−1,51)| eV = 1,89 eV' },
         { text: 'Panjang gelombangnya (dihitung dari energi tanpa pembulatan, 1,8887 eV):', formula: 'λ = 1239,84 / 1,8887 = 656,5 nm' },
-        { text: 'Panjang gelombang 656,5 nm adalah cahaya tampak berwarna merah. Inilah garis merah terkenal pada spektrum hidrogen.' },
+        { text: 'Panjang gelombang 656,5 nm adalah cahaya tampak berwarna merah. Inilah garis merah terkenal pada spektrum hidrogen (di udara, nilainya sekitar 656,3 nm).' },
       ],
     },
     {
@@ -177,7 +177,7 @@ const lanjut: LevelConfig = {
       body: [
         'Ukuran energi getaran termal adalah kT, dengan k konstanta Boltzmann dan T suhu mutlak. Pada suhu kamar kT hanya sekitar 0,026 eV, jauh lebih kecil daripada celah pita mana pun di sini. Tetapi zat padat punya sangat banyak elektron, sehingga sebagian sangat kecil dari mereka tetap bisa melompat.',
       ],
-      formulas: ['kT = k T / e,   k = 1,380649 × 10⁻²³ J/K'],
+      formulas: ['kT (dalam eV) = k T / e,   k = 1,380649 × 10⁻²³ J/K,   e = 1,602 × 10⁻¹⁹ C'],
       steps: [
         { text: 'Pada 300 K:', formula: 'kT = 0,02585 eV' },
         { text: 'Untuk silikon, Eg / kT = 1,12 / 0,02585 = 43,3: celahnya sekitar 43 kali energi termal.' },
@@ -186,13 +186,13 @@ const lanjut: LevelConfig = {
     {
       heading: 'Faktor pembawa',
       body: [
-        'Jumlah elektron yang melompat ke pita konduksi pada semikonduktor murni sebanding dengan faktor exp(−Eg / 2kT), dikalikan besaran lain yang berubah jauh lebih lambat. Simulasi hanya menampilkan faktor ini, bukan jumlah sebenarnya. Angka 2 muncul karena setiap lompatan membuat dua pembawa sekaligus: satu elektron dan satu lubang.',
+        'Jumlah elektron yang melompat ke pita konduksi pada semikonduktor murni sebanding dengan faktor exp(−Eg / 2kT), dikalikan besaran lain yang berubah jauh lebih lambat. Simulasi hanya menampilkan faktor ini, bukan jumlah sebenarnya. Angka 2 muncul karena elektron dan lubang selalu muncul berpasangan (jumlahnya sama), sedangkan hasil kali keduanya sebanding dengan exp(−Eg / kT); jadi masing-masing sebanding dengan exp(−Eg / 2kT).',
         'Karena Eg ada di pangkat eksponen, perubahan kecil pada Eg atau T mengubah faktor ini sangat besar.',
       ],
       formulas: ['faktor = exp(−E<sub>g</sub> / 2kT)'],
       steps: [
         { text: 'Silikon pada 300 K:', formula: 'exp(−1,12 / (2 × 0,02585)) = 3,9 × 10⁻¹⁰' },
-        { text: 'Silikon pada 350 K, kT = 0,03016 eV, faktornya 22,1 kali nilai pada 300 K. Kenaikan suhu 50 K saja membuat pembawa muatan sekitar 22 kali lebih banyak, jadi semikonduktor menghantar lebih baik ketika lebih panas.' },
+        { text: 'Silikon pada 350 K, kT = 0,03016 eV, faktornya 22,1 kali nilai pada 300 K. Jumlah pembawa sebenarnya naik lebih banyak lagi (sekitar 30 kali), karena besaran lain ikut naik dan celahnya sedikit mengecil. Jadi semikonduktor menghantar lebih baik ketika lebih panas.' },
         { text: 'Germanium (Eg = 0,66 eV) pada 300 K punya faktor 2,9 × 10⁻⁶, jauh lebih besar daripada silikon.' },
         { text: 'Intan pada 300 K punya faktor 1,1 × 10⁻⁴⁶, praktis nol: intan adalah isolator.' },
       ],

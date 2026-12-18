@@ -26,7 +26,7 @@ export function addVectors(a: number, angleA: number, b: number, angleB: number)
   const magnitude = Math.hypot(x, y);
   let angle = (Math.atan2(y, x) * 180) / Math.PI;
   if (angle < 0) angle += 360;
-  if (magnitude < 1e-9) angle = 0;
+  if (magnitude < 1e-9 || angle >= 360 - 1e-9) angle = 0;
   return { x, y, magnitude: magnitude < 1e-9 ? 0 : magnitude, angle };
 }
 

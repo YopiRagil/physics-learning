@@ -64,7 +64,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Pipa sempit, kenaikan tinggi',
       body: [
-        'h sebanding 1/r. Pipa yang lebih lebar tidak menaikkan air lebih tinggi; justru sebaliknya. Keliling pipa (yang menarik) sebanding r, sedangkan berat kolom sebanding r², jadi pipa sempit cukup diangkat sedikit cairan.',
+        'h sebanding 1/r. Pipa yang lebih lebar tidak menaikkan air lebih tinggi; justru sebaliknya. Keliling pipa (yang menarik) sebanding r, sedangkan berat kolom sebanding r², jadi pada pipa sempit, tarikan yang kecil pun cukup mengangkat kolom yang tinggi. Rumus ini paling tepat untuk pipa yang sangat sempit; pada jari-jari mendekati 2 mm hasilnya hanya perkiraan.',
         'Tinggi kapiler juga tidak ditentukan bahan pipa saja: ia bergantung pada γ, ρ, dan sudut kontak cairan, serta jari-jari pipa.',
       ],
       steps: [
@@ -113,7 +113,7 @@ const menengah: LevelConfig = {
       heading: 'Tekanan di dalam tetes',
       body: [
         'Permukaan tetes cairan menegang seperti kulit balon yang ditarik ke segala arah. Selaput yang melengkung itu menekan ke dalam, jadi tekanan di dalam tetes lebih besar daripada tekanan udara di luar. Selisihnya disebut beda tekanan ΔP.',
-        'Bayangkan tetes dibelah dua. Tekanan dalam mendorong setengah tetes menjauh dengan gaya ΔP kali luas lingkaran belahan πR². Tegangan permukaan menahannya sepanjang keliling belahan 2πR.',
+        'Bayangkan tetes dibelah dua. Tekanan dalam mendorong setengah tetes menjauh dengan gaya ΔP kali luas lingkaran belahan πR². Tegangan permukaan menahannya sepanjang keliling belahan 2πR. Tetes dianggap bulat sempurna (tetes kecil atau melayang).',
       ],
       steps: [
         { text: 'Gaya dorong dari beda tekanan pada bidang belahan:', formula: 'F<sub>tekanan</sub> = ΔP × πR²' },
@@ -158,7 +158,7 @@ const menengah: LevelConfig = {
       ],
       formulas: ['F = 2 γ L'],
       steps: [
-        { text: 'Dengan γ air dan L = 0,1 m:', formula: 'F = 2 × 0,0728 × 0,1 = 0,01456 N' },
+        { text: 'Dengan γ air (skematis; selaput sabun nyata sekitar sepertiganya, kira-kira 0,005 N) dan L = 0,1 m:', formula: 'F = 2 × 0,0728 × 0,1 = 0,01456 N' },
         { text: 'Gaya ini tidak bergantung pada jari-jari R; ia hanya bergantung pada γ dan L.' },
       ],
     },
@@ -199,7 +199,7 @@ const lanjut: LevelConfig = {
       heading: 'Viskositas: kekentalan fluida',
       body: [
         'Fluida yang mengalir terdiri atas lapisan-lapisan yang bergeser satu terhadap lainnya. Gesekan antarlapisan itu disebut viskositas atau kekentalan, dengan lambang η (eta) dan satuan pascal sekon (Pa·s). Makin besar η, makin kental fluidanya.',
-        'Nilai buku teks yang dibulatkan pada sekitar 20 °C: air sekitar 0,001 Pa·s, minyak zaitun sekitar 0,081 Pa·s, dan gliserol sekitar 1,41 Pa·s, lebih dari seribu kali air. Viskositas cairan sangat bergantung pada suhu; simulasi memakai satu suhu saja.',
+        'Nilai buku teks yang dibulatkan pada sekitar 20 °C: air sekitar 0,001 Pa·s, minyak zaitun sekitar 0,081 Pa·s, dan gliserol murni sekitar 1,41 Pa·s, lebih dari seribu kali air. Viskositas cairan sangat bergantung pada suhu; simulasi memakai satu suhu saja.',
       ],
     },
     {
@@ -228,7 +228,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Seberapa cepat laju terminal tercapai?',
       body: [
-        'Sebelum seimbang, hukum Newton untuk bola bermassa m memberi persamaan pertama di bawah. Penyelesaiannya adalah laju yang naik secara eksponensial menuju vt, dengan konstanta waktu τ. Simulasi mengabaikan massa fluida yang ikut terseret bola, jadi τ ini adalah perkiraan sederhana.',
+        'Sebelum seimbang, hukum Newton untuk bola bermassa m memberi persamaan pertama di bawah. Penyelesaiannya adalah laju yang naik secara eksponensial menuju vt, dengan konstanta waktu τ. Simulasi mengabaikan massa fluida yang ikut terseret bola, jadi τ ini adalah perkiraan sederhana (untuk kaca di gliserol, τ nyata sekitar 25 persen lebih panjang).',
       ],
       formulas: ['m dv/dt = (W − F<sub>A</sub>) − 6 π η r v', 'v(t) = v<sub>t</sub> (1 − e<sup>−t/τ</sup>)', 'τ = m / (6 π η r) = 2 ρ<sub>b</sub> r² / (9 η)'],
       steps: [
@@ -255,7 +255,7 @@ const lanjut: LevelConfig = {
       formulas: ['Re = ρ<sub>f</sub> v 2r / η'],
       steps: [
         { text: 'Pengaturan awal (baja 2,0 mm di gliserol):', formula: 'Re = 1.261 × 0,0404 × 0,004 / 1,41 = 0,145' },
-        { text: 'Re di bawah 1, jadi rumus Stokes dapat dipakai sebagai perkiraan.' },
+        { text: 'Re di bawah 1, jadi rumus Stokes dapat dipakai sebagai perkiraan kasar (makin dekat 1, makin meleset).' },
         { text: 'Baja 2,0 mm di air: rumus memberi vt = 59,3 m/s dan Re = 2,37 × 10⁵, jauh di atas 1. Angka 59,3 m/s tidak masuk akal sebagai laju bola nyata; rumus Stokes tidak berlaku di sini.' },
         { text: 'Baja 0,5 mm di minyak zaitun: vt = 0,0463 m/s dan Re = 0,522, masih di bawah 1. Baja 2,0 mm di minyak zaitun: Re = 33,4, tidak berlaku.' },
         { text: 'Baja di gliserol tetap di bawah batas sampai r = 3,5 mm (Re = 0,775); pada r = 4,0 mm Re = 1,16.' },

@@ -29,7 +29,7 @@ const dasar: LevelConfig = {
       heading: 'Menjumlahkan dengan gambar',
       body: [
         'Ada dua cara menggambar jumlah dua vektor yang hasilnya sama. Cara ujung-ke-pangkal: geser B (tanpa memutarnya) sehingga pangkalnya di ujung A; resultan R ditarik dari pangkal A ke ujung B. Cara jajaran genjang: gambar A dan B dari titik yang sama, lengkapi jajaran genjangnya, dan R adalah diagonal dari titik itu.',
-        'Di layar, garis putus-putus adalah sisi jajaran genjang. Garis jingga putus-putus adalah B yang digeser ke ujung A, jadi kedua cara terlihat sekaligus.',
+        'Di layar, garis jingga putus-putus adalah B yang digeser ke ujung A, jadi cara jajaran genjang dan cara ujung-ke-pangkal terlihat sekaligus. Garis hijau putus-putus adalah proyeksi R pada sumbu x dan y (komponennya).',
       ],
     },
     {
@@ -156,9 +156,9 @@ const menengah: LevelConfig = {
     {
       heading: 'Teliti tidak sama dengan tepat',
       body: [
-        'Alat dengan skala lebih halus membuat pembacaan lebih teliti (presisi), tetapi belum tentu lebih tepat (akurat). Pada panjang 25,5 mm dan n = 10, mikrometer memberi (25,61 ± 0,12) mm dan jangka sorong (25,61 ± 0,13) mm: hampir sama, karena hamburan 0,3 mm jauh lebih besar daripada skala keduanya. Mistar memberi (25,60 ± 0,53) mm karena skalanya yang kasar mendominasi.',
+        'Skala yang lebih halus berarti resolusi lebih tinggi. Presisi (keterulangan) ditentukan hamburan pembacaan, yang di simulasi ini dibuat sama, 0,3 mm, untuk ketiga alat; ketepatan (akurasi) ditentukan galat sistematis seperti galat nol alat, yang tidak disimulasikan. Pada alat nyata hamburan mikrometer biasanya jauh lebih kecil. Pada panjang 25,5 mm dan n = 10, mikrometer memberi (25,61 ± 0,12) mm dan jangka sorong (25,61 ± 0,13) mm: hampir sama, karena hamburan 0,3 mm jauh lebih besar daripada skala keduanya. Mistar memberi (25,60 ± 0,53) mm karena skalanya yang kasar mendominasi.',
         'Pada panjang 10,0 mm dengan mistar dan n = 10, semua pembacaan 10 mm: hamburannya lebih kecil daripada skala, s = 0, dan u = 0,50 mm sepenuhnya dari skala.',
-        'Rentang x̄ ± u tidak menjamin memuat nilai sebenarnya. Untuk hamburan acak yang mendekati sebaran normal, rentang selebar satu ketidakpastian baku memuatnya kira-kira dua dari tiga kali. Rata-rata dari sedikit pengukuran pun bisa meleset cukup jauh; layar menunjukkan selisihnya.',
+        'Rentang x̄ ± u tidak menjamin memuat nilai sebenarnya. Untuk hamburan acak yang mendekati sebaran normal, rentang selebar satu ketidakpastian baku memuatnya kira-kira dua dari tiga kali, asalkan ketidakpastian itu didominasi s/√n; setengah skala terkecil hanyalah kesepakatan umum di sekolah, bukan ketidakpastian baku. Rata-rata dari sedikit pengukuran pun bisa meleset cukup jauh; layar menunjukkan selisihnya.',
       ],
     },
   ],
@@ -230,7 +230,7 @@ const lanjut: LevelConfig = {
       ],
       steps: [
         { text: 'Pengaturan awal, p = 50 ± 0,5 mm dan l = 30 ± 0,5 mm:', formula: 'A = 1.500 mm², Δp/p = 1,00 %, Δl/l = 1,67 %' },
-        { text: 'Kasus terburuk:', formula: 'ΔA/A = 1,00 % + 1,67 % = 2,67 %, ΔA = 2,67 % × 1.500 = 40,0 mm²' },
+        { text: 'Kasus terburuk:', formula: 'ΔA/A = 1,00 % + 1,67 % = 2,67 %, ΔA = 2,67 % × 1.500 = 40,0 mm² (dari Δl/l = 1,667 % tanpa pembulatan)' },
         { text: 'Kuadratur:', formula: 'ΔA/A = √(1,00² + 1,67²) % = 1,94 %, ΔA = 29,2 mm²' },
         { text: 'Hasilnya (1.500 ± 40) mm² atau (1.500 ± 29) mm². Ketidakpastian relatif l lebih besar karena l lebih pendek, padahal Δl sama dengan Δp.' },
       ],

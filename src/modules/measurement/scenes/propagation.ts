@@ -15,7 +15,6 @@ const MM = 1.3; // px per mm for the sides
 const COL = 222;
 const BAR_MAX = 170;
 
-export type Operation = 'sum' | 'product' | 'square';
 
 export interface PropagationValues {
   /** 'sum', 'product' or 'square' */
@@ -180,7 +179,7 @@ export function createScene(host: HTMLElement): Scene<PropagationValues> {
 
     if (operation === 'sum') {
       note1.textContent = 'Pada jumlah, ketidakpastian mutlak (mm) yang digabung.';
-      note2.textContent = 'Kuadratur lebih kecil: galat p dan l jarang searah bersamaan.';
+      note2.textContent = 'Kuadratur lebih kecil: galat p dan l jarang sama-sama maksimum dan searah.';
     } else if (operation === 'product') {
       note1.textContent = 'Pada hasil kali, ketidakpastian relatif (%) yang digabung.';
       note2.textContent = 'Daerah ungu: rentang luas kasus terburuk.';

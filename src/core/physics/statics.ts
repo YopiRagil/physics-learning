@@ -18,7 +18,7 @@ export function weightTorque(mass: number, distance: number): number {
   return mass * STANDARD_GRAVITY * distance;
 }
 
-/** Net torque of a seesaw, N·m, positive when the right side is heavier (turns clockwise): m2 g d2 - m1 g d1. */
+/** Net torque of a seesaw, N·m, positive when the right torque is larger (turns clockwise): m2 g d2 - m1 g d1. */
 export function seesawNetTorque(leftMass: number, leftDistance: number, rightMass: number, rightDistance: number): number {
   return weightTorque(rightMass, rightDistance) - weightTorque(leftMass, leftDistance);
 }

@@ -163,7 +163,7 @@ export function createScene(host: HTMLElement): Scene<SpectrumValues> {
         'E<sub>foton</sub> = |E<sub>akhir</sub> − E<sub>awal</sub>|,   λ = h c / E<sub>foton</sub>,   h c = 1239,84 eV·nm<br>' +
         (r.kind === 'tidak ada'
           ? 'E<sub>akhir</sub> = E<sub>awal</sub> → tidak ada transisi'
-          : `|(${energyText(r.toEv)}) − (${energyText(r.fromEv)})| eV = <b>${formatFixed(r.photonEv, 2)}</b> eV → λ = 1239,84 / ${formatFixed(r.photonEv, 4)} = <b>${nmText(r.nm)}</b> nm`),
+          : `|(${energyText(r.toEv)}) − (${energyText(r.fromEv)})| eV (dihitung tanpa pembulatan) = <b>${formatFixed(r.photonEv, 2)}</b> eV → λ = 1239,84 / ${formatFixed(r.photonEv, 4)} = <b>${nmText(r.nm)}</b> nm`),
       items: [
         { label: 'Tingkat awal (n)', value: formatNumber(from, 0) },
         { label: 'Tingkat akhir (n)', value: formatNumber(to, 0) },

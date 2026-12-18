@@ -162,7 +162,7 @@ export function createScene(host: HTMLElement): Scene<StokesValues> {
     status1.setAttribute('class', cls);
     status2.setAttribute('class', cls);
     status1.textContent = valid ? 'Re ≤ 1: rumus Stokes dapat dipakai' : 'Re > 1: rumus Stokes tidak berlaku';
-    status2.textContent = valid ? (reynolds > 0.1 ? '(perkiraan; Re kecil lebih tepat)' : '(aliran lambat dan teratur)') : 'di sini: v hanya hasil rumus';
+    status2.textContent = valid ? (reynolds > 0.1 ? '(perkiraan kasar, bisa meleset sekitar 10%)' : '(aliran lambat dan teratur)') : 'di sini: v hanya hasil rumus';
   }
 
   function readout(): Readout {
