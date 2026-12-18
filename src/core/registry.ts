@@ -172,6 +172,30 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Tarik pegas dan kawat, lihat tegangan, regangan, dan modulus Young, lalu susun dua pegas seri atau paralel.',
     load: () => import('@/modules/elasticity/manifest'),
   },
+  {
+    id: 'statics',
+    title: 'Statika dan Keseimbangan Benda Tegar',
+    summary: 'Seimbangkan jungkat-jungkit, hitung gaya tumpuan balok, dan cari seberapa kasar lantai agar tangga tidak tergelincir.',
+    load: () => import('@/modules/statics/manifest'),
+  },
+  {
+    id: 'surface',
+    title: 'Tegangan Permukaan dan Viskositas',
+    summary: 'Lihat air naik di pipa kecil, tekanan dalam tetes dan gelembung, dan bola yang jatuh perlahan di fluida kental.',
+    load: () => import('@/modules/surface/manifest'),
+  },
+  {
+    id: 'measurement',
+    title: 'Pengukuran, Vektor, dan Ketidakpastian',
+    summary: 'Jumlahkan vektor dengan komponen, ukur dengan alat berbeda, dan lihat bagaimana ketidakpastian merambat ke hasil.',
+    load: () => import('@/modules/measurement/manifest'),
+  },
+  {
+    id: 'atom',
+    title: 'Atom Bohr dan Pita Energi Zat Padat',
+    summary: 'Lihat tingkat energi dan garis spektrum hidrogen, lalu celah pita yang membedakan konduktor, semikonduktor, dan isolator.',
+    load: () => import('@/modules/atom/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
