@@ -82,7 +82,7 @@ export function createScene(host: HTMLElement): Scene<CombineValues> {
   const setRow = (cells: SVGTextElement[], k: number, f: number, x: number) => {
     cells[0].textContent = formatFixed(k, k % 1 === 0 ? 0 : 1);
     cells[1].textContent = formatFixed(f, 2);
-    cells[2].textContent = formatFixed(x, 3);
+    cells[2].textContent = sig3(x);
   };
 
   const connectionText = svgEl('text', { class: 'el-strong', x: TABLE_X, y: 156 });
@@ -134,8 +134,8 @@ export function createScene(host: HTMLElement): Scene<CombineValues> {
       label1.setAttribute('x', '110');
       label1.setAttribute('y', fmt((CEILING_Y + NATURAL_PX + y1) / 2 + 4));
       label1.textContent = `x₁ = ${short3(r.extension1)} m`;
-      label2.setAttribute('x', '110');
-      label2.setAttribute('y', fmt((REST_Y + e1 + endY) / 2 + 4));
+      label2.setAttribute('x', '122');
+      label2.setAttribute('y', fmt(Math.min((REST_Y + e1 + endY) / 2 + 4, endY - 6)));
       label2.textContent = `x₂ = ${short3(r.extension2)} m`;
       k1Label.setAttribute('x', '78');
       k1Label.setAttribute('y', fmt((CEILING_Y + y1) / 2 + 4));

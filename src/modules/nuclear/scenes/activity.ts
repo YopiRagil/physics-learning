@@ -125,7 +125,7 @@ export function createScene(host: HTMLElement): Scene<ActivityValues> {
       lines[4].textContent = `N(t) = ${quantity(calc.atomsNow)} atom,  A(t) = ${quantity(calc.activityNow)} Bq`;
       readoutNow = {
         formulaHtml:
-          'λ = ln 2 / T<sub>½</sub>,  N<sub>0</sub> = (m / A) N<sub>A</sub>,  A = λN = A<sub>0</sub> · 2<sup>−t/T<sub>½</sub></sup><br>' +
+          'λ = ln 2 / T<sub>½</sub>,  N<sub>0</sub> = (m / M) N<sub>A</sub> (M ≈ A),  A = λN = A<sub>0</sub> · 2<sup>−t/T<sub>½</sub></sup><br>' +
           `${isotope.symbol}: λ = <b>${formatSci(calc.lambda, 2)}</b> 1/s,  A<sub>0</sub> = <b>${quantity(calc.startActivity)}</b> Bq,  A(t) = <b>${quantity(calc.activityNow)}</b> Bq`,
         items: [
           { label: 'Isotop', value: `${isotope.name} (${isotope.symbol})` },

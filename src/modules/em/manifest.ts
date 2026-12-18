@@ -58,7 +58,7 @@ const dasar: LevelConfig = {
       heading: 'Contoh pemakaian tiap pita',
       body: [
         'Daftar ini hanya sebagian kecil dari pemakaian tiap pita dan tidak menilai apa pun tentang keamanan.',
-        'Radio: siaran radio AM dan FM, siaran televisi, dan komunikasi radio. Gelombang mikro: oven mikro (2,45 GHz), Wi-Fi (sekitar 2,4 GHz), radar, dan komunikasi satelit. Inframerah: remote kontrol dan kamera termal. Cahaya tampak: penglihatan. Ultraungu: lampu ultraungu dan sebagian dari sinar Matahari. Sinar-X: pencitraan medis (rontgen). Sinar gamma: berasal dari inti atom dan dari peristiwa astronomi.',
+        'Radio: siaran radio AM dan FM dan komunikasi radio. Menurut batas yang dipakai di sini (300 MHz), siaran televisi digital UHF sudah termasuk gelombang mikro. Gelombang mikro: oven mikro (2,45 GHz), Wi-Fi (sekitar 2,4 GHz dan 5 GHz), radar, dan komunikasi satelit. Inframerah: remote kontrol dan kamera termal. Cahaya tampak: penglihatan. Ultraungu: lampu ultraungu dan sebagian dari sinar Matahari. Sinar-X: pencitraan medis (rontgen). Sinar gamma: berasal dari inti atom dan dari peristiwa astronomi.',
       ],
     },
     {
@@ -94,9 +94,9 @@ const dasar: LevelConfig = {
       heading: 'Contoh hitungan',
       steps: [
         { text: 'x = 8 (f = 100 MHz), pita radio:', formula: 'λ = 2,998 m,&nbsp; E = 4,14 × 10<sup>−7</sup> eV' },
-        { text: 'x = 9,5 (f = 3,16 GHz), gelombang mikro:', formula: 'λ = 9,48 cm' },
+        { text: 'x = 9,5 (f = 3,16 GHz), gelombang mikro:', formula: 'λ = 94,8 mm' },
         { text: 'x = 14,75 (f = 5,62 × 10¹⁴ Hz), cahaya hijau:', formula: 'λ = 533 nm,&nbsp; E = 2,33 eV' },
-        { text: 'x = 18 (f = 10¹⁸ Hz), sinar-X:', formula: 'λ = 0,300 nm,&nbsp; E = 4,14 keV' },
+        { text: 'x = 18 (f = 10¹⁸ Hz), sinar-X:', formula: 'λ = 300 pm,&nbsp; E = 4.140 eV (≈ 4,14 keV)' },
         { text: 'Frekuensi 5,6 × 10¹⁴ Hz (hijau) berada di antara x = 14,5 dan x = 14,75 pada slider; hitungan di atas memberi 535 nm.' },
       ],
     },
@@ -138,7 +138,7 @@ const menengah: LevelConfig = {
     {
       heading: 'E dan B: tegak lurus dan sefase',
       body: [
-        'Di dalam gelombang bidang, medan listrik, medan magnet, dan arah jalar saling tegak lurus. Pada gambar, E digambar tegak (biru), arah jalar ke kanan, dan B (jingga) digambar miring karena arahnya menembus layar. Arah jalar searah dengan E × B.',
+        'Di dalam gelombang bidang, medan listrik, medan magnet, dan arah jalar saling tegak lurus. Pada gambar, E digambar tegak (biru), arah jalar ke kanan, dan B (jingga) digambar miring ke kiri bawah, yang berarti arahnya keluar dari layar ke arah kita saat E menunjuk ke atas. Dengan susunan ini arah jalar (ke kanan) searah dengan E × B.',
         'E dan B sefase: keduanya mencapai puncak, melewati nol, dan mencapai lembah pada tempat dan saat yang sama. Keduanya tidak bergantian (seperti ayunan yang energinya berpindah dari satu bentuk ke bentuk lain). Bila E sedang nol di suatu titik, B di titik itu juga nol; bila E maksimum, B juga maksimum.',
       ],
       formulas: ['E(x, t) = E<sub>0</sub> sin(k x − ω t)', 'B(x, t) = B<sub>0</sub> sin(k x − ω t)', 'k = 2π / λ,&nbsp; ω = 2π f'],
@@ -159,7 +159,7 @@ const menengah: LevelConfig = {
     {
       heading: 'Dari mana c? Dari tetapan listrik dan magnet',
       body: [
-        'Laju gelombang elektromagnetik di ruang hampa dihitung dari dua tetapan alam: permitivitas vakum ε₀ (sifat listrik) dan permeabilitas vakum μ₀ (sifat magnet). Maxwell menghitung nilai ini dan mendapati hasilnya sama dengan laju cahaya yang telah diukur. Dari sinilah disimpulkan bahwa cahaya adalah gelombang elektromagnetik.',
+        'Laju gelombang elektromagnetik di ruang hampa dihitung dari dua tetapan alam: permitivitas vakum ε₀ (sifat listrik) dan permeabilitas vakum μ₀ (sifat magnet). Maxwell menghitung nilai ini dan mendapati hasilnya sangat dekat dengan laju cahaya yang telah diukur. Dari sinilah disimpulkan bahwa cahaya adalah gelombang elektromagnetik.',
       ],
       formulas: ['c = 1 / √(μ<sub>0</sub> ε<sub>0</sub>)'],
       steps: [
@@ -220,7 +220,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Sumber titik dan daya',
       body: [
-        'Sumber titik adalah sumber yang sangat kecil dan memancarkan gelombang elektromagnetik sama kuat ke segala arah di ruang hampa. Daya P (satuan watt, W = J/s) adalah energi yang dipancarkan per detik. Model ini ideal: antena sungguhan umumnya tidak memancar sama kuat ke segala arah, dan di sini tidak ada medium yang menyerap gelombang.',
+        'Sumber titik adalah sumber yang sangat kecil dan memancarkan gelombang elektromagnetik sama kuat ke segala arah di ruang hampa. Daya P (satuan watt, W = J/s) adalah energi yang dipancarkan per detik. Model ini ideal: tidak ada antena yang memancar benar-benar sama kuat ke segala arah, dan di sini tidak ada medium yang menyerap gelombang.',
       ],
     },
     {
@@ -239,7 +239,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Amplitudo medan pada jarak r',
       body: [
-        'Di titik yang jauh dibanding ukuran sumber, gelombang kira-kira berbentuk gelombang bidang, sehingga rumus tingkat Menengah berlaku: I = ½ ε₀ c E₀². Dibalik:',
+        'Di titik yang jauh dibanding panjang gelombang dan ukuran sumber, gelombang kira-kira berbentuk gelombang bidang, sehingga rumus tingkat Menengah berlaku: I = ½ ε₀ c E₀². Dibalik:',
       ],
       formulas: ['E<sub>0</sub> = √(2 I / (ε<sub>0</sub> c)),&nbsp; B<sub>0</sub> = E<sub>0</sub> / c'],
       steps: [

@@ -167,7 +167,7 @@ export function createScene(host: HTMLElement): Scene<DecayValues> {
     dot.setAttribute('cy', py(remaining).toFixed(1));
     const expected = calc.total * remainingFraction(calc.halfLife, t);
     line1.textContent = `t = ${formatFixed(t, 1)} s = ${formatFixed(t / calc.halfLife, 2)} waktu paruh`;
-    line2.textContent = `Teori: ${formatFixed(expected, 1)} inti tersisa`;
+    line2.textContent = `Teori: ${formatFixed(expected, 2)} inti tersisa`;
     line3.textContent = `Sampel: ${remaining} inti tersisa (selisih ${signed(remaining - expected)})`;
   }
 
@@ -191,7 +191,7 @@ export function createScene(host: HTMLElement): Scene<DecayValues> {
         { label: 'Jumlah inti awal (N₀)', value: formatNumber(calc.total, 0), unit: 'inti' },
         { label: 'Waktu (t)', value: formatFixed(t, 1), unit: 's' },
         { label: 'Waktu dalam waktu paruh (t / T½)', value: formatFixed(t / calc.halfLife, 2) },
-        { label: 'Sisa menurut teori', value: formatFixed(expected, 1), unit: 'inti' },
+        { label: 'Sisa menurut teori', value: formatFixed(expected, 2), unit: 'inti' },
         { label: 'Sisa pada sampel ini', value: formatNumber(remaining, 0), unit: 'inti' },
         { label: 'Selisih (sampel − teori)', value: signed(remaining - expected), unit: 'inti' },
       ],

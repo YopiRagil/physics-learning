@@ -36,7 +36,7 @@ const dasar: LevelConfig = {
       body: [
         'Kapasitansi (C) menyatakan banyak muatan yang disimpan untuk setiap volt tegangan. Satuannya farad (F). Satu farad sangat besar, jadi kapasitor sehari-hari dinyatakan dalam pF (10⁻¹² F), nF (10⁻⁹ F), atau μF (10⁻⁶ F); simulasi memilih awalan yang pas secara otomatis.',
         'Untuk dua keping sejajar, kapasitansi ditentukan hanya oleh bentuk dan bahan: luas keping A, jarak keping d, dan konstanta dielektrik κ. Konstanta ε₀ = 8,854 × 10⁻¹² F/m adalah permitivitas vakum.',
-        'Keping yang lebih luas menampung lebih banyak muatan, sedangkan keping yang lebih dekat membuat muatan lawan jenisnya saling membantu, sehingga C lebih besar. Jadi C sebanding dengan A dan berbanding terbalik dengan d.',
+        'Keping yang lebih luas menampung lebih banyak muatan, sedangkan pada tegangan yang sama keping yang lebih dekat membuat medan V/d lebih kuat, sehingga keping menampung lebih banyak muatan dan C lebih besar. Jadi C sebanding dengan A dan berbanding terbalik dengan d.',
       ],
       formulas: ['C = κ ε<sub>0</sub> A / d'],
     },
@@ -70,7 +70,7 @@ const dasar: LevelConfig = {
       heading: 'Membaca gambar',
       body: [
         'Gambar bersifat skematis. Keping digambar lebih panjang bila A lebih besar dan celah lebih lebar bila d lebih besar, tetapi tidak sesuai skala. Jumlah tanda + dan − mengikuti besar Q pada skala logaritmik (Q 10 kali lebih besar belum tentu berarti tanda 10 kali lebih banyak) dan dibatasi oleh panjang keping, bukan jumlah muatan sebenarnya.',
-        'Garis medan kuning menunjuk dari keping + ke keping −. Warna isi celah hanya menandai bahan: celah vakum digambar kosong dengan garis putus-putus. Efek tepi (medan yang melengkung di pinggir keping) diabaikan.',
+        'Garis medan kuning menunjuk dari keping + ke keping −; jumlahnya tetap dan tidak menunjukkan besar medan (baca angka E). Warna isi celah hanya menandai bahan: celah vakum digambar kosong dengan garis putus-putus. Efek tepi (medan yang melengkung di pinggir keping) diabaikan.',
       ],
     },
   ],
@@ -129,8 +129,8 @@ const menengah: LevelConfig = {
       body: ['Ambil pengaturan awal: R = 10 kΩ, C = 100 μF, V₀ = 9 V, mode Isi.'],
       steps: [
         { text: 'Konstanta waktu:', formula: 'τ = 10.000 Ω × 100 × 10<sup>−6</sup> F = 1,00 s' },
-        { text: 'Arus awal dan muatan akhir:', formula: 'I<sub>0</sub> = 9 / 10.000 = 0,900 mA,  Q<sub>akhir</sub> = C V<sub>0</sub> = 900 μC' },
-        { text: 'Pada t = 1τ = 1 s, tegangan baru 5,69 V (63,2 persen) dan arus 0,331 mA (36,8 persen dari arus awal).', formula: 'V = 9 (1 − e<sup>−1</sup>) = 5,69 V,  I = 0,900 e<sup>−1</sup> = 0,331 mA' },
+        { text: 'Arus awal dan muatan akhir:', formula: 'I<sub>0</sub> = 9 / 10.000 = 900 μA,  Q<sub>akhir</sub> = C V<sub>0</sub> = 900 μC' },
+        { text: 'Pada t = 1τ = 1 s, tegangan baru 5,69 V (63,2 persen) dan arus 331 μA (36,8 persen dari arus awal).', formula: 'V = 9 (1 − e<sup>−1</sup>) = 5,69 V,  I = 900 e<sup>−1</sup> = 331 μA' },
         { text: 'Pada 3τ = 3 s: V = 8,55 V dan I = 44,8 μA. Pada 5τ = 5 s: V = 8,94 V dan I = 6,06 μA. Kapasitor hampir penuh, tetapi masih 0,06 V di bawah 9 V.' },
         { text: 'Pada mode Kosong dengan pengaturan sama, tegangan awal 9 V meluruh: 3,31 V pada 1τ, 0,448 V pada 3τ, dan 0,0606 V pada 5τ. Arus awal dan arus pada tiap saat sama dengan saat mengisi, hanya arahnya berlawanan.' },
       ],
@@ -139,7 +139,7 @@ const menengah: LevelConfig = {
       heading: 'Energi saat mengisi: ke mana perginya?',
       body: [
         'Mengisi kapasitor dari kosong sampai V₀ memerlukan baterai memindahkan muatan Q = C V₀ pada tegangan V₀, jadi baterai memasok energi C V₀². Tetapi energi yang akhirnya tersimpan di kapasitor hanya ½ C V₀². Selisihnya, ½ C V₀², menjadi kalor di resistor (dihitung dari integral I² R terhadap waktu).',
-        'Jadi energi yang menjadi kalor sama dengan energi yang tersimpan, tepat setengah dari yang dipasok baterai, dan ini berlaku berapa pun nilai R. R yang lebih besar hanya membuat prosesnya lebih lama dan kalornya lebih landai, bukan lebih sedikit.',
+        'Jadi energi yang menjadi kalor sama dengan energi yang tersimpan, tepat setengah dari yang dipasok baterai, dan ini berlaku berapa pun nilai R. R yang lebih besar hanya membuat prosesnya lebih lama dan laju pemanasannya (daya I²R) lebih kecil, tetapi total kalornya sama.',
       ],
       steps: [
         { text: 'Dengan pengaturan awal (C = 100 μF, V₀ = 9 V):', formula: 'dipasok baterai = C V<sub>0</sub>² = 8,10 mJ,  tersimpan = ½ C V<sub>0</sub>² = 4,05 mJ,  kalor = 4,05 mJ' },
@@ -220,7 +220,7 @@ const lanjut: LevelConfig = {
         'Energi U = ½ C V₀² naik. Baterai memasok energi (C − C₀) V₀² (muatan tambahan dikali tegangan), tetapi yang bertambah di kapasitor hanya separuhnya; separuh lainnya menjadi kerja pada lempeng, yang tertarik masuk ke celah bila κ > 1.',
       ],
       steps: [
-        { text: 'Contoh: κ = 5, lempeng masuk penuh, V₀ = 10 V, baterai terhubung:', formula: 'C = 5 × 88,5 pF = 443 pF,  Q = C V<sub>0</sub> = 4,43 nC (semula 0,885 nC)' },
+        { text: 'Contoh: κ = 5, lempeng masuk penuh, V₀ = 10 V, baterai terhubung:', formula: 'C = 5 × 88,5 pF = 443 pF,  Q = C V<sub>0</sub> = 4,43 nC (semula 885 pC)' },
         { text: 'Energi naik dari 4,43 nJ menjadi 22,1 nJ, jadi ΔU = +17,7 nJ. Baterai memasok (4,43 − 0,885) nC × 10 V = 35,4 nJ, dua kali ΔU.' },
         { text: 'Tegangan V tetap 10 V, jadi medan antar keping E = V / d tetap 10 kV/m.' },
       ],
@@ -232,8 +232,8 @@ const lanjut: LevelConfig = {
         'Energi yang hilang dari kapasitor tidak lenyap: ia menjadi kerja pada lempeng, yang tertarik masuk ke celah bila κ > 1 (misalnya menjadi energi geraknya bila lempeng dilepas). Perhatikan bahwa keadaan ini kebalikan dari baterai terhubung: energi kapasitor turun, bukan naik.',
       ],
       steps: [
-        { text: 'Contoh yang sama (κ = 5, masuk penuh, V₀ = 10 V) tetapi baterai dilepas:', formula: 'Q = 0,885 nC tetap,  V = Q / C = 0,885 nC / 443 pF = 2,00 V' },
-        { text: 'Energi turun dari 4,43 nJ menjadi 0,885 nJ, jadi ΔU = −3,54 nJ. Medan antar keping turun dari 10 kV/m menjadi 2,00 kV/m karena V turun.' },
+        { text: 'Contoh yang sama (κ = 5, masuk penuh, V₀ = 10 V) tetapi baterai dilepas:', formula: 'Q = 885 pC tetap,  V = Q / C = 885 pC / 443 pF = 2,00 V' },
+        { text: 'Energi turun dari 4,43 nJ menjadi 885 pJ, jadi ΔU = −3,54 nJ. Medan antar keping turun dari 10 kV/m menjadi 2,00 kV/m karena V turun.' },
         { text: 'Ekstrem: air murni (κ = 80), masuk penuh, V₀ = 100 V, baterai dilepas. V turun dari 100 V menjadi 1,25 V dan U turun dari 443 nJ menjadi 5,53 nJ.' },
       ],
     },

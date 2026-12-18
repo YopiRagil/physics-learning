@@ -148,6 +148,30 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Lihat jam yang bergerak berdetak lebih lambat, pesawat yang memendek, dan energi yang tak terhingga menuju laju cahaya.',
     load: () => import('@/modules/relativity/manifest'),
   },
+  {
+    id: 'em',
+    title: 'Gelombang Elektromagnetik dan Spektrum',
+    summary: 'Geser frekuensi dari gelombang radio sampai sinar gamma, lihat medan listrik dan magnet menjalar bersama, dan intensitas dari sumber titik.',
+    load: () => import('@/modules/em/manifest'),
+  },
+  {
+    id: 'nuclear',
+    title: 'Fisika Inti dan Radioaktivitas',
+    summary: 'Lihat inti meluruh satu per satu pada waktu acak tetapi mengikuti hukum waktu paruh, energi ikat inti, dan aktivitas sampel.',
+    load: () => import('@/modules/nuclear/manifest'),
+  },
+  {
+    id: 'capacitor',
+    title: 'Kapasitor dan Rangkaian RC',
+    summary: 'Ubah luas, jarak, dan bahan keping kapasitor, lihat pengisian dan pengosongan lewat resistor, dan masukkan dielektrik.',
+    load: () => import('@/modules/capacitor/manifest'),
+  },
+  {
+    id: 'elasticity',
+    title: 'Elastisitas dan Hukum Hooke',
+    summary: 'Tarik pegas dan kawat, lihat tegangan, regangan, dan modulus Young, lalu susun dua pegas seri atau paralel.',
+    load: () => import('@/modules/elasticity/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

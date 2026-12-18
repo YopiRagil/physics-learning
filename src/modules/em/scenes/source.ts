@@ -46,8 +46,8 @@ export function createScene(host: HTMLElement): Scene<SourceValues> {
   const sketch = svgEl('g');
   sketch.append(
     svgEl('polygon', { points: `${sourceX},${sourceY} ${farX},${sourceY - farHalf} ${farX},${sourceY + farHalf}`, fill: COLORS.yellow, 'fill-opacity': 0.12, stroke: COLORS.yellow, 'stroke-width': 1, 'stroke-opacity': 0.6 }),
-    svgEl('line', { stroke: COLORS.blue, 'stroke-width': 3, 'stroke-linecap': 'round', x1: nearX, y1: sourceY - nearHalf, x2: nearX, y2: sourceY + nearHalf }),
-    svgEl('line', { stroke: COLORS.orange, 'stroke-width': 3, 'stroke-linecap': 'round', x1: farX, y1: sourceY - farHalf, x2: farX, y2: sourceY + farHalf }),
+    svgEl('line', { stroke: COLORS.orange, 'stroke-width': 3, 'stroke-linecap': 'round', x1: nearX, y1: sourceY - nearHalf, x2: nearX, y2: sourceY + nearHalf }),
+    svgEl('line', { stroke: COLORS.grey, 'stroke-width': 3, 'stroke-linecap': 'round', x1: farX, y1: sourceY - farHalf, x2: farX, y2: sourceY + farHalf }),
     svgEl('circle', { cx: sourceX, cy: sourceY, r: 5, fill: COLORS.yellow }),
     svgEl('text', { class: 'em-strong', x: sourceX - 6, y: sourceY - 10 }, 'P'),
     svgEl('text', { class: 'em-text', x: nearX, y: sourceY - nearHalf - 6, 'text-anchor': 'middle' }, 'A'),

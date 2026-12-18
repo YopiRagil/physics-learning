@@ -16,7 +16,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['linear-motion', 'projectile', 'newton', 'circular', 'gravity', 'energy', 'momentum', 'rotation'],
+    moduleIds: ['linear-motion', 'projectile', 'newton', 'circular', 'gravity', 'energy', 'elasticity', 'momentum', 'rotation'],
   },
   {
     id: 'fluida',
@@ -40,13 +40,13 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'listrik-magnet',
     title: 'Listrik dan magnet',
     blurb: 'Muatan, medan, dan induksi.',
-    moduleIds: ['electrostatics', 'circuits', 'magnetism', 'ac'],
+    moduleIds: ['electrostatics', 'circuits', 'capacitor', 'magnetism', 'ac', 'em'],
   },
   {
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['quantum', 'relativity'],
+    moduleIds: ['quantum', 'relativity', 'nuclear'],
   },
 ];
 
@@ -69,6 +69,10 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   circuits: ['electrostatics'],
   ac: ['circuits', 'magnetism', 'vibration'],
   gas: ['thermo'],
+  elasticity: ['newton', 'energy'],
+  capacitor: ['electrostatics', 'circuits'],
+  em: ['magnetism', 'waves'],
+  nuclear: ['quantum', 'relativity'],
   pendulum: ['vibration'],
   relativity: ['linear-motion', 'energy'],
   rotation: ['circular', 'energy', 'momentum'],

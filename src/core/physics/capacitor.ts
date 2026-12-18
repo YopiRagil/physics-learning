@@ -52,20 +52,6 @@ export function field(voltage: number, gap: number): number {
   return voltage / gap;
 }
 
-/** Equivalent capacitance of capacitors in series, F: 1 / sum(1 / C). */
-export function series(capacitances: number[]): number {
-  if (capacitances.length === 0) throw new RangeError('at least one capacitance is required');
-  capacitances.forEach((c) => requirePositive(c, 'capacitance'));
-  return 1 / capacitances.reduce((sum, c) => sum + 1 / c, 0);
-}
-
-/** Equivalent capacitance of capacitors in parallel, F: sum(C). */
-export function parallel(capacitances: number[]): number {
-  if (capacitances.length === 0) throw new RangeError('at least one capacitance is required');
-  capacitances.forEach((c) => requirePositive(c, 'capacitance'));
-  return capacitances.reduce((sum, c) => sum + c, 0);
-}
-
 /** Capacitance with a dielectric slab filling a fraction (0 to 1) of the plate length, edge effects ignored, F: eps0 w (kappa x + (L - x)) / d. */
 export function partialSlab(width: number, length: number, gap: number, kappa: number, fraction: number): number {
   requirePositive(width, 'width');

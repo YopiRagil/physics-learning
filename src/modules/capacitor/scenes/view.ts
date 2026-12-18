@@ -6,7 +6,7 @@ import { mountSvgRoot, svgEl } from '../../../core/svg';
 
 export type Pt = [number, number];
 
-export const COLORS = { plus: '#f87171', minus: '#60a5fa', voltage: '#38bdf8', current: '#fbbf24', field: '#facc15' };
+export const COLORS = { plus: '#f87171', minus: '#60a5fa', voltage: '#38bdf8', current: '#fbbf24' };
 
 const STYLE = `
 .cp-text { fill: var(--c-stage-text); font: 11px var(--font-body); }

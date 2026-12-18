@@ -6,7 +6,7 @@ import { formatSci } from '../../../core/format';
 import { BANDS, bandAt, photonEnergy, photonEnergyEv, visibleColor, wavelength } from '../../../core/physics/em';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, formatFrequency, formatLength, formatSig, joined, mountSvg } from './view';
+import { formatFrequency, formatLength, formatSig, joined, mountSvg } from './view';
 
 const AXIS_MIN = 4;
 const AXIS_MAX = 22;
@@ -21,8 +21,8 @@ interface BandStyle {
 }
 
 const BAND_STYLES: Record<string, BandStyle> = {
-  radio: { shortName: 'Radio', fill: '#94a3b8', examples: ['Siaran radio AM dan FM, televisi VHF', 'dan komunikasi radio.'] },
-  microwave: { shortName: 'Mikro', fill: '#fdba74', examples: ['Oven gelombang mikro (2,45 GHz), Wi-Fi (2,4 GHz),', 'radar dan komunikasi satelit.'] },
+  radio: { shortName: 'Radio', fill: '#94a3b8', examples: ['Siaran radio AM dan FM', 'dan komunikasi radio.'] },
+  microwave: { shortName: 'Mikro', fill: '#fdba74', examples: ['Oven gelombang mikro (2,45 GHz), Wi-Fi (2,4 dan 5 GHz),', 'radar dan komunikasi satelit.'] },
   infrared: { shortName: 'Inframerah', fill: '#f87171', examples: ['Remote kontrol (TV, AC) dan kamera termal', 'yang menangkap pancaran panas.'] },
   visible: { shortName: 'Tampak', fill: `url(#${RAINBOW_ID})`, examples: ['Cahaya yang dapat dideteksi mata manusia,', 'hanya pita sempit dari seluruh spektrum.'] },
   ultraviolet: { shortName: 'Ultraungu', fill: '#c4b5fd', examples: ['Lampu ultraungu dan sebagian dari sinar', 'Matahari.'] },

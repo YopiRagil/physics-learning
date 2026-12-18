@@ -163,7 +163,7 @@ export function createScene(host: HTMLElement): Scene<RcValues> {
     const fraction = v / v0;
     plusMark.setAttribute('opacity', (0.15 + 0.85 * fraction).toFixed(2));
     minusMark.setAttribute('opacity', (0.15 + 0.85 * fraction).toFixed(2));
-    const speed = (charging ? 1 : -1) * SPEED_AT_FULL_CURRENT * (i / i0);
+    const speed = time === 0 ? 0 : (charging ? 1 : -1) * SPEED_AT_FULL_CURRENT * (i / i0); // charges rest until Mulai
     flowTop.setSpeed(speed);
     flowBottom.setSpeed(speed);
     timeLabel.textContent = `t = ${engText(time, 's')}`;
@@ -203,11 +203,11 @@ export function createScene(host: HTMLElement): Scene<RcValues> {
       items.push({ label: `Pada ${k}τ (${charging ? 'terisi' : 'tersisa'})`, value: formatNumber(shown, 1), unit: '%' });
     }
     let note = charging
-      ? 'Saklar ditutup pada t = 0. Titik-titik kuning menunjukkan arah dan laju arus: makin lambat saat I menurun. Dari kosong, baterai memasok C V₀ selama pengisian penuh; separuhnya (½ C V₀²) tersimpan di kapasitor dan separuhnya lagi menjadi kalor di resistor, berapa pun nilai R.'
+      ? 'Saklar ditutup pada t = 0. Titik-titik kuning menunjukkan arah dan laju arus: makin lambat saat I menurun. Dari kosong, baterai memasok energi C V₀² selama pengisian penuh; separuhnya (½ C V₀²) tersimpan di kapasitor dan separuhnya lagi menjadi kalor di resistor, berapa pun nilai R.'
       : 'Saklar ditutup pada t = 0. Titik-titik kuning menunjukkan arah dan laju arus (berlawanan dengan arah saat pengisian): makin lambat saat I menurun. Seluruh energi ½ C V₀² yang semula tersimpan di kapasitor akhirnya menjadi kalor di resistor.';
     const rateText = rateNote(rate);
     if (rateText) note = `${note} ${rateText}`;
-    if (time === 0) note = `Tekan Mulai untuk menutup saklar. ${note}`;
+    if (time === 0) note = `Tekan Mulai untuk memulai (saklar ditutup pada t = 0). ${note}`;
     if (done) note = `Selesai (5τ). ${note}`;
     const vSymbol = charging ? 'V<sub>0</sub>(1 − e<sup>−t/τ</sup>)' : 'V<sub>0</sub> e<sup>−t/τ</sup>';
     return {

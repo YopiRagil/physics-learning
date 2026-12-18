@@ -1,9 +1,9 @@
 // Shared drawing and formatting helpers for the elasticity scenes (SVG, viewBox 0 0 400 300). Everything is positioned
-// from plain numbers so no element can leave the stage. Colors: spring 1 blue, spring 2 orange, force yellow, energy light blue.
+// from plain numbers so no element can leave the stage. Colors: spring 1 blue, spring 2 orange, force yellow.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { mountSvgRoot, svgEl } from '../../../core/svg';
 
-export const COLORS = { first: '#38bdf8', second: '#fb923c', force: '#facc15', ghost: '#94a3b8' };
+export const COLORS = { first: '#38bdf8', second: '#fb923c' };
 
 const STYLE = `
 .el-text { fill: var(--c-stage-text); font: 11px var(--font-body); }

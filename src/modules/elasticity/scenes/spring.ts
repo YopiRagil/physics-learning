@@ -39,7 +39,7 @@ const fmt = (v: number) => v.toFixed(1);
 
 export function createScene(host: HTMLElement): Scene<SpringValues> {
   const { root, svg } = mountSvg(host, 'Beban menggantung pada pegas dan grafik gaya terhadap pertambahan panjang');
-  svg.append(svgEl('text', { class: 'el-muted', x: 10, y: 12 }, 'Pegas bergantung dengan beban'));
+  svg.append(svgEl('text', { class: 'el-muted', x: 10, y: 12 }, 'Beban digantung pada pegas'));
   ceiling(svg, 40, 140, CEILING_Y);
 
   // unstretched position and the scale bar
@@ -140,7 +140,7 @@ export function createScene(host: HTMLElement): Scene<SpringValues> {
         { label: 'Energi pegas (U = ½ k x²)', value: energyText.value, unit: energyText.unit },
       ],
       note:
-        'Garis F terhadap x lurus: gaya dua kali berarti pertambahan panjang dua kali (hukum Hooke), dan kemiringannya adalah k. Energi pegas sebanding dengan x², bukan x: x dua kali membuat U empat kali, karena gaya naik dari nol dan energinya adalah luas segitiga di bawah garis, bukan F × x. Hukum Hooke hanya berlaku sampai batas elastis pegas; pengaturan di sini selalu di bawahnya.',
+        'Garis F terhadap x lurus: gaya dua kali berarti pertambahan panjang dua kali (hukum Hooke), dan kemiringannya adalah k. Untuk pegas yang sama (k tetap), energi sebanding dengan x², bukan x: x dua kali membuat U empat kali, karena gaya naik dari nol dan energinya adalah luas segitiga di bawah garis, bukan F × x. Hukum Hooke hanya berlaku sampai batas elastis pegas; simulasi ini menganggap pegas masih di bawahnya.',
     };
     return readout;
   }

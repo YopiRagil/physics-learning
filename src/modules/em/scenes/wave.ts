@@ -1,5 +1,5 @@
 // Menengah level: a travelling electromagnetic wave. E is drawn vertically (blue) and B perpendicular to both E and the travel
-// direction (orange, an oblique projection: it points into the screen); both follow the same sine, so they are in phase.
+// direction (orange, an oblique projection: it points out of the screen, toward the viewer, when E points up); both follow the same sine, so they are in phase.
 // The picture is schematic: it always shows 2.5 wavelengths and a fixed height, whatever the source or E0 is. Real periods
 // (femtoseconds to nanoseconds) cannot be watched, so one oscillation is drawn in ANIMATION_PERIOD seconds; the printed numbers are
 // the real ones (core/physics/em.ts). Perpetual loop: the scene never reports done.
@@ -12,7 +12,7 @@ import { COLORS, formatFrequency, formatLength, formatSig, formatTime, joined, m
 const ANIMATION_PERIOD = 3; // s of animation per oscillation
 const WAVE = { x: 80, length: 305, cycles: 2.5, y: 120, amplitude: 50 };
 const LAMBDA_PX = WAVE.length / WAVE.cycles;
-const B_DIRECTION = { dx: -18, dy: 24 }; // screen displacement of B for a unit sine (into the screen)
+const B_DIRECTION = { dx: -18, dy: 24 }; // screen displacement of B for a unit sine (out of the screen)
 const STEMS = 29;
 const CURVE_STEP = 3; // px between curve samples
 
@@ -99,7 +99,7 @@ export function createScene(host: HTMLElement): Scene<WaveValues> {
     svgEl('text', { class: 'em-text', x: 36, y: 226 }, 'E: medan listrik (tegak)'),
     svgEl('rect', { x: 20, y: 231, width: 9, height: 9, fill: COLORS.orange }),
     svgEl('text', { class: 'em-text', x: 36, y: 240 }, 'B: medan magnet, tegak lurus E dan arah jalar'),
-    svgEl('text', { class: 'em-text', x: 20, y: 256 }, 'E dan B sefase; B menembus layar (digambar miring).'),
+    svgEl('text', { class: 'em-text', x: 20, y: 256 }, 'E dan B sefase; B keluar layar (digambar miring ke kiri bawah).'),
     svgEl('text', { class: 'em-muted', x: 20, y: 270 }, 'Skema: selalu 2,5 panjang gelombang, tinggi gambar tidak berskala.'),
     slowLabel,
   );
@@ -136,9 +136,9 @@ export function createScene(host: HTMLElement): Scene<WaveValues> {
   function describe(): void {
     const f = formatFrequency(calc.source.frequency);
     title.textContent = `Gelombang elektromagnetik: ${calc.source.name}`;
-    subtitle.textContent = `f = ${joined(f)}, ${calc.bandName}${calc.color ? ` (${calc.color})` : ''}, T = ${joined(formatTime(calc.period))}`;
+    subtitle.textContent = `f = ${joined(f)}, ${calc.bandName.toLowerCase()}${calc.color ? ` (${calc.color})` : ''}, T = ${joined(formatTime(calc.period))}`;
     lambdaLabel.textContent = `satu panjang gelombang: λ = ${joined(formatLength(calc.lambda))}`;
-    slowLabel.textContent = `Waktu diperlambat ${formatSci(ANIMATION_PERIOD * calc.source.frequency, 2)} kali: satu getaran digambar ${ANIMATION_PERIOD} s.`;
+    slowLabel.textContent = `Waktu diperlambat ${formatSci(ANIMATION_PERIOD * calc.source.frequency, 2)} kali: satu osilasi digambar ${ANIMATION_PERIOD} s.`;
   }
 
   function readout(): Readout {

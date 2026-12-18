@@ -7,7 +7,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, dan `src/modules/relativity/manifest.ts`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, `src/modules/relativity/manifest.ts`, `src/modules/em/manifest.ts`, `src/modules/nuclear/manifest.ts`, `src/modules/capacitor/manifest.ts`, dan `src/modules/elasticity/manifest.ts`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
@@ -29,6 +29,10 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - [ ] Gas ideal dan teori kinetik: Dasar, Menengah, Lanjut (P = nRT/V, laju rms, rata-rata, paling mungkin, energi kinetik (3/2)kT, sebaran Maxwell-Boltzmann, fraksi di atas ambang)
   - [ ] Bandul dan resonansi: Dasar, Menengah, Lanjut (T = 2π√(L/g), periode eksak sudut besar, getaran paksa, resonansi, fase, Q)
   - [ ] Relativitas khusus: Dasar, Menengah, Lanjut (jam cahaya, dilatasi waktu, penyusutan panjang, penjumlahan kecepatan, E = γmc², Ek, p)
+  - [ ] Gelombang elektromagnetik dan spektrum: Dasar, Menengah, Lanjut (spektrum, λ = c/f, E = hf, medan E dan B, intensitas sumber titik)
+  - [ ] Fisika inti dan radioaktivitas: Dasar, Menengah, Lanjut (peluruhan acak, energi ikat, aktivitas dan waktu paruh isotop nyata)
+  - [ ] Kapasitor dan rangkaian RC: Dasar, Menengah, Lanjut (C = κε₀A/d, pengisian dan pengosongan RC, lempeng dielektrik sebagian)
+  - [ ] Elastisitas dan hukum Hooke: Dasar, Menengah, Lanjut (pegas, tegangan dan regangan kawat, pegas seri dan paralel)
   - [ ] Kerja dan energi: Dasar, Menengah, Lanjut (termasuk teorema kerja-energi, penurunan Ep pegas dari gaya rata-rata, dan catatan jembatan ke fisika kuantum)
   - [ ] Hukum Newton: Dasar, Menengah, Lanjut (termasuk gesekan statis menyesuaikan diri, syarat tan θ > μs, dan penurunan a dan T untuk dua benda bertali)
 
@@ -66,6 +70,10 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Gas ideal dan teori kinetik: seluruh teks `lesson` adalah draf Claude. Massa molar (H₂ 2,016; He 4,0026; N₂ 28,014; O₂ 31,998; CO₂ 44,009 g/mol) adalah nilai buku teks yang dibulatkan dan perlu dikonfirmasi; nilai tetapan Boltzmann dan Avogadro eksak (SI 2019). Perlu dinilai: hanya energi kinetik translasi, gas ideal saja (tanpa tumbukan antarmolekul), hampiran Arrhenius pada Lanjut, dan klaim molekul ringan lebih mudah lolos dari atmosfer.
   - Bandul dan resonansi: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: g Bumi 9,799 m/s² (GM/R² khatulistiwa) versus 9,80665 m/s² standar, bandul sudut besar memakai batang kaku (tali kendur di atas 90°), pembedaan puncak amplitudo simpangan (ω_r) dan amplitudo kecepatan (ω₀), kalimat Jembatan Millennium (2000), dan gaya pendorong F₀ = 1 N tetap.
   - Relativitas khusus: seluruh teks `lesson` adalah draf Claude. Massa muon 1,883531627e-28 kg (CODATA 2018) perlu dikonfirmasi. Perlu dinilai: penurunan penyusutan panjang tanpa simultanitas (dengan catatan keterbatasan), contoh partikel 2,2 µs sebagai ilustrasi, klaim 30 km/s ≈ 5 ns tiap detik, kalimat reaksi nuklir, dan penjelasan timbal-balik dilatasi waktu.
+  - Gelombang elektromagnetik: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: batas pita (radio < 300 MHz, mikro 300 MHz–300 GHz; TV digital UHF jatuh di mikro menurut batas ini), pembagian sinar-X dan gamma menurut asal, perbandingan ukuran, warna menurut panjang gelombang, arah B (digambar miring ke kiri bawah = keluar layar).
+  - Fisika inti: seluruh teks `lesson` adalah draf Claude. Massa atom (AME2020) dan waktu paruh (NUBASE) ditulis dari ingatan: wajib dicocokkan; perkiraan fisi U-235 ≈ 214 MeV kasar; pernyataan Ni-62; C-14 5730 tahun (NUBASE memberi 5700 ± 30).
+  - Kapasitor dan RC: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: tetapan dielektrik dibulatkan; model lempeng sebagian (paralel, tanpa efek tepi); akuntansi energi baterai terhubung (separuh menjadi kerja pada lempeng).
+  - Elastisitas: seluruh teks `lesson` adalah draf Claude. Modulus Young dibulatkan; tidak ada nilai batas elastis; tegangan maksimum 76,4 MPa (bisa melewati batas elastis aluminium murni); skala gambar Lanjut berubah per pengaturan.
 - [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `public/vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
@@ -74,7 +82,7 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 1. Jalankan `npm run build`, lalu `npm start`, dan buka `http://localhost:8080/`. Service worker hanya didaftarkan pada build produksi; `npm run dev` tidak bisa dipakai untuk uji ini.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 268, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
+3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 308, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, optik geometri, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, kalor dan termodinamika, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, bunyi dan gelombang berdiri, momentum dan tumbukan, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
@@ -683,6 +691,62 @@ Nilai acuan dari `src/core/physics/relativity.ts`, dicek dengan skrip Node di lu
 | **Lanjut:** semua partikel | kolom "Cek: E²" dan "Cek: (pc)² + (mc²)²" tampil sama |
 | Semua tingkat | tidak ada elemen di luar panggung pada 375 px; satuan tertulis; batang hijau tidak melewati c |
 | Masukan tidak valid (β < 0 atau ≥ 1, massa ≤ 0, tinggi ≤ 0, partikel tak dikenal) | melempar `RangeError` |
+
+### 4x. Gelombang elektromagnetik dan spektrum (diperiksa 2026-12-18)
+
+Nilai acuan dari `src/core/physics/em.ts`, dicek dengan skrip Node di luar repo (λ = c / f, E = h f, B₀ = E₀ / c, I = ½ ε₀ c E₀², I = P / 4π r²). Batas pita: radio < 300 MHz, gelombang mikro 300 MHz–300 GHz.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** x = 9,5 (f = 3,16 GHz) | gelombang mikro; λ 94,8 mm |
+| **Dasar:** x = 18 (f = 10¹⁸ Hz) | sinar-X; λ 300 pm; E 4.140 eV (≈ 4,14 keV) |
+| **Dasar:** x = 14,75 | satu-satunya pengaturan yang jatuh di cahaya tampak (λ ≈ 533 nm, E ≈ 2,33 eV) |
+| **Menengah:** E₀ dan f bebas | B₀ = E₀ / c; I = ½ ε₀ c E₀²; c dari 1/√(μ₀ε₀) = 2,998×10⁸ m/s |
+| **Lanjut:** P, r | I = P / (4π r²); jarak 2r memberi I seperempat; E₀ dari I dan r = 9 m ↔ I = 0,0982 W/m² |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; satuan tertulis; teks tidak menyebut klaim kesehatan |
+
+### 4y. Fisika inti dan radioaktivitas (diperiksa 2026-12-18)
+
+Nilai acuan dari `src/core/physics/nuclear.ts` (massa atom dan waktu paruh dari ingatan pembuat; **pemeriksa fisika harus mencocokkan dengan AME2020 dan NUBASE**; U-235 dan U-238 mungkin berbeda ≤ 2 keV, C-14 dipakai 5730 tahun).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 100 inti, akhir simulasi (5 T½) | teori 3,125 inti tersisa; sampel bilangan bulat di sekitarnya; gambar sama untuk semua T½ |
+| **Menengah:** He-4 | Δm 0,03037665 u; energi ikat 28,296 MeV; 7,074 MeV per nukleon |
+| **Menengah:** Fe-56, Pb-208, U-238 | energi ikat total 492,3, 1636,4, 1801,7 MeV |
+| **Menengah:** D + D → He-4 | 23,85 MeV (jalur ini sangat jarang; teks menjelaskannya) |
+| **Lanjut:** C-14 | τ 8266,6 tahun; waktu ke 1 persen 6,64 T½ |
+| **Lanjut:** Ra-226 | ≈ 3,66×10¹⁰ Bq per gram |
+| Semua tingkat | tidak ada NaN; tidak ada elemen di luar panggung pada 375 px; tidak ada klaim dosis atau kesehatan |
+
+### 4z. Kapasitor dan rangkaian RC (diperiksa 2026-12-18)
+
+Nilai acuan dari `src/core/physics/capacitor.ts` (ε₀ = 8,8541878128×10⁻¹² F/m; tetapan dielektrik dibulatkan dari buku teks).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** κ 1, A 100 cm², d 1 mm, V 12 V | C 88,5 pF; Q 1,06 nC; E 12 kV/m; U 6,38 nJ |
+| **Dasar:** kaca (κ 5) | C 443 pF; Q 5,31 nC; U 31,9 nJ; E tetap 12 kV/m |
+| **Dasar:** air (κ 80) | C 7,08 nF; Q 85 nC; U 510 nJ |
+| **Menengah:** R 10 kΩ, C 100 μF, V₀ 9 V | τ 1 s; I₀ 900 μA; Q akhir 900 μC; pada τ: 5,69 V dan 331 μA |
+| **Menengah:** seri 4 μF dan 6 μF | C 2,4 μF; Q 28,8 μC; 7,2 V dan 4,8 V |
+| **Lanjut:** κ 5, lempeng masuk penuh, V₀ 10 V, baterai terhubung | C 443 pF; Q 4,43 nC; U 22,1 nJ (ΔU +17,7 nJ; baterai memasok 35,4 nJ) |
+| **Lanjut:** sama, baterai dilepas | Q 885 pC tetap; V 2,00 V; U 885 pJ (ΔU −3,54 nJ); E 2 kV/m |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; jumlah garis medan tetap (tidak menunjukkan E) |
+
+### 4aa. Elastisitas dan hukum Hooke (diperiksa 2026-12-18)
+
+Nilai acuan dari `src/core/physics/elasticity.ts` (g = 9,80665 m/s²; modulus Young dibulatkan: baja 200, tembaga 120, kuningan 100, aluminium 70 GPa).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** k 200 N/m, m 0,5 kg | F 4,90 N; x 0,0245 m; U 0,0601 J |
+| **Dasar:** k 100 N/m, m 0,2 kg dan k 500, m 1,0 | U 0,0192 J dan 0,0962 J (x sama, k berbeda) |
+| **Menengah:** baja, L 2 m, d 1 mm, F 20 N | A 0,785 mm²; σ 25,5 MPa; ε 1,27×10⁻⁴; ΔL 255 μm |
+| **Menengah:** aluminium, L 4 m, d 1 mm, F 60 N | σ 76,4 MPa; ΔL 4,37 mm (terbesar; bisa melewati batas elastis aluminium murni) |
+| **Lanjut:** seri k 100 dan 200, F 20 N | k setara 66,7 N/m; x 0,3 m; energi 2 J + 1 J = 3 J |
+| **Lanjut:** paralel k 100 dan 200, F 20 N | k setara 300 N/m; gaya 6,67 N dan 13,3 N; energi 0,222 J dan 0,444 J |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; skala gambar Lanjut berubah per pengaturan (batang skala tampil) |
 
 ## 5. Perintah verifikasi
 

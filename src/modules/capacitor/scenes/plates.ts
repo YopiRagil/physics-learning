@@ -25,6 +25,7 @@ const PLATE_THICKNESS = 6;
 const BATTERY_X = 40;
 const MARK_SPACING = 11;
 const MAX_MARKS = 16;
+const FIELD_LINES = 6; // fixed on purpose: the picture does not show the field strength
 
 export function createScene(host: HTMLElement): Scene<PlatesValues> {
   const { root, svg } = mountSvg(host, 'Kapasitor keping sejajar dengan dielektrik, muatan, garis medan, dan baterai');
@@ -62,17 +63,21 @@ export function createScene(host: HTMLElement): Scene<PlatesValues> {
       svgEl('rect', { class: 'cp-plate', x: x0, y: top - PLATE_THICKNESS, width: length, height: PLATE_THICKNESS, rx: 2 }),
       svgEl('rect', { class: 'cp-plate', x: x0, y: bottom, width: length, height: PLATE_THICKNESS, rx: 2 }),
     );
-    // charge marks and field lines at the same x positions
+    // charge marks follow Q; the field lines are a fixed schematic set (their number does not show E)
     const n = Math.min(markCount(q, 1e-12, 1e-5, MAX_MARKS), Math.floor(length / MARK_SPACING));
     for (let i = 0; i < n; i += 1) {
       const x = x0 + (length * (i + 0.5)) / n;
+      drawChargeMark(layer, x, yTop, true);
+      drawChargeMark(layer, x, yBottom, false);
+    }
+    const lines = Math.max(2, Math.min(FIELD_LINES, Math.floor(length / MARK_SPACING)));
+    for (let i = 0; i < lines; i += 1) {
+      const x = x0 + (length * (i + 0.5)) / lines;
       const tip = bottom - 1;
       layer.append(
         svgEl('line', { class: 'cp-field', x1: x, y1: top + 1, x2: x, y2: tip - 4 }),
         svgEl('polygon', { class: 'cp-field-head', points: `${x - 3},${tip - 5} ${x + 3},${tip - 5} ${x},${tip}` }),
       );
-      drawChargeMark(layer, x, yTop, true);
-      drawChargeMark(layer, x, yBottom, false);
     }
     const labelX = x1 + 8;
     addText(layer, 'cp-strong', labelX, yTop + 4, '+Q');

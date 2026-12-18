@@ -118,7 +118,7 @@ export function createScene(host: HTMLElement): Scene<WireValues> {
     const density = withPrefix(r.density, 'J/m³');
     readout = {
       formulaHtml:
-        `A = π d² / 4 = <b>${sig3(r.area * 1e6)}</b> mm², σ = F / A = ${formatFixed(force, 0)} / ${formatSci(r.area, 2)} m² = <b>${sig3(r.sigma / 1e6)}</b> MPa<br>` +
+        `A = π d² / 4 = <b>${sig3(r.area * 1e6)}</b> mm², σ = F / A = ${formatFixed(force, 0)} / (${formatSci(r.area, 2)} m²) = <b>${sig3(r.sigma / 1e6)}</b> MPa<br>` +
         `ΔL = F L / (A E) = <b>${extension.value}</b> ${extension.unit}, ε = ΔL / L = <b>${formatSci(r.epsilon, 2)}</b>, E = σ / ε = <b>${formatFixed(r.modulus / 1e9, 0)}</b> GPa<br>` +
         `k<sub>kawat</sub> = E A / L = <b>${springConstant.value}</b> ${springConstant.unit}, U = ½ F ΔL = <b>${energy.value}</b> ${energy.unit}, u = ½ σ ε = <b>${density.value}</b> ${density.unit}`,
       items: [
@@ -136,7 +136,7 @@ export function createScene(host: HTMLElement): Scene<WireValues> {
         { label: 'Energi per volume (u = ½ σ ε)', value: density.value, unit: density.unit },
       ],
       note:
-        `Gambar memperbesar pertambahan panjang ×${formatNumber(r.magnification, 0)}; yang nyata hanya ${prefixed(r.extension, 'm')}. Modulus Young E adalah sifat bahan dan tidak berubah ketika L atau d diubah, sedangkan ΔL sebanding dengan L dan berbanding terbalik dengan A. Tegangan adalah gaya per luas penampang, bukan gaya itu sendiri. Hanya rentang elastis (kawat kembali ke panjang semula) yang dimodelkan: tegangan di sini kecil, tetapi batas elastis sebenarnya bergantung pada bahan dan perlakuannya.`,
+        `Gambar memperbesar pertambahan panjang ×${formatNumber(r.magnification, 0)}; yang nyata hanya ${prefixed(r.extension, 'm')}. Modulus Young E adalah sifat bahan dan tidak berubah ketika L atau d diubah, sedangkan ΔL sebanding dengan L dan berbanding terbalik dengan A. Tegangan adalah gaya per luas penampang, bukan gaya itu sendiri. Hanya rentang elastis (kawat kembali ke panjang semula) yang dimodelkan: tegangan bergantung pada gaya dan diameter, bukan bahan, dan batas elastis sebenarnya bergantung pada bahan dan perlakuannya.`,
     };
     return readout;
   }

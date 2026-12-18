@@ -51,14 +51,14 @@ const dasar: LevelConfig = {
       heading: 'Grafik F terhadap x',
       body: [
         'Grafik di kanan menggambar F terhadap x, dengan sumbu tetap (F sampai 20 N dan x sampai 0,2 m) agar semua pengaturan bisa dibandingkan. Hukum Hooke membuat grafiknya garis lurus melalui titik asal. Kemiringan garis adalah F / x = k: pegas lebih kaku berarti garis lebih curam. Titik oranye menandai keadaan sekarang.',
-        'Gambar pegas memakai skala tetap untuk pertambahan panjang x (0,1 m digambar sepanjang 70 piksel, ditulis di layar), sama untuk semua pengaturan, jadi perbedaan x benar-benar terlihat. Panjang pegas tanpa beban tidak berskala. Pada k = 500 N/m dan m = 0,1 kg, x hanya sekitar 0,002 m sehingga gambarnya nyaris tidak bergeser.',
+        'Gambar pegas memakai skala tetap untuk pertambahan panjang x (0,1 m digambar sepanjang 70 satuan gambar, ditulis di layar), sama untuk semua pengaturan, jadi perbedaan x benar-benar terlihat. Panjang pegas tanpa beban tidak berskala. Pada k = 500 N/m dan m = 0,1 kg, x hanya sekitar 0,002 m sehingga gambarnya nyaris tidak bergeser.',
       ],
     },
     {
       heading: 'Energi yang tersimpan dalam pegas',
       body: [
         'Untuk menarik pegas, gaya harus bekerja, dan kerjanya tersimpan sebagai energi potensial pegas. Gaya tidak tetap: ia naik dari nol sampai kx. Kerjanya adalah luas segitiga di bawah garis pada grafik F terhadap x, yaitu setengah alas kali tinggi (alas x, tinggi kx).',
-        'Jadi energi bukan F × x (itu luas persegi panjang, dua kali lebih besar), dan bukan sebanding x. Energi sebanding x²: x dua kali membuat energi empat kali.',
+        'Jadi energi bukan F × x (itu luas persegi panjang, dua kali lebih besar), dan bukan sebanding x. Untuk pegas yang sama (k tetap), energi sebanding x²: x dua kali membuat energi empat kali.',
       ],
       formulas: ['U = ½ F x = ½ k x²'],
     },
@@ -109,7 +109,7 @@ const menengah: LevelConfig = {
       heading: 'Dari pegas ke bahan',
       body: [
         'Pada tingkat Dasar, tetapan pegas k menghubungkan gaya dan pertambahan panjang. Tetapi k bergantung pada bentuk benda: kawat baja yang dua kali lebih panjang punya k yang berbeda. Untuk membandingkan bahan, bukan bentuk, fisikawan memakai dua besaran baru: tegangan dan regangan.',
-        'Di sini kawat bulat dijepit di atas dan ditarik gaya F di bawah. Kawat anggap lurus dan seragam, dan tarikannya searah panjang kawat.',
+        'Di sini kawat bulat dijepit di atas dan ditarik gaya F di bawah. Kawat dianggap lurus dan seragam, dan tarikannya searah panjang kawat.',
       ],
     },
     {
@@ -123,7 +123,7 @@ const menengah: LevelConfig = {
     {
       heading: 'Regangan dan modulus Young',
       body: [
-        'Regangan ε adalah pertambahan panjang relatif terhadap panjang awal: ΔL dibagi L. Regangan tidak punya satuan (rasio dua panjang), sehingga layar menuliskannya dalam notasi ilmiah.',
+        'Regangan ε adalah pertambahan panjang relatif terhadap panjang awal: ΔL dibagi L. Regangan tidak punya satuan (rasio dua panjang). Karena nilainya sangat kecil, layar menuliskannya dalam notasi ilmiah.',
         'Untuk tegangan kecil (rentang elastis), tegangan sebanding dengan regangan. Tetapan pembandingnya adalah modulus Young E, satuan pascal, yang di layar ditulis dalam gigapascal (GPa), 1 GPa = 10⁹ Pa. E adalah sifat bahan: ia tidak bergantung pada panjang atau tebal kawat.',
         'Angka E di simulasi adalah nilai buku teks yang dibulatkan (baja 200, tembaga 120, kuningan 100, aluminium 70 GPa); bahan nyata sedikit berbeda menurut paduan dan perlakuannya.',
       ],
@@ -144,11 +144,11 @@ const menengah: LevelConfig = {
       body: ['Ambil pengaturan awal: baja (E = 200 GPa), L = 2,0 m, d = 1,0 mm, F = 20 N.'],
       steps: [
         { text: 'Luas penampang:', formula: 'A = π (1,0 × 10⁻³)² / 4 = 7,85 × 10⁻⁷ m² = 0,785 mm²' },
-        { text: 'Tegangan:', formula: 'σ = F / A = 20 / 7,85 × 10⁻⁷ = 2,55 × 10⁷ Pa = 25,5 MPa' },
-        { text: 'Regangan dari σ = E ε:', formula: 'ε = σ / E = 2,55 × 10⁷ / 2 × 10¹¹ = 1,27 × 10⁻⁴' },
-        { text: 'Pertambahan panjang:', formula: 'ΔL = ε L = 1,27 × 10⁻⁴ × 2,0 = 2,55 × 10⁻⁴ m = 0,255 mm (layar memilih satuan otomatis, jadi menulis 255 μm)' },
+        { text: 'Tegangan:', formula: 'σ = F / A = 20 / (7,85 × 10⁻⁷) = 2,55 × 10⁷ Pa = 25,5 MPa' },
+        { text: 'Regangan dari σ = E ε:', formula: 'ε = σ / E = 2,55 × 10⁷ / (2 × 10¹¹) = 1,27 × 10⁻⁴' },
+        { text: 'Pertambahan panjang:', formula: 'ΔL = ε L = 1,273 × 10⁻⁴ × 2,0 = 2,55 × 10⁻⁴ m = 0,255 mm (layar memilih satuan otomatis, jadi menulis 255 μm)' },
         { text: 'Tetapan pegas kawat:', formula: 'k<sub>kawat</sub> = E A / L = 2 × 10¹¹ × 7,85 × 10⁻⁷ / 2,0 = 78,5 kN/m' },
-        { text: 'Kawat baja sepanjang 2 m ini jauh lebih kaku daripada pegas pada tingkat Dasar (200 N/m), walau bahannya baja juga. Itulah bedanya bentuk pegas (lilitan) dengan kawat lurus.' },
+        { text: 'Kawat baja sepanjang 2 m ini jauh lebih kaku daripada pegas pada tingkat Dasar (200 N/m), walau pegas biasa pun sering dibuat dari baja. Itulah bedanya bentuk pegas (lilitan) dengan kawat lurus.' },
       ],
     },
     {
@@ -157,13 +157,13 @@ const menengah: LevelConfig = {
         { text: 'L menjadi 4,0 m (bahan, d, dan F tetap): ΔL = 0,509 mm, dua kali lipat. Regangan ε dan modulus E tidak berubah: regangan adalah perbandingan, dan E milik bahan. Kawat yang lebih panjang hanya memanjang lebih banyak secara total.' },
         { text: 'd menjadi 2,0 mm (L = 2,0 m, F = 20 N): luas A empat kali (3,14 mm²), σ turun menjadi 6,37 MPa, dan ΔL turun menjadi 0,0637 mm, seperempatnya. Diameter dua kali membuat A empat kali, karena A sebanding d².' },
         { text: 'Bahan diganti tembaga (E = 120 GPa) dengan L = 2,0 m, d = 1,0 mm, F = 20 N: σ tetap 25,5 MPa (tegangan hanya bergantung F dan A), tetapi ΔL = 0,424 mm, lebih besar karena tembaga lebih mudah merenggang.' },
-        { text: 'Pada aluminium (E = 70 GPa), L = 4,0 m, d = 1,0 mm, F = 60 N: σ = 76,4 MPa dan ΔL = 4,37 mm, pertambahan panjang terbesar di simulasi ini.' },
+        { text: 'Pada aluminium (E = 70 GPa), L = 4,0 m, d = 1,0 mm, F = 60 N: σ = 76,4 MPa dan ΔL = 4,37 mm, pertambahan panjang terbesar di simulasi ini. Catatan: aluminium murni bisa sudah melewati batas elastisnya pada tegangan ini; anggap saja paduan yang keras.' },
       ],
     },
     {
       heading: 'Energi dan pembesaran gambar',
       body: [
-        'Energi yang tersimpan dalam kawat seperti pada pegas: luas segitiga di bawah grafik F terhadap ΔL. Dibagi dengan volume kawat (A L), diperoleh energi per volume, yang tidak bergantung pada ukuran kawat.',
+        'Energi yang tersimpan dalam kawat seperti pada pegas: luas segitiga di bawah grafik F terhadap ΔL. Dibagi dengan volume kawat (A L), diperoleh energi per volume, yang untuk tegangan yang sama tidak bergantung pada ukuran kawat.',
       ],
       formulas: ['U = ½ F ΔL', 'u = U / (A L) = ½ σ ε'],
       steps: [
@@ -214,7 +214,7 @@ const lanjut: LevelConfig = {
       heading: 'Dua pegas, satu beban',
       body: [
         'Dua pegas bisa disusun dengan dua cara. Seri: ujung pegas pertama disambung ke ujung pegas kedua, dan beban digantung di ujung yang bebas, jadi satu di bawah yang lain. Paralel: kedua pegas berdampingan, atas dan bawahnya terhubung ke penumpu yang sama, dan beban ditarik oleh keduanya bersama.',
-        'Pertanyaannya: berapa pegas tunggal yang setara dengan susunan itu? Pegas pengganti itu punya tetapan yang disebut k ekivalen, yaitu tetapan pegas tunggal yang memanjang sama banyak dengan susunannya bila ditarik gaya total F yang sama.',
+        'Pertanyaannya: berapa pegas tunggal yang setara dengan susunan itu? Pegas pengganti itu punya tetapan yang disebut k setara, yaitu tetapan pegas tunggal yang memanjang sama banyak dengan susunannya bila ditarik gaya total F yang sama.',
         'Di simulasi ini kedua pegas tanpa massa dan dianggap memenuhi hukum Hooke (di bawah batas elastis). Pada gambar, pegas 1 berwarna biru dan pegas 2 oranye.',
       ],
     },
@@ -224,9 +224,9 @@ const lanjut: LevelConfig = {
       steps: [
         { text: 'Gaya sama pada tiap pegas:', formula: 'F<sub>1</sub> = F<sub>2</sub> = F' },
         { text: 'Pertambahan panjang tiap pegas dari F = k x:', formula: 'x<sub>1</sub> = F / k<sub>1</sub>,  x<sub>2</sub> = F / k<sub>2</sub>' },
-        { text: 'Pertambahan panjang total dijumlahkan, dan harus sama dengan F / k ekivalen:', formula: 'x = x<sub>1</sub> + x<sub>2</sub> = F (1/k<sub>1</sub> + 1/k<sub>2</sub>) = F / k<sub>eq</sub>' },
+        { text: 'Pertambahan panjang total dijumlahkan, dan harus sama dengan F / k setara:', formula: 'x = x<sub>1</sub> + x<sub>2</sub> = F (1/k<sub>1</sub> + 1/k<sub>2</sub>) = F / k<sub>eq</sub>' },
         { text: 'Hasilnya:', formula: '1 / k<sub>eq</sub> = 1 / k<sub>1</sub> + 1 / k<sub>2</sub>,  k<sub>eq</sub> = k<sub>1</sub> k<sub>2</sub> / (k<sub>1</sub> + k<sub>2</sub>)' },
-        { text: 'Karena 1/k ekivalen lebih besar dari 1/k₁ maupun 1/k₂, k ekivalen selalu lebih kecil daripada k yang terkecil. Susunan seri lebih lunak, bukan lebih kaku: dua pegas seri memanjang lebih banyak daripada tiap pegasnya sendirian.' },
+        { text: 'Karena 1/k setara lebih besar dari 1/k₁ maupun 1/k₂, k setara selalu lebih kecil daripada k yang terkecil. Susunan seri lebih lunak, bukan lebih kaku: dua pegas seri memanjang lebih banyak daripada tiap pegasnya sendirian.' },
       ],
     },
     {
@@ -235,19 +235,19 @@ const lanjut: LevelConfig = {
       steps: [
         { text: 'Pertambahan panjang sama:', formula: 'x<sub>1</sub> = x<sub>2</sub> = x' },
         { text: 'Gaya pada tiap pegas dari F = k x, dan gaya dijumlahkan menjadi gaya total:', formula: 'F = F<sub>1</sub> + F<sub>2</sub> = k<sub>1</sub> x + k<sub>2</sub> x = (k<sub>1</sub> + k<sub>2</sub>) x' },
-        { text: 'Dibandingkan dengan F = k ekivalen × x:', formula: 'k<sub>eq</sub> = k<sub>1</sub> + k<sub>2</sub>' },
-        { text: 'k ekivalen lebih besar daripada k yang terbesar, jadi susunan paralel lebih kaku. Pertambahan panjang tidak dibagi dua: justru sama pada kedua pegas; yang terbagi adalah gayanya, menurut k. Pegas yang lebih kaku memikul gaya lebih besar: F₁ / F₂ = k₁ / k₂.' },
+        { text: 'Dibandingkan dengan F = k setara × x:', formula: 'k<sub>eq</sub> = k<sub>1</sub> + k<sub>2</sub>' },
+        { text: 'k setara lebih besar daripada k yang terbesar, jadi susunan paralel lebih kaku. Pertambahan panjang tidak dibagi dua: justru sama pada kedua pegas; yang terbagi adalah gayanya, menurut k. Pegas yang lebih kaku memikul gaya lebih besar: F₁ / F₂ = k₁ / k₂.' },
       ],
     },
     {
       heading: 'Contoh hitungan: pengaturan awal',
       body: ['Ambil k₁ = 100 N/m, k₂ = 200 N/m, F = 20 N. Pertama susunan seri.'],
       steps: [
-        { text: 'Tetapan ekivalen seri:', formula: 'k<sub>eq</sub> = 100 × 200 / (100 + 200) = 66,7 N/m' },
+        { text: 'Tetapan setara seri:', formula: 'k<sub>eq</sub> = 100 × 200 / (100 + 200) = 66,7 N/m' },
         { text: 'Pertambahan panjang tiap pegas dan totalnya:', formula: 'x<sub>1</sub> = 20 / 100 = 0,200 m,  x<sub>2</sub> = 20 / 200 = 0,100 m,  x = 0,300 m' },
-        { text: 'Cek dengan pegas ekivalen: x = F / k ekivalen = 20 / 66,7 = 0,300 m. Sama.' },
+        { text: 'Cek dengan pegas setara: x = F / k setara = 20 / 66,7 = 0,300 m. Sama.' },
         { text: 'Energi tiap pegas U = ½ k x²: U₁ = ½ × 100 × 0,200² = 2,00 J dan U₂ = ½ × 200 × 0,100² = 1,00 J. Jumlahnya 3,00 J = ½ F x = ½ × 20 × 0,300. Pada susunan seri, pegas yang lebih lunak menyimpan energi lebih banyak.' },
-        { text: 'Sekarang paralel dengan nilai yang sama. k ekivalen = 100 + 200 = 300 N/m, jauh lebih besar dari 66,7 N/m, dan x = 20 / 300 = 0,0667 m.' },
+        { text: 'Sekarang paralel dengan nilai yang sama. k setara = 100 + 200 = 300 N/m, jauh lebih besar dari 66,7 N/m, dan x = 20 / 300 = 0,0667 m.' },
         { text: 'Gaya terbagi menurut k: F₁ = 100 × 0,0667 = 6,67 N dan F₂ = 200 × 0,0667 = 13,3 N, jumlahnya 20 N.' },
         { text: 'Energi: U₁ = ½ × 100 × 0,0667² = 0,222 J dan U₂ = ½ × 200 × 0,0667² = 0,444 J, jumlahnya 0,667 J = ½ F x. Pada susunan paralel, pegas yang lebih kaku menyimpan energi lebih banyak, kebalikan dari seri.' },
       ],
@@ -255,15 +255,15 @@ const lanjut: LevelConfig = {
     {
       heading: 'Dua pegas yang sama',
       steps: [
-        { text: 'Dua pegas identik k = 100 N/m dengan F = 20 N. Seri: k ekivalen = 50 N/m (setengah) dan x = 0,400 m. Paralel: k ekivalen = 200 N/m (dua kali) dan x = 0,100 m.' },
-        { text: 'Pada nilai k₁ dan k₂ yang berbeda jauh, misalnya seri dengan k₁ = 50 dan k₂ = 500 N/m, k ekivalen = 45,5 N/m, hampir sama dengan pegas yang lebih lunak: pada susunan seri yang lunak menentukan. Pada F = 50 N, x₁ = 1,00 m dan x₂ = 0,100 m, dan totalnya 1,10 m.' },
-        { text: 'Pada paralel yang kaku menentukan: k₁ = 50 dan k₂ = 500 N/m memberi k ekivalen 550 N/m, sedikit di atas yang terbesar.' },
+        { text: 'Dua pegas identik k = 100 N/m dengan F = 20 N. Seri: k setara = 50 N/m (setengah) dan x = 0,400 m. Paralel: k setara = 200 N/m (dua kali) dan x = 0,100 m.' },
+        { text: 'Pada nilai k₁ dan k₂ yang berbeda jauh, misalnya seri dengan k₁ = 50 dan k₂ = 500 N/m, k setara = 45,5 N/m, hampir sama dengan pegas yang lebih lunak: pada susunan seri yang lunak menentukan. Pada F = 50 N, x₁ = 1,00 m dan x₂ = 0,100 m, dan totalnya 1,10 m.' },
+        { text: 'Pada paralel yang kaku menentukan: k₁ = 50 dan k₂ = 500 N/m memberi k setara 550 N/m, sedikit di atas yang terbesar.' },
       ],
     },
     {
       heading: 'Hubungan dengan kawat',
       body: [
-        'Tetapan pegas kawat dari tingkat Menengah, k = E A / L, bisa dibaca dengan aturan ini. Kawat baja 2,0 m berdiameter 1,0 mm punya k = 78,5 kN/m. Potong menjadi dua bagian 1,0 m: tiap bagian punya k = 157 kN/m (panjang setengah, k dua kali). Dua bagian itu bila disambung seri memberi k ekivalen 157 / 2 = 78,5 kN/m, kembali ke kawat semula, sesuai aturan seri.',
+        'Tetapan pegas kawat dari tingkat Menengah, k = E A / L, bisa dibaca dengan aturan ini. Kawat baja 2,0 m berdiameter 1,0 mm punya k = 78,5 kN/m. Potong menjadi dua bagian 1,0 m: tiap bagian punya k = 157 kN/m (panjang setengah, k dua kali). Dua bagian itu bila disambung seri memberi k setara 157 / 2 = 78,5 kN/m, kembali ke kawat semula, sesuai aturan seri.',
         'Sebaliknya, dua kawat identik berdampingan (paralel) punya luas penampang total dua kali, jadi k = E A / L dua kali, sesuai aturan paralel k₁ + k₂.',
       ],
     },
@@ -277,12 +277,12 @@ const lanjut: LevelConfig = {
     },
   ],
   tryThis: [
-    'Pilih Seri dengan k₁ = 100 dan k₂ = 200 N/m. Mana yang lebih besar: k ekivalen atau k₁? Ganti ke Paralel dan bandingkan lagi.',
-    'Pilih dua pegas identik (k₁ = k₂ = 100 N/m). Berapa k ekivalen pada seri dan pada paralel? Berapa perbandingan pertambahan panjang totalnya?',
+    'Pilih Seri dengan k₁ = 100 dan k₂ = 200 N/m. Mana yang lebih besar: k setara atau k₁? Ganti ke Paralel dan bandingkan lagi.',
+    'Pilih dua pegas identik (k₁ = k₂ = 100 N/m). Berapa k setara pada seri dan pada paralel? Berapa perbandingan pertambahan panjang totalnya?',
     'Pada Paralel, ubah k₂ saja dan amati kolom gaya. Apakah pertambahan panjang pegas 1 berubah? Mengapa gaya pada pegas 1 ikut berubah?',
     'Pada Seri, cari pengaturan di mana pegas 1 dan pegas 2 menyimpan energi yang sama. Apa syarat k₁ dan k₂?',
     'Naikkan gaya dari 20 N ke 40 N pada Seri. Berapa kali x total, F₁, dan U total berubah?',
-    'Cari pengaturan Seri dengan k₁ = 50 dan k₂ = 500 N/m. Mana yang menentukan k ekivalen? Mengapa menambah pegas yang sangat kaku hampir tidak mengubah hasil?',
+    'Cari pengaturan Seri dengan k₁ = 50 dan k₂ = 500 N/m. Mana yang menentukan k setara? Mengapa menambah pegas yang sangat kaku hampir tidak mengubah hasil?',
   ],
 };
 

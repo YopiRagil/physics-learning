@@ -80,14 +80,14 @@ const dasar: LevelConfig = {
       heading: 'Sampel kecil dan sampel besar',
       body: [
         'Selisih antara kurva sampel (biru berundak) dan kurva teori (oranye) bukan kesalahan hitung: itulah sifat peristiwa acak. Setiap inti punya peluang 1/2 untuk meluruh dalam satu waktu paruh, mirip melempar koin sebanyak N₀ kali. Selisih khas antara sampel dan teori pada t = T½ kira-kira √N₀ / 2: sekitar 2,5 inti untuk N₀ = 25 (10 % dari 25), 5 inti untuk N₀ = 100 (5 %), dan 10 inti untuk N₀ = 400 (2,5 %).',
-        'Jadi selisih mutlaknya membesar, tetapi selisih relatifnya mengecil bila N₀ makin besar. Pada pengaturan awal simulasi, sampel 25 inti punya 15 inti tersisa pada t = T½ (teori 12,5), sampel 100 inti punya 50 (teori 50), dan sampel 400 inti punya 199 (teori 200). Sampel kecil menyimpang dari hukum; sampel besar mengikutinya dengan rapi. Pada jumlah atom di benda sehari-hari (sekitar 10²⁰ atau lebih) selisih relatifnya begitu kecil sehingga hukum tampak pasti.',
+        'Jadi selisih mutlaknya membesar, tetapi selisih relatifnya mengecil bila N₀ makin besar. Pada pengaturan awal simulasi, sampel 25 inti punya 15 inti tersisa pada t = T½ (teori 12,5), sampel 100 inti punya 50 (teori 50), dan sampel 400 inti punya sekitar 199 (teori 200). Sampel kecil menyimpang dari hukum; sampel besar mengikutinya dengan rapi. Pada jumlah atom di benda sehari-hari (sekitar 10²⁰ atau lebih) selisih relatifnya begitu kecil sehingga hukum tampak pasti.',
       ],
     },
     {
       heading: 'Waktu paruh itu tetap',
       body: [
-        'Untuk satu jenis inti, waktu paruh adalah sifat inti itu sendiri. Ia tidak bergantung pada banyaknya inti dalam sampel: sampel 25 inti dan sampel 400 inti sama-sama kehilangan separuhnya dalam satu waktu paruh (rata-rata). Pada kondisi biasa, waktu paruh juga tidak berubah oleh suhu, tekanan, atau reaksi kimia. Pada simulasi, hanya jumlah inti yang membuat kurva sampel lebih kasar atau lebih halus.',
-        'Waktu paruh berbeda jauh dari satu isotop ke isotop lain, dari sepersekian detik sampai miliaran tahun; tingkat Lanjut memakai beberapa contoh nyata. Pada simulasi ini, bilangan acak yang dipakai tetap untuk setiap pengaturan, jadi gambar yang sama selalu muncul pada pengaturan yang sama. Mengubah waktu paruh hanya meregangkan sumbu waktu (gambarnya mirip, angka detiknya lain).',
+        'Untuk satu jenis inti, waktu paruh adalah sifat inti itu sendiri. Ia tidak bergantung pada banyaknya inti dalam sampel: sampel 25 inti dan sampel 400 inti sama-sama kehilangan separuhnya dalam satu waktu paruh (rata-rata). Waktu paruh juga hampir tidak berubah oleh suhu, tekanan, atau reaksi kimia (perubahan amat kecil hanya terjadi pada beberapa inti, misalnya yang menangkap elektron). Pada simulasi, hanya jumlah inti yang membuat kurva sampel lebih kasar atau lebih halus.',
+        'Waktu paruh berbeda jauh dari satu isotop ke isotop lain, dari sepersekian detik sampai miliaran tahun; tingkat Lanjut memakai beberapa contoh nyata. Pada simulasi ini, bilangan acak yang dipakai tetap untuk setiap pengaturan, jadi gambar yang sama selalu muncul pada pengaturan yang sama. Mengubah waktu paruh hanya meregangkan sumbu waktu (gambarnya sama persis; hanya angka detik dan λ yang berubah).',
       ],
     },
     {
@@ -101,7 +101,7 @@ const dasar: LevelConfig = {
   tryThis: [
     'Pakai pengaturan awal (T½ = 4 s, 100 inti), tekan Mulai, dan perhatikan saat t = 4 s. Berapa sisa menurut teori dan berapa pada sampel? Lalu perhatikan t = 8 s: apakah tersisa nol, atau seperempat?',
     'Biarkan simulasi sampai selesai. Setelah 5 waktu paruh, apakah semua inti sudah meluruh? Hitung 100 × 2⁻⁵ dan cocokkan dengan kolom "Sisa menurut teori".',
-    'Pilih 25 inti, lalu 400 inti, dan lihat selisih sampel − teori pada akhir simulasi dan pada t = T½. Pada jumlah mana kurva biru paling dekat dengan kurva oranye? Mengapa?',
+    'Pilih 25 inti, lalu 400 inti, dan bandingkan selisih sampel − teori dibagi N₀ (dalam persen) pada akhir simulasi dan pada t = T½. Pada jumlah mana kurva biru paling dekat dengan kurva oranye relatif terhadap N₀? Mengapa?',
     'Ubah T½ dari 4 s ke 8 s dengan 100 inti. Apa yang berubah pada grafik dan apa yang tidak berubah? Berapa λ yang tertulis, dan apakah cocok dengan 0,6931 / T½?',
     'Dengan 100 inti dan T½ = 4 s, pada t berapa tersisa 12,5 inti menurut teori? Cocokkan dengan hitunganmu.',
     'Perhatikan satu lingkaran di kisi. Bisakah kamu meramalkan kapan ia kosong? Mengapa jumlah seluruh kisi tetap mengikuti hukum yang rapi walaupun tiap inti acak?',
@@ -150,8 +150,8 @@ const menengah: LevelConfig = {
     {
       heading: 'Contoh hitungan: helium-4',
       steps: [
-        { text: 'He-4 punya Z = 2 dan N = 2. Massa penyusunnya (dibulatkan):', formula: '2 × 1,00782503 + 2 × 1,00866492 = 2,01565006 + 2,01732983 = 4,03297990 u' },
-        { text: 'Massa atom He-4 menurut tabel 4,00260325 u, jadi cacat massa:', formula: 'Δm = 4,03297990 − 4,00260325 = 0,03037664 u' },
+        { text: 'He-4 punya Z = 2 dan N = 2. Massa penyusunnya (dibulatkan):', formula: '2 × 1,00782503 + 2 × 1,00866492 = 2,01565006 + 2,01732984 = 4,03297990 u' },
+        { text: 'Massa atom He-4 menurut tabel 4,00260325 u, jadi cacat massa:', formula: 'Δm = 4,03297990 − 4,00260325 = 0,03037665 u' },
         { text: 'Ubah ke energi:', formula: 'E<sub>ikat</sub> = 0,03037664 × 931,494 = 28,296 MeV' },
         { text: 'Bagi dengan jumlah nukleon A = 4 untuk mendapat energi ikat per nukleon:', formula: 'E<sub>ikat</sub> / A = 28,296 / 4 = 7,074 MeV' },
       ],
@@ -179,14 +179,14 @@ const menengah: LevelConfig = {
       steps: [
         { text: 'Contoh fusi: dua deuterium (H-2) menjadi satu He-4. Selisih massa atom (dibulatkan):', formula: '2 × 2,01410178 − 4,00260325 = 0,02560031 u,  jadi  0,02560031 × 931,494 = 23,85 MeV dilepas' },
         { text: 'Hasil yang sama lewat energi ikat: energi ikat He-4 dikurangi energi ikat kedua deuterium:', formula: '28,296 − 2 × 2,225 = 23,85 MeV' },
-        { text: 'Di alam, dua deuterium umumnya bereaksi lewat jalur lain; contoh ini dipakai karena menunjukkan selisih energi ikat dengan jelas, bukan sebagai gambaran satu-satunya reaksi nyata.' },
+        { text: 'Di alam, dua deuterium hampir selalu bereaksi lewat jalur lain (menjadi He-3 dan neutron, atau H-3 dan proton); jalur langsung ke He-4 sangat jarang; contoh ini dipakai karena menunjukkan selisih energi ikat dengan jelas, bukan sebagai gambaran satu-satunya reaksi nyata.' },
         { text: 'Contoh fisi (perkiraan kasar): bila U-235 (7,59 MeV per nukleon) membelah menjadi dua inti menengah dengan sekitar 8,5 MeV per nukleon, energi yang dilepas kira-kira 235 × (8,5 − 7,59) = 214 MeV, atau orde 200 MeV.' },
       ],
     },
     {
       heading: 'Fe-56 bukan yang energi ikat totalnya terbesar',
       body: [
-        'Puncak kurva adalah energi ikat per nukleon, bukan energi ikat total. Energi ikat total terus bertambah dengan makin banyaknya nukleon: Fe-56 hanya 492,3 MeV, sedangkan U-238 sebesar 1801,7 MeV dan Pb-208 sebesar 1636,4 MeV. Besi menonjol karena tiap nukleonnya paling kuat terikat, bukan karena total energi ikatnya paling besar.',
+        'Puncak kurva adalah energi ikat per nukleon, bukan energi ikat total. Energi ikat total terus bertambah dengan makin banyaknya nukleon: Fe-56 hanya 492,3 MeV, sedangkan U-238 sebesar 1801,7 MeV dan Pb-208 sebesar 1636,4 MeV. Besi termasuk yang paling kuat terikat per nukleon (paling tinggi di antara sembilan inti ini; inti di sekitar besi dan nikel hampir sama tingginya), bukan karena total energi ikatnya paling besar.',
       ],
     },
     {
@@ -227,7 +227,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Hukum peluruhan dari laju peluruhan',
       body: [
-        'Tingkat Dasar memperlihatkan hasilnya; di sini kita turunkan. Asumsinya: setiap inti punya peluang yang sama dan tetap untuk meluruh tiap detik, dan peluang itu tidak bergantung pada inti lain atau pada waktu yang sudah dilewati. Peluang per detik itu adalah konstanta peluruhan λ. Maka banyaknya inti yang meluruh tiap detik sebanding dengan banyaknya inti yang ada:',
+        'Tingkat Dasar memperlihatkan hasilnya; di sini kita turunkan. Asumsinya: setiap inti punya peluang yang sama dan tetap untuk meluruh tiap detik, dan peluang itu tidak bergantung pada inti lain atau pada waktu yang sudah dilewati. Untuk selang waktu yang sangat singkat dt, peluang meluruh adalah λ·dt; λ adalah konstanta peluruhan. Maka banyaknya inti yang meluruh tiap detik sebanding dengan banyaknya inti yang ada:',
       ],
       formulas: ['dN/dt = −λN'],
       steps: [

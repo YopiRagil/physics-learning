@@ -38,12 +38,6 @@ export function wavelength(frequency: number): number {
   return SPEED_OF_LIGHT / frequency;
 }
 
-/** Frequency in vacuum, Hz: c / lambda. */
-export function frequencyFromWavelength(lambda: number): number {
-  requirePositive(lambda, 'wavelength');
-  return SPEED_OF_LIGHT / lambda;
-}
-
 /** Photon energy, J: h f. */
 export function photonEnergy(frequency: number): number {
   requirePositive(frequency, 'frequency');
@@ -104,10 +98,3 @@ export function travelTime(distance: number): number {
   return distance / SPEED_OF_LIGHT;
 }
 
-/** Electric field of a plane wave travelling in +x at position x and time t, V/m: E0 sin(k x - w t) with k = 2 pi / lambda, w = 2 pi f. */
-export function electricFieldAt(electricAmplitude: number, frequency: number, x: number, t: number): number {
-  requirePositive(electricAmplitude, 'electricAmplitude');
-  requirePositive(frequency, 'frequency');
-  const k = (2 * Math.PI * frequency) / SPEED_OF_LIGHT;
-  return electricAmplitude * Math.sin(k * x - 2 * Math.PI * frequency * t);
-}

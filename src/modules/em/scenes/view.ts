@@ -24,7 +24,8 @@ export function formatSig(value: number, digits = 3): string {
   if (value === 0) return '0';
   const magnitude = Math.floor(Math.log10(Math.abs(value)));
   if (magnitude < -2 || magnitude >= 6) return formatSci(value, digits - 1);
-  return formatFixed(value, Math.max(0, digits - 1 - magnitude));
+  const rounded = Number(value.toPrecision(digits));
+  return formatFixed(rounded, Math.max(0, digits - 1 - magnitude));
 }
 
 export interface Scaled {

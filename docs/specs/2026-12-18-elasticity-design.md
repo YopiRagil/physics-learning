@@ -29,7 +29,7 @@ Tiga tingkat, hanya rentang elastis (kembali ke bentuk semula). Rumus tertutup d
 
 ## 5. Kendala
 - Semua kendala spec fondasi berlaku: offline, tanpa CDN, TypeScript strict, adegan SVG imperatif, teks pelajar Bahasa Indonesia, satuan SI dengan satuan tampil, tanpa data pribadi, tanpa unit test otomatis (verifikasi manual dengan tabel di `docs/release-checklist.md`). `reviewed: false`. Terbaca di 375 px.
-- Percepatan gravitasi: nilai standar 9,80665 m/s² (`STANDARD_GRAVITY`). Modulus Young adalah angka buku teks yang dibulatkan (baja 200, tembaga 120, kuningan 100, aluminium 70 GPa) dan bergantung paduan dan perlakuan: **perlu dikonfirmasi pemeriksa**. Rentang slider kawat memberi tegangan paling besar sekitar 76 MPa pada baja, jauh di bawah titik luluh umumnya, tetapi titik luluh tembaga lunak dan aluminium murni bisa lebih rendah, jadi teks menyebut asumsi ini.
+- Percepatan gravitasi: nilai standar 9,80665 m/s² (`STANDARD_GRAVITY`). Modulus Young adalah angka buku teks yang dibulatkan (baja 200, tembaga 120, kuningan 100, aluminium 70 GPa) dan bergantung paduan dan perlakuan: **perlu dikonfirmasi pemeriksa**. Rentang slider kawat memberi tegangan paling besar sekitar 76 MPa untuk semua bahan, jauh di bawah titik luluh umumnya, tetapi titik luluh tembaga lunak dan aluminium murni bisa lebih rendah, jadi teks menyebut asumsi ini.
 
 ## 6. Pendekatan **[Saya memilih A]**
 - A. Rumus tertutup di `elasticity.ts` (`MATERIALS`, `weight`, `springExtension`, `springEnergy`, `wireArea`, `stress`, `strain`, `wireExtension`, `wireSpringConstant`, `energyDensity`, `twoSprings`).

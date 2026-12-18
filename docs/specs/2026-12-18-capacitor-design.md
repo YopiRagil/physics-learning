@@ -31,12 +31,12 @@ Tiga tingkat. Rumus tertutup di `src/core/physics/capacitor.ts`. **[Saya]**
 - Konstanta baru: ε₀ (lihat spec gelombang elektromagnetik). Konstanta dielektrik adalah angka buku teks yang dibulatkan (vakum 1; Teflon 2,1; kertas 3,7; kaca 5; air murni 80) dan bergantung komposisi, suhu, frekuensi: **perlu dikonfirmasi pemeriksa**.
 
 ## 6. Pendekatan **[Saya memilih A]**
-- A. Rumus tertutup di `capacitor.ts` (`DIELECTRICS`, `parallelPlate`, `charge`, `energy`, `field`, `series`, `parallel`, `partialSlab`, `changeCapacitance`, `timeConstant`, `chargingVoltage`, `dischargingVoltage`, `rcCurrent`).
+- A. Rumus tertutup di `capacitor.ts` (`DIELECTRICS`, `parallelPlate`, `charge`, `energy`, `field`, `partialSlab`, `changeCapacitance`, `timeConstant`, `chargingVoltage`, `dischargingVoltage`, `rcCurrent`).
 - B. Integrasi numerik persamaan RC: tidak perlu, rumus tertutup sudah eksak. Ditolak.
 
 ## 7. Desain
 ### 7.1 Model
-C = κε₀A/d; Q = CV; E = V/d; U = ½CV²; seri 1/C = Σ1/Cᵢ; paralel C = ΣCᵢ; pengisian V = V₀(1 − e^(−t/RC)); pengosongan V = V₀e^(−t/RC); I = (V₀/R)e^(−t/RC); keping tertutup sebagian C = ε₀w(κx + (L − x))/d. Dicek dengan skrip Node: C 1 m², 1 mm = 8,854×10⁻⁹ F; irisan x=0 dan x=1; x=0,5 sama dengan dua kapasitor paralel; terhubung V tetap dan Q = C₁V; terlepas Q tetap dan U = Q²/2C; energi di resistor selama pengisian (integral I²R) = ½CV₀²; pembanding Euler untuk V(t).
+C = κε₀A/d; Q = CV; E = V/d; U = ½CV²; (seri dan paralel dibahas di teks pelajaran); pengisian V = V₀(1 − e^(−t/RC)); pengosongan V = V₀e^(−t/RC); I = (V₀/R)e^(−t/RC); keping tertutup sebagian C = ε₀w(κx + (L − x))/d. Dicek dengan skrip Node: C 1 m², 1 mm = 8,854×10⁻⁹ F; irisan x=0 dan x=1; x=0,5 sama dengan dua kapasitor paralel; terhubung V tetap dan Q = C₁V; terlepas Q tetap dan U = Q²/2C; energi di resistor selama pengisian (integral I²R) = ½CV₀²; pembanding Euler untuk V(t).
 
 ### 7.2 Penggeser **[Saya]**
 - Dasar: luas 10 sampai 200 cm² (langkah 10; awal 100), jarak 0,1 sampai 2,0 mm (langkah 0,1; awal 1,0), dielektrik (pilihan; awal Vakum), tegangan 1 sampai 100 V (langkah 1; awal 12).
