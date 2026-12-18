@@ -81,6 +81,10 @@ export const MODULES: ModuleEntry[] = [
     title: 'Getaran dan Gerak Harmonik',
     summary: 'Lepaskan balok pada pegas dan lihat periodenya, pertukaran energinya, dan bagaimana redaman membuat getaran mereda.',
     load: () => import('@/modules/vibration/manifest'),
+    id: 'momentum',
+    title: 'Momentum dan Tumbukan',
+    summary: 'Lihat momentum yang kekal pada tumbukan satu garis, sudut arah dua bola biliar sesudah bertumbukan, dan sudut pantul serta gaya saat bola menumbuk lantai.',
+    load: () => import('@/modules/momentum/manifest'),
   },
 ];
 
