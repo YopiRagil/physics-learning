@@ -7,7 +7,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, dan `src/modules/linear-motion/manifest.ts`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, dan `src/modules/relativity/manifest.ts`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
@@ -22,6 +22,13 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - [ ] Kalor dan termodinamika: Dasar, Menengah, Lanjut (termasuk kalor jenis dan kalor laten, asas Black, dan tanda usaha pada hukum pertama)
   - [ ] Momentum dan tumbukan: Dasar, Menengah, Lanjut (termasuk kekekalan momentum, rumus tumbukan dengan koefisien lenting, penguraian sepanjang garis pusat, pernyataan sudut 90° dan kurang atau lebih dari 90°, tan θ′ = tan θ / e, dan model gaya setengah sinus)
   - [ ] Getaran dan gerak harmonik: Dasar, Menengah, Lanjut (termasuk T = 2π√(m/k), v dan a pada gerak harmonik, energi pegas, dan tiga kasus redaman)
+  - [ ] Gerak melingkar: Dasar, Menengah, Lanjut (termasuk a = v²/r = ω²r, gaya sentripetal sebagai peran gaya nyata (tali, gesekan, normal) dan bukan gaya tambahan, v maks = √(μ g r) tanpa massa, serta persamaan tikungan miring dengan gesekan beserta v min dan v maks)
+  - [ ] Rangkaian listrik DC: Dasar, Menengah, Lanjut (termasuk hukum Ohm dan daya, hambatan pengganti seri dan paralel, hukum Kirchhoff I dan II pada dua baterai dengan arus bernilai negatif, arah arus konvensional, dan daya baterai negatif saat diisi)
+  - [ ] Rotasi benda tegar: Dasar, Menengah, Lanjut (termasuk torsi dan keseimbangan, faktor momen inersia cincin, silinder, bola, dan batang, τ = Iα, Ek = τθ, serta menggelinding tanpa selip a = g sinθ/(1 + k) dan gesekan statis yang tidak melakukan kerja bersih)
+  - [ ] Arus bolak-balik dan RLC: Dasar, Menengah, Lanjut (nilai rms, reaktansi, beda fase 90°, impedansi, faktor daya, resonansi, faktor kualitas, tegangan V_L dan V_C yang bisa melebihi sumber)
+  - [ ] Gas ideal dan teori kinetik: Dasar, Menengah, Lanjut (P = nRT/V, laju rms, rata-rata, paling mungkin, energi kinetik (3/2)kT, sebaran Maxwell-Boltzmann, fraksi di atas ambang)
+  - [ ] Bandul dan resonansi: Dasar, Menengah, Lanjut (T = 2π√(L/g), periode eksak sudut besar, getaran paksa, resonansi, fase, Q)
+  - [ ] Relativitas khusus: Dasar, Menengah, Lanjut (jam cahaya, dilatasi waktu, penyusutan panjang, penjumlahan kecepatan, E = γmc², Ek, p)
   - [ ] Kerja dan energi: Dasar, Menengah, Lanjut (termasuk teorema kerja-energi, penurunan Ep pegas dari gaya rata-rata, dan catatan jembatan ke fisika kuantum)
   - [ ] Hukum Newton: Dasar, Menengah, Lanjut (termasuk gesekan statis menyesuaikan diri, syarat tan θ > μs, dan penurunan a dan T untuk dua benda bertali)
 
@@ -52,6 +59,13 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Kalor dan termodinamika: seluruh teks `lesson` adalah draf Claude. **Konstanta adalah nilai buku teks yang dibulatkan dan perlu dikonfirmasi:** kalor jenis es 2100, air 4186, uap 2010, aluminium 900, besi 450, tembaga 385 J/(kg·K); kalor lebur es 334 kJ/kg; kalor uap air 2260 kJ/kg; R = 8,314462618 J/(mol·K) (CODATA 2018). Model yang perlu dinilai: tekanan 1 atm dan kalor jenis tetap pada tiap wujud (Dasar); wadah ideal dan kurva suhu eksponensial dengan konduktansi tetap, hanya bentuk kurvanya yang model (suhu akhir dan kalor eksak) (Menengah); gas ideal kuasi-statis, C_v = 3R/2 (monoatomik) dan 5R/2 (diatomik, tanpa getaran), satu proses per simulasi (Lanjut). Perlu dinilai juga: tanda W sebagai usaha oleh gas dengan ΔU = Q − W, pernyataan bahwa kalor bukan zat yang disimpan, dan perbandingan kalor uap dengan kalor lebur (sekitar 6,8 kali). Waktu di layar tidak sebanding dengan kalor (Dasar, tiap tahap punya waktu minimum) dan dipercepat (Menengah); keduanya ditulis di layar.
   - Momentum dan tumbukan: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: rumus tumbukan satu garis dengan koefisien lenting e (0 = menyatu, 1 = lenting sempurna) dan energi yang hilang ½ μ (1 − e²)(v₁ − v₂)²; model cakram licin (gaya hanya sepanjang garis pusat, komponen tegak lurus tidak berubah), definisi sudut kontak φ dan jarak (r₁ + r₂) sin φ; aturan umum sudut di antara kedua bola: kurang dari 90° bila m₁ > e m₂, tepat 90° bila m₁ = e m₂, lebih dari 90° bila m₁ < e m₂ (massa sama dan e = 1 memberi 90°); pernyataan bahwa bola biliar berpisah siku hanya sesaat sesudah tumbukan bila bola yang menumbuk meluncur tanpa berputar (bola menggelinding berbelok sehingga sudut akhirnya lebih kecil; e bola biliar sedikit di bawah 1); tan θ′ = tan θ / e untuk lantai licin tanpa putaran; pulsa gaya setengah sinus sebagai model (F_maks = π/2 kali gaya rata-rata); pernyataan bahwa gaya kontak pada contoh jauh lebih besar dari berat bola sehingga berat diabaikan (tidak berlaku bila F̄ hanya beberapa kali m g; teks menunjuk ke nilai "× g"); kalimat bahwa bahan lunak memperpanjang kontak sehingga gaya mengecil; catatan bahwa angka percepatan dalam g bukan batas aman manusia. Gerak digambar dengan kecepatan layar dan kontak digambar 0,25 detik layar (aslinya milidetik; faktor perlambatan 250 ÷ Δt ditulis di layar Lanjut dan di teks).
   - Getaran dan gerak harmonik: seluruh teks `lesson` adalah draf Claude. Rumus T = 2π√(m/k), x = A cos ωt, v = A ω √(1 − (x/A)²), E = ½kA², tiga kasus redaman (x = x₀e^(−γt)(...) untuk kurang, kritis, dan lewat teredam), redaman kritis b_k = 2√(mk), dan pernyataan bahwa Ep dan Ek berosilasi dua kali per periode, bahwa redaman kritis kembali paling cepat tanpa melewati titik seimbang (dilepas dari diam), serta contoh peredam kejut perlu dinilai. Pegas ideal tanpa massa, lantai licin, gaya redaman sebanding dengan kecepatan; semuanya ditulis di layar. Waktu pada layar diperlambat atau dipercepat supaya satu run sekitar 12 detik nyata, dan faktornya ditulis.
+  - Gerak melingkar: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: pernyataan bahwa gaya sentripetal adalah peran gaya nyata, rumus tikungan miring dengan gesekan (N = m(g cosθ + a sinθ), f = m(g sinθ − a cosθ), v min dan v maks), toleransi |f| < 0,005 m g yang dianggap "di kecepatan ideal" saat μ = 0 (supaya kecepatan bulat tidak selalu tampil tergelincir), mobil tergelincir digambar lurus menyinggung lingkaran sebagai batas tanpa gaya ke samping (gesekan kinetik nyata masih membelokkan dan memperlambat sedikit; hal ini dinyatakan di layar dan penjelasan), nilai g = 9,80665 m/s², dan kalimat umum tentang jalan basah.
+  - Rangkaian listrik DC: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: baterai ideal tanpa hambatan dalam (kecuali catatan bahwa R1 dan R2 pada Lanjut dapat dipandang sebagai hambatan dalam), tanda arus pada hukum Kirchhoff, pernyataan arus konvensional dan aliran elektron setara, analogi air hanya sebagai analogi, skala kecepatan titik arus (30·√I px/s, minimum 6, maksimum 260) yang bukan satuan fisika dan tidak sebanding dengan arus, dan kecerahan lampu sebanding daya sampai 24 W.
+  - Rotasi benda tegar: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: faktor momen inersia (cincin 1, silinder 1/2, bola 2/5, batang tipis 1/3 terhadap pusat), pernyataan bahwa gesekan statis pada menggelinding tanpa selip tidak melakukan kerja bersih, penurunan a = g sinθ/(1 + k) lewat energi dan lewat gaya dan torsi, batang tipis terhadap ujung (1/3 m L²) dan teorema sumbu sejajar yang hanya disebut sekilas, serta penanda putar pada Lanjut yang mengikuti jarak dan jari-jari yang digambar (kondisi tanpa selip dijaga dalam skala gambar; jari-jari penggeser hanya mengubah ukuran gambar).
+  - Arus bolak-balik dan RLC: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: 220 V adalah nilai rms (puncak sekitar 311 V) dan frekuensi listrik rumah 50 Hz; penyederhanaan voltmeter AC "menunjukkan rms"; penjelasan kualitatif reaktansi dan pertukaran energi L dan C; komponen ideal dan keadaan tunak.
+  - Gas ideal dan teori kinetik: seluruh teks `lesson` adalah draf Claude. Massa molar (H₂ 2,016; He 4,0026; N₂ 28,014; O₂ 31,998; CO₂ 44,009 g/mol) adalah nilai buku teks yang dibulatkan dan perlu dikonfirmasi; nilai tetapan Boltzmann dan Avogadro eksak (SI 2019). Perlu dinilai: hanya energi kinetik translasi, gas ideal saja (tanpa tumbukan antarmolekul), hampiran Arrhenius pada Lanjut, dan klaim molekul ringan lebih mudah lolos dari atmosfer.
+  - Bandul dan resonansi: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: g Bumi 9,799 m/s² (GM/R² khatulistiwa) versus 9,80665 m/s² standar, bandul sudut besar memakai batang kaku (tali kendur di atas 90°), pembedaan puncak amplitudo simpangan (ω_r) dan amplitudo kecepatan (ω₀), kalimat Jembatan Millennium (2000), dan gaya pendorong F₀ = 1 N tetap.
+  - Relativitas khusus: seluruh teks `lesson` adalah draf Claude. Massa muon 1,883531627e-28 kg (CODATA 2018) perlu dikonfirmasi. Perlu dinilai: penurunan penyusutan panjang tanpa simultanitas (dengan catatan keterbatasan), contoh partikel 2,2 µs sebagai ilustrasi, klaim 30 km/s ≈ 5 ns tiap detik, kalimat reaksi nuklir, dan penjelasan timbal-balik dilatasi waktu.
 - [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `public/vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
@@ -60,7 +74,7 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 1. Jalankan `npm run build`, lalu `npm start`, dan buka `http://localhost:8080/`. Service worker hanya didaftarkan pada build produksi; `npm run dev` tidak bisa dipakai untuk uji ini.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 148, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
+3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 268, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, optik geometri, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, kalor dan termodinamika, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, bunyi dan gelombang berdiri, momentum dan tumbukan, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
@@ -494,6 +508,181 @@ Cara menjalankan: atur slider seperti pada kolom "Pemeriksaan" lalu baca angka d
 | **Lanjut:** m = 0,1, k = 5, b = 12 | lewat teredam sangat kuat (γ = 60 s⁻¹, β sekitar 59,58 s⁻¹); run 14,35 s; tidak ada NaN atau Infinity |
 | Semua tingkat | tidak ada elemen di luar panggung pada 375 px; balok dan pegas tidak keluar kotak; tidak ada "−0"; periode dan satuan tertulis |
 | Masukan tidak valid (m ≤ 0, k ≤ 0, A ≤ 0, b < 0, t < 0, bukan angka) | melempar `RangeError` |
+
+### 4q. Gerak melingkar (diperiksa 2026-12-18)
+
+Cara menjalankan: atur slider seperti pada kolom "Pemeriksaan" lalu baca angka di bawah panggung. Nilai acuan dihitung dari `src/core/physics/circular.ts` dan dicek dengan skrip Node di luar repo (persamaan setimbang vertikal dan horizontal pada 108 kombinasi tikungan miring, ambang v min dan v maks, v min ≤ v ideal ≤ v maks, dan kasus μ = 0). g = 9,80665 m/s²; gaya pada Lanjut dalam satuan m g.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** r = 1,5, T = 3, m = 0,5 | ω = 2,094 rad/s; f = 0,333 Hz; v = 3,142 m/s; a = 6,580 m/s²; F tali = 3,290 N |
+| **Dasar:** T = 1,5 (separuhnya) | ω dan v dua kali; a dan F empat kali (26,319 m/s²; 13,159 N) |
+| **Dasar:** m = 1,0 | a tidak berubah; F tali dua kali (6,580 N) |
+| **Dasar:** r = 3,0, T = 3, m = 0,5 | v = 6,283 m/s; a = 13,159 m/s²; F = 6,580 N |
+| **Dasar:** r = 3,0, T = 1, m = 2,0 | ω = 6,283 rad/s; v = 18,850 m/s; a = 118,435 m/s²; F = 236,871 N |
+| **Dasar:** r = 0,5, T = 8, m = 0,1 | ω = 0,785 rad/s; v = 0,393 m/s; a = 0,308 m/s²; F = 0,031 N |
+| **Menengah:** m = 1000, r = 50, μ = 0,70, v = 15 | perlu 4.500 N; maksimum 6.865 N; v maks 18,53 m/s; aman, mobil mengitari lingkaran |
+| **Menengah:** v = 20 (lainnya sama) | perlu 8.000 N > 6.865 N; tergelincir, mobil lurus menyinggung lingkaran |
+| **Menengah:** v = 18 dan v = 19 | 6.480 N: aman; 7.220 N: tergelincir (batas v maks = 18,53 m/s) |
+| **Menengah:** m = 2000, v = 15 | perlu 9.000 N, maksimum 13.729 N; v maks tetap 18,53 m/s (tidak bergantung massa) |
+| **Menengah:** μ = 0,30, v = 15 | maksimum 2.942 N; v maks 12,13 m/s; tergelincir |
+| **Menengah:** m = 500, r = 20, μ = 1,00, v = 30 | perlu 22.500 N; maksimum 4.903 N; v maks 14,01 m/s; tergelincir |
+| **Lanjut:** r = 50, θ = 15°, μ = 0,30, v = 12 | v ideal 11,46 m/s; v min 0; v maks 17,40 m/s; N = 1,042 m g; f = −0,025 m g (ke bawah bidang); aman |
+| **Lanjut:** v = 0 | N = 0,966 m g; f = +0,259 m g (ke atas bidang); aman |
+| **Lanjut:** v = 17 dan v = 18 | v = 17: aman (f = −0,310 m g); v = 18: tergelincir ke atas (f diperlukan −0,379 m g) |
+| **Lanjut:** μ = 0,10, v = 8, 9 sampai 13, dan 14 | v min 8,96 dan v maks 13,62 m/s; 8: tergelincir ke bawah; 9 sampai 13: aman; 14: tergelincir ke atas |
+| **Lanjut:** r = 50, θ = 15°, μ = 0, v = 10 dan v = 15 | v ideal = v min = v maks = 11,46 m/s; tanpa gesekan hanya kecepatan ideal yang aman; v = 10: tergelincir ke bawah (f = +0,062 m g); v = 15: tergelincir ke atas (f = −0,184 m g) |
+| **Lanjut:** r = 80, θ = 16°, μ = 0, v = 15 | v ideal 14,9987 m/s (hampir bilangan bulat); |f| < 0,005 m g sehingga ditampilkan aman "di kecepatan ideal" |
+| **Lanjut:** r = 50, θ = 30°, μ = 0,30, v = 10 | v ideal 16,83; v min 10,77; v maks 22,81 m/s; tergelincir ke bawah |
+| **Lanjut:** r = 100, θ = 40°, μ = 1,0, v = 35 | v maks 105,87 m/s; aman |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; tidak ada "−0"; satuan tertulis; catatan faktor waktu tampil bila waktu dipercepat |
+| Masukan tidak valid (r ≤ 0, T ≤ 0, m ≤ 0, μ < 0, sudut di luar 0–90°, kecepatan < 0, bukan angka) | melempar `RangeError` |
+
+### 4r. Rangkaian listrik DC (diperiksa 2026-12-18)
+
+Cara menjalankan: atur slider seperti pada kolom "Pemeriksaan" lalu baca angka di bawah panggung. Nilai acuan dihitung dari `src/core/physics/circuits.ts` dan dicek dengan skrip Node di luar repo (243 kombinasi seri, paralel, campuran: keseimbangan daya, V = I R, arus seri sama, tegangan paralel sama, hukum titik cabang; 540 kombinasi dua baterai termasuk E negatif: hukum titik cabang, kedua simpal, dan keseimbangan daya). Titik arus hanya penunjuk arah, bukan jumlah elektron; layar sama sekali tidak selesai sendiri (adegan terus berjalan).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** V = 6, R = 12 | I = 0,5 A; P = 3 W |
+| **Dasar:** V = 12, R = 12 | I = 1 A; P = 12 W (arus dua kali, daya empat kali dari V = 6) |
+| **Dasar:** V = 6, R = 24 | I = 0,25 A; P = 1,5 W |
+| **Dasar:** V = 12, R = 1 | I = 12 A; P = 144 W; lampu digambar penuh (di atas 24 W) |
+| **Dasar:** V = 1, R = 100 | I = 0,01 A; P = 0,01 W; kecerahan lampu 0,042% (digambar sebagai cahaya samar); titik bergerak pelan tetapi terlihat |
+| **Menengah:** seri, 12 V, 10/20/30 Ω | R = 60 Ω; I = 0,2 A; P = 2,4 W; V = 2; 4; 6 V; P = 0,4; 0,8; 1,2 W |
+| **Menengah:** paralel, 12 V, 10/20/30 Ω | R = 5,4545 Ω (lebih kecil dari 10 Ω); I = 2,2 A; P = 26,4 W; I = 1,2; 0,6; 0,4 A; P = 14,4; 7,2; 4,8 W |
+| **Menengah:** campuran, 12 V, 10/20/30 Ω | R = 22 Ω; I = 0,5455 A; P = 6,545 W; V₁ = 5,455 V; V₂ = V₃ = 6,545 V; I₂ = 0,3273 A; I₃ = 0,2182 A; P = 2,975; 2,142; 1,428 W |
+| **Menengah:** campuran, 24 V | I = 1,0909 A; P = 26,18 W; V₁ = 10,909 V; V₂ = V₃ = 13,091 V |
+| **Menengah:** campuran, 12 V, 50/50/50 Ω | R = 75 Ω; I = 0,16 A; V₁ = 8 V; V₂ = V₃ = 4 V; I₂ = I₃ = 0,08 A; P = 1,92 W |
+| **Menengah:** paralel, 24 V, 1/1/1 Ω | R = 0,3333 Ω; I = 72 A; P = 1728 W; tiap resistor 24 A dan 576 W |
+| **Menengah:** seri, 1 V, 100/100/100 Ω | R = 300 Ω; I = 0,003333 A; V = 0,3333 V tiap resistor |
+| **Menengah:** jumlah daya | selalu Σ P resistor = P total |
+| **Lanjut:** E1 = 12, E2 = 6, R1 = 2, R2 = 3, R3 = 6 | I1 = 2 A; I2 = −0,6667 A (arah berlawanan dengan panah acuan, panah dan titik terbalik); I3 = 1,3333 A; V titik cabang = 8 V; P1 = 24 W; P2 = −4 W (baterai 2 sedang diisi); jumlah daya 20 W |
+| **Lanjut:** E2 = 0 | I1 = 3 A; I2 = −2 A; I3 = 1 A; V = 6 V; P1 = 36 W; P2 = 0 |
+| **Lanjut:** E2 = −12 | I1 = 5 A; I2 = −4,6667 A; I3 = 0,3333 A; V = 2 V; P1 = 60 W; P2 = 56 W |
+| **Lanjut:** E1 = 6, E2 = 12 | I1 = −0,5 A; I2 = 1,6667 A; I3 = 1,1667 A; V = 7 V; P1 = −3 W; P2 = 20 W |
+| **Lanjut:** E1 = 12, E2 = 6, R3 = 20 | I1 = 1,4717 A; I2 = −1,0189 A; I3 = 0,4528 A; V = 9,0566 V; P1 = 17,66 W; P2 = −6,113 W |
+| **Lanjut:** E1 = E2 = 0 | semua arus nol; tidak ada titik atau panah arus; tidak ada NaN |
+| **Lanjut:** E2 = 9 (lainnya awal) | I2 = 0 |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; tidak ada "−0"; satuan V, A, Ω, W tertulis; semua R 1 dan 100 Ω serta E = ±12 V tidak membuat label bertumpuk |
+| Masukan tidak valid (V ≤ 0, R ≤ 0, tata letak tak dikenal, bukan angka) | melempar `RangeError` |
+
+### 4s. Rotasi benda tegar (diperiksa 2026-12-18)
+
+Cara menjalankan: atur slider seperti pada kolom "Pemeriksaan" lalu baca angka di bawah panggung. Nilai acuan dihitung dari `src/core/physics/rotation.ts` dan dicek dengan skrip Node di luar repo (kekekalan energi menggelinding ½v²(1 + k) = g L sinθ pada 75 kombinasi, Ek = τθ dan L = Iω pada 324 kombinasi, urutan perlombaan meluncur < bola < silinder < cincin, nilai I contoh). g = 9,80665 m/s². Waktu di layar adalah detik simulasi.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** m₁ = 4, d₁ = 1,5, m₂ = 3, d₂ = 2,0 | τ kiri = τ kanan = 58,84 N·m; seimbang (papan datar); jarak seimbang 2,00 m |
+| **Dasar:** m₂ = 5 | τ kanan = 98,07 N·m; kanan turun; jarak seimbang 1,20 m |
+| **Dasar:** 2, 1,0, 1, 2,5 | τ kiri 19,61; τ kanan 24,52 N·m; kanan turun; jarak seimbang 2,00 m |
+| **Dasar:** 10, 2,5, 3, 2,5 | τ kiri 245,17; τ kanan 73,55 N·m; kiri turun; jarak seimbang 8,33 m (di luar papan, ada catatan) |
+| **Dasar:** 1, 0,5, 10, 1,0 | τ kiri 4,90; τ kanan 98,07 N·m; kanan turun; jarak seimbang 0,05 m |
+| **Menengah:** silinder, m = 4, R = 0,3, τ = 2 | I = 0,1800 kg·m²; α = 11,11 rad/s²; gaya di tepi τ/R = 6,67 N; pada t = 2 s: ω = 22,22 rad/s; θ = 22,22 rad; L = 4,000 kg·m²/s; Ek = 44,44 J = τθ |
+| **Menengah:** akhir run (5 putaran = 31,42 rad, Ek = 62,83 J) | cincin: I = 0,3600; ω = 18,68 rad/s; L = 6,726; t = 3,363 s. Silinder: 0,1800; 26,42; 4,756; 2,378 s. Bola: 0,1440; 29,54; 4,254; 2,127 s. Batang: 0,1200; 32,36; 3,883; 1,942 s |
+| **Menengah:** silinder, m = 10, R = 0,5, τ = 10 | I = 1,2500; α = 8,00 rad/s²; akhir run t = 2,802 s; ω = 22,42 rad/s; L = 28,03; Ek = 314,16 J; τ/R = 20,00 N |
+| **Menengah:** batas | penanda putar tidak tampak "diam" atau mundur pada ω besar (jejak samar); grafik ω(t) berupa garis lurus |
+| **Lanjut:** θ = 20°, L = 3 | percepatan / waktu / kecepatan di dasar: meluncur 3,35 m/s² / 1,34 s / 4,49 m/s; bola 2,40 / 1,58 / 3,79; silinder 2,24 / 1,64 / 3,66; cincin 1,68 / 1,89 / 3,17. μ minimum: bola 0,104; silinder 0,121; cincin 0,182. Urutan tiba: meluncur, bola, silinder, cincin |
+| **Lanjut:** θ = 5°, L = 5 | meluncur 0,85 / 3,42 / 2,92; bola 0,61 / 4,05 / 2,47; silinder 0,57 / 4,19 / 2,39; cincin 0,43 / 4,84 / 2,07. μ minimum: 0,025; 0,029; 0,044 |
+| **Lanjut:** θ = 40°, L = 1 | meluncur 6,30 / 0,56 / 3,55; bola 4,50 / 0,67 / 3,00; silinder 4,20 / 0,69 / 2,90; cincin 3,15 / 0,80 / 2,51. μ minimum: 0,240; 0,280; 0,420 |
+| **Lanjut:** θ = 30°, L = 2 | meluncur 4,90 / 0,90 / 4,43; bola 3,50 / 1,07 / 3,74; silinder 3,27 / 1,11 / 3,62; cincin 2,45 / 1,28 / 3,13. μ minimum: 0,165; 0,192; 0,289 |
+| **Lanjut:** ubah jari-jari | hasil (waktu, kecepatan, urutan) tidak berubah; hanya penanda putar dan ukuran gambar |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; tidak ada "−0"; satuan tertulis; catatan faktor waktu tampil bila waktu dipercepat atau diperlambat |
+| Masukan tidak valid (massa, jarak, jari-jari, panjang ≤ 0, torsi ≤ 0, sudut di luar 0–90°, bentuk tak dikenal, bukan angka) | melempar `RangeError` |
+
+### 4t. Arus bolak-balik dan RLC (diperiksa 2026-12-18)
+
+Nilai acuan dihitung dari `src/core/physics/ac.ts` dan dicek dengan skrip Node di luar repo (360 kombinasi: jumlah fasor, daya rata-rata lewat integrasi, hukum simpal, resonansi). Waktu di layar diperlambat 2,5 × f kali.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 310 V, 50 Hz, 100 Ω | V rms 219,2 V; I maks 3,1 A; I rms 2,192 A; P rata-rata 480,5 W; P puncak 961 W |
+| **Dasar:** 100 V, 50 Hz, 100 Ω | V rms 70,71 V; I maks 1 A; I rms 0,7071 A; P rata-rata 50 W; P puncak 100 W |
+| **Dasar:** 400 V, 100 Hz, 10 Ω | V rms 282,8 V; I maks 40 A; P rata-rata 8.000 W; P puncak 16.000 W |
+| **Dasar:** 10 V, 10 Hz, 200 Ω | V rms 7,071 V; I maks 0,05 A; P rata-rata 0,25 W; T = 100 ms |
+| **Menengah:** 50 V, 50 Hz, 50 Ω, 100 mH, 50 μF | X_L 31,42 Ω; X_C 63,66 Ω; I maks R 1 A, L 1,592 A, C 785,4 mA |
+| **Menengah:** f = 100 Hz | X_L 62,83 Ω; X_C 31,83 Ω; I maks L 795,8 mA, C 1,571 A |
+| **Menengah:** f = 10 Hz | X_L 6,283 Ω; X_C 318,3 Ω; I maks L 7,958 A, C 157,1 mA |
+| **Menengah:** arus induktor / kapasitor | induktor: arus tertinggal 90°; kapasitor: arus mendahului 90°; resistor sefase |
+| **Lanjut:** 20 Ω, 100 mH, 50 μF, 50 Hz, 50 V | Z 37,94 Ω; φ −58,19°; cos φ 0,5271; P 17,36 W; Q 2,236; f₀ 71,18 Hz; V_R 26,35, V_L 41,40, V_C 83,89 V (V_C > V sumber) |
+| **Lanjut:** f = 70 Hz | Z 20,06 Ω; φ −4,262°; cos φ 0,9972; P 62,15 W; V_R 49,86, V_L 109,7, V_C 113,4 V |
+| **Lanjut:** f = 75 Hz | Z 20,54 Ω; φ +13,18°; cos φ 0,9737; P 59,25 W (induktif: tegangan mendahului arus) |
+| **Lanjut:** f = 100 Hz | Z 36,89 Ω; φ +57,17°; cos φ 0,5421; P 18,37 W |
+| **Lanjut:** 5 Ω, 500 mH, 200 μF, 15 Hz, 100 V | Z 7,755 Ω; φ −49,85°; P 415,7 W; Q 10; f₀ 15,92 Hz; V_L 607,7 V; V_C 684,1 V |
+| **Lanjut:** tepat di f₀ (hitungan; tidak bisa dipilih persis) | Z = R = 20 Ω; φ = 0; I maks 2,5 A; V_L = V_C = 111,8 V; P 62,5 W |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; tidak ada "NaN" atau "−0"; satuan tertulis; faktor perlambatan waktu tertulis |
+| Masukan tidak valid (V, f, R, L, C ≤ 0, bukan angka) | melempar `RangeError` |
+
+### 4u. Gas ideal dan teori kinetik (diperiksa 2026-12-18)
+
+Nilai acuan dari `src/core/physics/gas.ts`, dicek dengan skrip Node di luar repo (integrasi Simpson untuk normalisasi, momen, dan fraksi di atas ambang; erfc galat relatif < 1,2e-7).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** n 1 mol, 300 K, 25 L | P 99,8 kPa; R = 8,314 J/(mol·K); 12 titik per mol |
+| **Dasar:** T 600 K | P 199,5 kPa (dua kali) |
+| **Dasar:** n 2 mol | P 199,5 kPa |
+| **Dasar:** V 10 L | P 249,4 kPa |
+| **Dasar:** 3 mol, 600 K, 5 L | P 2.993,2 kPa (batang tekanan skala logaritmik 5–5000 kPa) |
+| **Dasar:** 0,5 mol, 100 K, 50 L | P 8,3 kPa |
+| **Menengah:** N₂ 300 K | m 4,652×10⁻²⁶ kg; v_mp 422,0; v̄ 476,2; v_rms 516,8 m/s; Eₖ 6,213×10⁻²¹ J = 0,0388 eV |
+| **Menengah:** H₂ 300 K | m 3,348×10⁻²⁷ kg; v_mp 1.573,1; v̄ 1.775,0; v_rms 1.926,6 m/s; Eₖ sama dengan N₂ |
+| **Menengah:** O₂ 300 K | v_mp 394,8; v̄ 445,5; v_rms 483,6 m/s |
+| **Menengah:** He 600 K | v_rms 1.933,7 m/s; Eₖ 1,243×10⁻²⁰ J = 0,0776 eV |
+| **Menengah:** H₂ 1000 K | v_rms 3.517,5 m/s; Eₖ 0,1293 eV |
+| **Lanjut:** N₂, 300 / 600 K, v₀ 1000 | fraksi 1,054 % / 13,19 %; rasio 12,5 |
+| **Lanjut:** N₂, 300 / 600 K, v₀ 1500 | 0,00136 % / 0,55 %; rasio 405 |
+| **Lanjut:** N₂, 300 / 300 K | fraksi sama, rasio 1 |
+| **Lanjut:** v₀ di luar grafik | garis v₀ tidak digambar; label "di luar grafik →"; fraksi tetap dihitung, tidak pernah "0" atau "NaN" |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; satuan tertulis; simbol v̄ dan ⟨v²⟩ terbaca di perangkat nyata |
+| Masukan tidak valid (n, T, V, massa ≤ 0, gas tak dikenal) | melempar `RangeError` |
+
+### 4v. Bandul dan resonansi (diperiksa 2026-12-18)
+
+Nilai acuan dari `src/core/physics/pendulum.ts`, dicek dengan integrasi RK4 di luar repo (bandul eksak selisih < 2e-6 rad; getaran paksa 180 kombinasi; puncak amplitudo dan ω_r).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** L 1,0 m, Bumi (g 9,799) | T 2,007 s; f 0,498 Hz |
+| **Dasar:** L 0,5 / 2,0 / 0,2 m | T 1,419 / 2,839 / 0,898 s |
+| **Dasar:** L 1,0 m, Bulan | g 1,623; T 4,932 s |
+| **Dasar:** L 1,0 m, Mars | g 3,715; T 3,260 s |
+| **Dasar:** L 1,0 m, Jupiter | g 24,78; T 1,262 s |
+| **Menengah:** L 1,0 m, 10° / 30° / 60° / 90° | T/T₀ 1,002 / 1,017 / 1,073 / 1,180 (T₀ 2,006 s; T 2,368 s pada 90°) |
+| **Menengah:** 120° / 170° | T/T₀ 1,373 / 2,439 (T 4,894 s) |
+| **Menengah:** L 2,0 m, 90° | T₀ 2,837 s; T 3,349 s; rasio 1,180 (sama dengan L 1,0 m) |
+| **Lanjut:** m 0,5, k 20, ζ 0,1, ω/ω₀ 0,5 | ω₀ 6,325 rad/s; A 0,0661 m; δ 7,6°; ω_r 6,261 rad/s; A puncak 0,2513 m; Q 5,0 |
+| **Lanjut:** ω/ω₀ 1,0 | A 0,2500 m (A·k/F₀ = 5,00); δ 90,0° |
+| **Lanjut:** ω/ω₀ 1,5 / 2,0 | A 0,0389 m, δ 166,5° / A 0,0165 m, δ 172,4° |
+| **Lanjut:** ζ 0,02, ω/ω₀ 1,0 | A 1,2500 m; Q 25; ω_r 6,322 rad/s; puncak 1,2503 m; transien tersisa 2,3 % di akhir run (30 periode) |
+| **Lanjut:** ζ 0,6, ω/ω₀ 0,5 | A 0,0521 m; δ 38,7°; ω_r 3,347 rad/s; Q 0,8 |
+| **Lanjut:** m 2, k 5, ζ 0,02, ω/ω₀ 1,0 | ω₀ 1,581 rad/s; A 5,000 m; Q 25 |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; satuan tertulis; catatan faktor waktu tampil; skala gambar Lanjut berubah antar pengaturan (batang skala tampil) |
+| Masukan tidak valid (L, g, m, k ≤ 0, b ≥ 2√(mk), benda tak dikenal) | melempar `RangeError` |
+
+### 4w. Relativitas khusus (diperiksa 2026-12-18)
+
+Nilai acuan dari `src/core/physics/relativity.ts`, dicek dengan skrip Node di luar repo (γ(0,6) = 1,25; γ(0,8) = 5/3; γ(0,99) = 7,0888; E² = (pc)² + (mc²)²; penjumlahan kecepatan selalu < 1).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** β 0, Δt₀ 5 s | γ 1,0000; Δt 5 s; jam identik |
+| **Dasar:** β 0,6, Δt₀ 5 s | γ 1,2500; Δt 6,25 s; tik 1 m menurut pengamat 8,339 ns |
+| **Dasar:** β 0,8, Δt₀ 10 s | γ 1,6667; Δt 16,667 s |
+| **Dasar:** β 0,9, Δt₀ 5 s | γ 2,2942; Δt 11,471 s |
+| **Dasar:** β 0,99, Δt₀ 10 s | γ 7,0888; Δt 70,888 s; tinggi cermin digambar diperkecil (catatan tampil) |
+| **Menengah:** β 0,6, L₀ 50 m, β′ 0,5 | γ 1,25; L 40 m; β + β′ 1,10 (melebihi c); w 0,8462 (2,537×10⁸ m/s) |
+| **Menengah:** β 0,8, L₀ 100 m, β′ 0,5 | L 60 m; β + β′ 1,30; w 0,9286 |
+| **Menengah:** β 0,99, L₀ 10 m, β′ 0,9 | L 1,4107 m; β + β′ 1,89; w 0,9995 |
+| **Menengah:** β 0,5, β′ 0,5 | β + β′ = 1,00 ("tepat c"); w 0,8000 |
+| **Menengah:** β′ 0 | w = β; tinggi pesawat tidak menyusut |
+| **Lanjut:** elektron β 0,9 | E₀ 0,511 MeV; E 1,172 MeV; Ek 0,6613 MeV; ½mv² 0,207 MeV; rasio 3,1955; pc 1,055 MeV |
+| **Lanjut:** elektron β 0,01 | Ek ≈ ½mv² = 2,555×10⁻⁵ MeV; rasio 1,0001 |
+| **Lanjut:** muon β 0,99 | E₀ 105,7 MeV; E 749 MeV; Ek 643,3 MeV; ½mv² 51,78 MeV; rasio 12,42 |
+| **Lanjut:** proton β 0,99 | E₀ 938,3 MeV; E 6.651 MeV; Ek 5.713 MeV; ½mv² 459,8 MeV |
+| **Lanjut:** semua partikel | kolom "Cek: E²" dan "Cek: (pc)² + (mc²)²" tampil sama |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; satuan tertulis; batang hijau tidak melewati c |
+| Masukan tidak valid (β < 0 atau ≥ 1, massa ≤ 0, tinggi ≤ 0, partikel tak dikenal) | melempar `RangeError` |
 
 ## 5. Perintah verifikasi
 

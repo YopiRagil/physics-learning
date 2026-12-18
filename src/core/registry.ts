@@ -106,6 +106,48 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Lihat cahaya memantul dan membias menurut hukum Snell, pemantulan sempurna dan sudut kritis, serta bayangan yang dibentuk lensa dan cermin lengkung.',
     load: () => import('@/modules/optics/manifest'),
   },
+  {
+    id: 'circular',
+    title: 'Gerak Melingkar',
+    summary: 'Lihat benda pada tali berputar, mobil yang tergelincir di tikungan datar, dan tikungan miring yang membantu mobil melaju lebih cepat.',
+    load: () => import('@/modules/circular/manifest'),
+  },
+  {
+    id: 'circuits',
+    title: 'Rangkaian Listrik DC',
+    summary: 'Ubah tegangan dan hambatan, susun resistor seri dan paralel, lalu selesaikan rangkaian dua baterai dengan hukum Kirchhoff.',
+    load: () => import('@/modules/circuits/manifest'),
+  },
+  {
+    id: 'rotation',
+    title: 'Rotasi Benda Tegar',
+    summary: 'Seimbangkan jungkat-jungkit dengan torsi, putar benda dengan torsi tetap, dan adu cincin, silinder, dan bola menuruni bidang miring.',
+    load: () => import('@/modules/rotation/manifest'),
+  },
+  {
+    id: 'ac',
+    title: 'Arus Bolak-Balik dan RLC',
+    summary: 'Lihat tegangan dan arus bolak-balik pada resistor, induktor, dan kapasitor, lalu rangkaian RLC seri dengan fasor dan resonansinya.',
+    load: () => import('@/modules/ac/manifest'),
+  },
+  {
+    id: 'gas',
+    title: 'Gas Ideal dan Teori Kinetik',
+    summary: 'Lihat molekul gas memantul di dalam kotak, dari sanalah tekanan dan suhu muncul, dan lihat sebaran laju molekulnya.',
+    load: () => import('@/modules/gas/manifest'),
+  },
+  {
+    id: 'pendulum',
+    title: 'Bandul dan Resonansi',
+    summary: 'Ayunkan bandul di berbagai planet dan sudut, lalu dorong balok pada pegas dan lihat resonansinya.',
+    load: () => import('@/modules/pendulum/manifest'),
+  },
+  {
+    id: 'relativity',
+    title: 'Relativitas Khusus',
+    summary: 'Lihat jam yang bergerak berdetak lebih lambat, pesawat yang memendek, dan energi yang tak terhingga menuju laju cahaya.',
+    load: () => import('@/modules/relativity/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

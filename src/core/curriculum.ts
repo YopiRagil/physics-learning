@@ -16,7 +16,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['linear-motion', 'projectile', 'newton', 'gravity', 'energy', 'momentum'],
+    moduleIds: ['linear-motion', 'projectile', 'newton', 'circular', 'gravity', 'energy', 'momentum', 'rotation'],
   },
   {
     id: 'fluida',
@@ -28,25 +28,25 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'gelombang',
     title: 'Getaran, gelombang, bunyi, dan cahaya',
     blurb: 'Getaran, lalu getaran yang merambat, dari tali dan udara sampai sinar cahaya.',
-    moduleIds: ['vibration', 'waves', 'sound', 'optics'],
+    moduleIds: ['vibration', 'pendulum', 'waves', 'sound', 'optics'],
   },
   {
     id: 'panas',
     title: 'Panas',
     blurb: 'Kalor, suhu, dan energi pada gas.',
-    moduleIds: ['thermo'],
+    moduleIds: ['thermo', 'gas'],
   },
   {
     id: 'listrik-magnet',
     title: 'Listrik dan magnet',
     blurb: 'Muatan, medan, dan induksi.',
-    moduleIds: ['electrostatics', 'magnetism'],
+    moduleIds: ['electrostatics', 'circuits', 'magnetism', 'ac'],
   },
   {
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['quantum'],
+    moduleIds: ['quantum', 'relativity'],
   },
 ];
 
@@ -56,7 +56,8 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   newton: ['linear-motion'],
   vibration: ['newton', 'energy'],
   waves: ['vibration'],
-  gravity: ['newton'],
+  circular: ['newton'],
+  gravity: ['newton', 'circular'],
   energy: ['newton'],
   momentum: ['newton', 'energy'],
   'fluid-statics': ['newton'],
@@ -65,7 +66,13 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   optics: ['waves'],
   thermo: ['energy'],
   electrostatics: ['newton', 'energy'],
-  magnetism: ['electrostatics'],
+  circuits: ['electrostatics'],
+  ac: ['circuits', 'magnetism', 'vibration'],
+  gas: ['thermo'],
+  pendulum: ['vibration'],
+  relativity: ['linear-motion', 'energy'],
+  rotation: ['circular', 'energy', 'momentum'],
+  magnetism: ['electrostatics', 'circuits'],
   quantum: ['electrostatics', 'waves', 'energy'],
 };
 
