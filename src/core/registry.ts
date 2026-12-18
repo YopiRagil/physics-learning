@@ -11,6 +11,12 @@ export interface ModuleEntry {
 
 export const MODULES: ModuleEntry[] = [
   {
+    id: 'linear-motion',
+    title: 'Gerak Lurus',
+    summary: 'Jalankan mobil dan lihat grafik posisinya terbentuk, dari kecepatan tetap, percepatan tetap, sampai dua mobil yang berkejaran.',
+    load: () => import('@/modules/linear-motion/manifest'),
+  },
+  {
     id: 'gravity',
     title: 'Hukum Gravitasi',
     summary: 'Lihat bagaimana massa dan jarak mengubah gaya tarik gravitasi, dari benda jatuh sampai orbit.',
@@ -81,6 +87,24 @@ export const MODULES: ModuleEntry[] = [
     title: 'Getaran dan Gerak Harmonik',
     summary: 'Lepaskan balok pada pegas dan lihat periodenya, pertukaran energinya, dan bagaimana redaman membuat getaran mereda.',
     load: () => import('@/modules/vibration/manifest'),
+  },
+  {
+    id: 'momentum',
+    title: 'Momentum dan Tumbukan',
+    summary: 'Lihat momentum yang kekal pada tumbukan satu garis, sudut arah dua bola biliar sesudah bertumbukan, dan sudut pantul serta gaya saat bola menumbuk lantai.',
+    load: () => import('@/modules/momentum/manifest'),
+  },
+  {
+    id: 'thermo',
+    title: 'Kalor dan Termodinamika',
+    summary: 'Lihat es dipanaskan menjadi air dan uap, kalor berpindah dari logam panas ke air (asas Black), dan gas dalam silinder pada empat proses (hukum pertama termodinamika).',
+    load: () => import('@/modules/thermo/manifest'),
+  },
+  {
+    id: 'optics',
+    title: 'Optik Geometri',
+    summary: 'Lihat cahaya memantul dan membias menurut hukum Snell, pemantulan sempurna dan sudut kritis, serta bayangan yang dibentuk lensa dan cermin lengkung.',
+    load: () => import('@/modules/optics/manifest'),
   },
 ];
 
