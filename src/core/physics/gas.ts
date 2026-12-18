@@ -36,15 +36,6 @@ export function idealPressure(moles: number, temperature: number, volume: number
   return (moles * GAS_CONSTANT * temperature) / volume;
 }
 
-/** Pressure from molecular motion, Pa: (1/3) (N / V) m v_rms^2, with N molecules of mass m (kg) in V (m^3). */
-export function kineticPressure(molecules: number, volume: number, mass: number, vrmsValue: number): number {
-  requirePositive(molecules, 'molecules');
-  requirePositive(volume, 'volume');
-  requirePositive(mass, 'mass');
-  requirePositive(vrmsValue, 'vrms');
-  return ((molecules / volume) * mass * vrmsValue * vrmsValue) / 3;
-}
-
 /** Mean translational kinetic energy per molecule, J: (3/2) k T. */
 export function meanKineticEnergy(temperature: number): number {
   requirePositive(temperature, 'temperature');

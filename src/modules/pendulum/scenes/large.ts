@@ -105,14 +105,14 @@ export function createScene(host: HTMLElement): Scene<LargeValues> {
         'T<sub>0</sub> = 2π √(L / g), T = 4 √(L / g) · K(sin(θ₀ / 2))<br>' +
         `T<sub>0</sub> = <b>${formatFixed(calc.smallPeriod, 3)}</b> s, T = <b>${formatFixed(calc.period, 3)}</b> s, T / T<sub>0</sub> = <b>${formatFixed(calc.ratio, 3)}</b>`,
       items: [
-        { label: 'Panjang tali (L)', value: formatFixed(values.length, 1), unit: 'm' },
+        { label: 'Panjang batang (L)', value: formatFixed(values.length, 1), unit: 'm' },
         { label: 'Percepatan gravitasi (g)', value: formatFixed(STANDARD_GRAVITY, 2), unit: 'm/s²' },
         { label: 'Sudut awal (θ₀)', value: formatFixed(values.angle, 0), unit: '°' },
         { label: 'Periode sebenarnya (T)', value: formatFixed(calc.period, 3), unit: 's' },
         { label: 'Periode sudut kecil (T₀)', value: formatFixed(calc.smallPeriod, 3), unit: 's' },
         { label: 'Perbandingan (T / T₀)', value: formatFixed(calc.ratio, 3) },
         { label: 'Periode sebenarnya lebih panjang', value: formatFixed(calc.difference, 1), unit: '%' },
-        { label: 'Beda fase tiap periode sebenarnya (oranye mendahului)', value: formatFixed(calc.drift, 1), unit: '°' },
+        { label: 'Beda fase terkumpul tiap periode sebenarnya (oranye mendahului; bisa melebihi 360°)', value: formatFixed(calc.drift, 1), unit: '°' },
         { label: 'Waktu (t)', value: formatFixed(time, 2), unit: 's' },
         { label: 'Sudut bandul sebenarnya (θ)', value: formatFixed(theta, 2), unit: '°' },
         { label: 'Sudut menurut sudut kecil', value: formatFixed(thetaModel, 2), unit: '°' },

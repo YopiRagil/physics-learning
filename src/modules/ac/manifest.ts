@@ -107,7 +107,7 @@ const menengah: LevelConfig = {
       body: [
         'Perlawanan induktor dan kapasitor terhadap arus bolak-balik disebut reaktansi (X, satuan ohm), dan besarnya bergantung pada frekuensi. Reaktansi bukan hambatan biasa: ia tidak menghasilkan panas.',
         'Induktor: arus yang berubah menimbulkan gaya gerak listrik lawan dalam kumparan (induksi, lihat modul Medan Magnet dan Induksi), yang menentang perubahan arus itu. Makin cepat arus berubah (f makin besar), makin besar perlawanannya, jadi X_L naik bersama f. Pada arus searah (f = 0) induktor ideal hanya seperti kabel biasa.',
-        'Kapasitor: bila tegangan sumber bolak-balik pelan-pelan, muatan sempat menumpuk banyak di pelat dan tegangan pelat melawan sumber, jadi arus kecil: X_C besar bila f kecil. Bila bolak-baliknya cepat, muatan hanya sempat berpindah sedikit tiap setengah siklus, jadi X_C turun bila f naik. Pada arus searah kapasitor yang sudah terisi menahan arus sepenuhnya.',
+        'Kapasitor ideal selalu terisi sampai q = C v. Tiap setengah siklus muatan yang dipindahkan sama besar (2 C V maks), tetapi makin besar f makin singkat waktunya, sehingga arus (muatan per detik) makin besar: X_C turun bila f naik dan X_C besar bila f kecil. Pada arus searah kapasitor yang sudah terisi menahan arus sepenuhnya.',
         'Arus puncak pada masing-masing komponen adalah tegangan puncak dibagi hambatan atau reaktansinya. Hati-hati: rumus ini berlaku untuk nilai puncak (dan rms), tidak untuk tiap saat. Pada induktor dan kapasitor, v dan i tidak sefase, jadi v pada suatu saat tidak sama dengan i X pada saat yang sama.',
       ],
       formulas: ['X<sub>L</sub> = 2π f L', 'X<sub>C</sub> = 1 / (2π f C)', 'I<sub>maks</sub> = V<sub>maks</sub> / X'],
@@ -120,7 +120,7 @@ const menengah: LevelConfig = {
     {
       heading: 'Induktor: arus tertinggal 90°',
       body: [
-        'Tegangan pada induktor ideal sebanding dengan laju perubahan arus: v = L di/dt. Tegangan terbesar terjadi saat arus berubah paling cepat, yaitu saat grafik arus menyilang nol, dan tegangan nol saat arus sedang di puncak (arus sesaat tidak berubah). Akibatnya puncak arus datang seperempat periode setelah puncak tegangan: arus tertinggal 90° dari tegangan, atau dikatakan tegangan mendahului arus 90°.',
+        'Tegangan pada induktor ideal sebanding dengan laju perubahan arus: v = L di/dt. Tegangan terbesar terjadi saat arus berubah paling cepat, yaitu saat grafik arus menyilang nol, dan tegangan nol saat arus sedang di puncak (pada saat itu arus sejenak berhenti berubah, di/dt = 0). Akibatnya puncak arus datang seperempat periode setelah puncak tegangan: arus tertinggal 90° dari tegangan, atau dikatakan tegangan mendahului arus 90°.',
         'Cek dengan kalkulus: bila i = −I maks cos(ωt) (yaitu I maks sin(ωt − 90°)), maka di/dt = I maks ω sin(ωt), sehingga v = L ω I maks sin(ωt). Tegangan puncaknya V maks = ω L I maks, yaitu I maks = V maks / X_L, sesuai rumus reaktansi di atas.',
       ],
       formulas: ['v = L · di/dt', 'i = I<sub>maks</sub> sin(ω t − 90°)'],
@@ -251,7 +251,7 @@ const lanjut: LevelConfig = {
         'Makin kecil R (makin besar Q), makin besar tegangan di L dan C dibanding tegangan sumber.',
       ],
       steps: [
-        { text: 'Contoh: R = 5 Ω, L = 500 mH, C = 200 μF, V maks = 100 V, f = 15 Hz (dekat f₀ = 15,92 Hz, Q = 10).', formula: 'V<sub>L</sub> = 607,7 V,&nbsp; V<sub>C</sub> = 684,1 V,&nbsp; yaitu 6,1 dan 6,8 kali tegangan sumber' },
+        { text: 'Contoh: R = 5 Ω, L = 500 mH, C = 200 μF, V maks = 100 V, f = 15 Hz (dekat f₀ = 15,92 Hz, Q = 10).', formula: 'V<sub>L</sub> = 607,7 V,&nbsp; V<sub>C</sub> = 684,1 V,&nbsp; yaitu 6,1 dan 6,8 kali tegangan sumber. Lebar pita hanya Δf = 1,59 Hz, jadi 15 Hz sudah di luar setengah lebar pita; tepat di f₀ keduanya akan Q × 100 = 1000 V, tetapi f₀ tidak bisa dipilih persis dengan langkah 5 Hz' },
       ],
     },
     {

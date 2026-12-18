@@ -149,7 +149,7 @@ export function createScene(host: HTMLElement): Scene<EnergyValues> {
     labelPc,
     labelMc,
     labelE,
-    svgEl('text', { class: 'rl-muted', x: 100, y: 271, 'text-anchor': 'middle' }, 'skala segitiga menyesuaikan diri'),
+    svgEl('text', { class: 'rl-muted', x: 100, y: 277, 'text-anchor': 'middle' }, 'skala segitiga menyesuaikan diri'),
     svgEl('text', { class: 'rl-strong', x: GRAPH.x, y: 114 }, 'Ek / mc² terhadap β'),
     svgEl('line', { x1: GRAPH.x, y1: 126, x2: GRAPH.x + 12, y2: 126, stroke: COLORS.orange, 'stroke-width': 2.5 }),
     svgEl('text', { class: 'rl-muted', x: GRAPH.x + 17, y: 129.5 }, 'relativistik: γ − 1'),

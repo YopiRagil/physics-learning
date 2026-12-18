@@ -54,14 +54,14 @@ const dasar: LevelConfig = {
     {
       heading: 'Mengapa hanya untuk sudut kecil',
       body: [
-        'Rumus T = 2π√(L/g) adalah pendekatan yang baik untuk sudut awal kecil. Pada simulasi tingkat ini sudut awal paling besar 15°, dan periode sebenarnya hanya sekitar 0,4% lebih panjang daripada rumus. Karena itu kamu tidak akan melihat periode berubah ketika mengubah sudut awal.',
+        'Rumus T = 2π√(L/g) adalah pendekatan yang baik untuk sudut awal kecil. Tingkat ini memakai rumus sudut kecil, jadi periode di layar tidak berubah ketika sudut awal diubah. Pada 15° periode sebenarnya 2,016 s, bukan 2,007 s (selisih 0,4%); tingkat Menengah menunjukkan selisih itu.',
         'Jangan menyimpulkan bahwa periode bandul tidak pernah bergantung pada sudut awal. Pada sudut besar periodenya lebih panjang: pada 90° sekitar 18% lebih panjang. Hal ini dibahas di tingkat Menengah.',
       ],
     },
     {
       heading: 'Bandul di benda langit lain',
       body: [
-        'Percepatan gravitasi di permukaan benda langit dihitung dari massa dan jari-jarinya, g = GM/R². Nilai g Bumi yang dipakai di sini (9,799 m/s²) sedikit di bawah nilai standar 9,80665 m/s² karena g sebenarnya bergantung pada tempat; pada tingkat Menengah dan Lanjut dipakai nilai standar.',
+        'Percepatan gravitasi di permukaan benda langit dihitung dari massa dan jari-jarinya, g = GM/R². Nilai g Bumi yang dipakai di sini (9,799 m/s²) sedikit di bawah nilai standar 9,80665 m/s² karena nilai ini dihitung dari GM/R² dengan jari-jari khatulistiwa tanpa efek rotasi, sedangkan g terukur bervariasi sekitar 9,78 sampai 9,83 m/s² menurut tempat; pada tingkat Menengah dan Lanjut dipakai nilai standar.',
         'Di Bulan g jauh lebih kecil sehingga bandul berayun lebih lambat, bukan lebih cepat. Di Jupiter g lebih besar sehingga bandul berayun lebih cepat.',
       ],
       steps: [
@@ -98,14 +98,14 @@ const menengah: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/large'),
   sliders: [
-    { id: 'length', label: 'Panjang tali (L)', kind: 'range', unit: 'm', min: 0.2, max: 2, step: 0.1, default: 1 },
+    { id: 'length', label: 'Panjang batang (L)', kind: 'range', unit: 'm', min: 0.2, max: 2, step: 0.1, default: 1 },
     { id: 'angle', label: 'Sudut awal (θ₀)', kind: 'range', unit: '°', min: 10, max: 170, step: 5, default: 90 },
   ],
   lesson: [
     {
       heading: 'Bagaimana kalau sudutnya besar?',
       body: [
-        'Pada tingkat Dasar, periode bandul T₀ = 2π√(L/g) tidak bergantung pada sudut awal. Itu hanya benar untuk sudut kecil. Di sini sudut awal boleh sampai 170°, dan dua bandul dilepas bersamaan: bandul biru bergerak sebagaimana bandul sebenarnya, bandul oranye mengikuti rumus sudut kecil. Panjang tali sama dan g = 9,81 m/s² (nilai standar 9,80665 m/s²).',
+        'Pada tingkat Dasar, periode bandul T₀ = 2π√(L/g) tidak bergantung pada sudut awal. Itu hanya benar untuk sudut kecil. Di sini sudut awal boleh sampai 170°. Di atas 90° tali akan kendur, jadi beban dipasang pada batang ringan yang kaku. Dua bandul dilepas bersamaan: bandul biru bergerak sebagaimana bandul sebenarnya, bandul oranye mengikuti rumus sudut kecil. Panjang batang sama dan g = 9,81 m/s² (nilai standar 9,80665 m/s²).',
       ],
     },
     {
@@ -194,13 +194,13 @@ const lanjut: LevelConfig = {
       heading: 'Transien dan keadaan tunak',
       body: [
         'Gerak balok adalah jumlah dua bagian. Bagian pertama adalah getaran tunak: balok bergetar pada frekuensi pendorong, bukan frekuensi alaminya, dengan amplitudo A yang tetap. Bagian kedua adalah transien: getaran alami yang tersisa dari keadaan awal dan meluruh seperti e^(−γt).',
-        'Keadaan tunak tidak langsung tercapai. Pada awal gerak, kedua bagian itu bergabung dan simpangan bisa melebihi A, pada redaman kecil hampir sampai dua kali A. Garis putus-putus ungu pada grafik menandai ±A. Makin kecil redamannya, makin lama transien bertahan.',
+        'Keadaan tunak tidak langsung tercapai. Pada awal gerak, kedua bagian itu bergabung dan simpangan bisa melebihi A, pada redaman kecil hampir sampai dua kali A. Garis putus-putus ungu pada grafik menandai ±A. Makin kecil redamannya, makin lama transien bertahan. Tepat di ω₀ amplitudo justru tumbuh perlahan menuju A.',
       ],
       formulas: ['x(t) = A cos(ωt − δ) + e<sup>−γt</sup> (C<sub>1</sub> cos ω<sub>d</sub>t + C<sub>2</sub> sin ω<sub>d</sub>t),  ω<sub>d</sub> = √(ω₀² − γ²)'],
       steps: [
         { text: 'Transien tinggal kurang dari 1% setelah t = 5/γ. Contoh m = 0,5 kg, k = 20 N/m (ω₀ = 6,325 rad/s) dengan ζ = 0,1:', formula: 'γ = 0,632 s⁻¹,  5/γ = 7,9 s' },
         { text: 'Dengan ζ = 0,02 (redaman 5 kali lebih kecil):', formula: 'γ = 0,126 s⁻¹,  5/γ = 39,5 s' },
-        { text: 'Pada redaman sekecil itu simulasi berhenti sebelum transien benar-benar habis (paling lama 30 periode pendorong), dan layar menyebutkannya. Konstanta C₁ dan C₂ ditentukan oleh syarat awal: dari diam di titik seimbang.' },
+        { text: 'Pada redaman sekecil itu simulasi berhenti sebelum transien benar-benar habis (paling lama 30 periode pendorong; pada ζ = 0,02 ini terjadi bila ω/ω₀ di atas sekitar 0,75), dan layar menyebutkannya. Konstanta C₁ dan C₂ ditentukan oleh syarat awal: dari diam di titik seimbang.' },
       ],
     },
     {
@@ -222,13 +222,13 @@ const lanjut: LevelConfig = {
       heading: 'Beda fase: dari 0° ke 180°',
       body: [
         'Beda fase δ menyatakan seberapa jauh simpangan tertinggal dari gaya (panah hijau). Beda fase tidak tetap: pada frekuensi rendah δ mendekati 0° (simpangan hampir searah dengan gaya), tepat 90° ketika ω = ω₀ (untuk redaman berapa pun), lalu mendekati 180° pada frekuensi tinggi (simpangan hampir berlawanan arah dengan gaya).',
-        'Pada ω = ω₀ dan δ = 90°, kecepatan balok selalu searah dengan gaya sehingga gaya terus memberi energi. Itulah mengapa amplitudo bisa besar di sekitar frekuensi ini.',
+        'Pada ω = ω₀ dan δ = 90°, kecepatan balok selalu searah dengan gaya sehingga gaya terus memberi energi. Itulah mengapa amplitudo bisa besar di sekitar frekuensi ini: amplitudo kecepatan dan daya yang diserap tepat maksimum di ω₀, sedangkan yang puncaknya sedikit di bawah ω₀ hanyalah amplitudo simpangan.',
       ],
     },
     {
       heading: 'Resonansi',
       body: [
-        'Resonansi adalah keadaan ketika amplitudo tunak mencapai puncak sebagai fungsi frekuensi pendorong. Puncak itu tidak tepat di ω₀ untuk semua redaman: letaknya di ω_r yang sedikit di bawah ω₀, dan selisihnya makin besar bila redaman makin besar. Puncak ada hanya bila 2γ² < ω₀², yaitu ζ < 1/√2 ≈ 0,707, dan semua pengaturan ζ pada simulasi ini memenuhinya.',
+        'Resonansi di sini berarti amplitudo simpangan tunak mencapai puncak sebagai fungsi frekuensi pendorong (sebagian buku menyebut ω = ω₀ sebagai resonansi; untuk redaman kecil keduanya hampir sama). Puncak itu tidak tepat di ω₀ untuk semua redaman: letaknya di ω_r yang sedikit di bawah ω₀, dan selisihnya makin besar bila redaman makin besar. Puncak ada hanya bila 2γ² < ω₀², yaitu ζ < 1/√2 ≈ 0,707, dan semua pengaturan ζ pada simulasi ini memenuhinya.',
       ],
       formulas: ['ω<sub>r</sub> = √(ω₀² − 2γ²) = ω₀ √(1 − 2ζ²)', 'A<sub>maks</sub> = (F₀ / m) / (2γ √(ω₀² − γ²))'],
       steps: [
@@ -267,7 +267,7 @@ const lanjut: LevelConfig = {
   ],
   tryThis: [
     'Tekan Mulai dengan pengaturan awal. Perhatikan grafik: kapan geraknya menjadi teratur? Cocokkah amplitudo akhir dengan nilai A di layar?',
-    'Atur ω/ω₀ = 1,0 dan ζ = 0,02. Berapa Q dan amplitudo A? Berapa lama transiennya dibandingkan dengan ζ = 0,1?',
+    'Atur ω/ω₀ = 1,0 dan ζ = 0,02. Berapa Q dan amplitudo A? Berapa lama transiennya dibandingkan dengan ζ = 0,1? (Skala gambar ikut berubah: bandingkan angka A dan batang skala, bukan besar gerakan di layar.)',
     'Atur ζ = 0,6 dan geser ω/ω₀ dari 0,2 sampai 2,0. Di mana puncak kurva resonansi? Cocokkah dengan ω_r/ω₀ = 0,529 (antara posisi penggeser 0,50 dan 0,55)?',
     'Dengan ζ = 0,1, bandingkan beda fase δ pada ω/ω₀ = 0,5, 1,0, dan 1,5. Pada nilai berapa δ tepat 90°?',
     'Pada ω/ω₀ = 1,0 dan ζ = 0,1, bandingkan A dengan Q × F₀/k. Lalu naikkan k dari 20 menjadi 50 N/m. Berapa amplitudo A yang baru (bandingkan dengan A = F₀ / (2ζk))?',

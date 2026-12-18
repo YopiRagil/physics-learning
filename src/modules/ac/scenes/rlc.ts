@@ -54,7 +54,7 @@ export function createScene(host: HTMLElement): Scene<RlcValues> {
   const arrowC = arrow(COLORS.capacitor);
   const arrowV = arrow(COLORS.voltage);
   const arrowI = arrow(COLORS.current);
-  svg.append(net, arrowR, arrowL, arrowC, arrowV, arrowI);
+  svg.append(net, arrowI, arrowR, arrowL, arrowC, arrowV);
 
   addText(svg, 'ca-strong', 8, 14, 'Diagram fasor');
   const timeLabel = addText(svg, 'ca-strong', 392, 14, '', 'end');
@@ -185,7 +185,7 @@ export function createScene(host: HTMLElement): Scene<RlcValues> {
     calc = seriesRlc(resistance, henry, farad, frequency, vmax);
     // Resonance curve: fine steps and the exact f0, because a narrow peak (large Q) would fall between coarse samples.
     const freqs = Array.from({ length: 601 }, (_, i) => (F_MAX * i) / 600);
-    if (calc.f0 < F_MAX) freqs.push(calc.f0);
+    if (calc.f0 <= F_MAX) freqs.push(calc.f0);
     freqs.sort((a, b) => a - b);
     const points: [number, number][] = freqs.map((f) => [f / F_MAX, f > 0 ? seriesRlc(resistance, henry, farad, f, vmax).imax : 0]);
     const top = Math.max(...points.map((p) => p[1]));

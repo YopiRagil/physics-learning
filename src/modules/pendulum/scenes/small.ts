@@ -96,7 +96,7 @@ export function createScene(host: HTMLElement): Scene<SmallValues> {
     rate = calc.duration / REAL_SECONDS;
     rig.setLimits((values.angle * Math.PI) / 180, distance());
     graph.setXAxis(0, calc.duration, [0, calc.duration / 2, calc.duration], 1);
-    const range = niceRange([-values.angle, values.angle * 1.45], 4); // headroom for the period bar
+    const range = niceRange([-values.angle, values.angle * 1.6], 4); // headroom for the period bar
     graph.setYRange(range.lo, range.hi, range.step);
     curve.setGhost(sample((s) => angleAt(s) * RAD_TO_DEG, calc.duration, 160));
     const y = graph.py(range.hi) + 9;

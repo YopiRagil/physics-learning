@@ -1,6 +1,6 @@
 # Physic: Modul Bandul dan Resonansi — Desain
 
-Tanggal: 2026-12-18. Pemilik: Yopi. Status: lihat spec `2026-12-18-ac-design.md`. Isi modul adalah usulan Claude (tanda **[Saya]**), boleh diubah.
+Tanggal: 2026-12-18. Pemilik: Yopi. Status: Yopi meminta semua materi lanjutan dikerjakan di cabang yang sama (lihat `2026-12-18-ac-design.md`). Isi modul adalah usulan Claude (tanda **[Saya]**), boleh diubah.
 Spec fondasi: `docs/specs/2026-11-25-physic-gravity-design.md`. Aturan proyek: `CLAUDE.md`.
 
 ## 1. Maksud dan alasan
@@ -20,7 +20,7 @@ Tiga tingkat, beranimasi lewat jam simulasi bersama, dihitung dari rumus tertutu
 - Pelajar mengira periode bandul bergantung pada massa beban.
 - Pelajar mengira periode tidak pernah bergantung pada amplitudo (hanya untuk sudut kecil; pada 90° periode 18% lebih panjang).
 - Pelajar mengira bandul di Bulan berayun lebih cepat (lebih lambat; g lebih kecil).
-- Pelajar mengira resonansi terjadi tepat di ω₀ untuk semua redaman (puncak amplitudo di ω_r = √(ω₀² − 2γ²), sedikit di bawah ω₀).
+- Pelajar mengira amplitudo simpangan memuncak tepat di ω₀ untuk semua redaman (puncaknya di ω_r = √(ω₀² − 2γ²), sedikit di bawah ω₀; amplitudo kecepatan dan daya memuncak tepat di ω₀).
 - Pelajar mengira resonansi selalu merusak atau selalu bagus (tergantung redaman dan tujuan).
 - Pelajar mengira beda fase antara pendorong dan benda tetap (naik dari 0 ke 180°, tepat 90° di ω₀).
 - Pelajar mengira keadaan tunak langsung tercapai (ada transien; redaman kecil membuat transien lama).
@@ -43,7 +43,7 @@ Tiga tingkat, beranimasi lewat jam simulasi bersama, dihitung dari rumus tertutu
 
 ### 7.2 Penggeser **[Saya]**
 - Dasar: panjang 0,2 sampai 2,0 m (langkah 0,1; awal 1,0), sudut awal 2 sampai 15° (langkah 1; awal 10), massa 0,1 sampai 2,0 kg (langkah 0,1; awal 0,5), benda langit (Bumi, Bulan, Mars, Jupiter; awal Bumi).
-- Menengah: panjang 0,2 sampai 2,0 m (langkah 0,1; awal 1,0), sudut awal 10 sampai 170° (langkah 5; awal 90).
+- Menengah: panjang batang ringan yang kaku 0,2 sampai 2,0 m (langkah 0,1; awal 1,0; tali akan kendur di atas 90°), sudut awal 10 sampai 170° (langkah 5; awal 90).
 - Lanjut: massa 0,1 sampai 2,0 kg (langkah 0,1; awal 0,5), k 5 sampai 50 N/m (langkah 5; awal 20), ζ = b/(2√(mk)) 0,02 sampai 0,6 (langkah 0,02; awal 0,1), ω/ω₀ 0,2 sampai 2,0 (langkah 0,05; awal 0,5); F₀ = 1 N tetap.
 
 ### 7.3 Tampilan

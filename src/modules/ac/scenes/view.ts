@@ -80,14 +80,20 @@ function slowdown(frequency: number): number {
   return PERIOD_SECONDS * frequency;
 }
 
+/** The slow-down factor as text: one decimal when it is not a whole number. */
+function slowdownText(frequency: number): string {
+  const factor = slowdown(frequency);
+  return formatNumber(factor, Number.isInteger(factor) ? 0 : 1);
+}
+
 /** Short line for the stage. */
 export function slowLine(frequency: number): string {
-  return `Waktu diperlambat ${formatNumber(slowdown(frequency), 0)} kali: 1 periode (${ms(1 / frequency)} ms) ditampilkan ${formatNumber(PERIOD_SECONDS, 1)} s`;
+  return `Waktu diperlambat ${slowdownText(frequency)} kali: 1 periode (${ms(1 / frequency)} ms) ditampilkan ${formatNumber(PERIOD_SECONDS, 1)} s`;
 }
 
 /** Sentence for the note under the stage. */
 export function slowNote(frequency: number): string {
-  return `Waktu pada layar diperlambat ${formatNumber(slowdown(frequency), 0)} kali supaya gelombang terlihat: satu periode sebenarnya (T = 1/f = ${ms(1 / frequency)} ms) ditampilkan selama ${formatNumber(PERIOD_SECONDS, 1)} s. Semua angka tetap dalam waktu sebenarnya.`;
+  return `Waktu pada layar diperlambat ${slowdownText(frequency)} kali supaya gelombang terlihat: satu periode sebenarnya (T = 1/f = ${ms(1 / frequency)} ms) ditampilkan selama ${formatNumber(PERIOD_SECONDS, 1)} s. Semua angka tetap dalam waktu sebenarnya.`;
 }
 
 /** Appends an SVG <text> with a halo (so it stays legible over curves) and returns it. */

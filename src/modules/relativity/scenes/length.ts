@@ -75,7 +75,7 @@ function dimensionPath(x0: number, x1: number, y: number): string {
 const clamp = (value: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, value));
 
 export function createScene(host: HTMLElement): Scene<LengthValues> {
-  const { root, svg } = mountSvg(host, 'Pesawat yang melintas di depan penggaris tampak memendek, dan batang kecepatan peluru yang dibandingkan dengan laju cahaya');
+  const { root, svg } = mountSvg(host, 'Pesawat yang melintas di depan penggaris, diukur pengamat lebih pendek, dan batang kecepatan peluru yang dibandingkan dengan laju cahaya');
 
   // Fixed ruler: a tick every 10 m, a long tick and a label every 50 m.
   const ruler = svgEl('g');
@@ -194,7 +194,7 @@ export function createScene(host: HTMLElement): Scene<LengthValues> {
       'Hanya panjang searah gerak yang menyusut; tinggi pesawat tidak berubah. Bagi awak di dalam pesawat, panjangnya tetap L₀: penyusutan adalah hasil ukur pengamat yang bergerak relatif terhadap pesawat, bukan pesawat yang dipepat.';
     note += calc.beyond
       ? ` Jumlah biasa β + β′ = ${formatFixed(calc.sum, 2)} melebihi c, padahal tidak ada yang dapat melaju lebih cepat dari c; hasil yang benar w = ${formatFixed(calc.velocity, 4)} tetap kurang dari 1.`
-      : ` Hasil relativistik w = ${formatFixed(calc.velocity, 4)} tidak pernah mencapai 1; selisihnya dengan jumlah biasa makin besar bila laju makin tinggi.`;
+      : ` Hasil relativistik w = ${formatFixed(calc.velocity, 4)} tidak pernah mencapai 1; selisihnya dengan jumlah biasa makin besar bila β dan β′ makin tinggi.`;
     if (tau === 0) note = `Tekan Mulai untuk melihat pesawat melintas. ${note}`;
     return {
       formulaHtml:

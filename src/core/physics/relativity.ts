@@ -39,8 +39,6 @@ export interface LightClock {
   ownTick: number;
   /** Time for one tick for an observer who sees the clock move, s: gamma times ownTick. */
   observedTick: number;
-  /** Distance the clock travels during one observed tick, m. */
-  travelled: number;
   /** Length of the slanted path of the light during one observed tick, m (equals c times observedTick). */
   slantedPath: number;
 }
@@ -51,7 +49,7 @@ export function lightClock(height: number, beta: number): LightClock {
   const g = gamma(beta);
   const ownTick = (2 * height) / SPEED_OF_LIGHT;
   const observedTick = g * ownTick;
-  return { ownTick, observedTick, travelled: beta * SPEED_OF_LIGHT * observedTick, slantedPath: SPEED_OF_LIGHT * observedTick };
+  return { ownTick, observedTick, slantedPath: SPEED_OF_LIGHT * observedTick };
 }
 
 export interface Particle {
@@ -79,8 +77,6 @@ export interface Dynamics {
   classicalKinetic: number;
   /** Momentum gamma m v, kg m/s. */
   momentum: number;
-  /** Newtonian momentum m v, kg m/s. */
-  classicalMomentum: number;
   /** Speed, m/s. */
   speed: number;
 }
@@ -98,17 +94,8 @@ export function dynamics(mass: number, beta: number): Dynamics {
     kinetic: (g - 1) * mass * c2,
     classicalKinetic: 0.5 * mass * speed * speed,
     momentum: g * mass * speed,
-    classicalMomentum: mass * speed,
     speed,
   };
-}
-
-/** Speed (as beta) of a particle of rest mass m with kinetic energy ek (J): sqrt(1 - 1 / gamma^2) with gamma = 1 + ek / (m c^2). */
-export function betaFromKinetic(mass: number, kinetic: number): number {
-  requirePositive(mass, 'mass');
-  requirePositive(kinetic, 'kinetic');
-  const g = 1 + kinetic / (mass * SPEED_OF_LIGHT * SPEED_OF_LIGHT);
-  return Math.sqrt(1 - 1 / (g * g));
 }
 
 /** Converts joules to electronvolts. */

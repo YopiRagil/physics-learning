@@ -24,7 +24,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Gas dan tekanannya',
       body: [
-        'Gas terdiri dari molekul-molekul yang bergerak lurus ke segala arah dan baru berbelok ketika menumbuk dinding wadah. Di simulasi, kotak dengan piston di kanan adalah wadahnya dan titik-titik biru adalah molekul gasnya.',
+        'Gas terdiri dari molekul-molekul yang bergerak lurus ke segala arah di antara tumbukan (dengan molekul lain atau dengan dinding wadah). Simulasi ini mengabaikan tumbukan antarmolekul supaya gambarnya sederhana. Di simulasi, kotak dengan piston di kanan adalah wadahnya dan titik-titik biru adalah molekul gasnya.',
         'Tekanan adalah gaya per satuan luas. Satuannya pascal (Pa), 1 Pa = 1 N/m²; simulasi memakai kilopascal (kPa), 1 kPa = 1000 Pa. Sebagai pembanding, tekanan udara di permukaan laut sekitar 101,3 kPa.',
         'Dari mana tekanan gas berasal? Dari tumbukan molekul dengan dinding: tiap molekul yang menumbuk dan terpantul mendorong dinding sedikit, dan sangat banyak tumbukan tiap detik terasa sebagai dorongan yang tetap. Tekanan bukan berasal dari molekul yang saling tolak-menolak; model gas ideal malah mengabaikan gaya antarmolekul.',
       ],
@@ -59,9 +59,7 @@ const dasar: LevelConfig = {
         { text: 'Naikkan suhu T. Suhu gas berkaitan dengan energi kinetik rata-rata molekulnya: makin panas, makin cepat. Laju molekul bertambah sebanding √T (T dua kali berarti laju √2 ≈ 1,41 kali). Molekul yang lebih cepat menumbuk dinding lebih sering dan lebih keras, sehingga P naik; bila n dan V tetap, P sebanding dengan T.' },
         { text: 'Kecilkan volume V. Molekulnya sama banyak tetapi ruangnya lebih sempit, sehingga mereka menumbuk dinding lebih sering dan P naik; bila n dan T tetap, P sebanding dengan 1/V.' },
         { text: 'Tambah jumlah zat n. Molekul lebih banyak berarti lebih banyak tumbukan tiap detik, sehingga P naik sebanding dengan n bila T dan V tetap.' },
-      ],
-      body: [
-        'Perhatikan juga bahwa suhu bukan ukuran banyaknya panas yang tersimpan dalam gas: suhu mengukur seberapa besar energi kinetik rata-rata molekulnya (dibahas di tingkat Menengah).',
+        { text: 'Perhatikan juga bahwa suhu bukan ukuran banyaknya panas yang tersimpan dalam gas: suhu mengukur seberapa besar energi kinetik rata-rata molekulnya (dibahas di tingkat Menengah).' },
       ],
     },
     {
@@ -102,12 +100,12 @@ const menengah: LevelConfig = {
     {
       heading: 'Dari tumbukan molekul ke tekanan',
       body: [
-        'Tekanan bisa diturunkan langsung dari gerak molekul. Bayangkan N molekul bermassa m dalam kotak kubus bersisi L (V = L³), dan perhatikan satu molekul dengan komponen kecepatan vₓ searah sumbu x. Ini sketsa penurunannya (molekul dianggap tidak saling bertumbukan dan dindingnya mulus); hasil akhirnya berlaku untuk wadah berbentuk apa pun.',
+        'Tekanan bisa diturunkan langsung dari gerak molekul. Bayangkan N molekul bermassa m dalam kotak kubus bersisi L (V = L³), dan perhatikan satu molekul dengan komponen kecepatan v_x searah sumbu x. Ini sketsa penurunannya (molekul dianggap tidak saling bertumbukan dan dindingnya mulus); hasil akhirnya berlaku untuk wadah berbentuk apa pun.',
       ],
       steps: [
-        { text: 'Setiap kali menumbuk dinding dan memantul, komponen momentum molekul berbalik arah, jadi dinding menerima impuls:', formula: 'Δp = 2 m v<sub>x</sub>' },
-        { text: 'Molekul itu kembali ke dinding yang sama setelah menempuh 2L, jadi selang waktu antar tumbukannya 2L / vₓ. Gaya rata-rata pada dinding:', formula: 'F = Δp / Δt = m v<sub>x</sub>² / L' },
-        { text: 'Untuk N molekul, jumlahkan. Gerak ke segala arah sama mungkin, jadi rata-rata kuadrat komponen sama untuk tiap sumbu: ⟨vₓ²⟩ = ⟨v_y²⟩ = ⟨v_z²⟩ = ⟨v²⟩ / 3.', formula: 'F = N m ⟨v²⟩ / (3L)' },
+        { text: 'Setiap kali menumbuk dinding dan memantul, komponen x momentum molekul berbalik arah, jadi dinding menerima impuls:', formula: 'Δp = 2 m v<sub>x</sub>' },
+        { text: 'Molekul itu kembali ke dinding yang sama setelah menempuh 2L, jadi selang waktu antar tumbukannya 2L / v_x. Gaya rata-rata pada dinding:', formula: 'F = Δp / Δt = m v<sub>x</sub>² / L' },
+        { text: 'Untuk N molekul, jumlahkan. Gerak ke segala arah sama mungkin, jadi rata-rata kuadrat komponen sama untuk tiap sumbu: ⟨v_x²⟩ = ⟨v_y²⟩ = ⟨v_z²⟩ = ⟨v²⟩ / 3.', formula: 'F = N m ⟨v²⟩ / (3L)' },
         { text: 'Tekanan adalah gaya per luas dinding (A = L²):', formula: 'P = F / L² = (1/3) (N / V) m ⟨v²⟩' },
       ],
     },
@@ -117,11 +115,8 @@ const menengah: LevelConfig = {
         { text: 'Definisikan laju rms (akar dari rata-rata kuadrat laju): v_rms = √⟨v²⟩. Maka hasil di atas menjadi', formula: 'P V = (1/3) N m v<sub>rms</sub>²' },
         { text: 'Gas ideal juga memenuhi P V = n R T. Banyak molekul N = n N_A, dan k = R / N_A = 1,380649 × 10⁻²³ J/K adalah tetapan Boltzmann, sehingga', formula: 'P V = n R T = N k T' },
         { text: 'Samakan kedua bentuk:', formula: '(1/3) m v<sub>rms</sub>² = k T  →  ½ m v<sub>rms</sub>² = (3/2) k T' },
+        { text: 'Ruas kiri adalah energi kinetik translasi rata-rata satu molekul. Jadi suhu gas ideal mengukur energi kinetik rata-rata molekulnya, bukan banyaknya panas yang tersimpan. Dari sini juga didapat laju rms:', formula: 'E<sub>k</sub> = (3/2) k T,  v<sub>rms</sub> = √(3kT / m) = √(3RT / M)' },
       ],
-      body: [
-        'Ruas kiri adalah energi kinetik translasi rata-rata satu molekul. Jadi suhu gas ideal mengukur energi kinetik rata-rata molekulnya, bukan banyaknya panas yang tersimpan:',
-      ],
-      formulas: ['E<sub>k</sub> = (3/2) k T', 'v<sub>rms</sub> = √(3kT / m) = √(3RT / M)'],
     },
     {
       heading: 'Energi kinetik sama, laju berbeda',
@@ -131,7 +126,8 @@ const menengah: LevelConfig = {
       ],
       steps: [
         { text: 'Pada T = 300 K (1 eV = 1,602 × 10⁻¹⁹ J):', formula: 'E<sub>k</sub> = 1,5 × 1,380649 × 10⁻²³ × 300 = 6,21 × 10⁻²¹ J = 0,0388 eV' },
-        { text: 'Pada T = 600 K energinya dua kali lebih besar, 0,0776 eV. Massa satu molekul N₂ (M = 28,014 g/mol, dibulatkan):', formula: 'm = M / N<sub>A</sub> = 0,028014 / 6,022 × 10²³ = 4,652 × 10⁻²⁶ kg' },
+        { text: 'Pada T = 600 K energinya dua kali lebih besar, 0,0776 eV.' },
+        { text: 'Massa satu molekul N₂ (M = 28,014 g/mol, dibulatkan):', formula: 'm = M / N<sub>A</sub> = 0,028014 / 6,022 × 10²³ = 4,652 × 10⁻²⁶ kg' },
         { text: 'Laju rms N₂ pada 300 K:', formula: 'v<sub>rms</sub> = √(3 × 1,380649 × 10⁻²³ × 300 / 4,652 × 10⁻²⁶) = 516,8 m/s' },
         { text: 'Hidrogen (H₂, M = 2,016 g/mol, dibulatkan) pada suhu yang sama memiliki v_rms = 1.927 m/s. Perbandingannya 3,73 kali, sama dengan √(28,014 / 2,016), karena energi kinetiknya sama tetapi massanya berbeda.' },
       ],
@@ -154,7 +150,7 @@ const menengah: LevelConfig = {
       heading: 'Membaca simulasi',
       body: [
         'Sumbu mendatar menyesuaikan gas dan suhu supaya kurva selalu memenuhi gambar, jadi bandingkan antar pengaturan lewat angka, bukan lewat lebar gambar. Sumbu tegak memakai satuan 10⁻³ s/m (kerapatan sebaran per satuan laju).',
-        'Garis titik-titik hijau menandai v_mp, garis putus-putus kuning v̄, dan garis penuh merah muda v_rms; nilainya tertulis di legenda kanan atas dan di daftar angka. Massa molar gas adalah nilai buku teks yang dibulatkan dan masih perlu dikonfirmasi pemeriksa.',
+        'Garis titik-titik hijau menandai v_mp, garis putus-putus kuning v̄, dan garis penuh merah muda v_rms; nilainya tertulis di legenda kanan atas dan di daftar angka. Massa molar gas adalah nilai buku teks yang dibulatkan.',
         'Molekul yang lebih ringan bergerak lebih cepat pada suhu yang sama, sehingga lebih banyak dari mereka yang mencapai laju tinggi. Itu salah satu faktor yang berperan dalam lolosnya gas ringan seperti H₂ dan He dari atmosfer planet; faktor lain tidak dihitung di sini.',
       ],
     },
@@ -188,7 +184,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Dua faktor yang bersaing',
       body: [
-        'Faktor v² naik bersama v: makin besar lajunya, makin banyak kemungkinan arah kecepatan, sehingga kurva naik dari nol. Faktor e^(−m v² / 2kT) adalah faktor Boltzmann untuk energi kinetik ½ m v²: energi yang tinggi makin jarang, sehingga kurva akhirnya turun.',
+        'Faktor v² naik bersama v: untuk tiap laju ada sama banyak arah, tetapi makin besar lajunya, makin banyak kombinasi (vₓ, v_y, v_z) yang menghasilkan laju itu (kulit bola 4πv² dalam ruang kecepatan), sehingga kurva naik dari nol. Faktor e^(−m v² / 2kT) adalah faktor Boltzmann untuk energi kinetik ½ m v²: energi yang tinggi makin jarang, sehingga kurva akhirnya turun.',
         'Penurunan lengkapnya tidak dibahas di sini. Luas di bawah seluruh kurva sama dengan 1, dan fraksi molekul dengan laju di antara dua nilai sama dengan luas di bawah kurva di antara kedua nilai itu.',
       ],
     },
@@ -236,8 +232,8 @@ const lanjut: LevelConfig = {
       heading: 'Membaca simulasi',
       body: [
         'Kedua kurva punya luas sama (1). Daerah berarsir adalah ekor di kanan v₀ pada tiap kurva, dan legenda di kanan atas menyebut fraksinya dalam persen. Sumbu mendatar menyesuaikan gas dan suhu yang lebih tinggi, jadi bandingkan antar pengaturan lewat angka.',
-        'Persentase yang sangat kecil ditulis dengan notasi ilmiah: bila di bawah 0,001 % tertulis, misalnya, 9,6 × 10⁻⁸ % (N₂ pada 300 K dengan v₀ = 2000 m/s); itu bukan nol, hanya sangat kecil. Bila hampir semua molekul melewati ambang, tertulis "> 99,9 %".',
-        'Bila v₀ lebih dari enam kali laju paling mungkin pada suhu yang lebih tinggi, garis v₀ diganti panah di tepi kanan dan ditulis "di luar grafik"; fraksinya tetap dihitung dari rumus. Bila T₁ = T₂ kedua kurva berimpit dan perbandingannya 1. Semua angka berlaku untuk gas ideal.',
+        'Persentase yang sangat kecil ditulis dengan notasi ilmiah: bila di bawah 0,001 % tertulis, misalnya, 9,6 × 10⁻⁸ % (N₂ pada 300 K dengan v₀ = 2000 m/s); itu secara matematis bukan nol, tetapi jauh lebih kecil daripada satu molekul dalam 1 mol (sekitar 6 × 10²³ molekul), jadi dalam praktik tidak ada molekul yang melewati ambang itu. Bila hampir semua molekul melewati ambang, tertulis "> 99,9 %".',
+        'Bila v₀ lebih dari enam kali laju paling mungkin pada suhu yang lebih tinggi, garis v₀ tidak digambar dan labelnya bertanda panah di tepi kanan dengan tulisan "di luar grafik"; fraksinya tetap dihitung dari rumus. Bila T₁ = T₂ kedua kurva berimpit dan perbandingannya 1. Semua angka berlaku untuk gas ideal.',
       ],
     },
   ],
@@ -246,7 +242,7 @@ const lanjut: LevelConfig = {
     'Naikkan v₀ dari 1000 ke 1500 m/s tanpa mengubah yang lain. Bagaimana fraksi di tiap suhu dan perbandingannya berubah? Mengapa perbandingannya makin besar untuk ambang yang lebih tinggi?',
     'Atur T₂ sama dengan T₁ = 300 K: apa yang terjadi pada kurva dan perbandingannya? Lalu naikkan T₂ hanya menjadi 350 K; perkirakan dulu fraksinya naik berapa persen, lalu bandingkan dengan layar.',
     'Ganti gas ke H₂ dengan T₁ = 300 K, T₂ = 600 K, v₀ = 1000 m/s. Mengapa fraksinya jauh lebih besar daripada N₂, dan mengapa perbandingannya jauh lebih kecil?',
-    'Pilih CO₂ dengan T₁ = 100 K dan v₀ = 3000 m/s, lalu baca fraksi pada T₁. Mengapa ditulis dalam notasi ilmiah, dan mengapa tidak boleh dibaca sebagai 0?',
+    'Pilih N₂ dengan T₁ = 100 K dan v₀ = 3000 m/s, lalu baca fraksi pada T₁. Mengapa ditulis dalam notasi ilmiah, dan apa artinya bila angka itu jauh di bawah satu molekul dalam 1 mol? (Ini hanya hitungan gas ideal; gas nyata pada suhu serendah itu mungkin sudah mencair.)',
   ],
 };
 

@@ -128,6 +128,7 @@ export function createScene(host: HTMLElement): Scene<DistributionValues> {
       const lineX = calc.inRange ? plot.px(values.threshold) : PLOT.x + PLOT.width;
       thresholdLine.setAttribute('x1', lineX.toFixed(1));
       thresholdLine.setAttribute('x2', lineX.toFixed(1));
+      thresholdLine.setAttribute('visibility', calc.inRange ? 'visible' : 'hidden');
       const labelText = `v₀ = ${formatNumber(values.threshold, 0)} m/s`;
       const farRight = lineX > PLOT.x + PLOT.width - 80;
       thresholdLabel.textContent = calc.inRange ? labelText : `${labelText} (di luar grafik) →`;

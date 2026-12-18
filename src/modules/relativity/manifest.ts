@@ -31,7 +31,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Jam cahaya yang bergerak',
       body: [
-        'Sekarang jam itu bergerak ke samping dengan laju v terhadap pengamat, tegak lurus terhadap arah denyut cahaya naik-turun. Selama cahaya melayang, kedua cermin ikut bergeser, sehingga bagi pengamat jalur cahaya miring dan lebih panjang daripada 2h (garis putus-putus pada jam kanan). Menurut postulat kedua cahaya tetap melaju c, jadi menempuh jalur yang lebih panjang membutuhkan waktu lebih lama.',
+        'Sekarang jam itu bergerak ke samping dengan laju v terhadap pengamat, tegak lurus terhadap arah denyut cahaya naik-turun. Selama cahaya merambat, kedua cermin ikut bergeser, sehingga bagi pengamat jalur cahaya miring dan lebih panjang daripada 2h (garis putus-putus pada jam kanan). Menurut postulat kedua cahaya tetap melaju c, jadi menempuh jalur yang lebih panjang membutuhkan waktu lebih lama. Jarak cermin h tegak lurus arah gerak, jadi sama bagi kedua pengamat (lihat tingkat Menengah).',
       ],
       steps: [
         {
@@ -49,7 +49,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Faktor γ',
       body: [
-        'Faktor γ (gamma) selalu bernilai 1 atau lebih. Pada β = 0, γ = 1 dan kedua jam identik. Makin dekat β ke 1, γ makin besar tanpa batas. Selang waktu yang diukur pengamat untuk jam yang bergerak selalu lebih panjang: jam itu "berdetak" lebih jarang. Beberapa nilai (dihitung dari rumus):',
+        'Faktor γ (gamma) selalu bernilai 1 atau lebih. Pada β = 0, γ = 1 dan kedua jam identik. Makin dekat β ke 1, γ makin besar tanpa batas. Selang waktu yang diukur pengamat untuk jam yang bergerak selalu lebih panjang bila β > 0: jam itu "berdetak" lebih jarang. Beberapa nilai (dihitung dari rumus):',
       ],
       formulas: [
         'β = 0,1: γ = 1,005<br>β = 0,6: γ = 1,250<br>β = 0,8: γ = 1,667<br>β = 0,9: γ = 2,294<br>β = 0,99: γ = 7,089',
@@ -127,11 +127,11 @@ const menengah: LevelConfig = {
           formula: 'Δt<sub>pengamat</sub> = L / v',
         },
         {
-          text: 'Awak pesawat melihat titik itu bergerak sepanjang pesawat (panjangnya L₀) dengan laju v. Selang waktu yang mereka ukur untuk kedua kejadian yang sama:',
+          text: 'Awak pesawat mengukur titik itu bergerak sepanjang pesawat (panjangnya L₀) dengan laju v. Mereka mengukurnya dengan dua jam (di hidung dan ekor pesawat) yang disinkronkan di kerangka mereka; detail sinkronisasi ini (simultanitas) tidak dibahas di sini. Selang waktu yang mereka ukur untuk kedua kejadian yang sama:',
           formula: 'Δt<sub>awak</sub> = L₀ / v',
         },
         {
-          text: 'Awak melihat jam pengamat bergerak, sehingga selang waktu mereka γ kali waktu sendiri pengamat:',
+          text: 'Awak mengukur jam pengamat bergerak, sehingga selang waktu mereka γ kali waktu sendiri pengamat:',
           formula: 'L₀ / v = γ L / v  ⟹  L = L₀ / γ',
         },
       ],
@@ -155,9 +155,9 @@ const menengah: LevelConfig = {
     {
       heading: 'Menjumlahkan kecepatan',
       body: [
-        'Pesawat melaju dengan laju β terhadap pengamat, dan dari pesawat ditembakkan peluru lurus ke depan dengan laju β′ yang diukur awak pesawat. Semuanya berada pada satu garis lurus dan searah (karena itu di sini dipakai istilah penjumlahan kecepatan). Cara biasa menjumlahkan saja: β + β′. Cara ini sangat baik pada laju sehari-hari, tetapi bisa memberi hasil lebih besar daripada 1, yaitu lebih cepat daripada cahaya. Rumus yang benar adalah:',
+        'Pesawat melaju dengan laju v = βc terhadap pengamat, dan dari pesawat ditembakkan peluru lurus ke depan dengan laju β′c yang diukur awak pesawat. Semuanya berada pada satu garis lurus dan searah (karena itu di sini dipakai istilah penjumlahan kecepatan). Cara biasa menjumlahkan saja: β + β′. Cara ini sangat baik pada laju sehari-hari, tetapi bisa memberi hasil lebih besar daripada 1, yaitu lebih cepat daripada cahaya. Rumus yang benar adalah:',
       ],
-      formulas: ['w = (β + β′) / (1 + β β′)', 'w = (u + v′) / (1 + u v′ / c²)  (dalam m/s)'],
+      formulas: ['w = (β + β′) / (1 + β β′)', 'w·c = (v + u′) / (1 + v u′ / c²)  (dalam m/s, v = laju pesawat, u′ = laju peluru di pesawat)'],
       steps: [
         { text: 'Pengaturan awal: β = 0,6 dan β′ = 0,5. Jumlah biasa 1,1 (melebihi c).', formula: 'w = 1,1 / (1 + 0,3) = 0,846' },
         { text: 'β = 0,9 dan β′ = 0,9. Jumlah biasa 1,8.', formula: 'w = 1,8 / 1,81 = 0,9945' },
@@ -178,7 +178,7 @@ const menengah: LevelConfig = {
       heading: 'Membaca simulasi',
       body: [
         'Bagian atas: pesawat dan garis putus-putus (panjang diam L₀) digambar dengan skala penggaris yang sama (satu garis = 10 m), jadi panjangnya dapat dibaca langsung dari penggaris. Pesawat lewat berulang kali dan memudar di ujung; kecepatan lintasannya di layar hanya animasi dan tidak menggambarkan β. Yang bermakna adalah panjangnya.',
-        'Bagian bawah: batang penuh adalah c, dan panjang batang sebanding dengan lajunya. Batang oranye (β) disambung batang biru (β′) menunjukkan jumlah biasa; bila melebihi c, batang dipotong di c dan panah merah muncul. Batang hijau adalah hasil w yang benar dan tidak pernah mencapai batas.',
+        'Bagian bawah: batang penuh adalah c, dan panjang batang sebanding dengan lajunya. Batang oranye (β) disambung batang biru (β′) menunjukkan jumlah biasa; bila melebihi c, batang dipotong di c dan panah merah muncul. Batang hijau adalah hasil w yang benar dan tidak pernah mencapai batas (pada laju tinggi selisihnya terlalu kecil untuk terlihat; baca kolom "Selisih dengan c").',
         'Tidak dibahas di sini: transformasi Lorentz lengkap, simultanitas, dan paradoks tangga.',
       ],
     },

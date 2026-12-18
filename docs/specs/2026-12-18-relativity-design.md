@@ -31,7 +31,7 @@ Tiga tingkat, dihitung dari rumus tertutup. Semua kecepatan dinyatakan sebagai �
 - Konstanta: c = 299 792 458 m/s (eksak), massa elektron dan proton (CODATA 2018, sudah ada), massa muon 1,883531627e-28 kg (CODATA 2018, baru di `constants.ts`).
 
 ## 6. Pendekatan **[Saya memilih A]**
-- A. Rumus tertutup di `src/core/physics/relativity.ts`: `gamma`, `dilatedTime`, `contractedLength`, `addVelocities`, `lightClock`, `PARTICLES`, `dynamics`, `betaFromKinetic`, `toElectronvolts`. Faktor γ dihitung sebagai 1/√((1 − β)(1 + β)) untuk ketelitian dekat 1.
+- A. Rumus tertutup di `src/core/physics/relativity.ts`: `gamma`, `dilatedTime`, `contractedLength`, `addVelocities`, `lightClock`, `PARTICLES`, `dynamics`, `toElectronvolts`. Faktor γ dihitung sebagai 1/√((1 − β)(1 + β)) untuk ketelitian dekat 1.
 - B. Transformasi Lorentz umum dengan diagram ruang-waktu: terlalu besar untuk modul ini. Ditunda.
 
 ## 7. Desain
