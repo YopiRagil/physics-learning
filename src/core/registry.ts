@@ -89,6 +89,10 @@ export const MODULES: ModuleEntry[] = [
     title: 'Kalor dan Termodinamika',
     summary: 'Lihat es dipanaskan menjadi air dan uap, kalor berpindah dari logam panas ke air (asas Black), dan gas dalam silinder pada empat proses (hukum pertama termodinamika).',
     load: () => import('@/modules/thermo/manifest'),
+    id: 'optics',
+    title: 'Optik Geometri',
+    summary: 'Lihat cahaya memantul dan membias menurut hukum Snell, pemantulan sempurna dan sudut kritis, serta bayangan yang dibentuk lensa dan cermin lengkung.',
+    load: () => import('@/modules/optics/manifest'),
   },
 ];
 
