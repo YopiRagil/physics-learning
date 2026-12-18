@@ -91,6 +91,12 @@ export const ELECTRON_MASS = 9.1093837015e-31;
 export const PROTON_MASS = 1.67262192369e-27;
 /** Speed of light in vacuum, m/s. Exact by definition of the metre. */
 export const SPEED_OF_LIGHT = 299792458;
+/** Boltzmann constant, J/K. Exact since the 2019 SI redefinition. */
+export const BOLTZMANN_CONSTANT = 1.380649e-23;
+/** Avogadro constant, 1/mol. Exact since the 2019 SI redefinition. */
+export const AVOGADRO_CONSTANT = 6.02214076e23;
+/** Muon mass, kg (CODATA 2018). */
+export const MUON_MASS = 1.883531627e-28;
 
 /**
  * Reference liquids, density in kg/m^3 at about 20 degrees C unless noted. Values are taken from common
