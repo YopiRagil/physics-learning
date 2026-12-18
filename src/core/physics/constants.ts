@@ -97,6 +97,10 @@ export const BOLTZMANN_CONSTANT = 1.380649e-23;
 export const AVOGADRO_CONSTANT = 6.02214076e23;
 /** Muon mass, kg (CODATA 2018). */
 export const MUON_MASS = 1.883531627e-28;
+/** Vacuum permittivity, F/m (CODATA 2018). */
+export const VACUUM_PERMITTIVITY = 8.8541878128e-12;
+/** Vacuum permeability, N/A^2 (CODATA 2018). */
+export const VACUUM_PERMEABILITY = 1.25663706212e-6;
 
 /**
  * Reference liquids, density in kg/m^3 at about 20 degrees C unless noted. Values are taken from common
