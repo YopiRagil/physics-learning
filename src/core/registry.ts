@@ -106,6 +106,24 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Lihat cahaya memantul dan membias menurut hukum Snell, pemantulan sempurna dan sudut kritis, serta bayangan yang dibentuk lensa dan cermin lengkung.',
     load: () => import('@/modules/optics/manifest'),
   },
+  {
+    id: 'circular',
+    title: 'Gerak Melingkar',
+    summary: 'Lihat benda pada tali berputar, mobil yang tergelincir di tikungan datar, dan tikungan miring yang membantu mobil melaju lebih cepat.',
+    load: () => import('@/modules/circular/manifest'),
+  },
+  {
+    id: 'circuits',
+    title: 'Rangkaian Listrik DC',
+    summary: 'Ubah tegangan dan hambatan, susun resistor seri dan paralel, lalu selesaikan rangkaian dua baterai dengan hukum Kirchhoff.',
+    load: () => import('@/modules/circuits/manifest'),
+  },
+  {
+    id: 'rotation',
+    title: 'Rotasi Benda Tegar',
+    summary: 'Seimbangkan jungkat-jungkit dengan torsi, putar benda dengan torsi tetap, dan adu cincin, silinder, dan bola menuruni bidang miring.',
+    load: () => import('@/modules/rotation/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

@@ -16,7 +16,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['linear-motion', 'projectile', 'newton', 'gravity', 'energy', 'momentum'],
+    moduleIds: ['linear-motion', 'projectile', 'newton', 'circular', 'gravity', 'energy', 'momentum', 'rotation'],
   },
   {
     id: 'fluida',
@@ -40,7 +40,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'listrik-magnet',
     title: 'Listrik dan magnet',
     blurb: 'Muatan, medan, dan induksi.',
-    moduleIds: ['electrostatics', 'magnetism'],
+    moduleIds: ['electrostatics', 'circuits', 'magnetism'],
   },
   {
     id: 'modern',
@@ -56,7 +56,8 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   newton: ['linear-motion'],
   vibration: ['newton', 'energy'],
   waves: ['vibration'],
-  gravity: ['newton'],
+  circular: ['newton'],
+  gravity: ['newton', 'circular'],
   energy: ['newton'],
   momentum: ['newton', 'energy'],
   'fluid-statics': ['newton'],
@@ -65,7 +66,9 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   optics: ['waves'],
   thermo: ['energy'],
   electrostatics: ['newton', 'energy'],
-  magnetism: ['electrostatics'],
+  circuits: ['electrostatics'],
+  rotation: ['circular', 'energy', 'momentum'],
+  magnetism: ['electrostatics', 'circuits'],
   quantum: ['electrostatics', 'waves', 'energy'],
 };
 
