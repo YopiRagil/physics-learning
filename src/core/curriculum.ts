@@ -16,7 +16,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['measurement', 'linear-motion', 'projectile', 'newton', 'circular', 'gravity', 'energy', 'elasticity', 'momentum', 'rotation', 'statics'],
+    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'energy', 'elasticity', 'momentum', 'rotation', 'statics'],
   },
   {
     id: 'fluida',
@@ -28,7 +28,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'gelombang',
     title: 'Getaran, gelombang, bunyi, dan cahaya',
     blurb: 'Getaran, lalu getaran yang merambat, dari tali dan udara sampai sinar cahaya.',
-    moduleIds: ['vibration', 'pendulum', 'waves', 'sound', 'doppler', 'optics', 'optical-instruments', 'diffraction', 'polarization'],
+    moduleIds: ['vibration', 'pendulum', 'waves', 'sound', 'doppler', 'optics', 'optical-instruments', 'eye', 'diffraction', 'polarization'],
   },
   {
     id: 'panas',
@@ -40,13 +40,13 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'listrik-magnet',
     title: 'Listrik dan magnet',
     blurb: 'Muatan, medan, dan induksi.',
-    moduleIds: ['electrostatics', 'electric-potential', 'circuits', 'capacitor', 'magnetism', 'magnetic-field', 'inductor', 'ac', 'transformer', 'em'],
+    moduleIds: ['electrostatics', 'electric-potential', 'circuits', 'capacitor', 'magnetism', 'magnetic-field', 'charged-particle', 'inductor', 'ac', 'transformer', 'em'],
   },
   {
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['quantum', 'atom', 'diode', 'transistor', 'relativity', 'nuclear'],
+    moduleIds: ['quantum', 'atom', 'diode', 'transistor', 'op-amp', 'relativity', 'nuclear'],
   },
 ];
 
@@ -88,6 +88,10 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   'optical-instruments': ['optics'],
   'electric-potential': ['electrostatics'],
   'magnetic-field': ['magnetism'],
+  'relative-motion': ['linear-motion'],
+  eye: ['optics', 'optical-instruments'],
+  'charged-particle': ['magnetism', 'electric-potential'],
+  'op-amp': ['circuits', 'transistor'],
   transistor: ['diode', 'circuits'],
   surface: ['fluid-statics', 'newton'],
   atom: ['quantum', 'em'],

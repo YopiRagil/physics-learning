@@ -1,0 +1,158 @@
+// Lanjut level: the bandwidth limit of a non-inverting amplifier (Rg = 1 kOhm fixed, A = 1 + Rf / Rg) with a gain-bandwidth
+// product of 1 MHz (illustrative). Single-pole response: fc = GBW / A, |A(f)| = A / sqrt(1 + (f / fc)^2), phase lag
+// atan(f / fc). Formulas come from core/physics/op-amp.ts. The stage shows a Bode-style plot of the gain in dB against log
+// frequency (the -3 dB point and the chosen frequency marked), then a 0.1 V input sine and the smaller, lagging output.
+import { GAIN_BANDWIDTH, bandwidth, decibels, gainAtFrequency, nonInvertingGain, output, phaseLagDeg } from '../../../core/physics/op-amp';
+import { svgEl } from '../../../core/svg';
+import type { Readout, Scene } from '../../../core/types';
+import { COLORS, type Box, type Pt, clamp, dot, drawFrame, eng, engText, fixed, linear, mountSvg, pointsAttr, rich, sig3, yTicks } from './view';
+
+export interface BandwidthValues {
+  feedback: number; // kOhm
+  frequency: number; // kHz
+}
+
+const GROUND_RESISTOR = 1e3; // ohm, fixed
+const INPUT_AMPLITUDE = 0.1; // V, fixed
+const BODE: Box = { x: 52, y: 22, width: 333, height: 96 };
+const LOG_F0 = 2; // 100 Hz
+const LOG_F1 = 7; // 10 MHz
+const DB_MIN = -20;
+const DB_MAX = 60;
+const IN: Box = { x: 52, y: 163, width: 333, height: 32 };
+const OUT: Box = { x: 52, y: 213, width: 333, height: 48 };
+const SAMPLES = 240;
+const F_LABELS = ['100 Hz', '1 kHz', '10 kHz', '100 kHz', '1 MHz', '10 MHz'];
+
+export function createScene(host: HTMLElement): Scene<BandwidthValues> {
+  const { root, svg } = mountSvg(host, 'Batas lebar pita op-amp: grafik penguatan dalam desibel terhadap frekuensi dengan titik −3 dB, serta gelombang masukan dan keluaran yang mengecil dan tertinggal fasenya');
+  const layer = svgEl('g');
+  svg.append(layer);
+  let readout: Readout;
+
+  function wave(box: Box, range: number, value: (phase: number) => number, cls: string, color: string): void {
+    const px = linear(0, 1, box.x, box.x + box.width);
+    const py = linear(-range, range, box.y + box.height, box.y);
+    const points: Pt[] = [];
+    for (let i = 0; i <= SAMPLES; i += 1) {
+      const u = i / SAMPLES;
+      points.push([px(u), py(value(4 * Math.PI * u))]);
+    }
+    layer.append(svgEl('polyline', { class: cls, stroke: color, points: pointsAttr(points) }));
+  }
+
+  return {
+    update(values: BandwidthValues) {
+      const gain = nonInvertingGain(values.feedback * 1000, GROUND_RESISTOR);
+      const f = values.frequency * 1e3;
+      const fc = bandwidth(gain);
+      const gf = gainAtFrequency(gain, f);
+      const lag = phaseLagDeg(gain, f);
+      const lagRad = (lag * Math.PI) / 180;
+      const amplitude = output(gf, INPUT_AMPLITUDE).actual;
+      const lowAmplitude = output(gain, INPUT_AMPLITUDE).actual;
+      layer.replaceChildren();
+
+      // Bode-style plot
+      const px = (freq: number) => linear(LOG_F0, LOG_F1, BODE.x, BODE.x + BODE.width)(Math.log10(freq));
+      const py = (db: number) => linear(DB_MIN, DB_MAX, BODE.y + BODE.height, BODE.y)(clamp(db, DB_MIN, DB_MAX));
+      drawFrame(layer, BODE);
+      yTicks(layer, BODE, [60, 40, 20, 0, -20].map((db) => ({ y: py(db), label: `${db < 0 ? '−' : ''}${Math.abs(db)} dB`, zero: db === 0 })));
+      F_LABELS.forEach((label, i) => {
+        const x = BODE.x + (BODE.width * i) / (LOG_F1 - LOG_F0);
+        layer.append(svgEl('line', { class: 'oa-tick', x1: x.toFixed(1), x2: x.toFixed(1), y1: BODE.y, y2: BODE.y + BODE.height }));
+        rich(layer, 'oa-muted', i === F_LABELS.length - 1 ? x + 2 : x, BODE.y + BODE.height + 12, label, i === F_LABELS.length - 1 ? 'end' : 'middle');
+      });
+      // the op-amp's own limit GBW / f (dashed), drawn from 60 dB down to the right edge
+      const fTop = GAIN_BANDWIDTH / 10 ** (DB_MAX / 20);
+      layer.append(svgEl('line', { class: 'oa-dash', stroke: COLORS.ghost, x1: px(fTop).toFixed(1), y1: py(DB_MAX).toFixed(1), x2: px(10 ** LOG_F1).toFixed(1), y2: py(20 * Math.log10(GAIN_BANDWIDTH / 10 ** LOG_F1)).toFixed(1) }));
+      rich(layer, 'oa-small', BODE.x + BODE.width - 4, 76, 'GBW / f', 'end', COLORS.ghost);
+      // closed-loop gain curve
+      const curve: Pt[] = [];
+      for (let i = 0; i <= SAMPLES; i += 1) {
+        const freq = 10 ** (LOG_F0 + ((LOG_F1 - LOG_F0) * i) / SAMPLES);
+        curve.push([px(freq), py(decibels(gainAtFrequency(gain, freq)))]);
+      }
+      layer.append(svgEl('polyline', { class: 'oa-curve', stroke: COLORS.gain, points: pointsAttr(curve) }));
+      // under the flat part, or above it when it is low (so the label stays clear of the 0 dB line)
+      rich(layer, 'oa-small', BODE.x + 4, py(decibels(gain)) + (decibels(gain) < 20 ? -5 : 12), `A = ${sig3(gain)} (${fixed(decibels(gain), 1)} dB)`, 'start', COLORS.gain);
+      // -3 dB point
+      const xc = px(fc);
+      layer.append(svgEl('line', { class: 'oa-guide', x1: xc.toFixed(1), x2: xc.toFixed(1), y1: BODE.y, y2: BODE.y + BODE.height }));
+      dot(layer, xc, py(decibels(gainAtFrequency(gain, fc))), COLORS.gain, 4);
+      const fcText = `f_{c} = ${engText(fc, 'Hz')} (−3 dB)`;
+      if (xc < 270) rich(layer, 'oa-text', xc + 4, BODE.y + 11, fcText, 'start', COLORS.gain);
+      else rich(layer, 'oa-text', xc - 4, BODE.y + 11, fcText, 'end', COLORS.gain);
+      // chosen frequency
+      const xf = px(f);
+      layer.append(svgEl('line', { stroke: COLORS.output, 'stroke-width': 1.5, x1: xf.toFixed(1), x2: xf.toFixed(1), y1: BODE.y, y2: BODE.y + BODE.height }));
+      dot(layer, xf, py(decibels(gf)), COLORS.output, 5);
+      rich(layer, 'oa-text', clamp(xf, 100, 295), BODE.y + BODE.height + 26, `f = ${engText(f, 'Hz')}: |A| = ${sig3(gf)} (${fixed(decibels(gf), 1)} dB)`, 'middle', COLORS.output);
+
+      // input sine
+      const inRange = INPUT_AMPLITUDE * 1.25;
+      rich(layer, 'oa-text', IN.x, IN.y - 5, `masukan v_{in}: amplitudo ${engText(INPUT_AMPLITUDE, 'V')}`, 'start', COLORS.input);
+      drawFrame(layer, IN);
+      const inY = linear(-inRange, inRange, IN.y + IN.height, IN.y);
+      yTicks(layer, IN, [
+        { y: inY(INPUT_AMPLITUDE), label: engText(INPUT_AMPLITUDE, 'V') },
+        { y: inY(0), label: '0', zero: true },
+        { y: inY(-INPUT_AMPLITUDE), label: engText(-INPUT_AMPLITUDE, 'V') },
+      ]);
+      wave(IN, inRange, (p) => INPUT_AMPLITUDE * Math.sin(p), 'oa-curve', COLORS.input);
+
+      // output sine: low-frequency output A v_in (dashed) and the actual smaller, lagging output
+      const outRange = lowAmplitude * 1.2;
+      rich(layer, 'oa-text', OUT.x, OUT.y - 5, `keluaran v_{out}: amplitudo ${engText(amplitude, 'V')}, tertinggal ${fixed(lag, 1)}°`, 'start', COLORS.output);
+      drawFrame(layer, OUT);
+      const outY = linear(-outRange, outRange, OUT.y + OUT.height, OUT.y);
+      yTicks(layer, OUT, [
+        { y: outY(lowAmplitude), label: engText(lowAmplitude, 'V') },
+        { y: outY(0), label: '0', zero: true },
+        { y: outY(-lowAmplitude), label: engText(-lowAmplitude, 'V') },
+      ]);
+      wave(OUT, outRange, (p) => lowAmplitude * Math.sin(p), 'oa-dash', COLORS.ghost);
+      wave(OUT, outRange, (p) => amplitude * Math.sin(p - lagRad), 'oa-curve', COLORS.output);
+      // peak markers: first input peak (phase 90 degrees) and the output peak that follows it
+      const tx = linear(0, 4 * Math.PI, IN.x, IN.x + IN.width);
+      const xIn = tx(Math.PI / 2);
+      const xOut = tx(Math.PI / 2 + lagRad);
+      layer.append(svgEl('line', { class: 'oa-guide', style: `stroke:${COLORS.input}`, x1: xIn.toFixed(1), x2: xIn.toFixed(1), y1: IN.y, y2: OUT.y + OUT.height }));
+      if (lag >= 1) layer.append(svgEl('line', { class: 'oa-guide', style: `stroke:${COLORS.output}`, x1: xOut.toFixed(1), x2: xOut.toFixed(1), y1: OUT.y, y2: OUT.y + OUT.height }));
+      rich(layer, 'oa-muted', OUT.x + OUT.width, OUT.y + OUT.height + 13, 'waktu (dua periode) →', 'end');
+      rich(layer, 'oa-small', 200, 290, 'Respons satu kutub (disederhanakan). GBW 1 MHz dan R_{g} = 1 kΩ: nilai ilustratif.', 'middle');
+
+      const ratio = f / fc;
+      readout = {
+        formulaHtml:
+          `A = 1 + R<sub>f</sub> / R<sub>g</sub> = 1 + ${values.feedback} kΩ / 1 kΩ = <b>${sig3(gain)}</b> (${fixed(decibels(gain), 1)} dB), ` +
+          `f<sub>c</sub> = GBW / A = 1 MHz / ${sig3(gain)} = <b>${engText(fc, 'Hz')}</b><br>` +
+          `|A(f)| = A / √(1 + (f / f<sub>c</sub>)²) = ${sig3(gain)} / √(1 + ${sig3(ratio)}²) = <b>${sig3(gf)}</b> (${fixed(decibels(gf), 1)} dB), ` +
+          `fase tertinggal arctan(f / f<sub>c</sub>) = <b>${fixed(lag, 1)}°</b><br>` +
+          `amplitudo keluaran = |A(f)| × ${engText(INPUT_AMPLITUDE, 'V')} = <b>${engText(amplitude, 'V')}</b>`,
+        items: [
+          { label: 'Penguatan frekuensi rendah (A = 1 + R_f / R_g)', value: sig3(gain) },
+          { label: 'A dalam desibel (20 log A)', value: fixed(decibels(gain), 1), unit: 'dB' },
+          { label: 'Frekuensi −3 dB (f_c = GBW / A)', ...eng(fc, 'Hz') },
+          { label: 'Frekuensi sinyal (f)', ...eng(f, 'Hz') },
+          { label: 'Perbandingan f / f_c', value: sig3(ratio) },
+          { label: 'Penguatan pada f (|A(f)|)', value: sig3(gf) },
+          { label: '|A(f)| dalam desibel', value: fixed(decibels(gf), 1), unit: 'dB' },
+          { label: 'Fase tertinggal (arctan f / f_c)', value: fixed(lag, 1), unit: '°' },
+          { label: 'Amplitudo keluaran (masukan 100 mV)', ...eng(amplitude, 'V') },
+        ],
+        note:
+          'Respons satu kutub adalah penyederhanaan: penguatan dianggap turun mulus dengan satu frekuensi sudut f_c. Hasil kali penguatan dan lebar pita (GBW) 1 MHz adalah nilai bulat ilustratif untuk op-amp serbaguna, bukan satu komponen tertentu. ' +
+          'Fase tertinggal diukur terhadap keluaran pada frekuensi rendah. Laju perubahan keluaran (slew rate) tidak dimodelkan. Amplitudo keluaran di sini selalu kurang dari 10,1 V (A × 0,1 V untuk R_f = 100 kΩ), masih di bawah batas keluaran 10,5 V, jadi tidak terpotong.',
+      };
+      return readout;
+    },
+    tick() {
+      return readout;
+    },
+    reset() {},
+    destroy() {
+      root.remove();
+    },
+  };
+}

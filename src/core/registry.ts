@@ -268,6 +268,30 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Lihat arus basis mengendalikan arus kolektor, transistor sebagai saklar, dan penguat isyarat kecil.',
     load: () => import('@/modules/transistor/manifest'),
   },
+  {
+    id: 'relative-motion',
+    title: 'Gerak Relatif: Perahu di Sungai dan Hujan dari Mobil',
+    summary: 'Jumlahkan dan kurangkan kecepatan dari kerangka acuan berbeda: dua kendaraan, perahu menyeberangi sungai, dan hujan yang dilihat dari mobil.',
+    load: () => import('@/modules/relative-motion/manifest'),
+  },
+  {
+    id: 'op-amp',
+    title: 'Penguat Operasional: Membalik, Tak Membalik, dan Lebar Pita',
+    summary: 'Atur resistor umpan balik dan lihat penguatan, pemotongan keluaran di dekat rel catu, dan batas lebar pita.',
+    load: () => import('@/modules/op-amp/manifest'),
+  },
+  {
+    id: 'eye',
+    title: 'Mata, Cacat Mata, dan Kacamata',
+    summary: 'Lihat akomodasi lensa mata, lalu atur titik jauh dan titik dekat untuk menghitung kekuatan lensa kacamata dalam dioptri.',
+    load: () => import('@/modules/eye/manifest'),
+  },
+  {
+    id: 'charged-particle',
+    title: 'Partikel Bermuatan di Medan Listrik dan Magnet',
+    summary: 'Atur medan dan tegangan untuk penyaring kecepatan, spektrometer massa, dan siklotron.',
+    load: () => import('@/modules/charged-particle/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
