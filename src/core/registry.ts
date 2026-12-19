@@ -244,6 +244,30 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Hitung induktansi solenoid, lihat arus naik pada rangkaian RL dengan tetapan waktu L/R, dan GGL saat arus diputus.',
     load: () => import('@/modules/inductor/manifest'),
   },
+  {
+    id: 'optical-instruments',
+    title: 'Alat Optik: Lup, Mikroskop, dan Teleskop',
+    summary: 'Atur panjang fokus lensa dan lihat perbesaran lup, mikroskop majemuk, dan teleskop bias.',
+    load: () => import('@/modules/optical-instruments/manifest'),
+  },
+  {
+    id: 'electric-potential',
+    title: 'Potensial Listrik, Energi, dan Hukum Gauss',
+    summary: 'Lihat potensial dan medan muatan titik, penjumlahan potensial dua muatan, dan medan bola bermuatan dengan hukum Gauss.',
+    load: () => import('@/modules/electric-potential/manifest'),
+  },
+  {
+    id: 'magnetic-field',
+    title: 'Medan Magnet Arus, Gaya pada Kawat, dan Motor Listrik',
+    summary: 'Hitung medan magnet kawat berarus, gaya pada kawat dalam medan magnet, dan torsi pada kumparan motor.',
+    load: () => import('@/modules/magnetic-field/manifest'),
+  },
+  {
+    id: 'transistor',
+    title: 'Transistor: Saklar dan Penguat',
+    summary: 'Lihat arus basis mengendalikan arus kolektor, transistor sebagai saklar, dan penguat isyarat kecil.',
+    load: () => import('@/modules/transistor/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

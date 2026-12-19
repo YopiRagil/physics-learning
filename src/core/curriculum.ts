@@ -28,7 +28,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'gelombang',
     title: 'Getaran, gelombang, bunyi, dan cahaya',
     blurb: 'Getaran, lalu getaran yang merambat, dari tali dan udara sampai sinar cahaya.',
-    moduleIds: ['vibration', 'pendulum', 'waves', 'sound', 'doppler', 'optics', 'diffraction', 'polarization'],
+    moduleIds: ['vibration', 'pendulum', 'waves', 'sound', 'doppler', 'optics', 'optical-instruments', 'diffraction', 'polarization'],
   },
   {
     id: 'panas',
@@ -40,13 +40,13 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'listrik-magnet',
     title: 'Listrik dan magnet',
     blurb: 'Muatan, medan, dan induksi.',
-    moduleIds: ['electrostatics', 'circuits', 'capacitor', 'magnetism', 'inductor', 'ac', 'transformer', 'em'],
+    moduleIds: ['electrostatics', 'electric-potential', 'circuits', 'capacitor', 'magnetism', 'magnetic-field', 'inductor', 'ac', 'transformer', 'em'],
   },
   {
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['quantum', 'atom', 'diode', 'relativity', 'nuclear'],
+    moduleIds: ['quantum', 'atom', 'diode', 'transistor', 'relativity', 'nuclear'],
   },
 ];
 
@@ -85,6 +85,10 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   polarization: ['waves', 'optics'],
   diode: ['atom', 'circuits'],
   inductor: ['magnetism', 'circuits'],
+  'optical-instruments': ['optics'],
+  'electric-potential': ['electrostatics'],
+  'magnetic-field': ['magnetism'],
+  transistor: ['diode', 'circuits'],
   surface: ['fluid-statics', 'newton'],
   atom: ['quantum', 'em'],
   magnetism: ['electrostatics', 'circuits'],
