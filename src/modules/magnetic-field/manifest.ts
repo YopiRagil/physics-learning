@@ -16,7 +16,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Arus listrik menghasilkan medan magnet',
       body: [
-        'Jarum kompas yang diletakkan di dekat kawat berarus akan menyimpang. Artinya arus listrik menghasilkan medan magnet di sekitarnya, sama seperti magnet batang.',
+        'Jarum kompas yang diletakkan di dekat kawat berarus biasanya menyimpang (misalnya bila kawat dibentangkan utara–selatan di atas kompas). Artinya arus listrik menghasilkan medan magnet di sekitarnya, sama seperti magnet batang.',
         'Untuk kawat lurus yang panjang, garis medan magnetnya berbentuk lingkaran-lingkaran yang pusatnya di kawat. Lingkaran itu terletak pada bidang yang tegak lurus kawat. Makin jauh dari kawat, medannya makin lemah.',
       ],
     },
@@ -59,7 +59,7 @@ const dasar: LevelConfig = {
       heading: 'Membaca gambar',
       body: [
         'Lingkaran biru tipis adalah garis medan pada jarak 4, 8, 12, 16, dan 20 cm; makin jauh makin pudar karena medannya makin lemah. Lingkaran putus-putus melalui titik P. Panah B di P hanya menunjukkan arah; besarnya dibaca dari angka.',
-        'Jarak digambar dengan skala yang sama, kecuali untuk r = 1 dan 2 cm: di sana titik P digambar sedikit lebih jauh supaya tidak tertutup lambang kawat. Kawat dianggap lurus dan sangat panjang.',
+        'Jarak digambar dengan skala yang sama, kecuali untuk r = 1 dan 2 cm: di sana titik P digambar lebih jauh (kira-kira seperti 2,5 dan 2,7 cm) supaya tidak tertutup lambang kawat, tetapi r = 1 cm tetap tampak lebih dekat daripada r = 2 cm. Kawat dianggap lurus dan sangat panjang.',
       ],
     },
   ],
@@ -69,8 +69,8 @@ const dasar: LevelConfig = {
     'Dengan I = 10 A, geser r dari 5 cm ke 10 cm. Berapa B sekarang?',
     'Dengan I = 10 A, pada jarak berapa B tepat 25,0 μT, batas bawah perkiraan medan Bumi?',
     'Atur I = 50 A dan r = 1 cm. Berapa B, dan awalan satuan apa yang dipakai layar?',
-    'Bila arus dibalik sehingga masuk bidang gambar, ke mana arah garis medan dan arah B di titik P?',
-    'Bila arus di kawat kedua berlawanan arah dengan kawat pertama, apakah kedua kawat saling menarik atau menolak?',
+    'Bila arus dibalik sehingga masuk bidang gambar (tidak bisa diatur di simulasi; pakai kaidah tangan kanan), ke mana arah garis medan dan arah B di titik P?',
+    'Bila arus di kawat kedua berlawanan arah dengan kawat pertama (tidak bisa diatur di simulasi; pakai kaidah tangan kanan), apakah kedua kawat saling menarik atau menolak?',
   ],
 };
 
@@ -116,7 +116,7 @@ const menengah: LevelConfig = {
       heading: 'Membaca gambar',
       body: [
         'Garis biru adalah medan seragam dari N ke S. Kawat digambar sebagai panah kuning; ujung panahnya menunjukkan arah arus. Busur θ menunjukkan sudut antara kawat dan garis putus-putus yang searah medan. Panjang kawat dan sudutnya digambar dengan skala.',
-        'Gaya menunjuk keluar dari bidang gambar, jadi digambar dengan tanda ⊙ di tengah kawat dan panah merah muda yang miring, seperti sketsa arah ke arah kita. Panjang panah itu hanya sebanding dengan sin θ, jadi besar gaya dibaca dari angka. Medan dianggap seragam di seluruh panjang L dan nol di luarnya.',
+        'Gaya menunjuk keluar dari bidang gambar, ke arah kita, jadi tidak bisa digambar sebagai panah di bidang gambar. Gaya ditandai dengan lingkaran bertitik (⊙) merah muda di tengah kawat, berlabel F dan "keluar bidang". Warnanya merah muda karena di sini ⊙ menandai arah gaya, bukan arah arus seperti di tingkat Dasar dan Lanjut. Besar gaya tidak digambar, jadi dibaca dari angka. Medan dianggap seragam di seluruh panjang L dan nol di luarnya.',
       ],
     },
   ],
@@ -126,7 +126,7 @@ const menengah: LevelConfig = {
     'Atur θ = 0°. Berapa gayanya? Jelaskan dengan posisi kawat terhadap medan.',
     'Kembali ke θ = 90°, lalu gandakan arus dari 5 A menjadi 10 A. Berapa F sekarang?',
     'Cari pengaturan yang memberi gaya terbesar di simulasi. Berapa nilainya?',
-    'Dengan kaidah tangan kanan, ke mana arah gaya bila arah arus dibalik tetapi medan tetap? Bagaimana bila arus dan medan sama-sama dibalik?',
+    'Ke mana arah gaya bila arah arus dibalik tetapi medan tetap? Bagaimana bila arus dan medan sama-sama dibalik? (Tidak bisa diatur di simulasi; pakai kaidah tangan kanan.)',
   ],
 };
 
@@ -179,7 +179,7 @@ const lanjut: LevelConfig = {
       heading: 'Membaca gambar',
       body: [
         'Kumparan dilihat dari ujung sumbu putarnya, jadi hanya tampak sebagai garis kuning. Kedua sisi panjangnya tampak sebagai lingkaran: ⊙ berarti arus keluar bidang gambar dan ⊗ berarti arus masuk bidang gambar. Panah hijau n adalah normal kumparan, dan busur θ menunjukkan sudutnya terhadap medan B.',
-        'Panah merah muda adalah gaya pada kedua sisi; panjangnya sama pada setiap θ karena besar gayanya tetap. Busur ungu menunjukkan arah putaran. Pada grafik, titik ungu menandai torsi pada sudut yang dipilih. Komutator di bawah grafik hanya gambar skema.',
+        'Panah merah muda adalah gaya pada kedua sisi. Besar gaya pada tiap sisi memang tidak bergantung pada θ, tetapi panjang panah juga tidak berubah dengan N, I, dan B: besar gaya tidak digambar dengan skala. Di dekat θ = 180° kedua panah dipendekkan supaya tidak saling menimpa. Busur ungu menunjukkan arah putaran. Pada grafik, titik ungu menandai torsi pada sudut yang dipilih. Komutator di bawah grafik hanya gambar skema.',
         'Kumparan dianggap kaku dan medan seragam. Motor nyata juga mengalami gesekan dan GGL induksi balik yang tidak dihitung di sini.',
       ],
     },
@@ -196,8 +196,8 @@ const lanjut: LevelConfig = {
 
 const manifest: ModuleManifest = {
   id: 'magnetic-field',
-  title: 'Medan Magnet Arus dan Motor Listrik',
-  summary: 'Lihat medan magnet di sekitar kawat berarus, gaya pada kawat di dalam medan magnet, dan torsi yang memutar kumparan motor listrik.',
+  title: 'Medan Magnet Arus, Gaya pada Kawat, dan Motor Listrik',
+  summary: 'Hitung medan magnet kawat berarus, gaya pada kawat dalam medan magnet, dan torsi pada kumparan motor.',
   levels: { dasar, menengah, lanjut },
 };
 

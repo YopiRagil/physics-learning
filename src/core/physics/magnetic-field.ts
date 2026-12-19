@@ -1,5 +1,5 @@
-// Magnetic field of currents and magnetic force on conductors in SI units (T, A, m, N, N m). Straight wire, circular loop, solenoid,
-// force on a straight wire and torque on a flat coil. Pure functions, no DOM access.
+// Magnetic field of currents and magnetic force on conductors in SI units (T, A, m, N, N m). Straight wire, force on a straight
+// wire, torque on a flat coil and force between parallel wires. Pure functions, no DOM access.
 
 import { VACUUM_PERMEABILITY } from './constants';
 
@@ -14,21 +14,6 @@ export function straightWireField(current: number, distance: number): number {
   requirePositive(current, 'current');
   requirePositive(distance, 'distance');
   return (VACUUM_PERMEABILITY * current) / (2 * Math.PI * distance);
-}
-
-/** Field at the centre of a flat circular coil of `turns` turns and radius R, T: mu0 N I / (2 R). */
-export function loopCenterField(turns: number, current: number, radius: number): number {
-  requirePositive(turns, 'turns');
-  requirePositive(current, 'current');
-  requirePositive(radius, 'radius');
-  return (VACUUM_PERMEABILITY * turns * current) / (2 * radius);
-}
-
-/** Field inside a long solenoid with n turns per metre, T: mu0 n I. */
-export function solenoidField(turnsPerMetre: number, current: number): number {
-  requirePositive(turnsPerMetre, 'turnsPerMetre');
-  requirePositive(current, 'current');
-  return VACUUM_PERMEABILITY * turnsPerMetre * current;
 }
 
 /** Force on a straight wire of length L carrying current I in a uniform field B at angle `angleDeg` between wire and field, N: B I L sin(theta). */

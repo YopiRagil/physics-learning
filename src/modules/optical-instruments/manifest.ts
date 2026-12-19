@@ -69,7 +69,7 @@ const dasar: LevelConfig = {
       heading: 'Catatan model',
       body: [
         'Lup dianggap lensa tipis ideal, mata dianggap tepat di belakang lensa, dan sudut dihitung dengan pendekatan sudut kecil. N = 25 cm adalah nilai konvensi buku teks; titik dekat orang sebenarnya berbeda-beda.',
-        'Di gambar, jarak mendatar berskala (12 piksel per cm), sedangkan tinggi benda dipilih agar bayangan muat di layar. Garis putus-putus adalah perpanjangan sinar ke belakang, bukan sinar sungguhan.',
+        'Di gambar, jarak mendatar berskala (12 piksel per cm) kecuali letak mata, yang digambar sedikit di belakang lup agar sinar tetap terlihat, sedangkan tinggi benda dipilih agar bayangan muat di layar. Garis putus-putus adalah perpanjangan sinar ke belakang, bukan sinar sungguhan.',
       ],
     },
   ],
@@ -88,7 +88,7 @@ const menengah: LevelConfig = {
   animated: false,
   scene: () => import('./scenes/microscope'),
   sliders: [
-    { id: 'objective', label: 'Jarak fokus obyektif (f_ob)', kind: 'range', unit: 'cm', min: 0.4, max: 2, step: 0.1, default: 1 },
+    { id: 'objective', label: 'Jarak fokus objektif (f_ob)', kind: 'range', unit: 'cm', min: 0.4, max: 2, step: 0.1, default: 1 },
     { id: 'eyepiece', label: 'Jarak fokus okuler (f_ok)', kind: 'range', unit: 'cm', min: 1, max: 5, step: 0.5, default: 2.5 },
     { id: 'tube', label: 'Panjang tabung (L)', kind: 'range', unit: 'cm', min: 10, max: 20, step: 1, default: 16 },
   ],
@@ -96,15 +96,15 @@ const menengah: LevelConfig = {
     {
       heading: 'Dua lensa cembung',
       body: [
-        'Untuk perbesaran yang jauh lebih besar daripada lup, mikroskop majemuk memakai dua lensa cembung: lensa obyektif dekat benda dan lensa okuler dekat mata.',
-        'Benda kecil diletakkan sedikit di luar titik fokus obyektif. Obyektif membentuk bayangan pertama yang nyata, terbalik, dan jauh lebih besar dari benda. Okuler lalu dipakai sebagai lup untuk melihat bayangan pertama itu.',
+        'Untuk perbesaran yang jauh lebih besar daripada lup, mikroskop majemuk memakai dua lensa cembung: lensa objektif dekat benda dan lensa okuler dekat mata.',
+        'Benda kecil diletakkan sedikit di luar titik fokus objektif. Objektif membentuk bayangan pertama yang nyata, terbalik, dan jauh lebih besar dari benda. Okuler lalu dipakai sebagai lup untuk melihat bayangan pertama itu.',
       ],
     },
     {
-      heading: 'Perbesaran obyektif',
+      heading: 'Perbesaran objektif',
       body: [
-        'Panjang tabung L di sini adalah jarak antara titik fokus belakang obyektif dan titik fokus depan okuler. Untuk mata rileks, bayangan pertama tepat berada di titik fokus depan okuler.',
-        'Menurut rumus lensa tipis dalam bentuk Newton, perbesaran linear sama dengan jarak bayangan dari titik fokus belakang dibagi jarak fokus. Jarak itu adalah L, jadi perbesaran obyektif adalah L dibagi f_ob.',
+        'Panjang tabung L di sini adalah jarak antara titik fokus belakang objektif dan titik fokus depan okuler. Untuk mata rileks, bayangan pertama berada pada bidang fokus depan okuler (bidang yang melewati titik fokus itu).',
+        'Menurut rumus lensa tipis dalam bentuk Newton, perbesaran linear sama dengan jarak bayangan dari titik fokus belakang dibagi jarak fokus. Jarak itu adalah L, jadi perbesaran objektif adalah L dibagi f_ob.',
       ],
       formulas: ['M<sub>ob</sub> = L / f<sub>ob</sub>'],
       steps: [
@@ -121,7 +121,7 @@ const menengah: LevelConfig = {
       steps: [
         { text: 'f_ok = 2,5 cm:', formula: 'M<sub>ok</sub> = 25 cm / 2,5 cm = 10×' },
         { text: 'Perbesaran total:', formula: 'M = 16 × 10 = 160×' },
-        { text: 'f_ob = 0,5 cm (yang lain tetap): M_ob = 32× dan M = 320×. Jarak fokus obyektif yang lebih pendek memberi perbesaran lebih besar.' },
+        { text: 'f_ob = 0,5 cm (yang lain tetap): M_ob = 32× dan M = 320×. Jarak fokus objektif yang lebih pendek memberi perbesaran lebih besar.' },
         { text: 'Pengaturan paling kuat, f_ob = 0,4 cm, f_ok = 1,0 cm, L = 20 cm: M = 50 × 25 = 1.250×.' },
         { text: 'Pengaturan paling lemah, f_ob = 2,0 cm, f_ok = 5,0 cm, L = 10 cm: M = 5 × 5 = 25×.' },
       ],
@@ -129,8 +129,8 @@ const menengah: LevelConfig = {
     {
       heading: 'Catatan model',
       body: [
-        'Kedua lensa dianggap lensa tipis ideal, mata rileks, dan sudut kecil. Mikroskop nyata memakai tabung sekitar 16 sampai 18 cm dan setiap "lensa" sebenarnya susunan banyak lensa, jadi angka di sini hanya ilustrasi.',
-        'Gambar skematis: jarak di kiri obyektif digambar tiga kali lebih lebar daripada di kanannya agar benda dan titik fokus depan terlihat. Benda sangat kecil dibanding bayangannya, jadi di gambar benda hanya berupa garis pendek. Angka perbesaran dibulatkan satu desimal; hasil kali dihitung dari nilai yang belum dibulatkan.',
+        'Kedua lensa dianggap lensa tipis ideal, mata rileks, dan sudut kecil. Banyak mikroskop lama memakai panjang tabung baku sekitar 16 cm; L di sini disederhanakan. Setiap "lensa" pada mikroskop sebenarnya susunan banyak lensa, jadi angka di sini hanya ilustrasi.',
+        'Gambar skematis: jarak di kiri objektif digambar tiga kali lebih lebar daripada di kanannya agar benda dan titik fokus depan terlihat. Benda sangat kecil dibanding bayangannya, jadi di gambar benda hanya berupa garis pendek. Angka perbesaran dibulatkan satu desimal; hasil kali dihitung dari nilai yang belum dibulatkan.',
       ],
     },
   ],
@@ -149,7 +149,7 @@ const lanjut: LevelConfig = {
   animated: false,
   scene: () => import('./scenes/telescope'),
   sliders: [
-    { id: 'objective', label: 'Jarak fokus obyektif (f_ob)', kind: 'range', unit: 'cm', min: 50, max: 200, step: 10, default: 100 },
+    { id: 'objective', label: 'Jarak fokus objektif (f_ob)', kind: 'range', unit: 'cm', min: 50, max: 200, step: 10, default: 100 },
     { id: 'eyepiece', label: 'Jarak fokus okuler (f_ok)', kind: 'range', unit: 'cm', min: 2, max: 10, step: 1, default: 5 },
   ],
   lesson: [
@@ -157,13 +157,13 @@ const lanjut: LevelConfig = {
       heading: 'Benda yang sangat jauh',
       body: [
         'Bulan dan bintang tidak bisa didekati, jadi yang bisa diperbesar hanyalah sudut tampaknya. Karena bendanya sangat jauh, sinar dari satu titik benda tiba di teleskop dalam keadaan sejajar.',
-        'Teleskop bias jenis Kepler memakai dua lensa cembung. Obyektif yang jarak fokusnya panjang mengumpulkan sinar sejajar itu menjadi bayangan nyata dan terbalik di titik fokusnya.',
+        'Teleskop bias jenis Kepler memakai dua lensa cembung. Objektif yang jarak fokusnya panjang mengumpulkan sinar sejajar itu menjadi bayangan nyata dan terbalik di bidang fokusnya (bidang yang melewati titik fokus).',
       ],
     },
     {
       heading: 'Penyetelan normal',
       body: [
-        'Pada penyetelan normal, titik fokus belakang obyektif berimpit dengan titik fokus depan okuler. Okuler lalu bekerja sebagai lup: sinar keluar sejajar lagi, jadi bayangan akhir di tak terhingga dan mata tidak perlu berakomodasi.',
+        'Pada penyetelan normal, titik fokus belakang objektif berimpit dengan titik fokus depan okuler. Okuler lalu bekerja sebagai lup: sinar keluar sejajar lagi, jadi bayangan akhir di tak terhingga dan mata tidak perlu berakomodasi.',
         'Jarak kedua lensa, yaitu panjang teleskop, sama dengan jumlah kedua jarak fokus.',
       ],
       formulas: ['panjang = f<sub>ob</sub> + f<sub>ok</sub>'],
@@ -171,13 +171,13 @@ const lanjut: LevelConfig = {
     {
       heading: 'Perbesaran sudut',
       body: [
-        'Misalkan bayangan di titik fokus bersama setinggi y. Dengan pendekatan sudut kecil, sudut sinar yang masuk obyektif kira-kira y dibagi f_ob, dan sudut sinar yang keluar okuler kira-kira y dibagi f_ok. Perbandingan keduanya adalah perbesaran sudut.',
+        'Misalkan bayangan di bidang fokus bersama (bidang yang melewati titik fokus bersama) setinggi y. Dengan pendekatan sudut kecil, sudut sinar yang masuk objektif kira-kira y dibagi f_ob, dan sudut sinar yang keluar okuler kira-kira y dibagi f_ok. Perbandingan keduanya adalah perbesaran sudut.',
       ],
       formulas: ['α ≈ y / f<sub>ob</sub>,   β ≈ y / f<sub>ok</sub>', 'M = β / α = f<sub>ob</sub> / f<sub>ok</sub>'],
       steps: [
         { text: 'Pengaturan awal f_ob = 100 cm dan f_ok = 5 cm:', formula: 'M = 100 cm / 5 cm = 20×,   panjang = 105 cm' },
         { text: 'Mengganti okuler dengan f_ok = 10 cm menurunkan perbesaran menjadi 10× dan panjangnya menjadi 110 cm.' },
-        { text: 'f_ob = 200 cm dan f_ok = 2 cm memberi M = 100× dengan panjang 202 cm. Perbesaran besar butuh obyektif yang jarak fokusnya panjang, jadi teleskopnya juga panjang.' },
+        { text: 'f_ob = 200 cm dan f_ok = 2 cm memberi M = 100× dengan panjang 202 cm. Perbesaran besar butuh objektif yang jarak fokusnya panjang, jadi teleskopnya juga panjang.' },
       ],
     },
     {
@@ -190,7 +190,7 @@ const lanjut: LevelConfig = {
       steps: [
         { text: 'Pengaturan awal M = 20×:', formula: 'β ≈ 20 × 0,5° = 10°' },
         { text: 'f_ob = 50 cm dan f_ok = 10 cm: M = 5× dan β ≈ 2,5°.' },
-        { text: 'Untuk M = 100× hitungan ini memberi β ≈ 50°. Sudut sebesar itu sudah jauh dari sudut kecil, jadi angkanya hanya perkiraan kasar.' },
+        { text: 'Untuk M = 100× hitungan ini memberi β ≈ 50° (hitungan tepat ≈ 47°). Sudut sebesar itu sudah jauh dari sudut kecil, jadi angkanya hanya perkiraan kasar.' },
       ],
     },
     {
@@ -215,7 +215,7 @@ const manifest: ModuleManifest = {
   id: 'optical-instruments',
   title: 'Alat Optik: Lup, Mikroskop, dan Teleskop',
   summary:
-    'Lup dengan mata rileks atau bayangan di titik dekat, mikroskop majemuk dengan perbesaran obyektif dan okuler, serta teleskop bias Kepler yang memperbesar sudut tampak Bulan.',
+    'Lup dengan mata rileks atau bayangan di titik dekat, mikroskop majemuk dengan perbesaran objektif dan okuler, serta teleskop bias Kepler yang memperbesar sudut tampak Bulan.',
   levels: { dasar, menengah, lanjut },
 };
 

@@ -1,5 +1,5 @@
 // Lanjut level: Keplerian refracting telescope in normal adjustment. Parallel rays from a very distant object (the Moon)
-// meet at the common focal point, where the objective forms a real, inverted image; the eyepiece sends them out parallel
+// meet in the common focal plane, where the objective forms a real, inverted image; the eyepiece sends them out parallel
 // again at a larger angle. M = f_ob / f_ok, length f_ob + f_ok (refractingTelescope). The ray diagram is schematic (the two
 // focal lengths use different horizontal scales and the angles are exaggerated); the lower panel compares the apparent
 // size of the Moon (about 0.5 deg, a rounded value) with the naked eye and through the telescope, beta = M x 0.5 deg
@@ -20,8 +20,8 @@ const OK_HALF = 45;
 const EYE_X = 378;
 const HITS = [-24, 0, 24]; // px, where the three incoming rays meet the objective
 /** Apparent angular diameter of the Moon, degrees (rounded textbook value). */
-export const MOON_DEG = 0.5;
-const VIEW = { y: 246, r: 38, naked: 100, scope: 300, pxPerDeg: 1.5 };
+const MOON_DEG = 0.5;
+const VIEW = { y: 246, r: 38, naked: 100, scope: 300, pxPerDeg: 2 };
 
 export interface TelescopeValues {
   /** objective focal length, cm */
@@ -39,7 +39,7 @@ export function computeTelescope({ objective, eyepiece }: TelescopeValues) {
 const one = (v: number): string => formatNumber(v, 1);
 
 export function createScene(host: HTMLElement): Scene<TelescopeValues> {
-  const { root, svg } = mountSvg(host, 'Teleskop bias Kepler: sinar sejajar dari Bulan, lensa obyektif, bayangan di titik fokus bersama, lensa okuler, dan perbandingan ukuran tampak Bulan');
+  const { root, svg } = mountSvg(host, 'Teleskop bias Kepler: sinar sejajar dari Bulan, lensa objektif, bayangan di bidang fokus bersama (bidang yang melewati titik fokus), lensa okuler, dan perbandingan ukuran tampak Bulan');
   const rays = svgEl('g');
   const shapes = svgEl('g');
   const title = svgEl('text', { class: 'oi-strong oi-halo', x: 10, y: 16 }, 'Teleskop bias (Kepler), penyetelan normal');
@@ -47,7 +47,7 @@ export function createScene(host: HTMLElement): Scene<TelescopeValues> {
   svg.append(
     svgEl('line', { class: 'oi-axis', x1: 0, y1: AY, x2: 400, y2: AY }),
     convexLens(XOB, AY, OB_HALF, 5),
-    svgEl('text', { class: 'oi-text oi-halo', x: XOB, y: AY - OB_HALF - 6, 'text-anchor': 'middle' }, 'obyektif'),
+    svgEl('text', { class: 'oi-text oi-halo', x: XOB, y: AY - OB_HALF - 6, 'text-anchor': 'middle' }, 'objektif'),
     eye(EYE_X, AY),
     rays, shapes, title, detail,
     svgEl('text', { class: 'oi-muted', x: 10, y: 187 }, 'Diagram sinar skematis: jarak tidak berskala dan sudut dibesar-besarkan.'),
@@ -110,10 +110,10 @@ export function createScene(host: HTMLElement): Scene<TelescopeValues> {
     const mText = one(r.magnification);
     const moonText = formatNumber(r.moonDeg, 1);
     const betaText = one(r.apparentDeg);
-    setSubText(detail, `M = f_ob / f_ok = ${formatNumber(objective, 0)} / ${formatNumber(eyepiece, 0)} = ${mText}×`);
+    setSubText(detail, `M = f_ob / f_ok = ${formatNumber(objective, 0)} cm / ${formatNumber(eyepiece, 0)} cm = ${mText}×`);
     nakedLabel.textContent = `mata telanjang: ${moonText}°`;
     scopeLabel.textContent = `lewat teleskop: ≈ ${betaText}°`;
-    nakedMoon.setAttribute('r', Math.max(0.5, (r.moonDeg * VIEW.pxPerDeg) / 2).toFixed(2));
+    nakedMoon.setAttribute('r', ((r.moonDeg * VIEW.pxPerDeg) / 2).toFixed(2));
     scopeMoon.setAttribute('r', Math.min(VIEW.r - 1, (r.apparentDeg * VIEW.pxPerDeg) / 2).toFixed(2));
 
     readout = {
@@ -122,7 +122,7 @@ export function createScene(host: HTMLElement): Scene<TelescopeValues> {
         `panjang = f<sub>ob</sub> + f<sub>ok</sub> = <b>${formatNumber(r.lengthCm, 0)} cm</b><br>` +
         `Bulan: β ≈ M α = ${mText} × ${moonText}° ≈ <b>${betaText}°</b> (hitungan sudut kecil)`,
       items: [
-        { label: 'Jarak fokus obyektif (f_ob)', value: formatNumber(objective, 0), unit: 'cm' },
+        { label: 'Jarak fokus objektif (f_ob)', value: formatNumber(objective, 0), unit: 'cm' },
         { label: 'Jarak fokus okuler (f_ok)', value: formatNumber(eyepiece, 0), unit: 'cm' },
         { label: 'Perbesaran sudut (M)', value: mText, unit: '×' },
         { label: 'Panjang teleskop', value: formatNumber(r.lengthCm, 0), unit: 'cm' },

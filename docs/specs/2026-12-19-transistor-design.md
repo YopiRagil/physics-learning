@@ -30,7 +30,7 @@ V_be = 0,7 V, V_ce(jenuh) = 0,2 V (konstan), V_T = kT/q = 25,85 mV pada 300 K.
 | Lanjut | `signal` amplitudo v_in (mV) | 1–20 langkah 1 | 5 |
 
 ## 6. Nilai acuan (dari `transistor.ts`, sudah dicek di Node)
-- Dasar 20 µA, β 100: aktif; I_c 2,00 mA; V_ce 8,00 V; I_c jenuh 9,80 mA. 100 µA, β 300: jenuh; I_c 9,80 mA; V_ce 0,20 V; β efektif 98. 0 µA: mati; V_ce 10,0 V.
+- Dasar 20 µA, β 100: aktif; I_c 2,00 mA; V_ce 8,00 V; I_c jenuh 9,80 mA. 100 µA, β 300: jenuh; I_c 9,80 mA; V_ce 0,20 V; β efektif 98. 0 µA: mati; V_ce 10,00 V.
 - Menengah V_in 3,0 V, R_b 10 kΩ, β 100: I_b 230 µA; jenuh; I_c 9,80 mA; V_ce 0,20 V; β efektif 42,6. V_in 0,5 V: mati. V_in 1,0 V: I_b 30 µA; aktif; I_c 3,00 mA; V_ce 7,00 V.
 - Lanjut 2,0 mA, 1 kΩ: g_m 77,4 mS; A_v −77,4; v_in 5 mV → amplitudo keluaran 387 mV (dibalik).
 

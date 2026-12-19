@@ -19,7 +19,6 @@ const STYLE = `
 .mf-strong { fill: var(--c-stage-text); font: 700 12px var(--font-body); }
 .mf-big { fill: var(--c-stage-text); font: 700 14px var(--font-body); }
 .mf-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.mf-wire { fill: none; stroke: #cbd5e1; stroke-width: 4; stroke-linecap: round; }
 .mf-edge { fill: none; stroke: ${COLORS.current}; stroke-width: 3; stroke-linecap: round; }
 .mf-fieldline { fill: none; stroke: ${COLORS.field}; stroke-width: 1.2; }
 .mf-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }

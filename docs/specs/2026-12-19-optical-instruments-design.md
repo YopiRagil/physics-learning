@@ -8,7 +8,7 @@ Modul Optik Geometri membahas lensa dan bayangan, tetapi belum alat optik yang m
 
 ## 2. Tujuan (id `optical-instruments`, rumus di `src/core/physics/instruments.ts`; lensa tipis, sudut kecil, mata rileks)
 - **Dasar (`magnifier`):** lup. Perbesaran sudut M = N/f (bayangan di tak terhingga, mata rileks) atau M = N/f + 1 (bayangan di titik dekat), N = 25 cm. Layar: lensa, benda, bayangan maya, jarak benda.
-- **Menengah (`microscope`):** mikroskop majemuk. M_obyektif = L/f_ob, M_okuler = N/f_ok, M = hasil kali; L = panjang tabung antar titik fokus.
+- **Menengah (`microscope`):** mikroskop majemuk. M_objektif = L/f_ob, M_okuler = N/f_ok, M = hasil kali; L = panjang tabung antar titik fokus.
 - **Lanjut (`telescope`):** teleskop bias Kepler dalam penyetelan normal. M = f_ob/f_ok, panjang f_ob + f_ok, bayangan terbalik; contoh benda sebesar Bulan (sekitar 0,5°; nilai dibulatkan).
 
 ## 3. Bukan tujuan

@@ -1,8 +1,8 @@
 // Menengah level: a straight wire in the uniform field between two magnet poles. Field (from N to S, to the right) and wire lie
 // in the page, so the angle theta between them and the wire length are drawn true to scale. The learner sets B, I, L and theta;
 // the force F = B I L sin(theta) (core/physics/magnetic-field.ts) is perpendicular to both, here out of the page toward the
-// viewer by the right-hand rule (current flows to the right and downward). The force is drawn as a dot symbol plus a slanted
-// arrow (the usual oblique sketch of a direction out of the page) whose length is proportional to sin(theta) only.
+// viewer by the right-hand rule (current flows to the right and downward). A force out of the page cannot be drawn as an arrow
+// in the page, so it is shown only as a force-coloured dot symbol on the wire, labelled F and "keluar bidang"; its size is not drawn.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { wireForce } from '../../../core/physics/magnetic-field';
 import { svgEl } from '../../../core/svg';
@@ -21,10 +21,10 @@ const OY = 138;
 /** Wire half-length in px per metre of wire (1.0 m is drawn 160 px long). */
 const PX_PER_M = 80;
 const FIELD_YS = [68, 98, 128, 158, 188, 218];
-const FORCE_MAX_PX = 62;
-/** Screen direction used to sketch "out of the page, toward the viewer". */
-const OUT_X = -Math.cos(Math.PI / 4);
-const OUT_Y = Math.sin(Math.PI / 4);
+/** Distance of the force label from the wire's middle, px, perpendicular to the wire on the side away from the angle arc. */
+const FORCE_LABEL_PX = 20;
+/** Wire half-lengths below this (px) are redrawn over the force symbol. */
+const SHORT_WIRE_PX = 20;
 const DEG = Math.PI / 180;
 
 export function createScene(host: HTMLElement): Scene<ForceValues> {
@@ -74,15 +74,20 @@ export function createScene(host: HTMLElement): Scene<ForceValues> {
       addText(layer, 'mf-text', OX + 42 * Math.cos(mid), OY + 42 * Math.sin(mid) + 4, 'θ', 'middle');
     }
 
-    // force: out of the page (dot symbol), sketched as a slanted arrow toward the viewer, length proportional to sin(theta)
+    // force: out of the page, shown as a force-coloured dot symbol on the wire; the label sits beside it, perpendicular to the wire
+    // on the side away from the angle arc (screen direction (-sin, cos))
     if (!isZero(force)) {
-      const length = FORCE_MAX_PX * Math.sin(values.angle * DEG);
-      addArrow(layer, OX, OY, OX + OUT_X * length, OY + OUT_Y * length, COLORS.force, 5);
       layer.append(
         svgEl('circle', { cx: OX, cy: OY, r: 7, fill: '#1e293b', stroke: COLORS.force, 'stroke-width': 2 }),
         svgEl('circle', { cx: OX, cy: OY, r: 2.2, fill: COLORS.force }),
       );
-      addText(layer, 'mf-strong', OX + OUT_X * length - 6, OY + OUT_Y * length + 4, 'F', 'end', COLORS.force);
+      const lx = OX - uy * FORCE_LABEL_PX;
+      const ly = OY + ux * FORCE_LABEL_PX;
+      const anchor = uy > 0.5 ? 'end' : 'middle';
+      addText(layer, 'mf-strong', lx, ly + 4, 'F', anchor, COLORS.force);
+      addText(layer, 'mf-muted', lx, ly + 16, 'keluar bidang', anchor, COLORS.force);
+      // a short wire would hide under the symbol: draw it again on top so the current's arrow head stays visible
+      if (half < SHORT_WIRE_PX) addArrow(layer, x0, y0, x1, y1, COLORS.current, 4);
     }
 
     addText(layer, 'mf-text', 200, 20, 'Kawat lurus dalam medan seragam B, dari kutub N ke kutub S', 'middle');
@@ -111,7 +116,7 @@ export function createScene(host: HTMLElement): Scene<ForceValues> {
           { label: 'Arah gaya', value: isZero(force) ? 'tidak ada gaya' : 'keluar dari bidang gambar' },
         ],
         note:
-          'Medan dianggap seragam di seluruh panjang L dan nol di luarnya. Kawat dan sudutnya digambar dengan skala; panah gaya digambar miring karena menunjuk keluar dari bidang gambar, dan panjangnya hanya sebanding dengan sin θ, jadi besar gaya dibaca dari angka. Bila arah arus dibalik, gaya berbalik masuk ke bidang gambar.',
+          'Medan dianggap seragam di seluruh panjang L dan nol di luarnya. Kawat dan sudutnya digambar dengan skala; gaya menunjuk keluar dari bidang gambar, ke arah kita, sehingga hanya ditandai dengan ⊙ merah muda berlabel F; besar gaya tidak digambar, jadi dibaca dari angka. Bila arah arus dibalik, gaya berbalik masuk ke bidang gambar.',
       };
       return readout;
     },

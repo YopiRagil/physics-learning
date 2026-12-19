@@ -1,6 +1,7 @@
 // Dasar level: potential of one point charge, V = k q / r (zero at infinity), its field E = k q / r^2 and the potential
-// energy of a 1 nC test charge at the probe P, U = q_test V. Equipotential circles are drawn every 30 V and filled with the
-// sign color, so the color deepens toward the charge (a simple color map). Static scene: it redraws when a slider changes.
+// energy of a 1 nC test charge at the probe P, U = q_test V. Equipotential circles are drawn every 30 V (except where they
+// would lie closer than 1.2 px to the previous one, near the charge) and filled with the sign color, so the color deepens
+// toward the charge (a simple color map). Static scene: it redraws when a slider changes.
 import { COULOMB_CONSTANT } from '../../../core/physics/constants';
 import { pairEnergy, pointField, pointPotential } from '../../../core/physics/potential';
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
@@ -24,6 +25,8 @@ const PX_PER_M = 104; // radius on screen = CHARGE_R + r * PX_PER_M (the charge 
 const MAX_R = 1.05; // m, outermost circle that is drawn
 const MAX_RINGS = 80;
 const PANEL_X = 262;
+const ARROW_MAX = 24; // px, field arrow length
+const ARROW_MIN = 10; // px, shortest arrow (a negative charge close to P leaves little room)
 
 const ringPx = (r: number): number => CHARGE_R + r * PX_PER_M;
 
@@ -68,7 +71,7 @@ export function createScene(host: HTMLElement): Scene<PointValues> {
       if (r > MAX_R) continue;
       const radius = ringPx(r);
       if (radius < CHARGE_R + 1.5) break;
-      if (lastPx - radius < 1.2) continue; // too crowded to see; the fill still deepens the color
+      if (lastPx - radius < 1.2) continue; // too crowded to see: this circle is skipped, so near the charge not every 30 V step is drawn
       lastPx = radius;
       rings.append(svgEl('circle', { cx: CX, cy: CY, r: radius.toFixed(1), fill: color, 'fill-opacity': 0.07, stroke: color, 'stroke-opacity': 0.75, 'stroke-width': 1 }));
       const prev = labelled[labelled.length - 1];
@@ -86,14 +89,14 @@ export function createScene(host: HTMLElement): Scene<PointValues> {
     const radius = ringPx(values.distance);
     const x = CX + radius;
     probeLayer.append(svgEl('circle', { class: 'ep-probe-ring', cx: CX, cy: CY, r: radius.toFixed(1) }));
-    // Field direction only (fixed length): away from a positive charge, toward a negative one.
+    // Field direction only (not to scale): away from a positive charge, toward a negative one. Outward, the tip stops before
+    // the panel; inward, it stops before the charge disc but is never shorter than ARROW_MIN (it may then overlap the disc).
     if (calc.field !== 0) {
-      const length = calc.field > 0 ? 24 : Math.min(24, radius - CHARGE_R - 3);
-      if (length >= 8) {
-        const tip = calc.field > 0 ? x + length : x - length;
-        probeLayer.append(svgEl('polygon', { points: arrowPoints(x, CY, tip, CY, 3), fill: COLORS.probe }));
-        addText(probeLayer, 'ep-strong', (x + tip) / 2, CY + 17, 'E', 'middle', COLORS.probe);
-      }
+      const tip = calc.field > 0
+        ? Math.min(x + ARROW_MAX, PANEL_X - 4)
+        : x - Math.max(ARROW_MIN, Math.min(ARROW_MAX, radius - CHARGE_R - 3));
+      probeLayer.append(svgEl('polygon', { points: arrowPoints(x, CY, tip, CY, 3), fill: COLORS.probe }));
+      addText(probeLayer, 'ep-strong', (x + tip) / 2, CY + 17, 'E', 'middle', COLORS.probe);
     }
     probeLayer.append(svgEl('circle', { cx: x, cy: CY, r: 4.5, fill: '#ffffff', stroke: '#0b1220', 'stroke-width': 1.5 }));
     addText(probeLayer, 'ep-strong', x, CY - 10, 'P', 'middle');
@@ -131,11 +134,11 @@ export function createScene(host: HTMLElement): Scene<PointValues> {
     const direction = calc.field > 0 ? 'menjauhi muatan' : calc.field < 0 ? 'menuju muatan' : 'tidak ada';
     const note = zero
       ? 'Muatan nol tidak menimbulkan potensial maupun medan: V = 0 dan E = 0 di mana pun, jadi tidak ada garis ekuipotensial.'
-      : `Potensial adalah besaran skalar dan bertanda: positif di sekitar muatan positif, negatif di sekitar muatan negatif. Acuan V = 0 dipilih di jarak tak hingga. Garis ekuipotensial digambar tiap ${STEP_V} V; makin dekat ke muatan, garisnya makin rapat karena V berubah makin cepat, dan di situ medannya makin kuat. Setiap lingkaran adalah irisan permukaan bola yang potensialnya sama. Panah E hanya menunjukkan arah.`;
+      : `Potensial adalah besaran skalar dan bertanda: positif di sekitar muatan positif, negatif di sekitar muatan negatif. Acuan V = 0 dipilih di jarak tak hingga. Garis ekuipotensial digambar tiap ${STEP_V} V (sangat dekat ke muatan, sebagian tidak digambar karena terlalu rapat); makin dekat ke muatan, garisnya makin rapat karena V berubah makin cepat, dan di situ medannya makin kuat. Setiap lingkaran adalah irisan permukaan bola yang potensialnya sama. Panah E hanya menunjukkan arah.`;
     return {
       formulaHtml:
-        `V = k q / r = ${formatSci(COULOMB_CONSTANT, 2)} × ${num(values.charge, 0)} × 10<sup>−9</sup> / ${formatFixed(values.distance, 2)} = <b>${num(calc.potential, 1)} V</b><br>` +
-        `E = k q / r² = <b>${num(Math.abs(calc.field), 1)} N/C</b> (${direction}),  U = q<sub>uji</sub> V = 1 nC × ${num(calc.potential, 1)} V = <b>${num(calc.energy / NANO, 1)} nJ</b>`,
+        `V = k q / r = ${formatSci(COULOMB_CONSTANT, 2)} × ${values.charge < 0 ? `(${num(values.charge, 0)} × 10<sup>−9</sup>)` : `${num(values.charge, 0)} × 10<sup>−9</sup>`} / ${formatFixed(values.distance, 2)} = <b>${num(calc.potential, 1)} V</b><br>` +
+        `E = k |q| / r² = <b>${num(Math.abs(calc.field), 1)} N/C</b> (${direction}),  U = q<sub>uji</sub> V = 1 nC × ${calc.potential < 0 ? `(${num(calc.potential, 1)} V)` : `${num(calc.potential, 1)} V`} = <b>${num(calc.energy / NANO, 1)} nJ</b>`,
       items: [
         { label: 'Muatan sumber (q)', value: num(values.charge, 0), unit: 'nC' },
         { label: 'Jarak P ke muatan (r)', value: formatFixed(values.distance, 2), unit: 'm' },

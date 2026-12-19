@@ -2,8 +2,8 @@
 // ball with the charge spread evenly through its volume. Left: a cross-section with the Gaussian surface through the probe
 // radius r. Right: graphs of E(r) and V(r) from 0 to 60 cm with R and the probe marked. Gauss's law gives the flux through
 // the Gaussian surface, Phi = Q_inside / epsilon0. Static scene: it redraws when a slider changes.
-import { formatNumber } from '../../../core/format';
-import { gaussFlux, sphereField, spherePotential, type SphereKind } from '../../../core/physics/potential';
+import { formatSci } from '../../../core/format';
+import { enclosedCharge, gaussFlux, sphereField, spherePotential, type SphereKind } from '../../../core/physics/potential';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { COLORS, NANO, addText, mountSvg, num, pointsAttr } from './view';
@@ -39,15 +39,6 @@ export function sphereKind(kind: string): SphereKind {
   return kind === 'insulator' ? 'insulator' : 'conductor';
 }
 
-/**
- * Charge inside a Gaussian sphere of radius r, C. A conductor keeps all its charge on the surface (r >= R encloses all of it);
- * the insulating ball holds a uniform charge density, so a sphere of radius r < R encloses the volume fraction (r / R)^3.
- */
-export function enclosedCharge(kind: SphereKind, charge: number, radius: number, r: number): number {
-  if (r >= radius) return charge;
-  return kind === 'conductor' ? 0 : charge * (r / radius) ** 3;
-}
-
 /** Pure physics for this scene (Q in nC, R and r in cm). */
 export function computeSphere({ charge, radius, kind, r }: SphereValues): SphereCalc {
   const type = sphereKind(kind);
@@ -64,6 +55,13 @@ export function computeSphere({ charge, radius, kind, r }: SphereValues): Sphere
     fieldSurface: sphereField(type, q, big, big),
     potentialCenter: spherePotential(type, q, big, 0),
   };
+}
+
+/** Readout number: `digits` decimals, or scientific notation (3 significant figures) when nonzero but below 0.1 in size, so small
+ * values such as the charge and flux near the center of the insulating ball never round to zero. */
+function small(value: number, digits: number): string {
+  if (value !== 0 && Math.abs(value) < 0.1) return formatSci(value, 2).replace('-', '−');
+  return num(value, digits);
 }
 
 export function createScene(host: HTMLElement): Scene<SphereValues> {
@@ -178,14 +176,14 @@ export function createScene(host: HTMLElement): Scene<SphereValues> {
             ? 'r &lt; R (konduktor): E = 0,  V = k Q / R'
             : 'r &lt; R (isolator merata): E = k Q r / R³,  V = k Q (3R² − r²) / (2R³)'
           : 'r ≥ R: E = k Q / r²,  V = k Q / r') +
-        `<br>E = <b>${num(calc.field, 1)} N/C</b>,  V = <b>${num(calc.potential, 1)} V</b>,  Φ = Q<sub>dalam</sub> / ε<sub>0</sub> = <b>${num(calc.flux, 1)} N·m²/C</b>`,
+        `<br>E = <b>${small(calc.field, 1)} N/C</b>,  V = <b>${num(calc.potential, 1)} V</b>,  Φ = Q<sub>dalam</sub> / ε<sub>0</sub> = <b>${small(calc.flux, 1)} N·m²/C</b>`,
       items: [
         { label: 'Jenis bola', value: calc.kind === 'conductor' ? 'Konduktor (muatan di permukaan)' : 'Isolator (muatan merata di volume)' },
         { label: 'Jarak P dari pusat (r)', value: num(values.r, 0), unit: 'cm' },
-        { label: 'Medan di P (E)', value: num(calc.field, 1), unit: 'N/C' },
+        { label: 'Medan di P (E)', value: small(calc.field, 1), unit: 'N/C' },
         { label: 'Potensial di P (V)', value: num(calc.potential, 1), unit: 'V' },
-        { label: 'Muatan di dalam permukaan Gauss', value: formatNumber(calc.enclosed / NANO, 3), unit: 'nC' },
-        { label: 'Fluks lewat permukaan Gauss (Φ)', value: num(calc.flux, 1), unit: 'N·m²/C' },
+        { label: 'Muatan di dalam permukaan Gauss', value: small(calc.enclosed / NANO, 3), unit: 'nC' },
+        { label: 'Fluks lewat permukaan Gauss (Φ)', value: small(calc.flux, 1), unit: 'N·m²/C' },
         { label: 'Medan di permukaan (r = R)', value: num(calc.fieldSurface, 1), unit: 'N/C' },
         { label: 'Potensial di pusat (r = 0)', value: num(calc.potentialCenter, 1), unit: 'V' },
       ],

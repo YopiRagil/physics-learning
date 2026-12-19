@@ -7,7 +7,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, `src/modules/relativity/manifest.ts`, `src/modules/em/manifest.ts`, `src/modules/nuclear/manifest.ts`, `src/modules/capacitor/manifest.ts`, dan `src/modules/elasticity/manifest.ts`, `src/modules/statics/manifest.ts`, `src/modules/surface/manifest.ts`, `src/modules/measurement/manifest.ts`, `src/modules/atom/manifest.ts`, `src/modules/doppler/manifest.ts`, `src/modules/transformer/manifest.ts`, `src/modules/diffraction/manifest.ts`, `src/modules/carnot/manifest.ts`, `src/modules/heat-transfer/manifest.ts`, `src/modules/polarization/manifest.ts`, `src/modules/diode/manifest.ts`, dan `src/modules/inductor/manifest.ts`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, `src/modules/relativity/manifest.ts`, `src/modules/em/manifest.ts`, `src/modules/nuclear/manifest.ts`, `src/modules/capacitor/manifest.ts`, dan `src/modules/elasticity/manifest.ts`, `src/modules/statics/manifest.ts`, `src/modules/surface/manifest.ts`, `src/modules/measurement/manifest.ts`, `src/modules/atom/manifest.ts`, `src/modules/doppler/manifest.ts`, `src/modules/transformer/manifest.ts`, `src/modules/diffraction/manifest.ts`, `src/modules/carnot/manifest.ts`, `src/modules/heat-transfer/manifest.ts`, `src/modules/polarization/manifest.ts`, `src/modules/diode/manifest.ts`, `src/modules/inductor/manifest.ts`, `src/modules/optical-instruments/manifest.ts`, `src/modules/electric-potential/manifest.ts`, `src/modules/magnetic-field/manifest.ts`, dan `src/modules/transistor/manifest.ts`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
@@ -98,7 +98,7 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 1. Jalankan `npm run build`, lalu `npm start`, dan buka `http://localhost:8080/`. Service worker hanya didaftarkan pada build produksi; `npm run dev` tidak bisa dipakai untuk uji ini.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 429, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
+3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 469, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, optik geometri, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, kalor dan termodinamika, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, bunyi dan gelombang berdiri, momentum dan tumbukan, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
@@ -983,6 +983,83 @@ Nilai acuan dari `src/core/physics/inductor.ts` (μ₀ = 1,25663706212×10⁻⁶
 | **Lanjut:** Δt 10 µs / 10 ms | 20,0 kV, 20,0 kW / 20,0 V |
 | **Lanjut:** 500 mH, 5 A, 10 µs | 250 kV; 6,25 J; 625 kW (hanya hasil rumus model linear) |
 | Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+### 4an. Alat optik: lup, mikroskop, dan teleskop (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/instruments.ts` (titik dekat N = 25 cm; layar memakai `formatNumber`, jadi 5,0× tampil 5×).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** f 5 cm, mata rileks | jarak benda 5 cm, bayangan di tak hingga; M 5× |
+| **Dasar:** f 5 cm, titik dekat | jarak benda 4,17 cm; M 6× |
+| **Dasar:** f 10 cm, titik dekat / rileks | jarak benda 7,14 cm; M 3,5× / 2,5× |
+| **Dasar:** f 2 cm / 20 cm, rileks | 12,5× / 1,25× |
+| **Menengah:** 1,0 / 2,5 cm, L 16 cm | M_ob 16×; M_ok 10×; M 160× |
+| **Menengah:** 0,5 / 2,5, L 16 dan 0,4 / 1,0, L 20 | 320× dan 1.250× |
+| **Menengah:** 2,0 / 5,0, L 10 dan 1,0 / 5,0, L 16 | 25× dan 80× |
+| **Lanjut:** 100 / 5 cm | M 20×; panjang 105 cm; Bulan 0,5° menjadi ≈ 10° |
+| **Lanjut:** 100 / 10 dan 200 / 2 dan 50 / 10 | 10×, 110 cm; 100×, 202 cm, ≈ 50° (hitungan tepat ≈ 47°); 5×, 60 cm, ≈ 2,5° |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: sudut Bulan 0,5° adalah nilai bulat; hasil kali Menengah dihitung dari nilai tanpa pembulatan (ada catatan di layar); pada perbesaran di atas sekitar 74× diameter Bulan di panggung dibatasi 37 px sehingga keterangan "sebanding" tidak lagi tepat; tabung 16 cm adalah penyederhanaan.
+
+### 4ao. Potensial listrik, energi, dan hukum Gauss (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/potential.ts` (k = 8,9875517923×10⁹; V = 0 di tak hingga).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 2 nC, 0,30 m | V 59,9 V; E 199,7 N/C; energi muatan uji 1 nC 59,9 nJ |
+| **Dasar:** 2 nC, 0,60 m / 0,15 m | V 30,0 V, E 49,9 N/C / V 119,8 V, E 798,9 N/C |
+| **Dasar:** −5 nC, 0,05 m | V −898,8 V; E 17.975,1 N/C (menuju muatan) |
+| **Menengah:** 3 dan −1 nC, d 0,4 m, P 75 % | V 0; titik V = 0 di 0,300 m; energi pasangan −67,4 nJ |
+| **Menengah:** P 50 % | V₁ 134,8 V; V₂ −44,9 V; V 89,9 V |
+| **Menengah:** 3 dan −3 nC / 1 dan −5 nC (d 0,4 m) | V = 0 di 0,200 m, −202,2 nJ / di 0,067 m, −112,3 nJ |
+| **Lanjut:** konduktor 5 nC, R 10 cm, r 5 / 20 cm | E 0, V 449,4 V, Φ 0 / E 1.123,4 N/C, V 224,7 V, Φ 564,7 N·m²/C |
+| **Lanjut:** isolator 5 nC, R 10 cm, r 5 / 0 cm | E 2.246,9 N/C, V 617,9 V, muatan dalam 0,625 nC, Φ 70,6 / V 674,1 V |
+| **Lanjut:** isolator 1 nC, R 30 cm, r 1 cm | muatan dalam 3,7×10⁻⁵ nC; Φ 4,18×10⁻³ N·m²/C (tidak tampil 0) |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: pada gambar Dasar sebagian lingkaran ekipotensial tidak digambar dekat muatan (terlalu rapat; ada catatan di layar); gambar Lanjut berskala tetap 1,5 px/cm.
+
+### 4ap. Medan magnet arus, gaya pada kawat, dan motor listrik (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/magnetic-field.ts` (μ₀ = 4π×10⁻⁷ T·m/A; luas kumparan tetap 20 cm²).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 10 A, 5 cm | B 40,0 µT ("setara" medan Bumi); gaya per meter dua kawat 4,00×10⁻⁴ N/m |
+| **Dasar:** 20 A, 5 cm / 10 A, 10 cm | 80,0 µT, 1,60×10⁻³ N/m / 20,0 µT, 2,00×10⁻⁴ N/m |
+| **Dasar:** 50 A, 1 cm / 1 A, 20 cm | 1,00 mT, 5,00×10⁻² N/m / 1,00 µT, 1,00×10⁻⁶ N/m |
+| **Menengah:** 0,10 T, 5 A, 0,5 m, 90° | F 0,250 N |
+| **Menengah:** sudut 30° / 45° / 0° | 0,125 N / 0,177 N / 0 N (tidak ada gaya) |
+| **Menengah:** 1,00 T, 20 A, 1,0 m, 90° | 20,0 N |
+| **Lanjut:** 50 lilitan, 2,0 A, 0,20 T, 90° | τ 0,0400 N·m (maksimum) |
+| **Lanjut:** sudut 30° / 150° / 45° / 0° | 0,0200 / 0,0200 / 0,0283 / 0 N·m |
+| **Lanjut:** 200, 5,0 A, 0,50 T, 90° | 1,00 N·m |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: rentang medan Bumi "kira-kira 25–65 µT" dan label "setara/lebih lemah/lebih kuat" (dibandingkan pada nilai yang tampil) perlu dikonfirmasi; kalimat bahwa jarum kompas di dekat kawat berarus biasanya menyimpang; gambar jarak P untuk r < 3 cm dibesarkan (ada catatan di layar); kawat dianggap sangat panjang dan medan seragam.
+
+### 4aq. Transistor: saklar dan penguat (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/transistor.ts` (V_BE = 0,7 V dan V_CE(jenuh) = 0,2 V tetap; V_T pada 300 K).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 20 µA, β 100 | aktif; I_c 2,00 mA; V_ce 8,00 V; I_c jenuh 9,80 mA |
+| **Dasar:** 100 µA, β 300 | jenuh; I_c 9,80 mA; V_ce 0,20 V; β efektif 98,0 |
+| **Dasar:** 0 µA / 95 µA, β 100 | mati, V_ce 10,00 V / aktif, V_ce 0,50 V |
+| **Menengah:** 3,0 V, 10 kΩ, β 100 | I_b 230 µA; jenuh; I_c 9,80 mA; V_ce 0,20 V; β efektif 42,6; V_in minimum 1,68 V |
+| **Menengah:** 0,5 V / 1,0 V | mati, V_ce 10,00 V / I_b 30,0 µA, aktif, I_c 3,00 mA, V_ce 7,00 V |
+| **Menengah:** 5,0 V, 100 kΩ, β 100 / β 300 | I_b 43,0 µA, aktif, V_in minimum 10,50 V / jenuh, 3,97 V |
+| **Lanjut:** 2,0 mA, 1,0 kΩ, 5 mV | V_T 25,85 mV; g_m 77,4 mS; A_v −77,4; keluaran 387 mV; V_ce 10,00 V |
+| **Lanjut:** 2,0 mA, 2,0 kΩ | A_v −155; keluaran 774 mV |
+| **Lanjut:** 5,0 mA, 2,0 kΩ, 5 mV / 4 mV | V_ce 2,00 V; 1,93 V terpotong di −1,80 V / 1,55 V tidak terpotong |
+| **Lanjut:** sinyal 11 mV | peringatan sinyal kecil |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: model V_BE dan V_CE(jenuh) tetap (nilai buku teks); batas 10 mV adalah aturan praktis modul ini; hambatan keluaran r_o diabaikan; lampu dimodelkan 1 kΩ tetap dengan kecerahan (I_c/I_c,jenuh)²; di rentang slider keluaran hanya terpotong di sisi jenuh.
 
 ## 5. Perintah verifikasi
 

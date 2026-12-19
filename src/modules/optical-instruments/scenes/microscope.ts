@@ -35,7 +35,7 @@ export function computeMicroscope({ objective, eyepiece, tube }: MicroscopeValue
 const one = (v: number): string => formatNumber(v, 1);
 
 export function createScene(host: HTMLElement): Scene<MicroscopeValues> {
-  const { root, svg } = mountSvg(host, 'Mikroskop majemuk: lensa obyektif, bayangan nyata pertama, lensa okuler, dan sinar ke mata');
+  const { root, svg } = mountSvg(host, 'Mikroskop majemuk: lensa objektif, bayangan nyata pertama, lensa okuler, dan sinar ke mata');
   const marks = svgEl('g');
   const rays = svgEl('g');
   const shapes = svgEl('g');
@@ -44,10 +44,10 @@ export function createScene(host: HTMLElement): Scene<MicroscopeValues> {
   svg.append(
     svgEl('line', { class: 'oi-axis', x1: 0, y1: AY, x2: 400, y2: AY }),
     convexLens(XOB, AY, OB_HALF, 6),
-    svgEl('text', { class: 'oi-text oi-halo', x: XOB, y: AY - OB_HALF - 6, 'text-anchor': 'middle' }, 'obyektif'),
+    svgEl('text', { class: 'oi-text oi-halo', x: XOB, y: AY - OB_HALF - 6, 'text-anchor': 'middle' }, 'objektif'),
     eye(EYE_X, AY),
     marks, rays, shapes, title, detail,
-    svgEl('text', { class: 'oi-muted', x: 10, y: 254 }, 'Gambar skematis: jarak di kiri obyektif digambar 3 kali lebih lebar.'),
+    svgEl('text', { class: 'oi-muted', x: 10, y: 254 }, 'Gambar skematis: jarak di kiri objektif digambar 3 kali lebih lebar.'),
     svgEl('text', { class: 'oi-muted', x: 10, y: 268 }, 'Sinar keluar okuler sejajar: bayangan akhir di tak terhingga, terbalik.'),
   );
   const legend = [['sinar sejajar sumbu', COLORS.ray1, 10], ['sinar lewat titik fokus', COLORS.ray2, 130], ['sinar lewat pusat okuler', COLORS.ray3, 262]] as const;
@@ -75,7 +75,8 @@ export function createScene(host: HTMLElement): Scene<MicroscopeValues> {
     const xI1 = XOB + (objective + tube) * K_RIGHT;
     const xE = xI1 + eyepiece * K_RIGHT;
     const xEyeF = xE + eyepiece * K_RIGHT;
-    const h = H1 / r.objective; // object height in the same vertical scale
+    // object height in the same vertical scale, but at least 4 px so it and its arrowhead stay visible (schematic)
+    const h = Math.max(4, H1 / r.objective);
 
     eyepieceLens.replaceChildren(
       convexLens(xE, AY, OK_HALF, 7),
@@ -84,7 +85,8 @@ export function createScene(host: HTMLElement): Scene<MicroscopeValues> {
     focusMark(marks, xFront, AY, 'F');
     if (xBack - XOB >= 10) focusMark(marks, xBack, AY, 'F', false);
     else marks.append(svgEl('circle', { cx: xBack.toFixed(1), cy: AY, r: 2.5, fill: COLORS.focus }));
-    focusMark(marks, xEyeF, AY, 'F', false);
+    // skip the eyepiece's back focal mark when it would land on the eye drawing
+    if (Math.abs(xEyeF - EYE_X) >= 14) focusMark(marks, xEyeF, AY, 'F', false);
 
     // ray A: parallel to the axis, through the back focal point, to the first image, on to the eyepiece
     const slopeA = (H1 + h) / (xI1 - XOB);
@@ -126,15 +128,15 @@ export function createScene(host: HTMLElement): Scene<MicroscopeValues> {
         `M<sub>ok</sub> = N / f<sub>ok</sub> = ${nText} cm / ${fok} cm = ${one(r.eyepiece)}×<br>` +
         `M = M<sub>ob</sub> × M<sub>ok</sub> = <b>${one(r.total)}×</b>`,
       items: [
-        { label: 'Jarak fokus obyektif (f_ob)', value: fob, unit: 'cm' },
+        { label: 'Jarak fokus objektif (f_ob)', value: fob, unit: 'cm' },
         { label: 'Jarak fokus okuler (f_ok)', value: fok, unit: 'cm' },
         { label: 'Panjang tabung (L)', value: formatNumber(tube, 0), unit: 'cm' },
-        { label: 'Perbesaran obyektif (M_ob)', value: one(r.objective), unit: '×' },
+        { label: 'Perbesaran objektif (M_ob)', value: one(r.objective), unit: '×' },
         { label: 'Perbesaran okuler (M_ok)', value: one(r.eyepiece), unit: '×' },
         { label: 'Perbesaran total (M)', value: one(r.total), unit: '×' },
       ],
       note:
-        'Obyektif membentuk bayangan nyata, terbalik, dan diperbesar tepat di titik fokus okuler; okuler bekerja sebagai lup untuk mata rileks. ' +
+        'Objektif membentuk bayangan nyata, terbalik, dan diperbesar pada bidang fokus depan okuler; okuler bekerja sebagai lup untuk mata rileks. ' +
         'Hasil kali dihitung dari nilai yang belum dibulatkan. Lensa tipis ideal, sudut kecil, N = 25 cm; angka ilustratif, mikroskop nyata memakai banyak lensa.',
       done: true,
     };

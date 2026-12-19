@@ -5,7 +5,7 @@
 // longer holds (a rule of thumb of this module, since the real curve is exponential and the output distorts gradually).
 import { formatNumber } from '../../../core/format';
 import { thermalVoltage } from '../../../core/physics/diode';
-import { SATURATION_VOLTAGE, fromBaseCurrent, transconductance, voltageGain } from '../../../core/physics/transistor';
+import { SATURATION_VOLTAGE, transconductance, voltageGain } from '../../../core/physics/transistor';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { COLORS, type Box, type Pt, drawAcSource, drawFrame, drawGround, drawLoadLine, drawNpn, drawResistorV, drawWire, eng, engText, fixed, linear, mountSvg, pointsAttr, rich, sig3, yTicks } from './view';
@@ -47,8 +47,8 @@ export function createScene(host: HTMLElement): Scene<AmplifierValues> {
       const ic = values.current * 1e-3;
       const rc = values.resistor * 1000;
       const vin = values.signal * 1e-3;
-      // beta = 1 with Ib = Ic only places the bias point on the load line (Vce = Vcc - Ic Rc); beta plays no part in the gain here
-      const op = fromBaseCurrent(ic, 1, SUPPLY, rc);
+      // bias point on the load line, Vce = Vcc - Ic Rc (always active for the slider ranges: Ic Rc <= 10 V < Vcc - 0.2 V)
+      const op = { region: 'active' as const, collectorCurrent: ic, collectorVoltage: SUPPLY - ic * rc, saturationCurrent: (SUPPLY - SATURATION_VOLTAGE) / rc };
       const vt = thermalVoltage(TEMPERATURE);
       const vtText = `${fixed(vt * 1e3, 2)} mV`; // 25,85 mV: four digits, as in the lessons
       const gm = transconductance(ic, TEMPERATURE);
@@ -81,7 +81,7 @@ export function createScene(host: HTMLElement): Scene<AmplifierValues> {
       rich(layer, 'tr-text', 48, 64, 'bias + v_{in}', 'middle', COLORS.input);
       rich(layer, 'tr-text', 150, 36, 'v_{out}', 'middle', COLORS.output);
       rich(layer, 'tr-text', cx + 14, 76, `V_{ce} = ${fixed(op.collectorVoltage, 2)} V`);
-      rich(layer, 'tr-muted', cx + 14, 92, `I_{c} = ${engText(ic, 'A')}`);
+      rich(layer, 'tr-muted', cx + 14, 92, `I_{c} = ${fixed(values.current, 2)} mA`);
 
       // load line with the swing of the operating point
       rich(layer, 'tr-muted', LOAD.x, LOAD.y - 6, 'garis beban: I_{c} terhadap V_{ce}');
@@ -143,8 +143,8 @@ export function createScene(host: HTMLElement): Scene<AmplifierValues> {
           { label: 'Transkonduktansi (g_m = I_c / V_T)', ...eng(gm, 'S') },
           { label: 'Penguatan tegangan (A_v = −g_m R_c)', value: sig3(av) },
           { label: 'Amplitudo keluaran |A_v| v_in', ...eng(amplitude, 'V') },
-          { label: 'Ruang naik sampai mati (V_cc − V_ce)', ...eng(roomUp, 'V') },
-          { label: 'Ruang turun sampai jenuh (V_ce − 0,2 V)', ...eng(roomDown, 'V') },
+          { label: 'Ruang naik sampai mati (V_cc − V_ce)', value: fixed(roomUp, 2), unit: 'V' },
+          { label: 'Ruang turun sampai jenuh (V_ce − 0,2 V)', value: fixed(roomDown, 2), unit: 'V' },
           { label: 'Keluaran: puncak / lembah', value: `+${engText(outPeak, 'V')} / −${engText(outTrough, 'V')}` },
           { label: 'Keadaan', value: status },
         ],

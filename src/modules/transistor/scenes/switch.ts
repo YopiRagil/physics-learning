@@ -60,17 +60,17 @@ export function createScene(host: HTMLElement): Scene<SwitchValues> {
       rich(layer, 'tr-text', 44, 104, `V_{in} = ${fixed(vin, 1)} V`);
       if (ib > 0) drawArrow(layer, 94, 80, 110, 80, COLORS.base);
       if (op.collectorCurrent > 0) drawArrow(layer, cx + 22, 26, cx + 22, 44, COLORS.collector);
-      rich(layer, 'tr-text', cx + 14, 84, `V_{ce} = ${fixed(op.collectorVoltage, 2)} V`);
+      rich(layer, 'tr-text', cx + 12, 100, `V_{ce} = ${fixed(op.collectorVoltage, 2)} V`);
 
       // results on the right
-      const regionLabel = svgEl('text', { class: 'tr-big tr-halo', x: 232, y: 26 });
+      const regionLabel = svgEl('text', { class: 'tr-big tr-halo', x: 240, y: 26 });
       regionLabel.append('Daerah: ', svgEl('tspan', { fill: REGION_COLOR[op.region] }, REGION_NAME[op.region]));
       layer.append(regionLabel);
-      rich(layer, 'tr-strong', 232, 45, `I_{b} = ${engText(ib, 'A')}`, 'start', COLORS.base);
-      rich(layer, 'tr-strong', 232, 63, `I_{c} = ${engText(op.collectorCurrent, 'A')}`, 'start', COLORS.collector);
-      rich(layer, 'tr-strong', 232, 81, `V_{ce} = ${fixed(op.collectorVoltage, 2)} V`);
-      rich(layer, 'tr-text', 232, 99, `Lampu: ${LAMP_TEXT[op.region]}`);
-      rich(layer, 'tr-muted', 232, 116, `V_{be} = ${formatNumber(BASE_EMITTER_VOLTAGE, 1)} V (konstan)`);
+      rich(layer, 'tr-strong', 240, 45, `I_{b} = ${engText(ib, 'A')}`, 'start', COLORS.base);
+      rich(layer, 'tr-strong', 240, 63, `I_{c} = ${engText(op.collectorCurrent, 'A')}`, 'start', COLORS.collector);
+      rich(layer, 'tr-strong', 240, 81, `V_{ce} = ${fixed(op.collectorVoltage, 2)} V`);
+      rich(layer, 'tr-text', 240, 99, `Lampu: ${LAMP_TEXT[op.region]}`);
+      rich(layer, 'tr-muted', 240, 116, `V_{be} = ${formatNumber(BASE_EMITTER_VOLTAGE, 1)} V (konstan)`);
 
       // load line plot
       rich(layer, 'tr-muted', PLOT.x, PLOT.y - 6, 'I_{c} (ampere)');

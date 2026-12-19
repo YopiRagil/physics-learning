@@ -16,8 +16,14 @@ export interface WireValues {
 const CX = 128;
 const CY = 150;
 const PX_PER_CM = 5.5;
-/** P is never drawn closer than this to the wire centre, so it stays visible next to the wire symbol. */
-const MIN_DRAWN = 15;
+/** Below this distance (cm) P is drawn farther out than to scale, so it stays visible next to the wire symbol. */
+const NEAR_CM = 3;
+
+/** Drawn distance of P from the wire centre, px: to scale from 3 cm on; 12 + 1.5 r px below (13.5 px for 1 cm, 15 px for 2 cm), so the
+ * points stay distinct and the mapping is continuous at 3 cm. */
+function drawnDistance(distanceCm: number): number {
+  return distanceCm < NEAR_CM ? 12 + 1.5 * distanceCm : distanceCm * PX_PER_CM;
+}
 const WIRE_R = 7;
 /** Radii (cm) of the background field circles. */
 const CIRCLES_CM = [4, 8, 12, 16, 20];
@@ -56,7 +62,7 @@ export function createScene(host: HTMLElement): Scene<WireValues> {
       }
     }
     // the circle through P
-    const drawn = Math.max(MIN_DRAWN, values.distance * PX_PER_CM);
+    const drawn = drawnDistance(values.distance);
     layer.append(svgEl('circle', { cx: CX, cy: CY, r: drawn, fill: 'none', stroke: COLORS.field, 'stroke-width': 2, 'stroke-dasharray': '5 3' }));
     addConductor(layer, CX, CY, WIRE_R, true);
     // distance marker and point P
@@ -71,7 +77,7 @@ export function createScene(host: HTMLElement): Scene<WireValues> {
     const labelRight = px + 20 < PANEL_X;
     addText(layer, 'mf-strong', labelRight ? px + 6 : px - 6, CY - 32, 'B', labelRight ? 'start' : 'end', COLORS.field);
 
-    addText(layer, 'mf-text', 200, 20,'Kawat dilihat dari ujungnya; arus keluar bidang (⊙)', 'middle');
+    addText(layer, 'mf-text', 200, 20, 'Kawat dilihat dari ujungnya; arus keluar bidang (⊙)', 'middle');
     // value panel
     let y = 64;
     const line = (cls: string, text: string, gap = 15, fill?: string): void => {
@@ -88,8 +94,8 @@ export function createScene(host: HTMLElement): Scene<WireValues> {
     line('mf-muted', 'Kawat kedua di P, arus');
     line('mf-muted', `searah ${formatNumber(values.current, 0)} A: gaya tarik`);
     line('mf-strong', `${sciFixed(forcePerLength, 2)} N/m`, 15, COLORS.force);
-    if (values.distance * PX_PER_CM < MIN_DRAWN) {
-      addText(layer, 'mf-muted', 200, 272, 'Untuk r kecil, jarak P digambar sedikit diperbesar.', 'middle');
+    if (values.distance < NEAR_CM) {
+      addText(layer, 'mf-muted', 200, 272, 'Untuk r = 1 dan 2 cm, jarak P digambar lebih besar dari skala.', 'middle');
     }
     addText(layer, 'mf-muted', 200, 288, 'Kawat dianggap sangat panjang; tanda panah biru menunjukkan arah medan.', 'middle');
   }

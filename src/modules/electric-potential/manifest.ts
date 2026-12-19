@@ -53,7 +53,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Membaca gambar',
       body: [
-        'Lingkaran digambar tiap 30 V dan diberi warna sesuai tanda potensial: merah untuk V positif dan biru untuk V negatif. Makin dekat ke muatan, warnanya makin pekat karena lingkarannya bertumpuk. Beberapa lingkaran diberi label nilainya. Lingkaran kuning putus-putus adalah garis ekuipotensial yang melalui P.',
+        'Lingkaran digambar tiap 30 V dan diberi warna sesuai tanda potensial: merah untuk V positif dan biru untuk V negatif. Makin dekat ke muatan, warnanya makin pekat karena lingkarannya bertumpuk. Beberapa lingkaran diberi label nilainya. Lingkaran kuning putus-putus adalah garis ekuipotensial yang melalui P. Sangat dekat ke muatan, sebagian lingkaran tidak digambar karena terlalu rapat.',
         'Muatan digambar sebagai lingkaran kecil, dan jarak di gambar diukur dari tepi lingkaran itu supaya P tidak tertutup. Karena itu gambar tidak berskala di dekat muatan; angka r di panel tetap jarak sebenarnya dari pusat muatan. Panah kuning E hanya menunjukkan arah medan, bukan besarnya.',
       ],
     },
@@ -67,7 +67,7 @@ const dasar: LevelConfig = {
   tryThis: [
     'Dengan pengaturan awal (q = 2 nC, r = 0,30 m), hitung V dengan tangan dari V = k q / r dan cocokkan dengan layar (59,9 V).',
     'Gandakan r menjadi 0,60 m. Berapa V dan E sekarang? Mengapa V menjadi separuh sedangkan E menjadi seperempat?',
-    'Atur r = 0,15 m. Bandingkan V dan E dengan nilai pada r = 0,30 m (119,8 V dan 798,9 N/C).',
+    'Atur r = 0,15 m. Berapa V dan E (cocokkan dengan 119,8 V dan 798,9 N/C)? Bandingkan dengan nilai pada r = 0,30 m.',
     'Ubah q menjadi −2 nC. Apa yang berubah pada V, U, warna lingkaran, dan arah panah E? Apa yang tetap?',
     'Atur q = 0. Apa yang terjadi pada V, E, dan garis ekuipotensialnya?',
     'Atur q = 5 nC dan r = 0,05 m. Berapa V dan E-nya? Perhatikan seberapa rapat lingkaran di dekat muatan.',
@@ -123,7 +123,7 @@ const menengah: LevelConfig = {
     {
       heading: 'Membaca simulasi',
       body: [
-        'Bagian atas adalah peta potensial di bidang sekitar muatan: merah berarti V positif, biru berarti V negatif, dan makin pekat berarti potensialnya makin besar. Garis putih putus-putus menunjukkan semua titik dengan V = 0 (hanya muncul bila muatan berlawanan tanda).',
+        'Bagian atas adalah peta potensial di bidang sekitar muatan: merah berarti V positif, biru berarti V negatif, dan makin pekat berarti potensialnya makin besar. Garis putih putus-putus menunjukkan semua titik dengan V = 0 di bidang yang terlihat (hanya muncul bila muatan berlawanan tanda).',
         'Bagian bawah adalah grafik V terhadap x di garis penghubung, dari 5 sampai 95 persen jarak d (rentang posisi P). Di dekat muatan, besar V terus membesar tanpa batas, jadi ujung-ujung itu tidak digambar. Batas sumbu tegak dibulatkan dan menyesuaikan diri, jadi bandingkan angkanya, bukan tinggi kurvanya. Titik kuning adalah P, dan titik putih adalah tempat V = 0.',
       ],
     },
@@ -197,7 +197,7 @@ const lanjut: LevelConfig = {
         { text: 'Kedua jenis, r = 20 cm (di luar): E = 1.123,4 N/C dan V = 224,7 V, seperti muatan titik 5 nC pada jarak 0,20 m.' },
         { text: 'Isolator, r = 5 cm: permukaan Gauss melingkupi 5 × (5/10)³ = 0,625 nC.', formula: 'E = 8,99 × 10⁹ × 5 × 10<sup>−9</sup> × 0,05 / 0,10³ = 2.246,9 N/C,  V = 617,9 V' },
         { text: 'Isolator, di pusat: V = 1,5 × 449,4 V = 674,1 V.' },
-        { text: 'Fluks lewat permukaan Gauss mana pun di luar bola: Φ = 5 × 10⁻⁹ / 8,854 × 10⁻¹² = 564,7 N·m²/C, tidak bergantung pada r. Untuk isolator pada r = 5 cm, fluksnya 0,625 × 10⁻⁹ / 8,854 × 10⁻¹² = 70,6 N·m²/C.' },
+        { text: 'Fluks lewat permukaan Gauss mana pun di luar bola: Φ = 5 × 10⁻⁹ / (8,854 × 10⁻¹²) = 564,7 N·m²/C, tidak bergantung pada r. Untuk isolator pada r = 5 cm, fluksnya 0,625 × 10⁻⁹ / (8,854 × 10⁻¹²) = 70,6 N·m²/C.' },
       ],
     },
     {

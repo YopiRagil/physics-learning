@@ -24,6 +24,8 @@ const CY = 140;
 const HALF = 48;
 const SIDE_R = 8;
 const FORCE_PX = 28;
+/** Shorter force arrows near theta = 180 degrees, where both forces point toward the coil's centre and would meet there. */
+const FORCE_PX_INWARD = 14;
 const NORMAL_PX = 40;
 const GRAPH = { x: 242, y: 62, width: 148, height: 110 };
 
@@ -74,10 +76,11 @@ export function createScene(host: HTMLElement): Scene<MotorValues> {
     addConductor(layer, x1, y1, SIDE_R, true);
     addConductor(layer, x2, y2, SIDE_R, false);
     // forces on the sides: up on the side with current out of the page, down on the other (F = I L x B)
-    addArrow(layer, x1, y1 - SIDE_R - 1, x1, y1 - SIDE_R - 1 - FORCE_PX, COLORS.force, 4);
-    addArrow(layer, x2, y2 + SIDE_R + 1, x2, y2 + SIDE_R + 1 + FORCE_PX, COLORS.force, 4);
-    addText(layer, 'mf-strong', x1 + 7, y1 - SIDE_R - FORCE_PX + 6, 'F', 'start', COLORS.force);
-    addText(layer, 'mf-strong', x2 + 7, y2 + SIDE_R + FORCE_PX, 'F', 'start', COLORS.force);
+    const forcePx = c < -0.9 ? FORCE_PX_INWARD : FORCE_PX;
+    addArrow(layer, x1, y1 - SIDE_R - 1, x1, y1 - SIDE_R - 1 - forcePx, COLORS.force, 4);
+    addArrow(layer, x2, y2 + SIDE_R + 1, x2, y2 + SIDE_R + 1 + forcePx, COLORS.force, 4);
+    addText(layer, 'mf-strong', x1 + 7, y1 - SIDE_R - forcePx + 6, 'F', 'start', COLORS.force);
+    addText(layer, 'mf-strong', x2 + 7, y2 + SIDE_R + forcePx, 'F', 'start', COLORS.force);
 
     // turning direction (clockwise as seen), only when there is a torque
     if (!isZero(torque)) {

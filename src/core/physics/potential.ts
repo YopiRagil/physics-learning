@@ -65,6 +65,19 @@ export function gaussFlux(enclosed: number): number {
 
 export type SphereKind = 'conductor' | 'insulator';
 
+/**
+ * Charge inside a concentric Gaussian sphere of radius r, C, for a sphere of radius R and total charge Q. A conductor keeps all
+ * its charge on the surface (r >= R encloses all of it); the insulating ball holds a uniform charge density, so a Gaussian
+ * sphere of radius r < R encloses the volume fraction (r / R)^3.
+ */
+export function enclosedCharge(kind: SphereKind, charge: number, radius: number, r: number): number {
+  requireFinite(charge, 'charge');
+  requirePositive(radius, 'radius');
+  if (!(r >= 0) || !Number.isFinite(r)) throw new RangeError('r must be non-negative');
+  if (r >= radius) return charge;
+  return kind === 'conductor' ? 0 : charge * (r / radius) ** 3;
+}
+
 /** Radial field, N/C, at radius r of a sphere (radius R, total charge Q): a conducting shell/sphere (charge on the surface) or a uniformly charged insulating ball. */
 export function sphereField(kind: SphereKind, charge: number, radius: number, r: number): number {
   requireFinite(charge, 'charge');

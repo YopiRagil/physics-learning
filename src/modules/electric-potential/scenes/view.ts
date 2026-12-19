@@ -48,11 +48,11 @@ export function chargeSign(q: number): string {
   return '0';
 }
 
-/** A signed charge as text with its unit, e.g. '+5 nC', '−2 nC', '0 nC' (value already in the unit shown). */
-export function chargeText(value: number, unit = 'nC'): string {
+/** A signed charge in nC as text with its unit, e.g. '+5 nC', '−2 nC', '0 nC'. */
+export function chargeText(value: number): string {
   const magnitude = Math.abs(value);
   const sign = value > 0 ? '+' : value < 0 ? '−' : '';
-  return `${sign}${formatNumber(magnitude, 2)} ${unit}`;
+  return `${sign}${formatNumber(magnitude, 2)} nC`;
 }
 
 /** Number with `digits` decimals (Indonesian format) and a real minus sign. */

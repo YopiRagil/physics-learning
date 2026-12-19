@@ -135,11 +135,11 @@ export function yTicks(layer: SVGElement, box: Box, ticks: { y: number; label: s
   }
 }
 
-/** Vertical tick lines with labels under the box. */
-export function xTicks(layer: SVGElement, box: Box, ticks: { x: number; label: string; zero?: boolean }[]): void {
+/** Vertical tick lines with labels under the box (`dy` moves one label further down). */
+export function xTicks(layer: SVGElement, box: Box, ticks: { x: number; label: string; zero?: boolean; dy?: number }[]): void {
   for (const t of ticks) {
     layer.append(svgEl('line', { class: t.zero ? 'tr-zero' : 'tr-tick', x1: t.x, x2: t.x, y1: box.y, y2: box.y + box.height }));
-    rich(layer, 'tr-muted', t.x, box.y + box.height + 12, t.label, 'middle');
+    rich(layer, 'tr-muted', t.x, box.y + box.height + 12 + (t.dy ?? 0), t.label, 'middle');
   }
 }
 
@@ -256,7 +256,8 @@ export function niceCeil(value: number): number {
 export interface LoadLineOptions {
   supply: number; // V
   collectorResistor: number; // ohm
-  op: Operation;
+  /** Only the region and the operating point are used. */
+  op: Pick<Operation, 'region' | 'collectorCurrent' | 'collectorVoltage' | 'saturationCurrent'>;
   /** beta * Ib, A: drawn as the horizontal "active" characteristic when given and positive. */
   wanted?: number;
   /** Collector-current swing (amplitude, A) drawn as a segment along the load line around the operating point. */
@@ -292,7 +293,8 @@ export function drawLoadLine(layer: SVGElement, box: Box, o: LoadLineOptions): v
   xTicks(layer, box, [
     { x: px(0), label: '0', zero: true },
     { x: px(supply / 2), label: formatNumber(supply / 2, 1) },
-    { x: px(supply), label: `${formatNumber(supply, 0)} V` },
+    // nudged down when the operating point sits at Vce = Vcc, so the dot does not cover the label
+    { x: px(supply), label: `${formatNumber(supply, 0)} V`, dy: op.collectorVoltage > 0.95 * supply ? 4 : 0 },
   ]);
   // load line
   layer.append(svgEl('line', { class: 'tr-curve', stroke: COLORS.load, x1: px(0), y1: py(iShort), x2: px(supply), y2: py(0) }));

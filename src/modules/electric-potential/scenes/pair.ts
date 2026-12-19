@@ -176,16 +176,16 @@ export function createScene(host: HTMLElement): Scene<PairValues> {
     if (q1 === 0 && q2 === 0) notes.push('Kedua muatan nol, jadi V = 0 di mana-mana dan energi pasangan juga nol.');
     else if (q1 === 0 || q2 === 0) notes.push('Salah satu muatan nol: potensial hanya berasal dari muatan yang lain, sehingga tidak ada titik V = 0 di antara keduanya (hanya di jauh tak hingga). Energi pasangan nol.');
     else if (sameSign) notes.push('Kedua muatan sejenis: potensialnya bertanda sama dan saling menguatkan, jadi tidak ada titik V = 0 di antara keduanya.');
-    else notes.push('Muatan berlawanan tanda: di satu titik di antara keduanya potensial positif dan negatif saling meniadakan (V = 0). Garis putus-putus putih di peta menunjukkan semua titik V = 0 di bidang. Di titik V = 0 medan listrik tidak harus nol.');
+    else notes.push('Muatan berlawanan tanda: di satu titik di antara keduanya potensial positif dan negatif saling meniadakan (V = 0). Garis putus-putus putih di peta menunjukkan semua titik V = 0 di bidang yang terlihat. Di titik V = 0 medan listrik tidak harus nol.');
     notes.push('Potensial dijumlahkan sebagai skalar (dengan tandanya), tidak seperti medan yang dijumlahkan sebagai vektor. Acuan V = 0 di jauh tak hingga.');
     return {
       formulaHtml:
         `V = k q<sub>1</sub> / r<sub>1</sub> + k q<sub>2</sub> / r<sub>2</sub> = ${num(calc.v1, 1)} V + (${num(calc.v2, 1)} V) = <b>${num(calc.v, 1)} V</b><br>` +
         `U<sub>pasangan</sub> = k q<sub>1</sub> q<sub>2</sub> / d = <b>${num(calc.energy / NANO, 1)} nJ</b>`,
       items: [
-        { label: 'Posisi P (x)', value: `${num(calc.x, 3)} m (${formatNumber(values.probe, 0)} % dari d)` },
-        { label: 'Jarak P ke q₁ (r₁)', value: num(calc.r1, 3), unit: 'm' },
-        { label: 'Jarak P ke q₂ (r₂)', value: num(calc.r2, 3), unit: 'm' },
+        { label: 'Posisi P (x)', value: `${formatFixed(calc.x, 3)} m (${formatNumber(values.probe, 0)} % dari d)` },
+        { label: 'Jarak P ke q₁ (r₁)', value: formatFixed(calc.r1, 3), unit: 'm' },
+        { label: 'Jarak P ke q₂ (r₂)', value: formatFixed(calc.r2, 3), unit: 'm' },
         { label: 'Potensial dari q₁ (V₁)', value: num(calc.v1, 1), unit: 'V' },
         { label: 'Potensial dari q₂ (V₂)', value: num(calc.v2, 1), unit: 'V' },
         { label: 'Potensial total di P (V)', value: num(calc.v, 1), unit: 'V' },

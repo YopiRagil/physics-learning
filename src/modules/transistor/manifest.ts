@@ -37,7 +37,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Garis beban',
       body: [
-        'Arus kolektor juga melewati R_c. Menurut hukum tegangan Kirchhoff, tegangan baterai terbagi menjadi tegangan pada R_c dan tegangan kolektor-emitor V_ce. Persamaan ini berupa garis lurus pada grafik I_c terhadap V_ce, yang disebut garis beban.',
+        'Arus kolektor juga melewati R_c. Menurut hukum tegangan Kirchhoff, tegangan baterai terbagi menjadi tegangan pada R_c dan tegangan kolektor-emitor V_ce. Persamaannya (rumus di bawah) berupa garis lurus pada grafik I_c terhadap V_ce, yang disebut garis beban.',
         'Garis beban memotong sumbu V_ce di V_cc = 10 V (tanpa arus kolektor) dan memotong sumbu I_c di V_cc / R_c = 10 mA (bila V_ce nol). Apa pun yang terjadi di dalam transistor, titik kerja (V_ce, I_c) selalu berada di garis ini.',
       ],
       formulas: ['V<sub>ce</sub> = V<sub>cc</sub> − I<sub>c</sub> R<sub>c</sub>'],
@@ -63,7 +63,7 @@ const dasar: LevelConfig = {
       body: [
         'Di atas ada rangkaiannya: sumber arus basis di kiri (panah biru menunjukkan I_b), transistor NPN di tengah dengan panah emitor yang menunjuk keluar, dan resistor R_c oranye di antara baterai V_cc dan kolektor.',
         'Di bawah ada grafik I_c terhadap V_ce. Garis hijau adalah garis beban, garis biru putus-putus adalah I_c = β I_b, dan titik kuning adalah titik kerja. Pita merah muda tipis di kiri adalah daerah jenuh (V_ce di bawah 0,2 V), pita abu-abu di dasar adalah daerah mati (I_c = 0), dan nama daerah yang sedang berlaku ditulis tebal.',
-        'Selama garis biru memotong garis beban, titik kerja ada di perpotongan itu (aktif). Bila garis biru berada di atas ujung kiri garis beban, titik kerja tertahan di ujung kiri (jenuh).',
+        'Selama garis biru memotong garis beban, titik kerja ada di perpotongan itu (aktif). Bila garis biru berada di atas ujung kiri garis beban, titik kerja tertahan di tepi pita jenuh merah muda (V_ce = 0,2 V).',
       ],
     },
     {
@@ -199,6 +199,7 @@ const lanjut: LevelConfig = {
       body: [
         'Rumus g_m hanya berlaku bila v_in jauh lebih kecil dari V_T. Untuk sinyal yang lebih besar, sifat eksponensial membuat arus naik lebih banyak saat v_in positif daripada turunnya saat v_in negatif, sehingga keluaran nyata menjadi tidak simetris (cacat), walaupun belum terpotong.',
         'Layar memberi peringatan merah bila v_in lebih dari 10 mV. Batas 10 mV adalah aturan praktis modul ini, bukan aturan baku. Simulasi tetap menggambar keluaran menurut rumus sinyal kecil, jadi di atas batas itu gambarnya hanya perkiraan kasar.',
+        'Hambatan keluaran transistor (r_o) diabaikan; pada transistor nyata penguatan sedikit lebih kecil.',
       ],
     },
     {

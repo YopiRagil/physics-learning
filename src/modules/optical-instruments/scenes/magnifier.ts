@@ -1,7 +1,7 @@
 // Dasar level: a simple magnifier (thin convex lens) in front of the eye. Relaxed eye: the object sits at the focal point,
 // the rays leave parallel and the virtual image is at infinity, M = N / f. Near point: the object sits slightly inside the
 // focal point (d = f N / (f + N)) so the virtual, upright image is at N = 25 cm, M = N / f + 1. Horizontal distances are to
-// scale (12 px per cm); the object height is chosen so the image fits on the stage. Static scene.
+// scale (12 px per cm) except the eye, drawn a little behind the lens; the object height is chosen so the image fits on the stage. Static scene.
 import { formatNumber } from '../../../core/format';
 import { NEAR_POINT, magnifierAtNearPoint, magnifierRelaxed, objectDistanceForVirtualImage } from '../../../core/physics/instruments';
 import { svgEl } from '../../../core/svg';
@@ -65,7 +65,7 @@ export function createScene(host: HTMLElement): Scene<MagnifierValues> {
     svgEl('line', { x1: 266, y1: 288.5, x2: 282, y2: 288.5, stroke: COLORS.focus, 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }),
     svgEl('text', { class: 'oi-muted', x: 286, y: 292 }, 'perpanjangan sinar'),
   );
-  const dimText = svgEl('text', { class: 'oi-muted', x: 10, y: 268 }, 'Jarak mendatar sesuai skala; tinggi benda dipilih agar bayangan muat.');
+  const dimText = svgEl('text', { class: 'oi-muted', x: 10, y: 268 }, 'Jarak mendatar berskala, kecuali letak mata; tinggi benda tidak.');
   svg.append(dimText);
 
   let readout: Readout;
@@ -82,7 +82,8 @@ export function createScene(host: HTMLElement): Scene<MagnifierValues> {
     const xo = LX - r.objectCm * K;
     const fPx = focal * K;
     focusMark(marks, LX - fPx, AY, 'F');
-    focusMark(marks, LX + fPx, AY, 'F');
+    // skip the far focal mark when it would land on the eye drawing
+    if (Math.abs(LX + fPx - EYE_X) >= 14) focusMark(marks, LX + fPx, AY, 'F');
 
     // ray 1: parallel to the axis, then through the far focal point; ray 2: straight through the lens centre
     const slope1 = h / fPx; // downward after the lens
@@ -121,7 +122,7 @@ export function createScene(host: HTMLElement): Scene<MagnifierValues> {
     const mText = mag(r.magnification);
     title.textContent = r.near ? 'Lup, bayangan di titik dekat' : 'Lup, mata rileks';
     detail.textContent = r.near
-      ? `M = N/f + 1 = ${nText}/${fText} + 1 = ${mText}×`
+      ? `M = N/f + 1 = ${nText} cm / ${fText} cm + 1 = ${mText}×`
       : `M = N/f = ${nText} cm / ${fText} cm = ${mText}×`;
 
     readout = {
