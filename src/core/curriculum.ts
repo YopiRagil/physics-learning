@@ -16,13 +16,13 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['linear-motion', 'projectile', 'newton', 'circular', 'gravity', 'energy', 'momentum', 'rotation'],
+    moduleIds: ['measurement', 'linear-motion', 'projectile', 'newton', 'circular', 'gravity', 'energy', 'elasticity', 'momentum', 'rotation', 'statics'],
   },
   {
     id: 'fluida',
     title: 'Fluida',
     blurb: 'Zat cair dan gas yang diam, lalu yang mengalir.',
-    moduleIds: ['fluid-statics', 'fluid-dynamics'],
+    moduleIds: ['fluid-statics', 'fluid-dynamics', 'surface'],
   },
   {
     id: 'gelombang',
@@ -40,13 +40,13 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'listrik-magnet',
     title: 'Listrik dan magnet',
     blurb: 'Muatan, medan, dan induksi.',
-    moduleIds: ['electrostatics', 'circuits', 'magnetism', 'ac'],
+    moduleIds: ['electrostatics', 'circuits', 'capacitor', 'magnetism', 'ac', 'em'],
   },
   {
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['quantum', 'relativity'],
+    moduleIds: ['quantum', 'atom', 'relativity', 'nuclear'],
   },
 ];
 
@@ -69,9 +69,16 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   circuits: ['electrostatics'],
   ac: ['circuits', 'magnetism', 'vibration'],
   gas: ['thermo'],
+  elasticity: ['newton', 'energy'],
+  capacitor: ['electrostatics', 'circuits'],
+  em: ['magnetism', 'waves'],
+  nuclear: ['quantum', 'relativity'],
   pendulum: ['vibration'],
   relativity: ['linear-motion', 'energy'],
   rotation: ['circular', 'energy', 'momentum'],
+  statics: ['newton', 'rotation'],
+  surface: ['fluid-statics', 'newton'],
+  atom: ['quantum', 'em'],
   magnetism: ['electrostatics', 'circuits'],
   quantum: ['electrostatics', 'waves', 'energy'],
 };

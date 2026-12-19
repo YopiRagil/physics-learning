@@ -7,7 +7,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, dan `src/modules/relativity/manifest.ts`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, `src/modules/relativity/manifest.ts`, `src/modules/em/manifest.ts`, `src/modules/nuclear/manifest.ts`, `src/modules/capacitor/manifest.ts`, dan `src/modules/elasticity/manifest.ts`, `src/modules/statics/manifest.ts`, `src/modules/surface/manifest.ts`, `src/modules/measurement/manifest.ts`, dan `src/modules/atom/manifest.ts`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
@@ -29,6 +29,14 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - [ ] Gas ideal dan teori kinetik: Dasar, Menengah, Lanjut (P = nRT/V, laju rms, rata-rata, paling mungkin, energi kinetik (3/2)kT, sebaran Maxwell-Boltzmann, fraksi di atas ambang)
   - [ ] Bandul dan resonansi: Dasar, Menengah, Lanjut (T = 2π√(L/g), periode eksak sudut besar, getaran paksa, resonansi, fase, Q)
   - [ ] Relativitas khusus: Dasar, Menengah, Lanjut (jam cahaya, dilatasi waktu, penyusutan panjang, penjumlahan kecepatan, E = γmc², Ek, p)
+  - [ ] Gelombang elektromagnetik dan spektrum: Dasar, Menengah, Lanjut (spektrum, λ = c/f, E = hf, medan E dan B, intensitas sumber titik)
+  - [ ] Fisika inti dan radioaktivitas: Dasar, Menengah, Lanjut (peluruhan acak, energi ikat, aktivitas dan waktu paruh isotop nyata)
+  - [ ] Kapasitor dan rangkaian RC: Dasar, Menengah, Lanjut (C = κε₀A/d, pengisian dan pengosongan RC, lempeng dielektrik sebagian)
+  - [ ] Elastisitas dan hukum Hooke: Dasar, Menengah, Lanjut (pegas, tegangan dan regangan kawat, pegas seri dan paralel)
+  - [ ] Statika dan keseimbangan benda tegar: Dasar, Menengah, Lanjut (torsi jungkat-jungkit, gaya tumpuan balok, tangga dan gesek minimum)
+  - [ ] Tegangan permukaan dan viskositas: Dasar, Menengah, Lanjut (kenaikan kapiler, tekanan tetes dan gelembung, hukum Stokes dan bilangan Reynolds)
+  - [ ] Pengukuran, vektor, dan ketidakpastian: Dasar, Menengah, Lanjut (penjumlahan vektor, pembacaan berulang, rambat ketidakpastian)
+  - [ ] Atom Bohr dan pita energi zat padat: Dasar, Menengah, Lanjut (tingkat energi, garis spektrum, celah pita dan suhu)
   - [ ] Kerja dan energi: Dasar, Menengah, Lanjut (termasuk teorema kerja-energi, penurunan Ep pegas dari gaya rata-rata, dan catatan jembatan ke fisika kuantum)
   - [ ] Hukum Newton: Dasar, Menengah, Lanjut (termasuk gesekan statis menyesuaikan diri, syarat tan θ > μs, dan penurunan a dan T untuk dua benda bertali)
 
@@ -66,6 +74,14 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Gas ideal dan teori kinetik: seluruh teks `lesson` adalah draf Claude. Massa molar (H₂ 2,016; He 4,0026; N₂ 28,014; O₂ 31,998; CO₂ 44,009 g/mol) adalah nilai buku teks yang dibulatkan dan perlu dikonfirmasi; nilai tetapan Boltzmann dan Avogadro eksak (SI 2019). Perlu dinilai: hanya energi kinetik translasi, gas ideal saja (tanpa tumbukan antarmolekul), hampiran Arrhenius pada Lanjut, dan klaim molekul ringan lebih mudah lolos dari atmosfer.
   - Bandul dan resonansi: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: g Bumi 9,799 m/s² (GM/R² khatulistiwa) versus 9,80665 m/s² standar, bandul sudut besar memakai batang kaku (tali kendur di atas 90°), pembedaan puncak amplitudo simpangan (ω_r) dan amplitudo kecepatan (ω₀), kalimat Jembatan Millennium (2000), dan gaya pendorong F₀ = 1 N tetap.
   - Relativitas khusus: seluruh teks `lesson` adalah draf Claude. Massa muon 1,883531627e-28 kg (CODATA 2018) perlu dikonfirmasi. Perlu dinilai: penurunan penyusutan panjang tanpa simultanitas (dengan catatan keterbatasan), contoh partikel 2,2 µs sebagai ilustrasi, klaim 30 km/s ≈ 5 ns tiap detik, kalimat reaksi nuklir, dan penjelasan timbal-balik dilatasi waktu.
+  - Gelombang elektromagnetik: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: batas pita (radio < 300 MHz, mikro 300 MHz–300 GHz; TV digital UHF jatuh di mikro menurut batas ini), pembagian sinar-X dan gamma menurut asal, perbandingan ukuran, warna menurut panjang gelombang, arah B (digambar miring ke kiri bawah = keluar layar).
+  - Fisika inti: seluruh teks `lesson` adalah draf Claude. Massa atom (AME2020) dan waktu paruh (NUBASE) ditulis dari ingatan: wajib dicocokkan; perkiraan fisi U-235 ≈ 214 MeV kasar; pernyataan Ni-62; C-14 5730 tahun (NUBASE memberi 5700 ± 30).
+  - Kapasitor dan RC: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: tetapan dielektrik dibulatkan; model lempeng sebagian (paralel, tanpa efek tepi); akuntansi energi baterai terhubung (separuh menjadi kerja pada lempeng).
+  - Elastisitas: seluruh teks `lesson` adalah draf Claude. Modulus Young dibulatkan; tidak ada nilai batas elastis; tegangan maksimum 76,4 MPa (bisa melewati batas elastis aluminium murni); skala gambar Lanjut berubah per pengaturan.
+  - Statika: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: batas μ > 1 sebagai peringatan (bukan klaim pasti), tangga pada dinding licin, kemiringan papan hanya petunjuk gambar.
+  - Tegangan permukaan dan viskositas: seluruh teks `lesson` adalah draf Claude. Data cairan dan bahan dibulatkan dari ingatan (γ, ρ, η, sudut kontak raksa 140°, viskositas gliserol murni 1,41 Pa·s) dan wajib dicocokkan; batas Re > 1 untuk Stokes; hukum Jurin hanya untuk pipa sangat sempit; gelembung sabun digambar dengan γ cairan terpilih secara skematis.
+  - Pengukuran: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: ketidakpastian gabungan u = √((s/√n)² + (½ skala)²) (pilihan pembuat, GUM memakai skala/√12), hamburan 0,3 mm yang sama untuk semua alat, aturan pembulatan dua angka penting.
+  - Atom dan pita: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: celah pita 300 K yang dibulatkan, batas isolator 3 eV, faktor exp(−Eg/2kT) hanya penunjuk (tanpa T^{3/2} dan Eg(T)), model Bohr hanya untuk hidrogen.
 - [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `public/vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
@@ -74,7 +90,7 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 1. Jalankan `npm run build`, lalu `npm start`, dan buka `http://localhost:8080/`. Service worker hanya didaftarkan pada build produksi; `npm run dev` tidak bisa dipakai untuk uji ini.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 268, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
+3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 348, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, optik geometri, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, kalor dan termodinamika, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, bunyi dan gelombang berdiri, momentum dan tumbukan, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
@@ -683,6 +699,144 @@ Nilai acuan dari `src/core/physics/relativity.ts`, dicek dengan skrip Node di lu
 | **Lanjut:** semua partikel | kolom "Cek: E²" dan "Cek: (pc)² + (mc²)²" tampil sama |
 | Semua tingkat | tidak ada elemen di luar panggung pada 375 px; satuan tertulis; batang hijau tidak melewati c |
 | Masukan tidak valid (β < 0 atau ≥ 1, massa ≤ 0, tinggi ≤ 0, partikel tak dikenal) | melempar `RangeError` |
+
+### 4x. Gelombang elektromagnetik dan spektrum (diperiksa 2026-12-18)
+
+Nilai acuan dari `src/core/physics/em.ts`, dicek dengan skrip Node di luar repo (λ = c / f, E = h f, B₀ = E₀ / c, I = ½ ε₀ c E₀², I = P / 4π r²). Batas pita: radio < 300 MHz, gelombang mikro 300 MHz–300 GHz.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** x = 9,5 (f = 3,16 GHz) | gelombang mikro; λ 94,8 mm |
+| **Dasar:** x = 18 (f = 10¹⁸ Hz) | sinar-X; λ 300 pm; E 4.140 eV (≈ 4,14 keV) |
+| **Dasar:** x = 14,75 | satu-satunya pengaturan yang jatuh di cahaya tampak (λ ≈ 533 nm, E ≈ 2,33 eV) |
+| **Menengah:** E₀ dan f bebas | B₀ = E₀ / c; I = ½ ε₀ c E₀²; c dari 1/√(μ₀ε₀) = 2,998×10⁸ m/s |
+| **Lanjut:** P, r | I = P / (4π r²); jarak 2r memberi I seperempat; E₀ dari I dan r = 9 m ↔ I = 0,0982 W/m² |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; satuan tertulis; teks tidak menyebut klaim kesehatan |
+
+### 4y. Fisika inti dan radioaktivitas (diperiksa 2026-12-18)
+
+Nilai acuan dari `src/core/physics/nuclear.ts` (massa atom dan waktu paruh dari ingatan pembuat; **pemeriksa fisika harus mencocokkan dengan AME2020 dan NUBASE**; U-235 dan U-238 mungkin berbeda ≤ 2 keV, C-14 dipakai 5730 tahun).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 100 inti, akhir simulasi (5 T½) | teori 3,125 inti tersisa; sampel bilangan bulat di sekitarnya; gambar sama untuk semua T½ |
+| **Menengah:** He-4 | Δm 0,03037665 u; energi ikat 28,296 MeV; 7,074 MeV per nukleon |
+| **Menengah:** Fe-56, Pb-208, U-238 | energi ikat total 492,3, 1636,4, 1801,7 MeV |
+| **Menengah:** D + D → He-4 | 23,85 MeV (jalur ini sangat jarang; teks menjelaskannya) |
+| **Lanjut:** C-14 | τ 8266,6 tahun; waktu ke 1 persen 6,64 T½ |
+| **Lanjut:** Ra-226 | ≈ 3,66×10¹⁰ Bq per gram |
+| Semua tingkat | tidak ada NaN; tidak ada elemen di luar panggung pada 375 px; tidak ada klaim dosis atau kesehatan |
+
+### 4z. Kapasitor dan rangkaian RC (diperiksa 2026-12-18)
+
+Nilai acuan dari `src/core/physics/capacitor.ts` (ε₀ = 8,8541878128×10⁻¹² F/m; tetapan dielektrik dibulatkan dari buku teks).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** κ 1, A 100 cm², d 1 mm, V 12 V | C 88,5 pF; Q 1,06 nC; E 12 kV/m; U 6,38 nJ |
+| **Dasar:** kaca (κ 5) | C 443 pF; Q 5,31 nC; U 31,9 nJ; E tetap 12 kV/m |
+| **Dasar:** air (κ 80) | C 7,08 nF; Q 85 nC; U 510 nJ |
+| **Menengah:** R 10 kΩ, C 100 μF, V₀ 9 V | τ 1 s; I₀ 900 μA; Q akhir 900 μC; pada τ: 5,69 V dan 331 μA |
+| **Menengah:** seri 4 μF dan 6 μF | C 2,4 μF; Q 28,8 μC; 7,2 V dan 4,8 V |
+| **Lanjut:** κ 5, lempeng masuk penuh, V₀ 10 V, baterai terhubung | C 443 pF; Q 4,43 nC; U 22,1 nJ (ΔU +17,7 nJ; baterai memasok 35,4 nJ) |
+| **Lanjut:** sama, baterai dilepas | Q 885 pC tetap; V 2,00 V; U 885 pJ (ΔU −3,54 nJ); E 2 kV/m |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; jumlah garis medan tetap (tidak menunjukkan E) |
+
+### 4aa. Elastisitas dan hukum Hooke (diperiksa 2026-12-18)
+
+Nilai acuan dari `src/core/physics/elasticity.ts` (g = 9,80665 m/s²; modulus Young dibulatkan: baja 200, tembaga 120, kuningan 100, aluminium 70 GPa).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** k 200 N/m, m 0,5 kg | F 4,90 N; x 0,0245 m; U 0,0601 J |
+| **Dasar:** k 100 N/m, m 0,2 kg dan k 500, m 1,0 | U 0,0192 J dan 0,0962 J (x sama, k berbeda) |
+| **Menengah:** baja, L 2 m, d 1 mm, F 20 N | A 0,785 mm²; σ 25,5 MPa; ε 1,27×10⁻⁴; ΔL 255 μm |
+| **Menengah:** aluminium, L 4 m, d 1 mm, F 60 N | σ 76,4 MPa; ΔL 4,37 mm (terbesar; bisa melewati batas elastis aluminium murni) |
+| **Lanjut:** seri k 100 dan 200, F 20 N | k setara 66,7 N/m; x 0,3 m; energi 2 J + 1 J = 3 J |
+| **Lanjut:** paralel k 100 dan 200, F 20 N | k setara 300 N/m; gaya 6,67 N dan 13,3 N; energi 0,222 J dan 0,444 J |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; skala gambar Lanjut berubah per pengaturan (batang skala tampil) |
+
+### 4ab. Statika dan keseimbangan benda tegar (diperiksa 2026-12-18)
+
+Nilai acuan dari `src/core/physics/statics.ts` (g = 9,80665 m/s²), dicek dengan skrip Node di luar repo (Στ = 0, ΣF = 0).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** m₁ 4, d₁ 2, m₂ 2, d₂ 3 | τ kiri 78,5 N·m; τ kanan 58,8 N·m; neto −19,6 N·m (turun ke kiri); jarak seimbang 4,00 m |
+| **Dasar:** m₁ 4, d₁ 2, m₂ 4, d₂ 2 | 78,5 dan 78,5 N·m; seimbang |
+| **Dasar:** m₁ 1, d₁ 3, m₂ 10, d₂ 3 | 29,4 dan 294,2 N·m; neto 264,8; turun ke kanan; jarak seimbang 0,30 m |
+| **Menengah:** balok 20 kg, beban 50 kg di 2,0 m | N₁ 343,2 N; N₂ 343,2 N; jumlah 686,5 N |
+| **Menengah:** 20 kg, 50 kg di 3,0 m | 179,8 N dan 506,7 N |
+| **Menengah:** 50 kg, 100 kg di 3,5 m | 245,2 N dan 1.225,8 N (jumlah 1.471,0 N) |
+| **Menengah:** beban 0 kg | N₁ = N₂ = setengah berat balok (98,1 N untuk 20 kg) |
+| **Lanjut:** θ 60°, M 10, m 60, s 0,5 | N lantai 686,5 N; gaya dinding = gesek 198,2 N; μ minimum 0,289 |
+| **Lanjut:** θ 60°, M 10, m 60, s 1 | gaya dinding 368,0 N; μ minimum 0,536 |
+| **Lanjut:** θ 40°, M 5, m 90, s 1 | gaya dinding 1.081,1 N; μ minimum 1,160 (peringatan "μ > 1" tampil; terbesar di grid) |
+| **Lanjut:** θ 80°, M 5, m 0, s 0 | gaya dinding 4,3 N; μ minimum 0,088 |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; panah berat orang tepat di titik pijaknya |
+
+### 4ac. Tegangan permukaan dan viskositas (diperiksa 2026-12-18)
+
+Nilai acuan dari `src/core/physics/surface.ts`. Semua data cairan dan bahan adalah nilai buku teks yang dibulatkan (sekitar 20–25 °C; sudut kontak raksa 140° adalah asumsi); **pemeriksa fisika harus mengonfirmasi**.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** air, r 0,5 mm | h 29,8 mm (naik) |
+| **Dasar:** air r 1,0 / 0,2 / 2,0 mm | 14,9 / 74,4 / 7,44 mm |
+| **Dasar:** etanol, r 0,5 mm | 11,5 mm |
+| **Dasar:** raksa, r 0,5 mm | −11,2 mm (turun) |
+| **Menengah:** tetes air R 1,0 mm | ΔP 145,6 Pa |
+| **Menengah:** tetes air R 2,0 / 0,5 / 5,0 mm | 72,80 / 291,2 / 29,12 Pa |
+| **Menengah:** gelembung air R 1,0 mm | ΔP 291,2 Pa; F = 2γL = 0,01456 N (L 0,1 m; selaput sabun nyata sekitar sepertiganya) |
+| **Menengah:** tetes raksa / etanol R 1,0 mm | 970,0 / 44,60 Pa |
+| **Lanjut:** baja 2,0 mm, gliserol | vₜ 0,0404 m/s; τ 4,92 ms; Re 0,145 |
+| **Lanjut:** baja 3,5 mm, gliserol | vₜ 0,124 m/s; Re 0,775 ("perkiraan kasar") |
+| **Lanjut:** baja 4,0 mm, gliserol | Re 1,16: peringatan "rumus Stokes tidak berlaku" |
+| **Lanjut:** baja 2,0 mm, air | vₜ 59,3 m/s (hanya hasil rumus), Re 2,37×10⁵: peringatan tampil, gambar tidak menyiratkan laju nyata |
+| **Lanjut:** run selesai | berhenti pada 5τ; Mulai dan Ulang bekerja |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+### 4ad. Pengukuran, vektor, dan ketidakpastian (diperiksa 2026-12-18)
+
+Nilai acuan dari `src/core/physics/measurement.ts`. Pembacaan disimulasikan dengan seed dari panjang sebenarnya (hamburan tetap 0,3 mm), jadi n = 10 adalah awalan dari n = 20.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 3 N pada 0° dan 4 N pada 90° | R 5,00 N pada 53,1°; |A| + |B| = 7,00 N |
+| **Dasar:** 6 N pada 0° dan 8 N pada 60° | komponen 10,00 dan 6,93; R 12,17 N pada 34,7° |
+| **Dasar:** 8 N pada 120° dan 6 N pada 240° | komponen −7,00 dan 1,73; R 7,21 N pada 166,1° |
+| **Dasar:** 5 N pada 0° dan 5 N pada 180° | R 0,00 N; arah "tidak terdefinisi" |
+| **Dasar:** 1 N pada 30° dan 1 N pada 330° | resultan pada sumbu +x: sudut 0,0°, busur dan label θ tidak tampil |
+| **Menengah:** jangka sorong, 25,5 mm, n 10 | x̄ 25,610; s 0,378; s/√n 0,120; u 0,130; (25,61 ± 0,13) mm |
+| **Menengah:** jangka sorong, n 20 | (25,480 ± 0,097) mm |
+| **Menengah:** jangka sorong, n 1 | s dan s/√n "tidak ada (n = 1)"; catatan menyebut hasil tidak bisa dipercaya |
+| **Menengah:** mistar, 25,5 mm, n 10 | (25,60 ± 0,53) mm; u 0,526 |
+| **Menengah:** mikrometer, 25,5 mm, n 10 | (25,61 ± 0,12) mm (hampir sama dengan jangka sorong: hamburan sama) |
+| **Lanjut:** hasil kali, p 50 ± 0,5, l 30 ± 0,5 | 1.500 mm²; kasus terburuk 2,67 % (±40,0 mm²); kuadratur 1,94 % (±29,2 mm²) |
+| **Lanjut:** jumlah, p 50 ± 0,5, l 30 ± 0,5 | 80 mm; ±1,00 dan ±0,71 mm |
+| **Lanjut:** kuadrat, p 50 ± 0,5 | 2.500 mm²; 2,00 %; ±50,0 mm² |
+| **Lanjut:** hasil kali, p = l = 10 ± 2 | 100 mm²; 40 % dan 28,28 %; rentang nyata 64 sampai 144 mm² |
+| **Lanjut:** hasil kali, p = l = 95 ± 1,9 | ketidakpastian ditulis dua angka penting (ratusan, bukan 3 angka) |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+### 4ae. Atom Bohr dan pita energi zat padat (diperiksa 2026-12-18)
+
+Nilai acuan dari `src/core/physics/atom.ts` (energi ionisasi 13,5984 eV memakai massa tereduksi, a₀ = 0,0529177 nm tak-tereduksi, h c = 1239,84 eV·nm). Celah pita adalah nilai 300 K buku teks yang dibulatkan; **pemeriksa fisika harus mengonfirmasi**, termasuk batas isolator 3 eV.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** n 1 / 2 / 3 / 6 | r 0,0529 / 0,2117 / 0,4763 / 1,9050 nm; E −13,60 / −3,40 / −1,51 / −0,38 eV |
+| **Menengah:** 3 → 2 | 1,89 eV; 656,5 nm; Balmer; merah |
+| **Menengah:** 2 → 1 | 10,20 eV; 121,6 nm; Lyman; ultraungu |
+| **Menengah:** 4 → 2 | 2,55 eV; 486,3 nm; biru |
+| **Menengah:** 4 → 3 | 0,66 eV; 1.876 nm; Paschen; inframerah |
+| **Menengah:** 2 → 3 | penyerapan; 1,89 eV; 656,5 nm |
+| **Menengah:** 3 → 3 | "tidak ada transisi" |
+| **Lanjut:** silikon 300 K | kT 0,02585 eV; Eg/kT 43,3; faktor 3,9×10⁻¹⁰; batas 1.107 nm (inframerah) |
+| **Lanjut:** silikon 350 K / 500 K | faktor relatif terhadap 300 K: 22,1 / 5,79×10³ (hanya faktor ini; pembawa nyata naik lebih banyak) |
+| **Lanjut:** germanium / GaAs 300 K | faktor 2,9×10⁻⁶ / 1,2×10⁻¹²; batas 1.879 / 873 nm |
+| **Lanjut:** intan 300 K | faktor 1,1×10⁻⁴⁶; batas 227 nm; "isolator pada suhu kamar" |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
 
 ## 5. Perintah verifikasi
 
