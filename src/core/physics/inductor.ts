@@ -37,13 +37,6 @@ export function riseCurrent(voltage: number, resistance: number, inductance: num
   return (voltage / resistance) * (1 - Math.exp(-time / timeConstant(inductance, resistance)));
 }
 
-/** Current t seconds after the source is replaced by a short circuit (the resistor and inductor in a loop), A: I0 exp(-t/tau). */
-export function decayCurrent(initialCurrent: number, resistance: number, inductance: number, time: number): number {
-  if (!Number.isFinite(initialCurrent)) throw new RangeError('initialCurrent must be finite');
-  if (!(time >= 0) || !Number.isFinite(time)) throw new RangeError('time must be non-negative');
-  return initialCurrent * Math.exp(-time / timeConstant(inductance, resistance));
-}
-
 /** Voltage across the inductor while the current rises, V: V exp(-t/tau). */
 export function inductorVoltageRise(voltage: number, resistance: number, inductance: number, time: number): number {
   requirePositive(voltage, 'voltage');

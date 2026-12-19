@@ -73,7 +73,7 @@ export function createScene(host: HTMLElement): Scene<SolenoidValues> {
     );
     // radius marker at the right end
     layer.append(svgEl('line', { class: 'in-dim', x1: x1 + 6, y1: CENTER_Y, x2: x1 + 6, y2: CENTER_Y - radiusPx }));
-    addText(layer, 'in-muted', x1 + 10, CENTER_Y - radiusPx / 2 + 4, 'r');
+    addText(layer, 'in-muted', x1 + 10, CENTER_Y + 11, 'r');
     // length dimension line under the coil
     const dimY = bottom + 14;
     layer.append(
@@ -102,9 +102,9 @@ export function createScene(host: HTMLElement): Scene<SolenoidValues> {
       draw(values, mu, inductance, energy);
       const ratio = values.length / values.radius;
       let note =
-        'Rumus L = μ₀ μr N² A / ℓ berlaku untuk solenoid panjang ideal (medan di dalam seragam). L hanya bergantung pada bentuk kumparan dan inti, tidak pada arus. Nilai μr inti besi di sini adalah nilai contoh yang dianggap tetap; inti nyata menjadi jenuh pada arus besar.';
+        'Rumus L = μ₀ μr N² A / ℓ berlaku untuk solenoid panjang ideal (medan di dalam seragam). L hanya bergantung pada bentuk kumparan dan inti, tidak pada arus. Nilai μr inti besi di sini adalah nilai contoh yang dianggap tetap; inti nyata menjadi jenuh pada arus besar. Model menganggap inti mengisi seluruh jalur medan (seperti inti tertutup). Pada batang besi lurus, medan kembali lewat udara sehingga L naik jauh lebih kecil daripada μr kali.';
       if (values.length < SHORT_RATIO * values.radius) {
-        note = `Kumparan ini pendek (ℓ hanya ${formatNumber(ratio, 1)} kali r), jadi L sebenarnya lebih kecil dari angka rumus. ${note}`;
+        note = `Kumparan ini pendek (ℓ hanya ${formatNumber(ratio, 1)} kali r), jadi L sebenarnya lebih kecil dari angka rumus. Bahkan pada ℓ = 10 r, rumus masih sekitar 8 % terlalu besar. ${note}`;
       }
       readout = {
         formulaHtml:

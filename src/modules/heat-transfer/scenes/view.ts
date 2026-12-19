@@ -103,6 +103,17 @@ export function sig3(value: number): string {
   return formatFixed(value, digits).replace('-', '−');
 }
 
+/** Four significant figures; scientific notation from 100 000 W. E.g. 459.3, 45.93, 893.1, 6.417 × 10⁷, 0. */
+export function sig4(value: number): string {
+  const abs = Math.abs(value);
+  if (abs === 0) return '0';
+  if (abs >= 1e5) {
+    const [mantissa, exponent] = value.toExponential(3).split('e');
+    return `${formatFixed(Number(mantissa), 3)} × 10${superscript(Number(exponent))}`;
+  }
+  return formatFixed(value, Math.max(0, 3 - Math.floor(Math.log10(abs)))).replace('-', '−');
+}
+
 /** Rounded textbook value as shown on screen, e.g. 0.033 -> "0,033", 1 -> "1,0", 400 -> "400". */
 export function kText(value: number): string {
   if (value >= 10) return formatFixed(value, 0);

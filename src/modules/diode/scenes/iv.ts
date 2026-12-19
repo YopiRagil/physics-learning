@@ -1,10 +1,10 @@
-// Dasar level: the I-V curve of an ideal silicon diode (Shockley equation with an illustrative Is = 1 pA, n = 1), drawn twice
-// against the same voltage axis: on a linear current scale (0 to 50 mA, where the forward "knee" shows) and on a logarithmic
-// scale of |I| (1 pA to 1 kA and beyond), because the current spans more than twelve decades. The learner picks V and T; the
-// chosen point is marked on both plots. Currents come from core/physics/diode.ts; nothing here re-implements the formula.
-import { formatNumber, formatSci } from '../../../core/format';
+// Dasar level: the I-V curve of an ideal silicon diode (Shockley equation with an illustrative Is = 1 pA at 300 K, n = 1, and
+// Is rising with temperature), drawn twice against the same voltage axis: on a linear current scale (0 to 50 mA, where the
+// forward "knee" shows) and on a logarithmic scale of |I| (10 aA to 10 kA), because at 300 K alone the current spans about
+// 13 decades (13.4 from 1 pA to 27.5 A). The learner picks V and T; the chosen point is marked on both plots. Currents come from core/physics/diode.ts; nothing here re-implements the formula.
+import { formatFixed, formatNumber, formatSci } from '../../../core/format';
 import { BOLTZMANN_CONSTANT, ELEMENTARY_CHARGE } from '../../../core/physics/constants';
-import { SATURATION_CURRENT, diodeCurrent, thermalVoltage } from '../../../core/physics/diode';
+import { REFERENCE_TEMPERATURE, SATURATION_CURRENT, SILICON_BAND_GAP_EV, diodeCurrent, saturationCurrent, thermalVoltage, voltageForCurrent } from '../../../core/physics/diode';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { COLORS, type Box, type Pt, addText, dot, drawClipped, drawFrame, eng, engText, fixed, linear, mountSvg, xTicks, yTicks } from './view';
@@ -17,10 +17,12 @@ export interface IvValues {
 const V_MIN = -1;
 const V_MAX = 0.8;
 const LINEAR_MAX = 0.05; // A, top of the linear plot
-const LOG_MIN = -13; // log10 of the smallest |I| drawn, A
-const LOG_MAX = 5; // log10 of the largest |I| drawn, A
-const REFERENCE_T = 300;
-/** Above this model current the screen warns that a real diode cannot get there. */
+const LOG_MIN = -17; // log10 of the smallest |I| drawn, A (Is at 250 K is about 1e-16 A)
+const LOG_MAX = 4; // log10 of the largest |I| drawn, A (1.44 kA at 0.8 V and 400 K)
+const REFERENCE_T = REFERENCE_TEMPERATURE;
+/** Current used for the "voltage at 10 mA" readout, A. */
+const READOUT_CURRENT = 0.01;
+/** Above this model current the screen warns that a real diode would not carry it at this voltage. */
 const HIGH_CURRENT = 0.1;
 
 const LIN: Box = { x: 64, y: 24, width: 318, height: 88 };
@@ -43,6 +45,14 @@ function curve(temperature: number, map: (current: number) => number, from: numb
   return GRID.filter((v) => v >= from && v <= to).map((v) => [px(v), map(diodeCurrent(v, temperature))] as Pt);
 }
 
+/** Scientific notation with the mantissa padded to two decimals, e.g. "−1,00 × 10⁻¹²". */
+function sci(value: number): string {
+  if (value === 0) return '0';
+  const mantissa = Number(value.toExponential(2).split('e')[0]);
+  const power = formatSci(value, 2).split(' × ')[1];
+  return `${formatFixed(mantissa, 2).replace('-', '−')} × ${power}`;
+}
+
 export function createScene(host: HTMLElement): Scene<IvValues> {
   const { root, svg } = mountSvg(host, 'Kurva arus terhadap tegangan dioda silikon pada skala linear dan skala logaritmik, dengan titik pada tegangan terpilih');
   const layer = svgEl('g');
@@ -60,6 +70,7 @@ export function createScene(host: HTMLElement): Scene<IvValues> {
       { y: pyLin(LINEAR_MAX), label: '50 mA' },
     ]);
     yTicks(layer, LOG, [
+      { y: pyLog(-15), label: '1 fA' },
       { y: pyLog(-12), label: '1 pA' },
       { y: pyLog(-9), label: '1 nA' },
       { y: pyLog(-6), label: '1 μA' },
@@ -79,24 +90,25 @@ export function createScene(host: HTMLElement): Scene<IvValues> {
     ]);
     addText(layer, 'dd-muted', LOG.x + LOG.width, LOG.y + LOG.height + 25, 'tegangan dioda V (volt)', 'end');
     addText(layer, 'dd-muted', LIN.x + 5, LIN.y + 13, 'I, skala linear');
-    addText(layer, 'dd-muted', LOG.x + 5, LOG.y + 13, '|I|, skala logaritmik');
-    addText(layer, 'dd-muted', LOG.x + 5, LOG.y + 26, '(tiap garis = 1000 kali)');
+    addText(layer, 'dd-muted', LOG.x + 5, LOG.y + 13, '|I|, skala logaritmik (tiap garis = 1000 kali)');
     const title = svgEl('text', { class: 'dd-muted dd-halo', x: LIN.x, y: 14 });
-    title.append('Model ideal, I', svgEl('tspan', { 'font-size': '75%', dy: 3 }, 's'), svgEl('tspan', { dy: -3 }, ' = 1 pA ilustratif (bukan komponen tertentu)'));
+    title.append('Model ideal ilustratif: I', svgEl('tspan', { 'font-size': '75%', dy: 3 }, 's'), svgEl('tspan', { dy: -3 }, ' = 1 pA pada 300 K'));
     layer.append(title);
 
     // 300 K reference curves (dashed) when another temperature is chosen
     if (t !== REFERENCE_T) {
       drawClipped(layer, curve(REFERENCE_T, pyLin, V_MIN, V_MAX), LIN, 'dd-ghost', COLORS.ghost);
       drawClipped(layer, curve(REFERENCE_T, (i) => pyLog(logOf(i)), V_MIN, V_MAX), LOG, 'dd-ghost', COLORS.ghost);
-      addText(layer, 'dd-muted', LOG.x + 5, LOG.y + 39, '(putus-putus: 300 K)');
+      // legend in the linear plot, whose left part stays empty; the log plot's left part holds the reverse current at high T
+      addText(layer, 'dd-muted', LIN.x + 5, LIN.y + 26, '(putus-putus: 300 K)');
     }
     // curves at the chosen temperature: reverse part blue, forward part orange
     drawClipped(layer, curve(t, pyLin, V_MIN, 0), LIN, 'dd-curve', COLORS.reverse);
     drawClipped(layer, curve(t, pyLin, 0, V_MAX), LIN, 'dd-curve', COLORS.forward);
     drawClipped(layer, curve(t, (i) => pyLog(logOf(i)), V_MIN, 0), LOG, 'dd-curve', COLORS.reverse);
     drawClipped(layer, curve(t, (i) => pyLog(logOf(i)), 0, V_MAX), LOG, 'dd-curve', COLORS.forward);
-    addText(layer, 'dd-muted', px(-0.5), pyLog(-12) - 6, 'arah balik: hampir −1 pA', 'middle');
+    const saturation = saturationCurrent(t);
+    addText(layer, 'dd-muted', px(-0.5), pyLog(logOf(saturation)) - 9, `arah balik: hampir −${engText(saturation, 'A')}`, 'middle');
 
     // chosen voltage: a guide through both plots and a dot on each
     const x = px(v);
@@ -123,8 +135,8 @@ export function createScene(host: HTMLElement): Scene<IvValues> {
 
     // footer: the model cannot be trusted at high currents
     if (Math.abs(current) > HIGH_CURRENT) {
-      addText(layer, 'dd-warn', 200, 284, 'Arus sebesar ini tidak dapat dicapai: dioda nyata punya hambatan', 'middle');
-      addText(layer, 'dd-warn', 200, 296, 'seri dan batas arus. Di sini hanya hasil rumus model ideal.', 'middle');
+      addText(layer, 'dd-warn', 200, 284, 'Dioda nyata tidak menghantar arus sebesar ini pada tegangan ini:', 'middle');
+      addText(layer, 'dd-warn', 200, 296, 'hambatan seri menaikkan V-nya dan panas membatasi arusnya.', 'middle');
     } else {
       addText(layer, 'dd-muted', 200, 290, 'Oranye: arah maju (V > 0). Biru: arah balik (V < 0).', 'middle');
     }
@@ -136,25 +148,27 @@ export function createScene(host: HTMLElement): Scene<IvValues> {
       const t = values.temperature;
       const vt = thermalVoltage(t);
       const current = diodeCurrent(v, t);
+      const saturation = saturationCurrent(t);
       draw(v, t, current);
       const decade = vt * Math.LN10;
       readout = {
         formulaHtml:
           `V<sub>T</sub> = k T / q = ${formatSci(BOLTZMANN_CONSTANT, 3)} J/K × ${formatNumber(t, 0)} K / ${formatSci(ELEMENTARY_CHARGE, 3)} C = <b>${formatNumber(vt * 1000, 2)} mV</b><br>` +
-          `I = I<sub>s</sub> (e<sup>V/V<sub>T</sub></sup> − 1) = ${formatSci(SATURATION_CURRENT, 0)} A × (e<sup>${fixed(v, 2)} V / ${formatNumber(vt * 1000, 2)} mV</sup> − 1) = <b>${engText(current, 'A')}</b>`,
+          `I<sub>s</sub>(T) = 1 pA × (T / 300 K)<sup>3</sup> × e<sup>(E<sub>g</sub>/k)(1/300 K − 1/T)</sup>, E<sub>g</sub> = ${formatNumber(SILICON_BAND_GAP_EV, 2)} eV: I<sub>s</sub>(${formatNumber(t, 0)} K) = <b>${engText(saturation, 'A')}</b><br>` +
+          `I = I<sub>s</sub> (e<sup>V/V<sub>T</sub></sup> − 1) = ${sci(saturation)} A × (e<sup>${fixed(v, 2)} V / ${formatNumber(vt * 1000, 2)} mV</sup> − 1) = <b>${engText(current, 'A')}</b>`,
         items: [
           { label: 'Tegangan dioda (V)', value: fixed(v, 2), unit: 'V' },
           { label: 'Suhu (T)', value: formatNumber(t, 0), unit: 'K' },
           { label: 'Tegangan termal (V_T = k T / q)', value: formatNumber(vt * 1000, 2), unit: 'mV' },
           { label: 'Arus dioda (I)', ...eng(current, 'A') },
-          { label: 'Arus dioda, notasi ilmiah', value: current === 0 ? '0' : formatSci(current, 2).replace('-', '−'), unit: 'A' },
+          { label: 'Arus dioda, notasi ilmiah', value: sci(current), unit: 'A' },
           { label: 'Tambahan V agar arus maju 10 kali (V_T ln 10)', value: formatNumber(decade * 1000, 1), unit: 'mV' },
-          { label: 'Arus jenuh balik (Iₛ, ilustratif)', ...eng(SATURATION_CURRENT, 'A') },
+          { label: 'Arus jenuh balik pada suhu ini (Iₛ)', ...eng(saturation, 'A') },
+          { label: 'Tegangan maju untuk arus 10 mA', value: fixed(voltageForCurrent(READOUT_CURRENT, t), 3), unit: 'V' },
         ],
         note:
-          'Iₛ = 1 pA adalah nilai ilustratif untuk dioda silikon kecil, bukan komponen tertentu, dan model ini menahannya tetap pada semua suhu. ' +
-          'Model ideal tidak punya hambatan seri: arus ratusan miliampere atau lebih pada V tinggi tidak dapat dicapai dioda nyata tanpa hambatan seri yang membatasinya. ' +
-          'Pada dioda nyata Iₛ naik tajam bila suhu naik, sehingga arus pada tegangan yang sama justru naik; di sini hanya pengaruh V_T yang terlihat.',
+          `Iₛ = ${engText(SATURATION_CURRENT, 'A')} pada 300 K adalah nilai ilustratif untuk dioda silikon kecil, bukan komponen tertentu. Iₛ naik tajam bila suhu naik (E_g = 1,12 eV adalah nilai buku teks untuk silikon), jauh lebih kuat daripada kenaikan V_T, sehingga pada tegangan yang sama arus naik dan kurva bergeser ke kiri. ` +
+          'Dioda nyata tidak menghantar arus ratusan miliampere atau lebih pada tegangan setinggi ini: hambatan seri membuat V-nya lebih tinggi, dan arusnya dibatasi panas. Angka sebesar itu hanya hasil rumus model ideal.',
       };
       return readout;
     },

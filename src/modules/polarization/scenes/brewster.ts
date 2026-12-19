@@ -155,12 +155,14 @@ export function createScene(host: HTMLElement): Scene<BrewsterValues> {
       const pts = [[tx + ux * 5, ty + uy * 5], [tx - ux * 3 - uy * 4, ty - uy * 3 + ux * 4], [tx - ux * 3 + uy * 4, ty - uy * 3 - ux * 4]];
       return svgEl('polygon', { points: pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '), fill: COLORS.beam });
     };
+    // stroke widths scale with the intensity share: incident = RAY_WIDTH, reflected ~ R, refracted ~ 1 - R
+    const RAY_WIDTH = 4;
     const [reflS, reflP] = normalised(r.s, r.p);
     const [tranS, tranP] = normalised(1 - r.s, 1 - r.p);
     rays.replaceChildren(
-      line(start, [HIT.x, HIT.y], 3, 0.9),
-      line([HIT.x, HIT.y], reflEnd, 1 + 4 * r.unpolarised, 0.9),
-      line([HIT.x, HIT.y], refrEnd, 1 + 3 * (1 - r.unpolarised), 0.75),
+      line(start, [HIT.x, HIT.y], RAY_WIDTH, 0.9),
+      line([HIT.x, HIT.y], reflEnd, Math.max(0.8, RAY_WIDTH * r.unpolarised), 0.9),
+      line([HIT.x, HIT.y], refrEnd, Math.max(0.8, RAY_WIDTH * (1 - r.unpolarised)), 0.75),
       head(start, [HIT.x, HIT.y]),
       head([HIT.x, HIT.y], reflEnd),
       head([HIT.x, HIT.y], refrEnd),
@@ -187,7 +189,7 @@ export function createScene(host: HTMLElement): Scene<BrewsterValues> {
       `θ + sudut bias = ${formatFixed(r.angleSum, 2)}°`,
       `Pantulan s (Rs) = ${reflectText(r.s)} %`,
       `Pantulan p (Rp) = ${reflectText(r.p)} %`,
-      `Cahaya biasa (R) = ${reflectText(r.unpolarised)} %`,
+      `Tak terpolarisasi (R) = ${reflectText(r.unpolarised)} %`,
     ];
     infoLines.forEach((el, i) => { el.textContent = info[i]; });
 

@@ -33,15 +33,15 @@ export function mountSvg(host: HTMLElement, ariaLabel: string) {
   return mountSvgRoot(host, ariaLabel, STYLE);
 }
 
-const MIN_EXP = -15;
+const MIN_EXP = -18;
 const MAX_EXP = 3;
-const PREFIX: Record<number, string> = { [-15]: 'f', [-12]: 'p', [-9]: 'n', [-6]: 'μ', [-3]: 'm', 0: '', 3: 'k' };
+const PREFIX: Record<number, string> = { [-18]: 'a', [-15]: 'f', [-12]: 'p', [-9]: 'n', [-6]: 'μ', [-3]: 'm', 0: '', 3: 'k' };
 
 function digitsFor(scaled: number): number {
   return scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
 }
 
-/** A value with an automatic SI prefix (f to k) and three significant digits (trailing zeros kept), split for a readout item. */
+/** A value with an automatic SI prefix (a to k) and three significant digits (trailing zeros kept), split for a readout item. */
 export function eng(value: number, unit: string): { value: string; unit: string } {
   if (!Number.isFinite(value)) return { value: '–', unit };
   const magnitude = Math.abs(value);
@@ -114,7 +114,7 @@ export function xTicks(layer: SVGElement, box: Box, ticks: { x: number; label: s
  * Splits a polyline into the pieces that lie inside the box. Segments that cross the top or bottom edge are cut at the
  * edge (by linear interpolation), so a steep curve ends exactly at the frame instead of leaving the stage.
  */
-export function clipToBox(points: Pt[], box: Box): Pt[][] {
+function clipToBox(points: Pt[], box: Box): Pt[][] {
   const top = box.y;
   const bottom = box.y + box.height;
   const inside = (p: Pt): boolean => p[1] >= top - 1e-9 && p[1] <= bottom + 1e-9;

@@ -65,7 +65,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Konduktor dan isolator',
       body: [
-        'Logam seperti tembaga dan aluminium adalah konduktor kalor yang baik. Kaca, kayu, dan styrofoam adalah isolator: k-nya ratusan sampai ribuan kali lebih kecil. Styrofoam sangat kecil k-nya karena sebagian besar isinya udara yang terperangkap dalam gelembung kecil.',
+        'Logam seperti tembaga dan aluminium adalah konduktor kalor yang baik. Kaca, kayu, dan styrofoam adalah isolator: k-nya ratusan sampai puluhan ribu kali lebih kecil daripada tembaga. Styrofoam sangat kecil k-nya karena sebagian besar isinya udara yang terperangkap dalam gelembung kecil.',
         'Nilai k di simulasi adalah nilai buku teks yang dibulatkan. Nilai sebenarnya bergantung pada kemurnian bahan, suhu, dan jenisnya.',
       ],
     },
@@ -139,7 +139,7 @@ const menengah: LevelConfig = {
     },
     {
       heading: 'Bagian mana yang paling menghambat?',
-      body: ['Hambatan yang lebih besar menentukan laju kalor. Bandingkan dua dinding berikut dengan udara diam dan muka dalam 20 °C.'],
+      body: ['Hambatan yang lebih besar paling menentukan laju kalor. Bandingkan dua dinding berikut dengan udara diam dan muka dalam 20 °C.'],
       steps: [
         { text: 'Kaca tipis 0,5 cm: R dinding hanya 0,00250 K/W, jauh lebih kecil dari R udara 0,0500 K/W.', formula: 'P = 381,0 W, porsi di dinding 4,8 %' },
         { text: 'Di sini lapisan udara yang paling menghambat. Bila angin kencang, R udara turun menjadi 0,0100 K/W dan P naik menjadi 1.600,0 W.' },
@@ -159,7 +159,7 @@ const menengah: LevelConfig = {
     'Pada pengaturan awal, berapa laju kalor, suhu permukaan luar, dan porsi beda suhu di dinding?',
     'Ganti udara luar menjadi angin kencang. Berapa P dan suhu permukaan luar sekarang?',
     'Pilih kaca setebal 0,5 cm dengan udara diam. Bagian mana yang paling menghambat kalor?',
-    'Bandingkan styrofoam 5 cm dengan batu bata 20 cm (udara diam, 20 °C). Mana yang kalornya lebih kecil?',
+    'Bandingkan styrofoam 5 cm dengan batu bata 20 cm (udara diam, 20 °C). Mana yang laju kalornya lebih kecil?',
     'Tipiskan batu bata dari 20 cm ke 10 cm. Apakah P menjadi dua kali? Mengapa tidak?',
     'Naikkan suhu muka dalam ke 40 °C. Berapa P? Apakah porsi beda suhu di dinding berubah?',
   ],
@@ -235,7 +235,7 @@ const lanjut: LevelConfig = {
     'Bandingkan daya dipancarkan pada 300 K dan 600 K (ε = 1,0). Berapa kali lipat?',
     'Pada 1.000 K, ubah ε dari 1,0 ke 0,5. Apa yang terjadi pada daya dipancarkan?',
     'Atur T = 3.000 K. Di daerah mana panjang gelombang puncaknya?',
-    'Cari suhu terendah di simulasi yang puncaknya sudah masuk cahaya tampak. Berapa λmaks?',
+    'Cari suhu terendah di simulasi yang puncaknya sudah masuk cahaya tampak (di simulasi, cahaya tampak 380–750 nm). Berapa λmaks?',
     'Atur ε = 0,9 dan T = 400 K. Periksa bahwa daya bersih 893,1 W.',
   ],
 };

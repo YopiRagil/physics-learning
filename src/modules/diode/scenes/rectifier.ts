@@ -23,7 +23,7 @@ const DECIMATE = 10;
 const PLOT: Box = { x: 52, y: 104, width: 330, height: 140 };
 
 /** Volts with about three significant digits and fixed decimals, e.g. 9,30 / 0,714 / 15,1. */
-export function volts(value: number): string {
+function volts(value: number): string {
   const a = Math.abs(value);
   if (a < 1e-9) return '0';
   const digits = a >= 10 ? 1 : a >= 1 ? 2 : 3;
@@ -58,7 +58,7 @@ export function createScene(host: HTMLElement): Scene<RectifierValues> {
       addText(layer, 'dd-muted', capX - 6, mid + 4, 'tanpa C', 'end');
     }
     addText(layer, 'dd-text', loadX + 10, mid + 4, `${formatNumber(load, 0)} Ω`);
-    addText(layer, 'dd-text', srcX + 16, bottom - 6, `puncak ${formatNumber(peak, 0)} V, 50 Hz`);
+    addText(layer, 'dd-text', srcX - 12, bottom + 12, `sumber: puncak ${formatNumber(peak, 0)} V, 50 Hz`); // under the loop, clear of the capacitor wire
     addText(layer, 'dd-muted', 100, top - 11, 'dioda (0,7 V)', 'middle');
   }
 

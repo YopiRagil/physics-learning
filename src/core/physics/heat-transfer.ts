@@ -33,12 +33,6 @@ export function convectionResistance(coefficient: number, area: number): number 
   return 1 / (coefficient * area);
 }
 
-/** Convective heat flow, W: h A (Tsurface - Tfluid). */
-export function convectionPower(coefficient: number, area: number, deltaT: number): number {
-  if (!Number.isFinite(deltaT)) throw new RangeError('deltaT must be finite');
-  return deltaT / convectionResistance(coefficient, area);
-}
-
 export interface WallFlow {
   /** Resistance of the wall, K/W. */
   wallResistance: number;

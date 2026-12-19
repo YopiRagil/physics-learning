@@ -55,6 +55,7 @@ const dasar: LevelConfig = {
       body: [
         'Polarisator di simulasi ideal: tanpa rugi, meneruskan seluruh komponen getar sejajar sumbu dan membuang tepat seluruh komponen tegak lurus. Polarisator nyata juga menyerap sebagian cahaya pada arah sumbunya, sehingga yang lewat sedikit kurang dari separuh.',
         'Panah pada berkas menunjukkan arah getar medan listrik, dan panjangnya sebanding dengan amplitudo. Batang menunjukkan intensitas sebagai persen dari intensitas cahaya datang I₀.',
+        'Garis di gambar hanya penanda arah sumbu; pada polarisator kawat nyata, kawatnya justru tegak lurus sumbu transmisi.',
       ],
     },
   ],
@@ -213,7 +214,7 @@ const lanjut: LevelConfig = {
     'Dengan n₂ = 1,50, cari sudut datang bilangan bulat yang membuat Rp paling kecil. Berapa sudut biasnya dan berapa jumlah kedua sudut?',
     'Berapa sudut Brewster untuk air (1,33) dan intan (2,42)?',
     'Setel n₂ = 1,50 dan θ = 80°. Berapa Rs dan Rp?',
-    'Bandingkan pantulan pada θ = 0° untuk air, kaca, dan intan. Bahan mana yang paling berkilau?',
+    'Bandingkan pantulan pada θ = 0° untuk air, kaca, dan intan. Bahan mana yang memantulkan paling banyak?',
     'Mengapa di simulasi ini tidak pernah terjadi pantulan total?',
   ],
 };
