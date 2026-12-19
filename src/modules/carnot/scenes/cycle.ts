@@ -141,7 +141,7 @@ export function createScene(host: HTMLElement): Scene<CycleValues> {
       const leftSide = i === 0 || i === 3;
       labels[i].setAttribute('x', px(x + (leftSide ? -7 : 7)));
       // state 4 is the lower-left corner: its number goes below-left, outside the cycle
-      labels[i].setAttribute('y', px(i === 3 ? Math.min(GRAPH.bottom - 3, y + 13) : Math.max(GRAPH.top + 8, y - 5)));
+      labels[i].setAttribute('y', px(i === 3 ? (y > GRAPH.bottom - 15 ? y - 8 : y + 13) : Math.max(GRAPH.top + 8, y - 5)));
       labels[i].setAttribute('text-anchor', leftSide ? 'end' : 'start');
       labels[i].textContent = String(i + 1);
     });
@@ -151,7 +151,7 @@ export function createScene(host: HTMLElement): Scene<CycleValues> {
     workLine.textContent = `W = Qh − Qc = ${joule(r.work)} J, η = W/Qh = ${percent(r.efficiency)} %`;
 
     const state = (s: CarnotCycle['states'][number]) => `${sig4(s.pressure / 1000)} kPa; ${sig4(s.volume * 1000)} L; ${formatFixed(s.temperature, 0)} K`;
-    const nR = `${formatFixed(MOLES, 1)} × ${formatFixed(GAS_CONSTANT, 3)}`;
+    const nR = `${formatFixed(MOLES, 1)} × ${formatFixed(GAS_CONSTANT, 4)}`;
     readout = {
       formulaHtml:
         `Q<sub>h</sub> = n R T<sub>h</sub> ln(V<sub>2</sub>/V<sub>1</sub>) = ${nR} × ${formatFixed(hot, 0)} × ln(${sig4(s2.volume * 1000)}/${sig4(s1.volume * 1000)}) = <b>${joule(r.heatIn)} J</b><br>` +

@@ -99,7 +99,7 @@ export function createScene(host: HTMLElement): Scene<EfficiencyValues> {
       formulaHtml:
         `η<sub>Carnot</sub> = 1 − T<sub>c</sub> / T<sub>h</sub> = 1 − ${formatFixed(cold, 0)} K / ${formatFixed(hot, 0)} K = <b>${percent(r.efficiency)} %</b><br>` +
         `Tiap ${formatFixed(EXAMPLE_HEAT, 0)} J kalor masuk: W = η Q<sub>h</sub> = <b>${joule(r.work)} J</b>, Q<sub>c</sub> = Q<sub>h</sub> − W = <b>${joule(r.heatOut)} J</b><br>` +
-        `COP pendingin ideal = T<sub>c</sub> / (T<sub>h</sub> − T<sub>c</sub>) = ${formatFixed(cold, 0)} / ${formatFixed(hot - cold, 0)} = <b>${formatFixed(r.cop, 2)}</b>`,
+        `COP pendingin Carnot antara T<sub>h</sub> dan T<sub>c</sub> yang sama = T<sub>c</sub> / (T<sub>h</sub> − T<sub>c</sub>) = ${formatFixed(cold, 0)} / ${formatFixed(hot - cold, 0)} = <b>${formatFixed(r.cop, 2)}</b>`,
       items: [
         { label: 'Suhu reservoir panas (Th)', value: formatFixed(hot, 0), unit: 'K' },
         { label: 'Th dalam Celsius (Th − 273,15)', value: celsius(hot), unit: '°C' },
@@ -108,7 +108,7 @@ export function createScene(host: HTMLElement): Scene<EfficiencyValues> {
         { label: 'Efisiensi Carnot (η = 1 − Tc/Th)', value: percent(r.efficiency), unit: '%' },
         { label: 'Kerja tiap 100 J kalor masuk (W)', value: joule(r.work), unit: 'J' },
         { label: 'Kalor buang tiap 100 J kalor masuk (Qc)', value: joule(r.heatOut), unit: 'J' },
-        { label: 'COP pendingin ideal (Tc / (Th − Tc))', value: formatFixed(r.cop, 2) },
+        { label: 'COP pendingin Carnot di antara Th dan Tc yang sama', value: formatFixed(r.cop, 2) },
       ],
       note:
         'Efisiensi Carnot adalah batas atas untuk mesin kalor apa pun di antara dua suhu ini dan hanya bergantung pada Th dan Tc dalam kelvin. Suhu dalam derajat Celsius harus diubah dulu ke kelvin. Kalor buang Qc tidak pernah nol karena Tc tidak bisa 0 K.',

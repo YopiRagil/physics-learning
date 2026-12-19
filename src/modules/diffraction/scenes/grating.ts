@@ -126,7 +126,7 @@ export function createScene(host: HTMLElement): Scene<GratingValues> {
       ],
       note:
         `Kisi ${formatNumber(lines, 0)} garis/mm punya jarak antarcelah ${formatFixed(r.d * 1e6, 3)} μm. Cahaya dari semua celah saling menguatkan hanya pada sudut d sin θ = m λ, ` +
-        `jadi tampak ${2 * r.maxOrder + 1} garis terang (orde −${r.maxOrder} sampai ${r.maxOrder}). Orde ${r.maxOrder + 1} tidak ada karena sin θ tidak boleh lebih dari 1. ` +
+        `jadi tampak ${2 * r.maxOrder + 1} garis terang (orde −${r.maxOrder} sampai ${r.maxOrder}). Orde ${r.maxOrder + 1} tidak ada karena sin θ akan mencapai 1 atau lebih (θ = 90° berarti sejajar kisi, tidak sampai ke layar). ` +
         'Model: cahaya satu warna datang tegak lurus, layar jauh, kisi sangat banyak celah sehingga garisnya tajam.',
       done: true,
     };

@@ -14,7 +14,6 @@ const STYLE = `
 .tf-coil { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 .tf-wire { fill: none; stroke: #cbd5e1; stroke-width: 1.8; stroke-linejoin: round; }
 .tf-box { fill: #1e293b; stroke: var(--c-stage-muted); stroke-width: 1.2; }
-.tf-axis { stroke: var(--c-stage-muted); stroke-width: 1; fill: none; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string) {
@@ -62,6 +61,22 @@ export function withPrefix(value: number, unit: string, digits: (v: number) => s
   const magnitude = Math.abs(value);
   const [factor, prefix] = magnitude >= 0.9995e6 ? [1e6, 'M'] : magnitude >= 0.9995e3 ? [1e3, 'k'] : magnitude >= 0.09995 ? [1, ''] : [1e-3, 'm'];
   return { value: digits(value / factor), unit: `${prefix}${unit}` };
+}
+
+/**
+ * Value written in the same unit prefix as `reference`, with up to 6 significant digits, so a small difference from the reference
+ * stays visible (1 MW sent, 999.98 kW delivered -> "0,99998 MW" rather than "1 MW").
+ */
+export function inUnitOfParts(value: number, reference: number, unit: string): { value: string; unit: string } {
+  const { unit: shown } = withPrefix(reference, unit);
+  const factor = shown.startsWith('M') ? 1e6 : shown.startsWith('k') ? 1e3 : shown.startsWith('m') ? 1e-3 : 1;
+  return { value: formatNumber(Number((value / factor).toPrecision(6)), 8), unit: shown };
+}
+
+/** `inUnitOfParts` as one string. */
+export function inUnitOf(value: number, reference: number, unit: string): string {
+  const p = inUnitOfParts(value, reference, unit);
+  return `${p.value} ${p.unit}`;
 }
 
 /** "4,55 mA" in one string. */

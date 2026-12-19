@@ -14,7 +14,6 @@ const STYLE = `
 .cn-text { fill: var(--c-stage-text); font: 11px var(--font-body); }
 .cn-muted { fill: var(--c-stage-muted); font: 10px var(--font-body); }
 .cn-strong { fill: var(--c-stage-text); font: 700 11.5px var(--font-body); }
-.cn-big { fill: var(--c-stage-text); font: 700 14px var(--font-body); }
 .cn-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
 .cn-axis { stroke: var(--c-stage-muted); stroke-width: 1.2; fill: none; }
 .cn-grid { stroke: var(--c-stage-muted); stroke-width: 0.5; opacity: 0.3; }

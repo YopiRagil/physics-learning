@@ -94,7 +94,7 @@ export function createScene(host: HTMLElement): Scene<IdealValues> {
         { label: 'Jenis', value: ns < np ? 'penurun tegangan' : ns > np ? 'penaik tegangan' : 'perbandingan 1 : 1' },
       ],
       note:
-        'Trafo mengubah tegangan dan arus, bukan daya: bila tegangan naik sekian kali, arus turun sekian kali, sehingga daya masuk sama dengan daya keluar. Ini hanya berlaku untuk arus bolak-balik, karena kumparan sekunder butuh fluks magnet yang berubah. Trafo ideal tidak punya batas daya; trafo sungguhan punya batas, dan sebagian daya hilang sebagai panas (tingkat Menengah).',
+        'Trafo mengubah tegangan dan arus, bukan daya: bila tegangan naik sekian kali, arus turun sekian kali, sehingga daya masuk sama dengan daya keluar. Ini butuh arus yang berubah, seperti arus bolak-balik, karena kumparan sekunder butuh fluks magnet yang berubah. Trafo ideal tidak punya batas daya; trafo sungguhan punya batas, dan sebagian daya hilang sebagai panas (tingkat Menengah).',
     };
     return readout;
   }

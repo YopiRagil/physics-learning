@@ -23,7 +23,7 @@ const dasar: LevelConfig = {
       ],
     },
     {
-      heading: 'Hanya bekerja dengan arus bolak-balik',
+      heading: 'Butuh arus yang berubah, seperti arus bolak-balik',
       body: [
         'Tegangan induksi muncul hanya bila fluks magnet berubah. Arus searah yang tetap, misalnya dari baterai, membuat fluks yang tetap, sehingga kumparan sekunder tidak mendapat tegangan (kecuali sesaat ketika arus dinyalakan atau dimatikan). Karena itu trafo dipakai pada listrik bolak-balik.',
       ],
@@ -59,7 +59,6 @@ const dasar: LevelConfig = {
         { text: 'Daya di kedua sisi:', formula: '220 × 0,88 = 193,6 W dan 44 × 4,4 = 193,6 W' },
         { text: 'Tegangan turun 5 kali (220 V menjadi 44 V) dan arus naik 5 kali (0,88 A menjadi 4,4 A). Dayanya tetap.' },
         { text: 'Sekarang Nₛ = 1.000 dan R = 100 Ω: Vₛ = 440 V, Iₛ = 4,4 A, Iₚ = 8,8 A, dan daya 1.936 W (layar: 1,936 kW). Ini trafo penaik: tegangan sekunder dua kali tegangan primer, dan arus primer dua kali arus sekunder.' },
-        { text: 'Layar menunjukkan angka yang sama dengan hitungan ini.' },
       ],
     },
     {
@@ -122,7 +121,7 @@ const menengah: LevelConfig = {
       heading: 'Tegangan dan arus',
       body: [
         'Tegangan primer dibuat tetap 220 V. Simulasi menganggap tegangan sekunder tetap mengikuti perbandingan lilitan, dan semua kerugian dimasukkan ke dalam efisiensi.',
-        'Arus di tiap sisi adalah daya dibagi tegangan di sisi itu. Arus primer dihitung dari daya masuk, bukan daya keluar, jadi sedikit lebih besar dibanding trafo ideal.',
+        'Arus di tiap sisi adalah daya dibagi tegangan di sisi itu. Arus primer dihitung dari daya masuk, bukan daya keluar, jadi lebih besar (1/η kali arus trafo ideal).',
       ],
       formulas: [
         'V<sub>s</sub> = V<sub>p</sub> × (N<sub>s</sub> / N<sub>p</sub>)',
@@ -155,7 +154,7 @@ const menengah: LevelConfig = {
     {
       heading: 'Membaca gambar',
       body: [
-        'Batang di bawah dibagi dua: hijau untuk daya yang sampai ke beban, merah untuk daya yang menjadi panas. Panjang seluruh batang adalah daya masuk, dengan skala yang sama untuk semua pengaturan. Garis panas di dalam inti makin terang bila panasnya makin besar.',
+        'Batang di bawah dibagi dua: hijau untuk daya yang sampai ke beban, merah untuk daya yang menjadi panas. Panjang seluruh batang adalah daya masuk, dengan skala yang sama untuk semua pengaturan. Garis panas di tengah inti makin terang bila panasnya makin besar.',
         'Efisiensi trafo sungguhan berbeda-beda menurut ukuran dan rancangannya. Rentang 70 sampai 100 persen di sini dipilih untuk latihan, bukan data trafo tertentu.',
       ],
     },
@@ -219,7 +218,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Penurunan tegangan',
       body: [
-        'Arus yang melewati hambatan saluran juga menurunkan tegangan sebesar I R, jadi tegangan di ujung penerima sedikit lebih rendah dari tegangan di pembangkit. Dengan faktor daya 1, penurunannya bisa dikurangkan langsung.',
+        'Arus yang melewati hambatan saluran juga menurunkan tegangan sebesar I R, jadi tegangan di ujung penerima sedikit lebih rendah dari tegangan di pembangkit. Dengan faktor daya 1 dan saluran dianggap hambatan murni (induktansi saluran diabaikan), penurunannya bisa dikurangkan langsung.',
       ],
       formulas: ['ΔV = I R', 'V<sub>ujung</sub> = V − I R'],
     },

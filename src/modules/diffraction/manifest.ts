@@ -165,7 +165,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Dua berkas pantul',
       body: [
-        'Warna-warni pada gelembung sabun dan lapisan minyak tipis tidak berasal dari pigmen, tetapi dari interferensi cahaya. Ketika cahaya mengenai lapisan tipis, sebagian dipantulkan permukaan atas (berkas 1). Sisanya masuk ke lapisan, dipantulkan permukaan bawah, lalu keluar lagi (berkas 2).',
+        'Warna-warni pada gelembung sabun dan lapisan minyak tipis di atas air (pembalikan fasenya sama bila indeks bias minyak lebih besar daripada air) tidak berasal dari pigmen, tetapi dari interferensi cahaya. Ketika cahaya mengenai lapisan tipis, sebagian dipantulkan permukaan atas (berkas 1). Sisanya masuk ke lapisan, dipantulkan permukaan bawah, lalu keluar lagi (berkas 2).',
         'Berkas 2 menempuh jarak tambahan dua kali tebal lapisan, 2t. Di dalam lapisan panjang gelombangnya lebih pendek, λ / n, jadi jarak tambahan itu setara dengan beda lintasan optik 2nt.',
       ],
       formulas: ['beda lintasan optik = 2 n t'],
@@ -185,7 +185,7 @@ const lanjut: LevelConfig = {
       heading: 'Pantulan relatif',
       body: [
         'Bila kedua berkas dianggap sama kuat, kekuatan pantulan untuk setiap panjang gelombang sebanding dengan sin²(2πnt / λ). Nilai 1 berarti kedua berkas saling menguatkan penuh, nilai 0 berarti saling meniadakan. Grafik di layar menampilkan nilai ini dari 380 nm sampai 750 nm.',
-        'Dalam kenyataan berkas 2 sedikit lebih lemah daripada berkas 1, jadi pantulan tidak pernah tepat nol. Anggapan sama kuat ini adalah idealisasi supaya polanya mudah dilihat.',
+        'Dalam kenyataan berkas 2 sedikit lebih lemah daripada berkas 1 dan ada pantulan berulang yang lebih lemah lagi; untuk lapisan di udara hasil akhirnya tetap nol pada syarat gelap, dan bentuk kurvanya hampir sama dengan sin². Anggapan sama kuat ini adalah idealisasi supaya polanya mudah dilihat. Nilai di grafik hanya relatif; pantulan sebenarnya hanya beberapa persen.',
       ],
       formulas: ['R<sub>rel</sub> = sin²(2π n t / λ)'],
     },
@@ -197,7 +197,7 @@ const lanjut: LevelConfig = {
         { text: 'Panjang gelombang yang diperkuat: 1.064 nm (m = 0, inframerah) dan 1.064 / 3 = 354,7 nm (m = 1, ultraungu). Keduanya di luar cahaya tampak.' },
         { text: 'Panjang gelombang yang dilemahkan: 2nt / 1 = 532 nm (hijau). Pantulan pada 550 nm hanya 0,01.' },
         { text: 'Pada 600 nm:', formula: 'sin²(2π × 1,33 × 200 / 600) = sin²(2,786 rad) = 0,12' },
-        { text: 'Pantulan pada 450 nm dan 650 nm sama-sama 0,29. Hijau dilemahkan, sedangkan ujung biru dan merah dipantulkan lebih kuat, jadi warna pantulannya keunguan.' },
+        { text: 'Pantulan pada 450 nm dan 650 nm sama-sama 0,29. Hijau dilemahkan, sedangkan ujung biru dan merah dipantulkan lebih kuat, jadi warna pantulannya kira-kira keunguan.' },
       ],
     },
     {
@@ -205,7 +205,7 @@ const lanjut: LevelConfig = {
       steps: [
         { text: 'Ambil t = 300 nm dan n = 1,33: 4nt = 1.596 nm.' },
         { text: 'Untuk m = 1:', formula: 'λ = 1.596 nm / 3 = 532 nm' },
-        { text: 'Cahaya hijau 532 nm diperkuat penuh, sedangkan pantulan pada 450 nm dan 650 nm hanya 0,43. Lapisan ini tampak kehijauan.' },
+        { text: 'Cahaya hijau 532 nm diperkuat penuh, sedangkan pantulan pada 450 nm dan 650 nm hanya 0,43. Lapisan ini kira-kira tampak kehijauan.' },
       ],
     },
     {
@@ -219,7 +219,7 @@ const lanjut: LevelConfig = {
       heading: 'Catatan model',
       body: [
         'Simulasi memakai lapisan dengan udara di kedua sisinya dan cahaya yang datang tegak lurus. Sinar di gambar dibuat miring hanya supaya kedua berkas terlihat terpisah. Panjang gelombang yang dipakai adalah panjang gelombang di udara.',
-        'Warna lapisan di gambar dihitung kasar dari grafik pantulan dan warna perkiraan setiap panjang gelombang. Warna sebenarnya bergantung pada sumber cahaya, layar perangkat, dan mata. Nilai indeks bias 1,33 dan 1,50 adalah nilai buku teks yang dibulatkan.',
+        'Warna lapisan di gambar dihitung kasar dari grafik pantulan dan warna perkiraan setiap panjang gelombang. Warna sebenarnya bergantung pada sumber cahaya, layar perangkat, dan mata. Nilai indeks bias 1,33 dan 1,50 adalah nilai buku teks yang dibulatkan, sedangkan 1,40 hanyalah nilai contoh.',
       ],
     },
   ],

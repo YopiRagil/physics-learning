@@ -16,7 +16,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Apa itu mesin kalor?',
       body: [
-        'Mesin kalor mengubah sebagian kalor menjadi kerja. Mesin mengambil kalor Qh dari tempat bersuhu tinggi (reservoir panas, suhu Th), memakai sebagian untuk melakukan kerja W, lalu membuang sisanya, Qc, ke tempat bersuhu rendah (reservoir dingin, suhu Tc). Contohnya mesin uap dan mesin pembangkit listrik tenaga uap.',
+        'Mesin kalor mengubah sebagian kalor menjadi kerja. Mesin mengambil kalor Qh dari tempat bersuhu tinggi (reservoir panas, suhu Th), memakai sebagian untuk melakukan kerja W, lalu membuang sisanya, Qc, ke tempat bersuhu rendah (reservoir dingin, suhu Tc). Contohnya mesin uap, mesin mobil, dan pembangkit listrik tenaga uap.',
         'Mesin bekerja dalam siklus: setelah satu putaran, zat kerjanya kembali ke keadaan awal, jadi energi dalamnya tidak berubah. Karena itu semua kalor yang masuk harus keluar lagi sebagai kerja atau sebagai kalor buang.',
       ],
       formulas: ['Q<sub>h</sub> = W + Q<sub>c</sub>', 'η = W / Q<sub>h</sub>'],
@@ -180,9 +180,9 @@ const lanjut: LevelConfig = {
       heading: 'Kurva pada diagram P–V',
       body: [
         'Pada isoterm berlaku hukum gas ideal dengan suhu tetap, jadi P V tetap dan kurvanya menurun landai. Pada adiabat berlaku T V pangkat (γ − 1) tetap, jadi suhu turun saat gas memuai dan kurvanya lebih curam daripada isoterm.',
-        'Siklus berjalan searah jarum jam. Gas melakukan kerja positif saat memuai (bagian atas) dan menerima kerja saat dimampatkan (bagian bawah). Selisihnya, kerja bersih W, sama dengan luas daerah di dalam siklus.',
+        'Siklus berjalan searah jarum jam. Gas melakukan kerja positif saat memuai (1→2→3) dan menerima kerja saat dimampatkan (3→4→1). Selisihnya, kerja bersih W, sama dengan luas daerah di dalam siklus. Pada Th/Tc besar, isoterm Tc hampir menempel sumbu V; baca P₃ dan P₄ di bagian hasil.',
       ],
-      formulas: ['P V = n R T', 'T V<sup>γ − 1</sup> = tetap', 'P = n R T / V'],
+      formulas: ['P V = n R T', 'T V<sup>γ − 1</sup> = tetap'],
     },
     {
       heading: 'Kalor pada isoterm',
@@ -204,13 +204,13 @@ const lanjut: LevelConfig = {
     },
     {
       heading: 'Contoh hitungan',
-      body: ['Ambil pengaturan awal: Th = 600 K, Tc = 300 K, V₂/V₁ = 2, n = 0,1 mol, R = 8,314 J/(mol·K).'],
+      body: ['Ambil pengaturan awal: Th = 600 K, Tc = 300 K, V₂/V₁ = 2, n = 0,1 mol, R = 8,3145 J/(mol·K).'],
       steps: [
-        { text: 'Keadaan 1:', formula: 'P<sub>1</sub> = 0,1 × 8,314 × 600 / 0,001000 = 498,9 kPa pada 1,000 L' },
+        { text: 'Keadaan 1:', formula: 'P<sub>1</sub> = 0,1 × 8,3145 × 600 / 0,001000 = 498,9 kPa pada 1,000 L' },
         { text: 'Keadaan 2 (volume dua kali, tekanan setengah):', formula: 'P<sub>2</sub> = 249,4 kPa pada 2,000 L' },
         { text: 'Faktor adiabat (600/300) pangkat 1,5 = 2,828, jadi:', formula: 'V<sub>3</sub> = 5,657 L (P<sub>3</sub> = 44,09 kPa), V<sub>4</sub> = 2,828 L (P<sub>4</sub> = 88,19 kPa)' },
-        { text: 'Kalor masuk:', formula: 'Q<sub>h</sub> = 0,1 × 8,314 × 600 × ln 2 = 345,8 J' },
-        { text: 'Kalor keluar:', formula: 'Q<sub>c</sub> = 0,1 × 8,314 × 300 × ln 2 = 172,9 J' },
+        { text: 'Kalor masuk:', formula: 'Q<sub>h</sub> = 0,1 × 8,3145 × 600 × ln 2 = 345,8 J' },
+        { text: 'Kalor keluar:', formula: 'Q<sub>c</sub> = 0,1 × 8,3145 × 300 × ln 2 = 172,9 J' },
         { text: 'Kerja bersih dan efisiensi:', formula: 'W = 345,8 − 172,9 = 172,9 J, η = 50,0 %' },
         { text: 'Dengan V₂/V₁ = 4, Qh menjadi 691,6 J dan W menjadi 345,8 J, tetapi η tetap 50,0 %. Siklus lebih lebar, kerja per siklus lebih besar, efisiensi sama.' },
       ],

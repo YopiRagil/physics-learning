@@ -125,7 +125,7 @@ export function createScene(host: HTMLElement): Scene<RealValues> {
       note:
         efficiency >= 100
           ? 'Efisiensi 100 % adalah trafo ideal: tidak ada panas, daya masuk sama dengan daya keluar. Trafo sungguhan selalu kehilangan sebagian daya, jadi efisiensinya di bawah 100 %.'
-          : 'Daya keluar tidak pernah lebih besar dari daya masuk. Selisihnya menjadi panas di kumparan dan inti trafo. Karena itu daya masuk Pₛ / η selalu lebih besar dari Pₛ, dan arus primer sedikit lebih besar dibanding trafo ideal.',
+          : 'Daya keluar tidak pernah lebih besar dari daya masuk. Selisihnya menjadi panas di kumparan dan inti trafo. Karena itu daya masuk Pₛ / η selalu lebih besar dari Pₛ, dan arus primer lebih besar (1/η kali arus trafo ideal).',
     };
     return readout;
   }

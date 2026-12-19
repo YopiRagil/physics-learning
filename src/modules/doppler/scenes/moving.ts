@@ -34,7 +34,6 @@ export function computeMoving({ frequency, sourceSpeed, observerSpeed }: MovingV
     // the observer is on the right: the source moves toward it when sourceSpeed > 0
     wavelengthRight: wavelengthAhead(frequency, SOUND_SPEED, sourceSpeed),
     wavelengthLeft: wavelengthAhead(frequency, SOUND_SPEED, -sourceSpeed),
-    wavelengthStill: wavelengthAhead(frequency, SOUND_SPEED, 0),
   };
 }
 
@@ -87,8 +86,8 @@ export function createScene(host: HTMLElement): Scene<MovingValues> {
     label.append(svgEl('tspan', { dy: -3 }, tail));
   }
 
-  function setArrow(arrow: SVGPolygonElement, x0: number, x1: number) {
-    const points = arrowPoints(x0, ARROW_Y, x1, ARROW_Y, 5);
+  function setArrow(arrow: SVGPolygonElement, x0: number, x1: number, y = ARROW_Y) {
+    const points = arrowPoints(x0, y, x1, y, 5);
     arrow.setAttribute('points', points);
     arrow.setAttribute('visibility', points ? 'visible' : 'hidden');
   }
@@ -103,7 +102,7 @@ export function createScene(host: HTMLElement): Scene<MovingValues> {
       circle.setAttribute('cx', fmt(SOURCE_X - drift * k * FRONT_STEP_PX));
     });
     setArrow(sourceArrow, SOURCE_X, SOURCE_X + sourceSpeed * ARROW_PX_PER_MS);
-    setArrow(observerArrow, OBSERVER_X, OBSERVER_X - observerSpeed * ARROW_PX_PER_MS);
+    setArrow(observerArrow, OBSERVER_X, OBSERVER_X - observerSpeed * ARROW_PX_PER_MS, ARROW_Y - 8);
     setSpeedLabel(sourceLabel, sourceSpeed);
     setSpeedLabel(observerLabel, observerSpeed);
     leftLabel.textContent = `← kiri: λ = ${formatFixed(wavelengthLeft, 3)} m`;

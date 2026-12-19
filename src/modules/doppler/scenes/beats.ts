@@ -201,7 +201,7 @@ export function createScene(host: HTMLElement): Scene<BeatsValues> {
         { label: 'Amplitudo terkecil |a₁ − a₂|', value: hasBeats ? formatFixed(min, 1) : 'tidak ada', unit: hasBeats ? amplitudeUnit : '' },
       ],
       note: hasBeats
-        ? 'Yang terdengar adalah satu nada (sekitar frekuensi rata-rata) yang kerasnya naik turun, bukan dua nada bergantian. Di A kedua nada sefase dan saling menguatkan; di B berlawanan fase dan saling melemahkan. Pola ini berulang |f₁ − f₂| kali tiap detik. Bila a₂ = a₁, jumlahnya sempat nol; bila tidak, paling kecil |a₁ − a₂|.'
+        ? 'Yang terdengar adalah satu nada (sekitar frekuensi rata-rata) yang kerasnya naik turun, bukan dua nada bergantian. Di A kedua nada sefase dan saling menguatkan; di B berlawanan fase dan saling melemahkan. Pola ini berulang |f₁ − f₂| kali tiap detik. Bila a₂ = a₁, jumlahnya sempat nol; bila tidak, paling kecil |a₁ − a₂|.' + (beat > 10 ? ' Bila selisihnya lebih dari sekitar 10–15 Hz, naik turunnya terlalu cepat untuk didengar satu per satu; yang terdengar kasar, lalu dua nada terpisah.' : '')
         : 'Kedua nada sama persis dan mulai sefase, jadi selalu saling menguatkan: amplitudonya tetap a₁ + a₂ dan tidak ada layangan. Geser f₂ sedikit saja untuk memunculkan layangan.',
     };
     return readout;

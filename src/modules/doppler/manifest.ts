@@ -173,7 +173,7 @@ const menengah: LevelConfig = {
       steps: [
         { text: 'Dua sumber (intensitas dua kali): 10 log 2 = 3,0 dB, jadi 92,0 dB.' },
         { text: 'Empat sumber: 10 log 4 = 6,0 dB, jadi 95,0 dB.' },
-        { text: 'Sepuluh sumber: 10 log 10 = 10 dB, jadi 99,0 dB. Hasil yang sama didapat dari satu sumber berdaya 10 W.' },
+        { text: 'Sepuluh sumber: 10 log 10 = 10,0 dB, jadi 99,0 dB. Hasil yang sama didapat dari satu sumber berdaya 10 W.' },
       ],
     },
     {
@@ -188,7 +188,7 @@ const menengah: LevelConfig = {
     'Ubah jarak dari 1 m ke 100 m. Berapa dB penurunannya? Hitung dulu dengan hukum kuadrat terbalik, lalu periksa di layar.',
     'Tambah N dari 1 ke 2. Apakah taraf intensitas menjadi dua kali? Berapa tambahannya dalam dB?',
     'Bandingkan N = 10 sumber berdaya 1 W dengan N = 1 sumber berdaya 10 W pada jarak yang sama. Apa yang kamu temukan?',
-    'Cari pengaturan dengan β tepat 49,0 dB. Berapa intensitasnya dalam W/m²?',
+    'Cari pengaturan dengan β sekecil mungkin (sekitar 49,0 dB). Berapa intensitasnya dalam W/m²?',
   ],
 };
 
@@ -213,7 +213,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Dua nada yang hampir sama',
       body: [
-        'Bunyikan dua garpu tala dengan frekuensi sedikit berbeda, misalnya 440 Hz dan 444 Hz. Yang terdengar bukan dua nada terpisah atau dua nada bergantian, melainkan satu nada yang kerasnya naik turun secara teratur: keras, lemah, keras, lemah. Naik turun ini disebut layangan.',
+        'Bunyikan dua garpu tala dengan frekuensi sedikit berbeda, misalnya 440 Hz dan 444 Hz. Yang terdengar bukan dua nada terpisah atau dua nada bergantian, melainkan satu nada yang kerasnya naik turun secara teratur: keras, lemah, keras, lemah. Naik turun ini disebut layangan. Ini jelas bila selisih frekuensi kecil (di bawah sekitar 10 Hz); bila lebih besar, telinga mendengarnya kasar, lalu sebagai dua nada.',
         'Di tempat pendengar, kedua gelombang bertumpuk (prinsip superposisi): simpangan totalnya adalah jumlah simpangan kedua nada. Simulasi memakai amplitudo a₁ untuk nada 1 sebagai satuan dan a₂ untuk nada 2, keduanya mulai dari fase nol pada t = 0.',
       ],
       formulas: ['y = a<sub>1</sub> sin (2π f<sub>1</sub> t) + a<sub>2</sub> sin (2π f<sub>2</sub> t)'],
@@ -221,7 +221,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Sefase dan berlawanan fase',
       body: [
-        'Pada t = 0 kedua nada sefase: puncak bertemu puncak dan saling menguatkan (kotak A). Karena nada 2 bergetar sedikit lebih cepat, setiap detik ia mendahului nada 1 sebanyak |f₁ − f₂| getaran. Setelah ia unggul setengah getaran, puncak bertemu lembah dan keduanya saling melemahkan (kotak B). Setelah unggul satu getaran penuh, keduanya sefase lagi.',
+        'Pada t = 0 kedua nada sefase: puncak bertemu puncak dan saling menguatkan (kotak A). Bila nada 2 bergetar sedikit lebih cepat (misalnya 444 Hz terhadap 440 Hz), setiap detik ia mendahului nada 1 sebanyak |f₁ − f₂| getaran. Setelah ia unggul setengah getaran, puncak bertemu lembah dan keduanya saling melemahkan (kotak B). Setelah unggul satu getaran penuh, keduanya sefase lagi.',
       ],
       steps: [
         { text: 'Berlawanan fase pertama kali pada:', formula: 't = 1 / (2 |f<sub>1</sub> − f<sub>2</sub>|)' },
@@ -261,7 +261,7 @@ const lanjut: LevelConfig = {
     },
   ],
   tryThis: [
-    'Pada pengaturan awal, berapa kali bunyi menjadi keras dalam satu detik? Hitung puncak selubung di grafik bawah.',
+    'Pada pengaturan awal, berapa kali bunyi menjadi keras dalam satu detik? Hitung puncak selubung di grafik bawah dari t = 0 sampai sebelum t = 1 s.',
     'Ubah f₂ menjadi 442 Hz. Berapa periode layangan sekarang?',
     'Atur f₁ = f₂ = 440 Hz. Apa yang terjadi pada selubung? Apa arti ini bagi orang yang menyetel gitar?',
     'Pilih rasio amplitudo 0,6. Berapa amplitudo terbesar dan terkecil? Apakah frekuensi layangan berubah?',

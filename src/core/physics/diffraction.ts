@@ -11,7 +11,7 @@ export function singleSlitMinimum(wavelength: number, slitWidth: number, order: 
   requirePositive(slitWidth, 'slitWidth');
   if (!Number.isInteger(order) || order < 1) throw new RangeError(`order must be an integer >= 1, got ${order}`);
   const s = (order * wavelength) / slitWidth;
-  return s < 1 ? Math.asin(s) : NaN;
+  return s < 1 - 1e-12 ? Math.asin(s) : NaN;
 }
 
 /** Full width of the central bright fringe on a screen at distance L, m: 2 L tan(theta_1); NaN when the first minimum does not exist. */
@@ -41,7 +41,7 @@ export function gratingAngle(wavelength: number, spacing: number, order: number)
   requirePositive(spacing, 'spacing');
   if (!Number.isInteger(order) || order < 0) throw new RangeError(`order must be an integer >= 0, got ${order}`);
   const s = (order * wavelength) / spacing;
-  return s < 1 ? Math.asin(s) : NaN;
+  return s < 1 - 1e-12 ? Math.asin(s) : NaN;
 }
 
 /** Highest order that exists: the largest m with m lambda < d. */
@@ -49,7 +49,7 @@ export function maxGratingOrder(wavelength: number, spacing: number): number {
   requirePositive(wavelength, 'wavelength');
   requirePositive(spacing, 'spacing');
   const ratio = spacing / wavelength;
-  const m = Math.ceil(ratio) - 1;
+  const m = Math.ceil(ratio - 1e-9) - 1; // tolerance: d / lambda can be 24.999999999999996 or 25.000000000000004
   return Math.max(0, m);
 }
 

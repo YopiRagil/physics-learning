@@ -5,7 +5,7 @@ import { formatNumber } from '../../../core/format';
 import { transmission } from '../../../core/physics/transformer';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, addText, createBar, setRich, mountSvg, prefixed, sig3, sig4, withPrefix } from './view';
+import { COLORS, addText, createBar, inUnitOf, inUnitOfParts, setRich, mountSvg, prefixed, sig3, sig4, withPrefix } from './view';
 
 /** Line voltages of the choice slider, kV. */
 export const LINE_VOLTAGES_KV = [50, 100, 220, 500];
@@ -66,7 +66,7 @@ export function createScene(host: HTMLElement): Scene<GridValues> {
     const value = addText(svg, 'tf-text', 392, y, '', 'end');
     return { label, bar, value };
   });
-  addText(svg, 'tf-muted', 8, 264, 'Panjang batang dibanding rugi pada 50 kV (batang terpanjang).');
+  addText(svg, 'tf-muted', 8, 264, 'Panjang batang sebanding dengan rugi; batang 50 kV paling panjang.');
   addText(svg, 'tf-text', 8, 282, 'Tegangan 2× → arus ½× → rugi ¼×: rugi sebanding 1/V².');
 
   let readout: Readout;
@@ -77,8 +77,8 @@ export function createScene(host: HTMLElement): Scene<GridValues> {
 
     setRich(sentPower, `P = ${prefixed(sent, 'W', sig4)}`);
     setRich(sentVoltage, `V = ${prefixed(lineVoltage, 'V', sig4)}`);
-    setRich(endPower, prefixed(line.delivered, 'W', sig4));
-    setRich(endVoltage, prefixed(vEnd, 'V', sig4));
+    setRich(endPower, inUnitOf(line.delivered, sent, 'W'));
+    setRich(endVoltage, inUnitOf(vEnd, lineVoltage, 'V'));
     setRich(currentLabel, `I = P / V = ${prefixed(line.current, 'A')}`);
     setRich(resistanceLabel, `R = ${formatNumber(resistance, 0)} Ω (dua kawat)`);
     setRich(lossLabel, `Rugi I²R = ${prefixed(line.loss, 'W')} (${percent(line.lossFraction)} % dari P)`);
@@ -98,9 +98,9 @@ export function createScene(host: HTMLElement): Scene<GridValues> {
 
     const iText = prefixed(line.current, 'A');
     const loss = withPrefix(line.loss, 'W');
-    const delivered = withPrefix(line.delivered, 'W', sig4);
+    const delivered = inUnitOfParts(line.delivered, sent, 'W');
     const drop = withPrefix(line.drop, 'V');
-    const end = withPrefix(vEnd, 'V', sig4);
+    const end = inUnitOfParts(vEnd, lineVoltage, 'V');
     readout = {
       formulaHtml:
         `I = P / V = ${prefixed(sent, 'W', sig4)} / ${prefixed(lineVoltage, 'V', sig4)} = <b>${iText}</b><br>` +
