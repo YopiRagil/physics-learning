@@ -220,6 +220,30 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Atur suhu panas dan dingin, lihat batas efisiensi mesin kalor, aliran energinya, dan siklus Carnot pada diagram tekanan-volume.',
     load: () => import('@/modules/carnot/manifest'),
   },
+  {
+    id: 'heat-transfer',
+    title: 'Perpindahan Kalor: Konduksi, Konveksi, dan Radiasi',
+    summary: 'Lihat kalor mengalir lewat batang dan dinding, hilang ke udara sekitar, dan dipancarkan benda panas sebagai radiasi.',
+    load: () => import('@/modules/heat-transfer/manifest'),
+  },
+  {
+    id: 'polarization',
+    title: 'Polarisasi Cahaya, Hukum Malus, dan Sudut Brewster',
+    summary: 'Putar polarisator dan lihat cahaya meredup menurut hukum Malus, dan pantulan yang terpolarisasi di sudut Brewster.',
+    load: () => import('@/modules/polarization/manifest'),
+  },
+  {
+    id: 'diode',
+    title: 'Dioda dan Penyearah',
+    summary: 'Lihat kurva arus-tegangan dioda, titik kerjanya bersama resistor, dan penyearah setengah gelombang dengan kapasitor penyaring.',
+    load: () => import('@/modules/diode/manifest'),
+  },
+  {
+    id: 'inductor',
+    title: 'Induktor dan Rangkaian RL',
+    summary: 'Hitung induktansi solenoid, lihat arus naik pada rangkaian RL dengan tetapan waktu L/R, dan GGL saat arus diputus.',
+    load: () => import('@/modules/inductor/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
