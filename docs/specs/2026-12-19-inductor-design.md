@@ -34,7 +34,7 @@ Induktansi bersama, inti jenuh dan histeresis, rangkaian RLC transien (modul Aru
 
 ## 6. Nilai acuan (dari `inductor.ts`, sudah dicek di Node)
 - Dasar 500 lilitan, r 1 cm, ℓ 10 cm, udara: L 0,9870 mH; μ_r 100: 98,70 mH. Energi pada 1 A: ½LI²; bila L 0,1 H pada 2 A: 0,200 J.
-- Menengah 12 V, 10 Ω, 100 mH: τ 10,0 ms; I akhir 1,200 A; pada t = τ: I 0,7585 A (63,2 %), V_L 4,415 V; waktu ke 63,2 % 10,0 ms; ke 99 % 46,05 ms; ke 50 % 6,93 ms.
+- Menengah 12 V, 10 Ω, 100 mH: τ 10,0 ms; I akhir 1,200 A; pada t = τ: I 0,7585 A (63,2 %), V_L 4,415 V; waktu ke 63,2 % 10,0 ms; ke 99 % 46,1 ms; ke 50 % 6,93 ms.
 - Lanjut 100 mH, 2 A, 1 ms: GGL rata-rata 200 V; energi 0,200 J; daya rata-rata 200 W.
 
 ## 7. Catatan jujur

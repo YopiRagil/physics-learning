@@ -36,8 +36,8 @@ Konduksi tak tunak (difusi kalor), konveksi paksa dengan korelasi bilangan Nusse
 ## 6. Nilai acuan (dari `heat-transfer.ts`, sudah dicek di Node)
 - Dasar tembaga 0,5 m, 10 cm², ujung 100/20 °C: R 1,25 K/W; P 64,0 W. Styrofoam sama: 0,00528 W.
 - Menengah batu bata 20 cm, udara diam, 20 °C dalam / 0 °C luar, 2 m²: R dinding 0,125, R udara 0,05 K/W; P 114,3 W; suhu permukaan luar 5,71 °C; 71,4 % ΔT jatuh di dinding.
-- Menengah konveksi: h 10, 1 m², 50 K: 500 W.
-- Lanjut 5800 K, ε 1: P 6,417×10⁷ W; λ_maks 499,6 nm. 300 K: 459,3 W; λ_maks 9,659 µm. ε 0,9 pada 400 K vs 300 K: bersih 893,1 W. Pada 3000 K λ_maks 965,9 nm (inframerah dekat).
+- Hitungan tangan (contoh di pelajaran, tidak tampil di layar): konveksi h 10, 1 m², 50 K: 500 W.
+- Lanjut 5800 K, ε 1: P 6,417×10⁷ W; λ_maks 499,6 nm. 300 K: 459,3 W; λ_maks 9,659 µm. ε 0,9 pada 400 K vs 300 K: dipancarkan 1.306 W, bersih 893,1 W. Pada 3000 K λ_maks 965,9 nm (inframerah dekat).
 
 ## 7. Catatan jujur
 Nilai k dan h dibulatkan; konveksi sebenarnya bergantung bentuk dan aliran. Pada Lanjut daya naik ∝ T⁴ sehingga bar memakai skala log (dinyatakan di layar). Tidak ada klaim keselamatan.

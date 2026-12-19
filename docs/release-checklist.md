@@ -7,7 +7,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, `src/modules/relativity/manifest.ts`, `src/modules/em/manifest.ts`, `src/modules/nuclear/manifest.ts`, `src/modules/capacitor/manifest.ts`, dan `src/modules/elasticity/manifest.ts`, `src/modules/statics/manifest.ts`, `src/modules/surface/manifest.ts`, `src/modules/measurement/manifest.ts`, `src/modules/atom/manifest.ts`, `src/modules/doppler/manifest.ts`, `src/modules/transformer/manifest.ts`, `src/modules/diffraction/manifest.ts`, dan `src/modules/carnot/manifest.ts`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, `src/modules/relativity/manifest.ts`, `src/modules/em/manifest.ts`, `src/modules/nuclear/manifest.ts`, `src/modules/capacitor/manifest.ts`, dan `src/modules/elasticity/manifest.ts`, `src/modules/statics/manifest.ts`, `src/modules/surface/manifest.ts`, `src/modules/measurement/manifest.ts`, `src/modules/atom/manifest.ts`, `src/modules/doppler/manifest.ts`, `src/modules/transformer/manifest.ts`, `src/modules/diffraction/manifest.ts`, `src/modules/carnot/manifest.ts`, `src/modules/heat-transfer/manifest.ts`, `src/modules/polarization/manifest.ts`, `src/modules/diode/manifest.ts`, dan `src/modules/inductor/manifest.ts`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
@@ -86,6 +86,10 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Transformator: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: model trafo ideal, penyederhanaan Menengah (Vₛ tetap, semua rugi dalam η), saluran dianggap hambatan murni dengan faktor daya 1 dan rugi I²R memakai hambatan total, serta kalimat "salah satu alasan utama" listrik jaringan memakai arus bolak-balik. Tidak ada klaim keselamatan.
   - Difraksi, kisi, dan lapisan tipis: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: celah tunggal pendekatan sudut kecil, kecerahan strip dilebihkan (I^0,4) dan diberi label, pantulan lapisan tipis dua berkas sama kuat (idealisasi, diberi label; hasil berkas ganda tepat nol pada syarat gelap), indeks bias 1,33/1,40/1,50 adalah nilai buku teks atau contoh yang dibulatkan, warna pantulan dihitung kasar dan bergantung layar.
   - Mesin kalor dan siklus Carnot: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: gas ideal monoatomik (γ = 5/3), R = 8,3145 J/(mol·K), alasan mesin nyata di bawah Carnot ("gesekan, aliran kalor tak ideal"), atribusi Sadi Carnot, COP pendingin Carnot yang hanya acuan. Pada Th/Tc besar isoterm dingin menempel sumbu V di diagram P–V (sumbu linear dari nol; teks meminta membaca angka).
+  - Perpindahan kalor: seluruh teks `lesson` adalah draf Claude. Konduktivitas k (tembaga 400, aluminium 237, besi 80, kaca 1,0, kayu 0,15, styrofoam 0,033, batu bata 0,8 W/(m·K)) dan koefisien konveksi h (10, 25, 50 W/(m²K), hanya orde besar) dibulatkan dari buku teks: wajib dicocokkan. Perlu dinilai: keadaan tunak, benda abu-abu (menyerap dengan ε yang sama), rugi tepi diabaikan, batas cahaya tampak 380–750 nm di simulasi, pernyataan Matahari sekitar 5800 K.
+  - Polarisasi: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: polarisator ideal tanpa rugi, garis di gambar menandai sumbu transmisi (polarisator kawat nyata tegak lurus; ada catatan), indeks bias 1,33/1,50/2,42 dibulatkan, pernyataan layar LCD, kacamata polarisasi, filter fotografer, dan silau dari permukaan datar yang terutama terpolarisasi s.
+  - Dioda dan penyearah: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: Iₛ = 1 pA pada 300 K ilustratif (bukan komponen tertentu), Iₛ(T) ∝ T³ exp[(E_g/k)(1/300 − 1/T)] dengan E_g = 1,12 eV (sederhana; tidak memasukkan ketergantungan E_g pada suhu), −2 mV/K sebagai angka buku teks, penyearah memakai penurunan tetap 0,7 V (berbeda dari model Shockley di Dasar dan Menengah; dinyatakan), batas 20 % untuk menampilkan perkiraan riak I/(fC), serta arus sangat tinggi di Dasar yang hanya hasil rumus (diberi peringatan).
+  - Induktor dan rangkaian RL: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: solenoid panjang ideal (peringatan ℓ < 10 r dan koreksi sekitar 8 % pada ℓ = 10 r adalah aturan praktis pembuat), μr konstan 100/1000 sebagai contoh dengan inti mengisi seluruh jalur medan (inti terbuka dan jenuh jauh berbeda), pemutusan arus dimodelkan linear (saklar nyata berbusur), kalimat dioda pembebas. Tidak ada klaim keselamatan.
 - [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `public/vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
@@ -94,7 +98,7 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 1. Jalankan `npm run build`, lalu `npm start`, dan buka `http://localhost:8080/`. Service worker hanya didaftarkan pada build produksi; `npm run dev` tidak bisa dipakai untuk uji ini.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 389, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
+3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 429, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, optik geometri, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, kalor dan termodinamika, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, bunyi dan gelombang berdiri, momentum dan tumbukan, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
@@ -905,6 +909,79 @@ Nilai acuan dari `src/core/physics/carnot.ts` (γ = 5/3, R = 8,314462618 J/(mol�
 | **Lanjut:** 600 / 300 K, rasio 2 | P₁ 498,9 kPa pada 1,000 L; P₂ 249,4 pada 2,000; P₃ 44,09 pada 5,657; P₄ 88,19 pada 2,828; Qh 345,8 J; Qc 172,9 J; W 172,9 J; η 50,0 % |
 | **Lanjut:** 600 / 300 K, rasio 4 | Qh 691,6 J; W 345,8 J; η 50,0 % |
 | **Lanjut:** 1000 / 250 K, rasio 4 | P₃ 6,496 kPa pada 32,00 L; Qh 1.152,6 J; Qc 288,2 J; W 864,5 J; η 75,0 % |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+### 4aj. Perpindahan kalor: konduksi, konveksi, dan radiasi (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/heat-transfer.ts` (σ = 5,670374419×10⁻⁸, b = 2,897771955×10⁻³ m·K; k dan h dibulatkan: **pemeriksa fisika harus mencocokkan**).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** tembaga, 0,5 m, 10 cm², 100 °C | R 1,25 K/W; P 64,0 W; gradien 160 K/m; titik tengah 60,0 °C |
+| **Dasar:** styrofoam / aluminium (sama) | R 15.152 K/W, P 0,00528 W / P 37,9 W |
+| **Dasar:** tembaga 1,0 m / 20 cm² | 32,0 W / 128 W |
+| **Menengah:** batu bata 20 cm, udara diam, 20 °C | R dinding 0,125; R udara 0,0500; P 114,3 W; muka luar 5,71 °C; 71,4 % ΔT di dinding |
+| **Menengah:** batu bata, angin kencang | 148,1 W; muka luar 1,48 °C |
+| **Menengah:** kaca 0,5 cm, udara diam / angin kencang | 381,0 W (4,8 % ΔT di dinding) / 1.600,0 W |
+| **Menengah:** styrofoam 5 cm, udara diam | 24,8 W; 93,8 % |
+| **Lanjut:** 5800 K, ε 1,0 | P 6,417×10⁷ W; λ_maks 499,6 nm (hijau) |
+| **Lanjut:** 300 K / 600 K | 459,3 W (bersih 0) ; λ_maks 9,659 µm / 7.349 W |
+| **Lanjut:** 400 K, ε 0,9 | dipancarkan 1.306 W; diserap 413,4 W; bersih 893,1 W |
+| **Lanjut:** 3000 K / 3900 K | λ_maks 965,9 nm (inframerah) / 743,0 nm (merah; T terendah dengan puncak tampak) |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+### 4ak. Polarisasi cahaya, hukum Malus, dan sudut Brewster (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/polarization.ts` (polarisator ideal; indeks bias dibulatkan).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** θ 0° / 30° / 45° / 60° / 90° | 50,0 / 37,5 / 25,0 / 12,5 / 0,0 % dari I₀ |
+| **Menengah:** Θ 90°, N 0 / 1 / 2 / 3 / 10 | 0,0 / 12,5 / 21,1 / 26,5 / 39,9 % |
+| **Menengah:** Θ 60°, N 0 / 1 | 12,5 / 28,1 % |
+| **Lanjut:** n 1,50, 0° | R_s = R_p = 4,00 % |
+| **Lanjut:** n 1,50, 56° | θ_t 33,55°; R_s 14,58 %; R_p "< 0,01"; R 7,29 % |
+| **Lanjut:** n 1,50, 60° / 80° / 85° | R_s 17,66 / 53,86 / 73,23 %; R_p 0,18 / 23,68 / 49,33 % |
+| **Lanjut:** sudut Brewster n 1,33 / 1,50 / 2,42 | 53,06° / 56,31° / 67,55° |
+| **Lanjut:** n 1,50 tepat di Brewster (56,31°) | R_p 0; R_s 14,79 %; R 7,40 %; θ_t 33,69° (jumlah 90°) |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; tebal sinar pantul dan bias tidak melebihi sinar datang |
+
+### 4al. Dioda dan penyearah (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/diode.ts` (Iₛ 1 pA pada 300 K ilustratif, Iₛ(T) dengan E_g = 1,12 eV; penyearah memakai penurunan tetap 0,7 V).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 300 K, V 0,30 / 0,60 / 0,70 | 110 nA / 12,0 mA / 575 mA (peringatan merah di atas 100 mA) |
+| **Dasar:** 300 K, V −1,00 | −1,00 pA |
+| **Dasar:** V_T pada 250 / 300 / 400 K | 21,54 / 25,85 / 34,47 mV |
+| **Dasar:** Iₛ pada 250 / 300 / 400 K | 99,9 aA / 1,00 pA / 120 nA |
+| **Dasar:** I pada 0,60 V, 250 / 300 / 400 K | 124 µA / 12,0 mA / 4,35 A (peringatan merah) |
+| **Dasar:** tegangan untuk 10 mA, 250 / 300 / 400 K | 0,695 / 0,595 / 0,391 V; dV/dT ≈ −2,0 mV/K (0,575 V pada 310 K) |
+| **Menengah:** 5 V, 330 Ω | V_d 0,603 V; I 13,3 mA; V_R 4,40 V |
+| **Menengah:** 12 V, 1 kΩ / 1 V, 1 kΩ / 12 V, 100 Ω | 0,599 V, 11,4 mA / 0,517 V, 483 µA / 0,658 V, 113 mA |
+| **Lanjut:** 10 V, 470 µF, 500 Ω | V_maks 9,30; V_min 8,59; riak 0,714; rata-rata 8,95 V; perkiraan riak 0,791 V |
+| **Lanjut:** 10 V, tanpa kapasitor | V_maks 9,30 V; rata-rata 2,84 V; perkiraan riak tidak tampil |
+| **Lanjut:** 20 V, 100 µF, 100 Ω | riak 15,1 V; perkiraan "tidak berlaku" |
+| **Lanjut:** 10 V, 2200 µF, 500 Ω | riak 0,163 V (perkiraan 0,169 V) |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+### 4am. Induktor dan rangkaian RL (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/inductor.ts` (μ₀ = 1,25663706212×10⁻⁶; layar memakai awalan SI dengan 3 angka penting).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 500 lilitan, 10 cm, 1,0 cm, udara | L 987 µH; energi pada 1 A 493 µJ; A 3,14 cm² |
+| **Dasar:** μr 100 / 1000 | L 98,7 mH / 987 mH |
+| **Dasar:** N 1000 / ℓ 20 cm / r 2,0 cm | 3,95 mH / 493 µH / 3,95 mH (peringatan ℓ < 10 r untuk r 2,0 cm) |
+| **Menengah:** 12 V, 10 Ω, 100 mH, t = 1,0 τ | τ 10,0 ms; I_akhir 1,20 A; I 759 mA (63,2 %); V_L 4,41 V; IR 7,59 V; energi 28,8 mJ (akhir 72,0 mJ) |
+| **Menengah:** waktu ke 50 % / 99 % | 6,93 ms / 46,1 ms |
+| **Menengah:** t 0 / 3τ / 5τ | 0 A, 12,0 V / 1,14 A, 597 mV / 1,19 A (99,3 %), 80,9 mV |
+| **Menengah:** R 20 Ω / 500 mH dan 5 Ω / 2 V, 100 Ω, 10 mH | τ 5,00 ms / 100 ms / 100 µs |
+| **Lanjut:** 100 mH, 2,0 A, 1 ms | I/Δt 2,00 kA/s; GGL rata-rata 200 V; energi 200 mJ; daya 200 W |
+| **Lanjut:** Δt 10 µs / 10 ms | 20,0 kV, 20,0 kW / 20,0 V |
+| **Lanjut:** 500 mH, 5 A, 10 µs | 250 kV; 6,25 J; 625 kW (hanya hasil rumus model linear) |
 | Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
 
 ## 5. Perintah verifikasi

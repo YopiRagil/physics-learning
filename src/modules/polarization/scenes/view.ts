@@ -18,7 +18,6 @@ const STYLE = `
 .pl-small { fill: var(--c-stage-text); font: 9.5px var(--font-body); }
 .pl-muted { fill: var(--c-stage-muted); font: 10px var(--font-body); }
 .pl-strong { fill: var(--c-stage-text); font: 700 11.5px var(--font-body); }
-.pl-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
 .pl-axis { stroke: var(--c-stage-muted); stroke-width: 1; fill: none; }
 .pl-dash { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .pl-curve { fill: none; stroke-width: 2; stroke-linejoin: round; }

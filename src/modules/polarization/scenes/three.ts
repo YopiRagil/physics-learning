@@ -122,14 +122,14 @@ export function createScene(host: HTMLElement): Scene<ThreeValues> {
         { label: 'Sudut antarpolarisator', value: degText(r.step), unit: '°' },
         { label: 'cos² sudut antarpolarisator', value: formatFixed(r.stepCos2, 3) },
         { label: 'Intensitas akhir', value: finalText, unit: '% dari I₀' },
-        { label: 'Bagian yang lewat setelah polarisator pertama', value: pctText(r.ratio), unit: '%' },
+        { label: 'Bagian yang sampai ke ujung dari I₁ (intensitas setelah polarisator pertama)', value: pctText(r.ratio), unit: '%' },
       ],
       note:
         (crossed
           ? 'Dua polarisator bersilang (90°) tanpa penyela menghalangi semua cahaya. Coba tambahkan satu penyela: cahaya bisa lewat lagi. '
           : steps === 0
             ? 'Tanpa penyela, hasilnya hukum Malus biasa untuk dua polarisator. '
-            : 'Setiap penyela hanya memutar arah getar sedikit, jadi tiap tahap kehilangan sedikit cahaya. Makin banyak penyela, makin banyak cahaya yang lewat. ') +
+            : `Setiap penyela memutar arah getar sebesar ${degText(r.step)}°. Makin kecil langkahnya, makin sedikit cahaya yang hilang di tiap tahap, jadi makin banyak penyela, makin banyak cahaya yang lewat. `) +
         'Polarisator dianggap ideal (tanpa rugi).',
       done: true,
     };

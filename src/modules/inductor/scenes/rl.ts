@@ -77,7 +77,7 @@ export function createScene(host: HTMLElement): Scene<RlValues> {
   const label63 = addText(svg, 'in-muted', GRAPH_X + 4, 0, '63,2 %');
   const markerLabels = LABELLED.map((k) => addText(svg, 'in-muted', ampGraph.px(k / SPAN_TAUS), VOLT_GRAPH.y + VOLT_GRAPH.height + 13, '', k === SPAN_TAUS ? 'end' : 'middle'));
   addText(svg, 'in-muted', GRAPH_X, VOLT_GRAPH.y + VOLT_GRAPH.height + 13, '0', 'middle');
-  addText(svg, 'in-muted', 200, 290, 'Garis tegak tebal: saat t yang dipilih. Garis kuning putus-putus: 63,2 % I akhir.', 'middle');
+  addText(svg, 'in-muted', 200, 290, 'Garis tegak utuh: saat t yang dipilih. Garis kuning putus-putus: 63,2 % I akhir.', 'middle');
   const nowLine = svgEl('line', { class: 'in-now', y1: AMP_GRAPH.y, y2: VOLT_GRAPH.y + VOLT_GRAPH.height });
   svg.insertBefore(nowLine, guides.nextSibling);
 

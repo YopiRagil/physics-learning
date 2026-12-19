@@ -6,7 +6,7 @@ import { mountSvgRoot, svgEl } from '../../../core/svg';
 
 export type Pt = [number, number];
 
-export const COLORS = { current: '#fbbf24', voltage: '#38bdf8', emf: '#f472b6', copper: '#f59e0b', plus: '#f87171', minus: '#60a5fa' };
+export const COLORS = { current: '#fbbf24', voltage: '#38bdf8', emf: '#f472b6', plus: '#f87171', minus: '#60a5fa' };
 
 const STYLE = `
 .in-text { fill: var(--c-stage-text); font: 11px var(--font-body); }
@@ -49,21 +49,27 @@ function digitsFor(scaled: number): number {
   return scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
 }
 
+/** Digits for a scaled magnitude, judged after rounding so 9.996 gives "10,0" and 99.96 gives "100", not "10,00" or "100,0". */
+function roundedDigits(scaled: number): number {
+  const digits = digitsFor(scaled);
+  return digitsFor(Number(scaled.toFixed(digits)));
+}
+
 /** A value with an automatic SI prefix (p, n, μ, m, k, M) and three significant digits, split for a readout item. */
 export function eng(value: number, unit: string): { value: string; unit: string } {
   if (!Number.isFinite(value)) return { value: '–', unit };
   const magnitude = Math.abs(value);
   if (magnitude < 1e-15) return { value: '0', unit };
   let { exp, factor, prefix } = engScale(magnitude);
-  const digits = digitsFor(magnitude / factor);
-  if (Math.round((magnitude / factor) * 10 ** digits) / 10 ** digits >= 1000 && exp < MAX_EXP) {
+  // 999.6 rounds to "1000": move to the next prefix ("1,00 k")
+  if (Number((magnitude / factor).toFixed(roundedDigits(magnitude / factor))) >= 1000 && exp < MAX_EXP) {
     exp += 3;
     factor = 10 ** exp;
     prefix = PREFIX[exp];
   }
   const scaled = magnitude / factor;
   // fixed decimals keep three significant digits, e.g. "10,0 ms" and "1,20 A"
-  return { value: `${value < 0 ? '−' : ''}${formatFixed(scaled, digitsFor(scaled))}`, unit: `${prefix}${unit}` };
+  return { value: `${value < 0 ? '−' : ''}${formatFixed(scaled, roundedDigits(scaled))}`, unit: `${prefix}${unit}` };
 }
 
 /** Same as eng() but as one string, e.g. "987 μH". */
@@ -201,5 +207,5 @@ export function sample(f: (u: number) => number, count = 120): [number, number][
 export function axisNum(value: number): string {
   const a = Math.abs(value);
   if (a < 1e-12) return '0';
-  return formatNumber(value, digitsFor(a));
+  return formatNumber(value, roundedDigits(a));
 }

@@ -1,8 +1,9 @@
 import type { LevelConfig, ModuleManifest } from '@/core/types';
 
 // Diode and rectifier module manifest. Learner-facing text is a DRAFT: `reviewed` stays false per level until a physics
-// reviewer has checked the physics and the wording. Ideal Shockley diode with an illustrative Is = 1 pA and n = 1 (not a
-// specific part), no series resistance and no breakdown; the rectifier uses a constant 0.7 V drop. Every number in the
+// reviewer has checked the physics and the wording. Ideal Shockley diode with an illustrative Is = 1 pA at 300 K and n = 1 (not a
+// specific part), Is rising with temperature through the silicon band gap (1.12 eV), no series resistance and no breakdown; the
+// rectifier uses a constant 0.7 V drop. Every number in the
 // lessons comes from core/physics/diode.ts and matches what the scenes show.
 
 const dasar: LevelConfig = {
@@ -24,7 +25,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Persamaan dioda Shockley',
       body: [
-        'Hubungan antara arus I dan tegangan V pada dioda ideal diberikan oleh persamaan Shockley. Iₛ adalah arus jenuh balik, arus yang sangat kecil. Simulasi memakai Iₛ = 1 pA (10⁻¹² A), nilai ilustratif untuk dioda silikon kecil dan bukan data komponen tertentu.',
+        'Hubungan antara arus I dan tegangan V pada dioda ideal diberikan oleh persamaan Shockley. Iₛ adalah arus jenuh balik, arus yang sangat kecil. Simulasi memakai Iₛ = 1 pA (10⁻¹² A) pada 300 K, nilai ilustratif untuk dioda silikon kecil dan bukan data komponen tertentu. Iₛ berubah dengan suhu; lihat bagian "Pengaruh suhu".',
         'V_T adalah tegangan termal. Nilainya ditentukan oleh suhu mutlak T, konstanta Boltzmann k, dan muatan elementer q, keduanya nilai eksak dalam SI. Pada 300 K, V_T = 25,85 mV.',
       ],
       formulas: [
@@ -35,7 +36,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Arah balik: arus hampir nol',
       body: [
-        'Bila V negatif, bahkan hanya beberapa kali V_T, suku e pangkat V/V_T hampir nol, sehingga I hampir sama dengan −Iₛ. Pada V = −0,50 V maupun −1,00 V layar menunjukkan −1,00 pA: arus balik praktis tidak bergantung pada tegangan.',
+        'Bila V negatif, bahkan hanya beberapa kali V_T, suku e pangkat V/V_T hampir nol, sehingga I hampir sama dengan −Iₛ. Pada 300 K, layar menunjukkan −1,00 pA baik pada V = −0,50 V maupun −1,00 V: arus balik praktis tidak bergantung pada tegangan.',
         'Model ideal ini tidak memuat tembusan (breakdown). Dioda nyata akan tembus bila tegangan baliknya cukup besar, tetapi hal itu di luar cakupan modul ini.',
       ],
     },
@@ -62,14 +63,25 @@ const dasar: LevelConfig = {
     {
       heading: 'Pengaruh suhu',
       body: [
-        'V_T sebanding dengan suhu mutlak: 21,54 mV pada 250 K, 25,85 mV pada 300 K, dan 34,47 mV pada 400 K. Dalam model ini Iₛ ditahan tetap, sehingga V_T yang lebih besar membuat e pangkat V/V_T lebih kecil. Pada V = 0,60 V arusnya 1,25 A pada 250 K, 12,0 mA pada 300 K, dan 36,3 μA pada 400 K.',
-        'Ini hanya pengaruh V_T. Pada dioda nyata, Iₛ sendiri naik tajam bila suhu naik, jauh lebih kuat daripada pengaruh V_T, sehingga pada tegangan maju yang sama arus dioda nyata justru bertambah bila dioda makin panas. Simulasi sengaja menahan Iₛ tetap supaya peran V_T terlihat sendiri.',
+        'Suhu memengaruhi dioda lewat dua jalan. Pertama, V_T sebanding dengan suhu mutlak: 21,54 mV pada 250 K, 25,85 mV pada 300 K, dan 34,47 mV pada 400 K. Kedua, arus jenuh balik Iₛ naik sangat tajam bila suhu naik, karena makin banyak elektron di silikon yang mendapat cukup energi untuk melompati celah pita.',
+        'Simulasi memakai rumus buku teks untuk Iₛ(T) di bawah ini, dengan celah pita silikon E_g = 1,12 eV (nilai buku teks yang dibulatkan) dan Iₛ = 1 pA tepat pada 300 K. Rumus ini menyederhanakan: E_g dianggap tetap dan pengaruh suhu yang lebih lemah diabaikan, jadi angkanya perkiraan untuk dioda ilustratif, bukan data komponen tertentu.',
+        'Kenaikan Iₛ jauh lebih kuat daripada kenaikan V_T. Hasilnya, pada tegangan yang sama arus bertambah bila suhu naik, dan kurva maju bergeser ke kiri: arus yang sama dicapai pada tegangan yang lebih kecil.',
+      ],
+      formulas: [
+        'I<sub>s</sub>(T) = I<sub>s</sub>(300 K) × (T / 300 K)<sup>3</sup> × e<sup>(E<sub>g</sub>/k)(1/300 K − 1/T)</sup>',
+        'E<sub>g</sub> = 1,12 eV,  k = 8,617 × 10<sup>−5</sup> eV/K',
+      ],
+      steps: [
+        { text: 'Arus jenuh balik pada tiga suhu:', formula: 'I<sub>s</sub> = 99,9 aA (250 K),  1,00 pA (300 K),  120 nA (400 K)' },
+        { text: 'Arus pada V = 0,60 V:', formula: 'I = 124 μA (250 K),  12,0 mA (300 K),  4,35 A (400 K)' },
+        { text: 'Tegangan maju yang memberi arus 10 mA:', formula: 'V = 0,695 V (250 K),  0,595 V (300 K),  0,391 V (400 K)' },
+        { text: 'Dari 300 K ke 310 K, tegangan untuk 10 mA turun dari 0,595 V ke 0,575 V, sekitar −2,0 mV tiap kelvin. Angka sekitar −2 mV/K ini juga yang biasa dicantumkan buku teks untuk dioda silikon.' },
       ],
     },
     {
       heading: 'Batas model',
       body: [
-        'Model ideal tidak punya hambatan seri dan tidak punya batas arus. Dioda nyata punya hambatan pada bahan dan sambungan kakinya, dan arusnya dibatasi oleh daya dan panas yang sanggup ditanggungnya. Jadi arus ratusan miliampere sampai kiloampere yang muncul di layar pada V tinggi tidak dapat dicapai oleh dioda kecil nyata; layar memberi peringatan merah bila arus model melebihi 100 mA.',
+        'Model ideal tidak punya hambatan seri dan tidak punya batas arus. Dioda nyata punya hambatan pada bahan dan sambungan kakinya, dan arusnya dibatasi oleh panas yang sanggup ditanggungnya. Dioda nyata tidak menghantar arus ratusan miliampere sampai kiloampere pada tegangan seperti di layar: hambatan seri membuat V-nya lebih tinggi untuk arus sebesar itu, dan arusnya dibatasi panas. Angka sebesar itu hanya hasil rumus model ideal; layar memberi peringatan merah bila arus model melebihi 100 mA.',
         'Dalam rangkaian, arus dioda selalu ditentukan juga oleh komponen lain, misalnya resistor. Tingkat Menengah menunjukkan caranya.',
       ],
     },
@@ -78,10 +90,10 @@ const dasar: LevelConfig = {
     'Pada 300 K, atur V = 0,60 V. Hitung I dengan tangan dari I = Iₛ (e^(V/V_T) − 1) dan cocokkan dengan layar (12,0 mA).',
     'Naikkan V dari 0,60 V ke 0,70 V. Berapa kali arus bertambah? Cocokkan dengan e^(0,10/0,02585).',
     'Atur V = −0,50 V lalu −1,00 V. Apakah arus berubah? Mengapa arusnya tetap sekitar −1 pA?',
-    'Pada 300 K, berapa tambahan tegangan yang membuat arus maju naik 10 kali? Periksa dengan membandingkan V = 0,50 V (251 μA) dan V = 0,60 V (12,0 mA).',
-    'Dengan V = 0,60 V, ubah suhu dari 250 K ke 400 K. Bagaimana V_T dan I berubah? Apakah dioda nyata berperilaku sama? Baca bagian "Pengaruh suhu".',
-    'Bandingkan V = 0,50 V pada 250 K dengan V = 0,60 V pada 300 K. Mengapa arusnya sama (12,0 mA)? Petunjuk: hitung V / V_T untuk keduanya.',
-    'Atur V = 0,80 V pada 300 K. Layar menunjukkan 27,5 A. Mengapa arus sebesar ini tidak terjadi pada dioda kecil nyata?',
+    'Pada 300 K, berapa tambahan tegangan yang membuat arus maju naik 10 kali? Penggeser bergerak per 0,05 V, jadi bandingkan V = 0,50 V (251 μA) dan V = 0,60 V (12,0 mA): arus naik 47,9 kali. 47,9 = 10^1,68, jadi 10 kali butuh 0,10 V / 1,68 = 59,5 mV.',
+    'Dengan V = 0,60 V, ubah suhu dari 250 K ke 400 K. Bagaimana V_T, Iₛ, dan I berubah? Ke arah mana kurva maju bergeser? (I dari 124 μA ke 4,35 A)',
+    'Pada 300 K lalu 310 K, baca "Tegangan maju untuk arus 10 mA" (0,595 V dan 0,575 V). Berapa milivolt perubahannya tiap kelvin?',
+    'Atur V = 0,80 V pada 300 K. Layar menunjukkan 27,5 A. Mengapa dioda kecil nyata tidak menghantar arus sebesar ini pada 0,80 V?',
   ],
 };
 
@@ -184,7 +196,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Penyearah setengah gelombang',
       body: [
-        'Sumber tegangan bolak-balik (AC) berubah arah 50 kali tiap sekon pada frekuensi 50 Hz, sedangkan banyak rangkaian elektronik memerlukan tegangan searah (DC). Penyearah mengubah AC menjadi tegangan yang selalu satu arah. Yang paling sederhana adalah penyearah setengah gelombang: satu dioda di antara sumber dan beban.',
+        'Sumber tegangan bolak-balik (AC) dengan frekuensi 50 Hz menjalani 50 siklus tiap sekon dan berganti arah 100 kali tiap sekon, sedangkan banyak rangkaian elektronik memerlukan tegangan searah (DC). Penyearah mengubah AC menjadi tegangan yang selalu satu arah. Yang paling sederhana adalah penyearah setengah gelombang: satu dioda di antara sumber dan beban.',
         'Selama setengah periode positif, dioda menghantar dan beban menerima tegangan sumber dikurangi penurunan tegangan dioda. Selama setengah periode negatif, dioda berada dalam arah balik dan tidak menghantar, sehingga tanpa kapasitor tegangan beban nol.',
       ],
       formulas: ['V<sub>maks</sub> = V<sub>puncak</sub> − 0,7 V'],

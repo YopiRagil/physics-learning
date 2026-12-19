@@ -6,7 +6,7 @@ import { visibleColor } from '../../../core/physics/em';
 import { STEFAN_BOLTZMANN, WIEN_CONSTANT, netRadiatedPower, radiatedPower, wienPeak } from '../../../core/physics/heat-transfer';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, lightCss, mountSvg, px, superscript, wavelengthText } from './view';
+import { COLORS, lightCss, mountSvg, px, sig4, superscript, wavelengthText } from './view';
 
 const AREA = 1; // m², fixed
 const SURROUNDINGS = 300; // K, fixed
@@ -31,17 +31,6 @@ export function computeRadiation({ temperature, emissivity }: RadiationValues) {
     peak,
     color: visibleColor(peak),
   };
-}
-
-/** Four significant figures; scientific notation from 100 000 W. E.g. 459.3, 45.93, 893.1, 6.417 × 10⁷, 0. */
-export function sig4(value: number): string {
-  const abs = Math.abs(value);
-  if (abs === 0) return '0';
-  if (abs >= 1e5) {
-    const [mantissa, exponent] = value.toExponential(3).split('e');
-    return `${formatFixed(Number(mantissa), 3)} × 10${superscript(Number(exponent))}`;
-  }
-  return formatFixed(value, Math.max(0, 3 - Math.floor(Math.log10(abs)))).replace('-', '−');
 }
 
 function regionText(color: string | null, peakNm: number): string {

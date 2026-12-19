@@ -1,5 +1,5 @@
 // Dasar level: steady conduction through a rod whose ends are held at a hot temperature and at 20 °C. Static scene: the rod
-// (length to scale, diameter to scale for its cross-section area) colored from hot to cold, a heat-flow arrow whose thickness
+// (length to scale, diameter on its own scale for its cross-section area) colored from hot to cold, a heat-flow arrow whose thickness
 // follows a log scale, and the temperature along the rod on a graph sharing the rod's horizontal scale.
 import { formatFixed } from '../../../core/format';
 import { conductionPower, conductionResistance } from '../../../core/physics/heat-transfer';
@@ -112,7 +112,7 @@ export function createScene(host: HTMLElement): Scene<ConductionValues> {
     const thickness = Math.min(14, Math.max(1.5, 1.5 + (12.5 * (Math.log10(r.power) + 5)) / 8));
     const arrowY = 124;
     arrow.setAttribute('points', arrowPoints(X0 + 4, arrowY, Math.max(X0 + 24, rodEnd - 4), arrowY, thickness));
-        powerLabel.textContent = `Laju kalor P = ${sig3(r.power)} W (tebal panah: skala log)`;
+    powerLabel.textContent = `Laju kalor P = ${sig3(r.power)} W (tebal panah: skala log)`;
 
     line.setAttribute('y1', px(yOf(hot)));
     line.setAttribute('x2', px(rodEnd));

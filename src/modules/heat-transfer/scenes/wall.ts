@@ -21,6 +21,8 @@ const BAR = { x0: 40, x1: 360, y: 252, h: 10 };
 
 const WALL_FILL: Record<string, string> = { brick: '#b45309', glass: '#5eead4', wood: '#a16207', styrofoam: '#e2e8f0' };
 const WIND_LINES: Record<string, number> = { still: 0, breeze: 3, wind: 6 };
+const WIND_TOP = 70; // y of the highest wind arrow tip
+const LABEL_CHAR_PX = 6; // generous width estimate per character of 11 px text
 
 export interface WallValues {
   material: string;
@@ -90,11 +92,24 @@ export function createScene(host: HTMLElement): Scene<WallValues> {
     film.setAttribute('x', px(wallX1));
     filmLabel.setAttribute('x', px(wallX1 + FILM / 2 + 6));
 
+    // The surface label sits just above the surface dot. When it falls inside the wind band (high surface temperature, which only
+    // happens for thin walls), the wind lines start right of the label so they never cross it.
+    const labelText = `permukaan luar ${formatFixed(r.surfaceTemperature, 2)} °C`;
+    const labelX = Math.min(wallX1 + 6, 250);
+    const labelY = yOf(r.surfaceTemperature) - 8;
+    const labelRight = labelX + labelText.length * LABEL_CHAR_PX;
+    surfaceLabel.setAttribute('x', px(labelX));
+    surfaceLabel.setAttribute('y', px(labelY));
+    surfaceLabel.textContent = labelText;
+
     wind.replaceChildren();
     const count = WIND_LINES[r.air.id] ?? 0;
+    const bandBottom = WIND_TOP + 14 + 40 + count * 8;
+    const labelInBand = labelY + 3 > WIND_TOP - 2 && labelY - 11 < bandBottom;
+    const windX0 = Math.max(filmX1 + 14, labelInBand ? labelRight + 6 : 0);
     for (let i = 0; i < count; i++) {
-      const x = filmX1 + 14 + ((RIGHT - 14 - filmX1 - 14) * (i + 0.5)) / count;
-      const top = 70 + (i % 2) * 14;
+      const x = windX0 + ((RIGHT - 14 - windX0) * (i + 0.5)) / count;
+      const top = WIND_TOP + (i % 2) * 14;
       const bottom = top + 40 + count * 8;
       wind.append(
         svgEl('line', { class: 'ht-wind', x1: px(x), x2: px(x), y1: bottom, y2: top }),
@@ -113,9 +128,6 @@ export function createScene(host: HTMLElement): Scene<WallValues> {
     insideLabel.textContent = `${formatFixed(inside, 0)} °C`;
     surfaceDot.setAttribute('cx', px(wallX1));
     surfaceDot.setAttribute('cy', px(yOf(r.surfaceTemperature)));
-    surfaceLabel.setAttribute('x', px(Math.min(wallX1 + 6, 250)));
-    surfaceLabel.setAttribute('y', px(yOf(r.surfaceTemperature) - 8));
-    surfaceLabel.textContent = `permukaan luar ${formatFixed(r.surfaceTemperature, 2)} °C`;
 
     const split = BAR.x0 + r.wallShare * (BAR.x1 - BAR.x0);
     barWall.setAttribute('width', px(split - BAR.x0));

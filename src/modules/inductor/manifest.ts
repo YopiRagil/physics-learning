@@ -46,6 +46,7 @@ const dasar: LevelConfig = {
       heading: 'Inti besi',
       body: [
         'Inti besi lunak memperkuat medan magnet di dalam kumparan, sehingga L menjadi μr kali nilai dengan inti udara. Simulasi memakai μr = 100 dan 1000 sebagai nilai contoh yang dianggap tetap. Pada besi nyata μr bergantung pada jenis besi dan pada besar arus: bila arus besar, inti menjadi jenuh dan μr efektifnya turun. Model ini tidak memperhitungkan kejenuhan.',
+        'Model juga menganggap inti mengisi seluruh jalur medan (seperti inti tertutup). Pada batang besi lurus, medan kembali lewat udara sehingga L naik jauh lebih kecil daripada μr kali.',
       ],
     },
     {
@@ -70,7 +71,7 @@ const dasar: LevelConfig = {
       heading: 'Membaca gambar',
       body: [
         'Panjang dan jari-jari kumparan digambar dengan skala yang sama, jadi bentuknya sesuai perbandingan ℓ dan r. Satu lilitan pada gambar mewakili 25 lilitan sebenarnya, sehingga kumparan pendek dengan banyak lilitan tampak sangat rapat. Warna inti hanya menandai bahan: inti udara digambar kosong dengan garis putus-putus.',
-        'Rumus solenoid panjang menganggap medan di dalam kumparan seragam. Bila kumparan tidak jauh lebih panjang daripada jari-jarinya, medan melemah di dekat ujung dan L sebenarnya lebih kecil dari hasil rumus. Layar memberi peringatan bila ℓ kurang dari 10 r.',
+        'Rumus solenoid panjang menganggap medan di dalam kumparan seragam. Bila kumparan tidak jauh lebih panjang daripada jari-jarinya, medan melemah di dekat ujung dan L sebenarnya lebih kecil dari hasil rumus. Bahkan pada ℓ = 10 r, L sebenarnya masih sekitar 8 % lebih kecil daripada hasil rumus. Layar memberi peringatan bila ℓ kurang dari 10 r.',
       ],
     },
   ],
@@ -137,7 +138,7 @@ const menengah: LevelConfig = {
     {
       heading: 'Membaca simulasi',
       body: [
-        'Penggeser t memilih satu saat, dalam satuan τ, dari 0 sampai 5τ. Grafik atas adalah arus I(t) dan grafik bawah tegangan di induktor, keduanya untuk 0 sampai 5τ. Garis tegak tebal menunjukkan saat t yang dipilih, dan titik pada tiap kurva menunjukkan nilainya pada saat itu.',
+        'Penggeser t memilih satu saat, dalam satuan τ, dari 0 sampai 5τ. Grafik atas adalah arus I(t) dan grafik bawah tegangan di induktor, keduanya untuk 0 sampai 5τ. Garis tegak utuh menunjukkan saat t yang dipilih, dan titik pada tiap kurva menunjukkan nilainya pada saat itu.',
         'Garis kuning putus-putus mendatar menandai 63,2 persen arus akhir; garis itu berakhir tepat di 1τ, tempat kurva arus memotongnya. Garis tegak putus-putus menandai 1τ sampai 5τ; waktu sebenarnya untuk 1τ dan 5τ tertulis di bawahnya. Sumbu tegak grafik arus memakai satuan yang sesuai dengan arus akhir (A atau mA).',
         'Rangkaian dianggap ideal: baterai tanpa hambatan dalam, dan hambatan kawat kumparan sudah termasuk dalam R.',
       ],
@@ -205,7 +206,7 @@ const lanjut: LevelConfig = {
       heading: 'Model linear dan saklar nyata',
       body: [
         'Simulasi menggambar arus yang turun lurus dan GGL yang tetap selama Δt. Ini penyederhanaan supaya hubungan L I / Δt mudah dilihat. Pada saklar nyata, GGL yang besar dapat membuat udara di antara kontak menghantarkan listrik dan timbul busur atau percikan. Arus lalu tidak turun lurus, Δt tidak ditentukan oleh kita, dan GGL sesaat dapat lebih besar atau lebih kecil daripada rata-ratanya.',
-        'Energi ½ L I² yang dilepas berubah menjadi bentuk lain, misalnya panas dan cahaya pada busur. Dalam rangkaian elektronik, induktor sering diberi dioda yang dipasang paralel sehingga arus punya jalan untuk meluruh perlahan, dan energinya menjadi kalor di rangkaian itu.',
+        'Energi ½ L I² yang dilepas berubah menjadi bentuk lain, misalnya panas dan cahaya pada busur. Dalam rangkaian elektronik, induktor sering diberi dioda yang dipasang paralel dan terbalik sehingga tidak menghantar saat arus normal; saat arus diputus, arus punya jalan untuk meluruh perlahan, dan energinya menjadi kalor di rangkaian itu.',
       ],
     },
     {
