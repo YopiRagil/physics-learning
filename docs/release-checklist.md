@@ -7,7 +7,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, `src/modules/relativity/manifest.ts`, `src/modules/em/manifest.ts`, `src/modules/nuclear/manifest.ts`, `src/modules/capacitor/manifest.ts`, dan `src/modules/elasticity/manifest.ts`, `src/modules/statics/manifest.ts`, `src/modules/surface/manifest.ts`, `src/modules/measurement/manifest.ts`, dan `src/modules/atom/manifest.ts`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, `src/modules/relativity/manifest.ts`, `src/modules/em/manifest.ts`, `src/modules/nuclear/manifest.ts`, `src/modules/capacitor/manifest.ts`, dan `src/modules/elasticity/manifest.ts`, `src/modules/statics/manifest.ts`, `src/modules/surface/manifest.ts`, `src/modules/measurement/manifest.ts`, `src/modules/atom/manifest.ts`, `src/modules/doppler/manifest.ts`, `src/modules/transformer/manifest.ts`, `src/modules/diffraction/manifest.ts`, dan `src/modules/carnot/manifest.ts`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
@@ -82,6 +82,10 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Tegangan permukaan dan viskositas: seluruh teks `lesson` adalah draf Claude. Data cairan dan bahan dibulatkan dari ingatan (γ, ρ, η, sudut kontak raksa 140°, viskositas gliserol murni 1,41 Pa·s) dan wajib dicocokkan; batas Re > 1 untuk Stokes; hukum Jurin hanya untuk pipa sangat sempit; gelembung sabun digambar dengan γ cairan terpilih secara skematis.
   - Pengukuran: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: ketidakpastian gabungan u = √((s/√n)² + (½ skala)²) (pilihan pembuat, GUM memakai skala/√12), hamburan 0,3 mm yang sama untuk semua alat, aturan pembulatan dua angka penting.
   - Atom dan pita: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: celah pita 300 K yang dibulatkan, batas isolator 3 eV, faktor exp(−Eg/2kT) hanya penunjuk (tanpa T^{3/2} dan Eg(T)), model Bohr hanya untuk hidrogen.
+  - Doppler, desibel, dan layangan: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: I₀ = 10⁻¹² W/m² sebagai "kira-kira ambang pendengaran sekitar 1000 Hz", rentang pendengaran "sekitar 10¹² kali", penjumlahan intensitas sumber tak koheren (N sumber → +10 log N), kecepatan bunyi 343,2 m/s pada 20 °C, batas persepsi layangan (sekitar 10–15 Hz) dan pernyataan musisi menyetel dengan layangan. Gambar muka gelombang hanya skematis (rasio jarak benar, tidak berskala).
+  - Transformator: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: model trafo ideal, penyederhanaan Menengah (Vₛ tetap, semua rugi dalam η), saluran dianggap hambatan murni dengan faktor daya 1 dan rugi I²R memakai hambatan total, serta kalimat "salah satu alasan utama" listrik jaringan memakai arus bolak-balik. Tidak ada klaim keselamatan.
+  - Difraksi, kisi, dan lapisan tipis: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: celah tunggal pendekatan sudut kecil, kecerahan strip dilebihkan (I^0,4) dan diberi label, pantulan lapisan tipis dua berkas sama kuat (idealisasi, diberi label; hasil berkas ganda tepat nol pada syarat gelap), indeks bias 1,33/1,40/1,50 adalah nilai buku teks atau contoh yang dibulatkan, warna pantulan dihitung kasar dan bergantung layar.
+  - Mesin kalor dan siklus Carnot: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: gas ideal monoatomik (γ = 5/3), R = 8,3145 J/(mol·K), alasan mesin nyata di bawah Carnot ("gesekan, aliran kalor tak ideal"), atribusi Sadi Carnot, COP pendingin Carnot yang hanya acuan. Pada Th/Tc besar isoterm dingin menempel sumbu V di diagram P–V (sumbu linear dari nol; teks meminta membaca angka).
 - [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `public/vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
@@ -90,7 +94,7 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 1. Jalankan `npm run build`, lalu `npm start`, dan buka `http://localhost:8080/`. Service worker hanya didaftarkan pada build produksi; `npm run dev` tidak bisa dipakai untuk uji ini.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 348, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
+3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 389, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, optik geometri, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, kalor dan termodinamika, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, bunyi dan gelombang berdiri, momentum dan tumbukan, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
@@ -836,6 +840,71 @@ Nilai acuan dari `src/core/physics/atom.ts` (energi ionisasi 13,5984 eV memakai 
 | **Lanjut:** silikon 350 K / 500 K | faktor relatif terhadap 300 K: 22,1 / 5,79×10³ (hanya faktor ini; pembawa nyata naik lebih banyak) |
 | **Lanjut:** germanium / GaAs 300 K | faktor 2,9×10⁻⁶ / 1,2×10⁻¹²; batas 1.879 / 873 nm |
 | **Lanjut:** intan 300 K | faktor 1,1×10⁻⁴⁶; batas 227 nm; "isolator pada suhu kamar" |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+### 4af. Efek Doppler, desibel, dan layangan (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/doppler.ts` (v = 343,2 m/s pada 20 °C dari `sound.ts`, I₀ = 10⁻¹² W/m²). Pemeriksa fisika harus mengonfirmasi teks rentang pendengaran dan batas layangan.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 440 Hz, vₛ = 20, vₒ = 0 | f′ 467,2 Hz; λ ke pengamat 0,735 m; λ di belakang 0,825 m |
+| **Dasar:** vₛ = −20 / vₒ = 30 / keduanya 20 dan 30 | f′ 415,8 / 478,5 / 508,1 Hz |
+| **Dasar:** vₛ = 20, vₒ = −20 | f′ 440,0 Hz (sama dengan f) |
+| **Menengah:** 1 W, 10 m, N = 1 | I 7,96×10⁻⁴ W/m²; β 89,0 dB; β pada 2r 83,0 dB |
+| **Menengah:** N = 2 / 4 / 10 | 92,0 / 95,0 / 99,0 dB (P = 10 W dengan N = 1 juga 99,0 dB) |
+| **Menengah:** 0,01 W, 100 m / 100 W, 1 m, N = 10 | 49,0 dB / 139,0 dB |
+| **Lanjut:** 440 dan 444 Hz, rasio 1,0 | layangan 4 Hz; periode 0,25 s; rata-rata 442 Hz; selubung 2,0 / 0,0 |
+| **Lanjut:** rasio 0,6 / f₂ = 442 / f₂ = 440 | selubung 1,6 / 0,4; 2 Hz; "tidak ada layangan" |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+### 4ag. Transformator dan transmisi daya (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/transformer.ts` (trafo ideal; saluran hambatan murni, faktor daya 1).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 220 V, 500 : 100, 10 Ω | Vₛ 44 V; Iₛ 4,4 A; Iₚ 0,88 A; 193,6 W; penurun |
+| **Dasar:** 220 V, 500 : 1.000, 100 Ω | Vₛ 440 V; Iₛ 4,4 A; Iₚ 8,8 A; 1,936 kW; penaik |
+| **Menengah:** rasio 0,1, 100 W, 90 % | Vₛ 22 V; P masuk 111,1 W; panas 11,1 W; Iₛ 4,55 A; Iₚ 0,505 A |
+| **Menengah:** rasio 10, 200 W, 70 % | Vₛ 2.200 V; P masuk 285,7 W; panas 85,7 W; Iₚ 1,30 A |
+| **Lanjut:** 10 MW, 100 kV, 10 Ω | I 100 A; rugi 100 kW (1,00 %); ΔV 1,00 kV; ujung 99 kV |
+| **Lanjut:** 10 MW, 50 / 220 / 500 kV, 10 Ω | rugi 400 kW / 20,7 kW / 4,00 kW |
+| **Lanjut:** 10 MW, 50 kV, 50 Ω | rugi 2,00 MW (20,0 %); ΔV 10,0 kV |
+| **Lanjut:** 1 MW, 500 kV, 5 Ω | rugi 20,0 W; daya sampai tampil sedikit di bawah 1 MW (0,99998 MW); ΔV 10,0 V |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+### 4ah. Difraksi, kisi, dan lapisan tipis (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/diffraction.ts` (L = 2,0 m tetap; lapisan tipis di udara, tegak lurus).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 600 nm, a 0,20 mm | θ₁ 0,00300 rad = 0,172°; lebar pita pusat 12,0 mm |
+| **Dasar:** 600 nm, 0,10 mm / 700 nm, 0,05 mm | 24,0 mm / 56,0 mm (θ₁ 0,802°) |
+| **Menengah:** 600 nm, 300 garis/mm | d 3,333 μm; θ₁ 10,37°, θ₂ 21,10°, θ₃ 32,68°; orde maks 5 (64,16°) |
+| **Menengah:** 700 nm, 600 garis/mm | orde maks 2 (57,14°); 5 garis terang |
+| **Menengah:** 400 nm, 500 garis/mm | orde maks 4 (5λ = d tepat, orde 5 tidak ada) |
+| **Menengah:** 400 nm, 100 garis/mm | orde maks 24 (73,74°) |
+| **Lanjut:** t 200 nm, n 1,33 | 4nt 1.064 nm (hanya inframerah); R 0,29 / 0,01 / 0,12 / 0,29 pada 450 / 550 / 600 / 650 nm |
+| **Lanjut:** t 300 nm, n 1,33 | diperkuat 532 nm (hijau) dan 1.596 nm; R(550) 0,98 |
+| **Lanjut:** t 250 nm, n 1,50 | diperkuat 500 nm (hijau) |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+### 4ai. Mesin kalor dan siklus Carnot (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/carnot.ts` (γ = 5/3, R = 8,314462618 J/(mol·K), n = 0,1 mol, V₁ = 1,00 L).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 600 / 300 K | η 50,0 %; W dan Qc 50,0 J per 100 J; COP pendingin Carnot 1,00; 326,85 °C / 26,85 °C |
+| **Dasar:** 1000 / 250 K / 500 / 450 K | η 75,0 % (Qc 25,0 J; COP 0,33) / η 10,0 % (COP 9,00) |
+| **Menengah:** 600 / 300 K, 1000 J, 60 % | η Carnot 50,0 %; η 30,0 %; W 300,0 J; Qc 700,0 J |
+| **Menengah:** 1000 / 250 K, 2000 J, 100 % | W 1.500,0 J; Qc 500,0 J |
+| **Menengah:** 800 / 400 K, 1500 J, 60 % | W 450,0 J; Qc 1.050,0 J |
+| **Lanjut:** 600 / 300 K, rasio 2 | P₁ 498,9 kPa pada 1,000 L; P₂ 249,4 pada 2,000; P₃ 44,09 pada 5,657; P₄ 88,19 pada 2,828; Qh 345,8 J; Qc 172,9 J; W 172,9 J; η 50,0 % |
+| **Lanjut:** 600 / 300 K, rasio 4 | Qh 691,6 J; W 345,8 J; η 50,0 % |
+| **Lanjut:** 1000 / 250 K, rasio 4 | P₃ 6,496 kPa pada 32,00 L; Qh 1.152,6 J; Qc 288,2 J; W 864,5 J; η 75,0 % |
 | Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
 
 ## 5. Perintah verifikasi

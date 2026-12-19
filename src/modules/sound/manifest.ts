@@ -55,7 +55,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Batas model',
       body: [
-        'Udara dianggap gas ideal kering sehingga rumus kecepatan di atas berlaku. Gelombang dianggap sinus sempurna tanpa redaman, pantulan, atau penyerapan. Besar bunyi (intensitas dan desibel), efek Doppler, dan layangan tidak dibahas.',
+        'Udara dianggap gas ideal kering sehingga rumus kecepatan di atas berlaku. Gelombang dianggap sinus sempurna tanpa redaman, pantulan, atau penyerapan. Besar bunyi (intensitas dan desibel), efek Doppler, dan layangan dibahas di modul Efek Doppler, Desibel, dan Layangan.',
       ],
     },
   ],

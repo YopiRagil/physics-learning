@@ -196,6 +196,30 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Lihat tingkat energi dan garis spektrum hidrogen, lalu celah pita yang membedakan konduktor, semikonduktor, dan isolator.',
     load: () => import('@/modules/atom/manifest'),
   },
+  {
+    id: 'doppler',
+    title: 'Efek Doppler, Desibel, dan Layangan',
+    summary: 'Dengar nada berubah saat sumber atau pengamat bergerak, hitung taraf intensitas bunyi dalam desibel, dan lihat layangan dua nada.',
+    load: () => import('@/modules/doppler/manifest'),
+  },
+  {
+    id: 'transformer',
+    title: 'Transformator dan Transmisi Daya',
+    summary: 'Ubah jumlah lilitan untuk menaikkan atau menurunkan tegangan, lihat rugi daya, dan mengapa listrik dikirim pada tegangan tinggi.',
+    load: () => import('@/modules/transformer/manifest'),
+  },
+  {
+    id: 'diffraction',
+    title: 'Difraksi, Kisi, dan Lapisan Tipis',
+    summary: 'Lihat pola cahaya melewati celah tunggal dan kisi, serta warna yang muncul dari interferensi lapisan tipis.',
+    load: () => import('@/modules/diffraction/manifest'),
+  },
+  {
+    id: 'carnot',
+    title: 'Mesin Kalor dan Siklus Carnot',
+    summary: 'Atur suhu panas dan dingin, lihat batas efisiensi mesin kalor, aliran energinya, dan siklus Carnot pada diagram tekanan-volume.',
+    load: () => import('@/modules/carnot/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
