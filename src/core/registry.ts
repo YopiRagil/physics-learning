@@ -310,6 +310,12 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Atur bahan, arus, medan magnet, dan tebal keping untuk melihat tegangan Hall, jenis dan konsentrasi pembawa muatan, mobilitas, serta sensitivitas sensor medan magnet.',
     load: () => import('@/modules/hall-effect/manifest'),
   },
+  {
+    id: 'laser',
+    title: 'Laser dan Emisi Terstimulasi: Inversi Populasi dan Ambang Laser',
+    summary: 'Atur populasi atom, laju pompa, cermin, dan panjang rongga untuk melihat emisi terstimulasi, inversi populasi pada rubi dan Nd:YAG, ambang laser, dan daya keluar.',
+    load: () => import('@/modules/laser/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
