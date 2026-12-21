@@ -304,6 +304,12 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Atur masukan gerbang, bilangan penjumlah biner, dan tegangan inverter CMOS untuk melihat tabel kebenaran, penjumlahan bit demi bit, kurva transfer, batas derau, dan daya dinamis.',
     load: () => import('@/modules/digital-logic/manifest'),
   },
+  {
+    id: 'hall-effect',
+    title: 'Efek Hall: Tegangan Hall dan Pembawa Muatan',
+    summary: 'Atur bahan, arus, medan magnet, dan tebal keping untuk melihat tegangan Hall, jenis dan konsentrasi pembawa muatan, mobilitas, serta sensitivitas sensor medan magnet.',
+    load: () => import('@/modules/hall-effect/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

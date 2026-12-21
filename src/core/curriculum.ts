@@ -40,7 +40,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'listrik-magnet',
     title: 'Listrik dan magnet',
     blurb: 'Muatan, medan, dan induksi.',
-    moduleIds: ['electrostatics', 'electric-potential', 'circuits', 'capacitor', 'magnetism', 'magnetic-field', 'charged-particle', 'inductor', 'ac', 'transformer', 'em'],
+    moduleIds: ['electrostatics', 'electric-potential', 'circuits', 'capacitor', 'magnetism', 'magnetic-field', 'charged-particle', 'hall-effect', 'inductor', 'ac', 'transformer', 'em'],
   },
   {
     id: 'modern',
@@ -92,6 +92,7 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   aerodynamics: ['fluid-dynamics', 'newton'],
   eye: ['optics', 'optical-instruments'],
   'charged-particle': ['magnetism', 'electric-potential'],
+  'hall-effect': ['magnetic-field', 'charged-particle'],
   'op-amp': ['circuits', 'transistor'],
   'digital-logic': ['transistor'],
   transistor: ['diode', 'circuits'],
