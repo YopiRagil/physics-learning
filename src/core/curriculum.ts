@@ -22,7 +22,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'fluida',
     title: 'Fluida',
     blurb: 'Zat cair dan gas yang diam, lalu yang mengalir.',
-    moduleIds: ['fluid-statics', 'fluid-dynamics', 'surface'],
+    moduleIds: ['fluid-statics', 'fluid-dynamics', 'aerodynamics', 'surface'],
   },
   {
     id: 'gelombang',
@@ -89,6 +89,7 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   'electric-potential': ['electrostatics'],
   'magnetic-field': ['magnetism'],
   'relative-motion': ['linear-motion'],
+  aerodynamics: ['fluid-dynamics', 'newton'],
   eye: ['optics', 'optical-instruments'],
   'charged-particle': ['magnetism', 'electric-potential'],
   'op-amp': ['circuits', 'transistor'],

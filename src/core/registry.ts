@@ -292,6 +292,12 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Atur medan dan tegangan untuk penyaring kecepatan, spektrometer massa, dan siklotron.',
     load: () => import('@/modules/charged-particle/manifest'),
   },
+  {
+    id: 'aerodynamics',
+    title: 'Aerodinamika: Gaya Angkat dan Hambatan Udara',
+    summary: 'Atur laju, sudut serang, bentuk benda, dan ketinggian untuk melihat gaya angkat sayap, hambatan udara, kecepatan terminal, dan hambatan pesawat saat terbang mendatar.',
+    load: () => import('@/modules/aerodynamics/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
