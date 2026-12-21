@@ -298,6 +298,12 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Atur laju, sudut serang, bentuk benda, dan ketinggian untuk melihat gaya angkat sayap, hambatan udara, kecepatan terminal, dan hambatan pesawat saat terbang mendatar.',
     load: () => import('@/modules/aerodynamics/manifest'),
   },
+  {
+    id: 'digital-logic',
+    title: 'Rangkaian Logika Digital: Gerbang, Penjumlah, dan Inverter CMOS',
+    summary: 'Atur masukan gerbang, bilangan penjumlah biner, dan tegangan inverter CMOS untuk melihat tabel kebenaran, penjumlahan bit demi bit, kurva transfer, batas derau, dan daya dinamis.',
+    load: () => import('@/modules/digital-logic/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

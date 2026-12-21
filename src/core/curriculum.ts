@@ -46,7 +46,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['quantum', 'atom', 'diode', 'transistor', 'op-amp', 'relativity', 'nuclear'],
+    moduleIds: ['quantum', 'atom', 'diode', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'nuclear'],
   },
 ];
 
@@ -93,6 +93,7 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   eye: ['optics', 'optical-instruments'],
   'charged-particle': ['magnetism', 'electric-potential'],
   'op-amp': ['circuits', 'transistor'],
+  'digital-logic': ['transistor'],
   transistor: ['diode', 'circuits'],
   surface: ['fluid-statics', 'newton'],
   atom: ['quantum', 'em'],
