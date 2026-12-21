@@ -16,7 +16,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'energy', 'elasticity', 'momentum', 'rotation', 'statics'],
+    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'energy', 'elasticity', 'momentum', 'rotation', 'coriolis', 'statics'],
   },
   {
     id: 'fluida',
@@ -76,6 +76,7 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   pendulum: ['vibration'],
   relativity: ['linear-motion', 'energy'],
   rotation: ['circular', 'energy', 'momentum'],
+  coriolis: ['circular', 'relative-motion', 'rotation'],
   statics: ['newton', 'rotation'],
   doppler: ['sound'],
   diffraction: ['waves', 'optics'],

@@ -316,6 +316,12 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Atur populasi atom, laju pompa, cermin, dan panjang rongga untuk melihat emisi terstimulasi, inversi populasi pada rubi dan Nd:YAG, ambang laser, dan daya keluar.',
     load: () => import('@/modules/laser/manifest'),
   },
+  {
+    id: 'coriolis',
+    title: 'Gaya Coriolis dan Kerangka Berputar: Gaya Semu pada Meja Putar dan Bumi',
+    summary: 'Atur putaran meja, laju benda, lintang, dan gradien tekanan untuk melihat gaya sentrifugal dan gaya Coriolis, lintasan melengkung di kerangka berputar, lingkaran inersia, pendulum Foucault, dan angin geostrofik.',
+    load: () => import('@/modules/coriolis/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
