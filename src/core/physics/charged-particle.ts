@@ -1,5 +1,6 @@
-// Charged particles in electric and magnetic fields, SI units (kg, C, V, T, m, s), non-relativistic formulas with the Lorentz factor
-// reported so the caller can warn when they stop being accurate. Pure functions, no DOM access.
+// Charged particles in electric and magnetic fields, SI units (kg, C, V, T, m, s). Non-relativistic formulas, plus relativistic
+// cyclotron values computed from the momentum p = qBR (exact for a circular orbit of radius R in a uniform field B), so the caller
+// can show how far the non-relativistic results drift. Pure functions, no DOM access.
 
 import { ELEMENTARY_CHARGE, PROTON_MASS, SPEED_OF_LIGHT } from './constants';
 
@@ -90,4 +91,38 @@ export function lorentzFactor(speed: number): number {
   const b = beta(speed);
   if (b >= 1) throw new RangeError('speed must be below the speed of light');
   return 1 / Math.sqrt(1 - b * b);
+}
+
+/** Momentum of a particle on a circle of radius `radius` in a uniform field, kg m/s: p = q B R (valid at any speed). */
+export function momentumFromField(charge: number, magneticField: number, radius: number): number {
+  requirePositive(charge, 'charge');
+  requirePositive(magneticField, 'magneticField');
+  requirePositive(radius, 'radius');
+  return charge * magneticField * radius;
+}
+
+/** Lorentz factor from the momentum, gamma = sqrt(1 + (p / (m c))^2). */
+export function relativisticGamma(momentum: number, mass: number): number {
+  requirePositive(momentum, 'momentum');
+  requirePositive(mass, 'mass');
+  const x = momentum / (mass * SPEED_OF_LIGHT);
+  return Math.sqrt(1 + x * x);
+}
+
+/** v / c from the momentum, beta = (p / (m c)) / gamma; always below 1. */
+export function relativisticBeta(momentum: number, mass: number): number {
+  return momentum / (mass * SPEED_OF_LIGHT) / relativisticGamma(momentum, mass);
+}
+
+/** Relativistic kinetic energy from the momentum, J: (gamma - 1) m c^2, written as (p c)^2 / ((gamma + 1) m c^2) to avoid cancellation. */
+export function relativisticKineticEnergy(momentum: number, mass: number): number {
+  const gamma = relativisticGamma(momentum, mass);
+  const pc = momentum * SPEED_OF_LIGHT;
+  return (pc * pc) / ((gamma + 1) * mass * SPEED_OF_LIGHT * SPEED_OF_LIGHT);
+}
+
+/** Orbital frequency of a particle with Lorentz factor `gamma`, Hz: f = q B / (2 pi gamma m). */
+export function relativisticCyclotronFrequency(charge: number, magneticField: number, mass: number, gamma: number): number {
+  requirePositive(gamma, 'gamma');
+  return cyclotronFrequency(charge, magneticField, mass) / gamma;
 }

@@ -36,7 +36,7 @@ function eventText(speedA: number, speedB: number): string {
 interface Panel {
   carA: SVGGElement;
   carB: SVGGElement;
-  letterB: SVGTextElement;
+  roadY: number;
   arrowA: ReturnType<typeof createArrow>;
   arrowB: ReturnType<typeof createArrow>;
   labelA: SVGTextElement;
@@ -72,8 +72,7 @@ export function createScene(host: HTMLElement): Scene<LineValues> {
     const labelA = svgEl('text', { class: 'rm-strong rm-halo' });
     const labelB = svgEl('text', { class: 'rm-strong rm-halo' });
     svg.append(labelA, labelB);
-    carB.dataset.roadY = String(roadY);
-    return { carA, carB, letterB, arrowA, arrowB, labelA, labelB };
+    return { carA, carB, roadY, arrowA, arrowB, labelA, labelB };
   }
 
   const ground = panel('Dilihat dari tanah (orang di tepi jalan)', 36, 92);
@@ -84,12 +83,11 @@ export function createScene(host: HTMLElement): Scene<LineValues> {
 
   let readout: Readout;
 
-  function drawPanel(p: Panel, vA: number, vB: number, subA: string, subB: string) {
-    const roadY = Number(p.carB.dataset.roadY);
+  function drawPanel(p: Panel, vA: number, vB: number, subA: string, subB: string, facing: number) {
+    const roadY = p.roadY;
     const arrowY = roadY - 32;
     const labelY = roadY - 44;
     // B faces the way it drives; a car at rest in this panel keeps the orientation it has on the road
-    const facing = Number(p.carB.dataset.facing ?? '1');
     p.carB.setAttribute('transform', `translate(${B_X} ${roadY}) scale(${facing} 1)`);
     const drawnA = p.arrowA.set(A_X, arrowY, A_X + vA * PX_PER_MS, arrowY);
     const drawnB = p.arrowB.set(B_X, arrowY, B_X + vB * PX_PER_MS, arrowY);
@@ -100,11 +98,9 @@ export function createScene(host: HTMLElement): Scene<LineValues> {
   function update(values: LineValues): Readout {
     const { speedA, speedB } = values;
     const { relative, time, meetAt } = computeLine(values);
-    const facing = speedB < 0 ? '-1' : '1';
-    ground.carB.dataset.facing = facing;
-    fromB.carB.dataset.facing = facing;
-    drawPanel(ground, speedA, speedB, 'A', 'B');
-    drawPanel(fromB, relative, 0, 'AB', 'B');
+    const facing = speedB < 0 ? -1 : 1;
+    drawPanel(ground, speedA, speedB, 'A', 'B', facing);
+    drawPanel(fromB, relative, 0, 'AB', 'B', facing);
 
     const vAB = ` = ${signedInt(relative)} m/s`;
     if (time !== null && meetAt !== null) {
@@ -138,7 +134,7 @@ export function createScene(host: HTMLElement): Scene<LineValues> {
           : { label: 'Jarak tempuh A sampai bertemu', value: '–' },
       ],
       note:
-        'Dilihat dari mobil B, B diam dan A bergerak dengan vAB = vA − vB. Jarak 100 m tertutup dengan laju vAB itu, jadi waktunya cukup dihitung di kerangka B. Kalau B datang dari depan (kecepatan negatif), lajunya justru menambah v_AB. Panjang panah sebanding dengan kecepatan (skala sama di kedua panel). Penjumlahan kecepatan seperti ini (Galileo) berlaku untuk laju yang jauh di bawah laju cahaya.',
+        'Dilihat dari mobil B, B diam dan A bergerak dengan vAB = vA − vB. Jarak 100 m tertutup dengan laju vAB itu, jadi waktunya cukup dihitung di kerangka B. Kalau B datang dari depan (kecepatan negatif), lajunya justru menambah vAB. Panjang panah sebanding dengan kecepatan (skala sama di kedua panel). Penjumlahan kecepatan seperti ini (Galileo) berlaku untuk laju yang jauh di bawah laju cahaya.',
     };
     return readout;
   }

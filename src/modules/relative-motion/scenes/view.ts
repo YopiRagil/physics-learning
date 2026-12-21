@@ -9,14 +9,12 @@ export const COLORS = {
   b: '#fb923c',
   current: '#22d3ee',
   relative: '#facc15',
-  ground: '#e2e8f0',
 };
 
 const STYLE = `
 .rm-text { fill: var(--c-stage-text); font: 11px var(--font-body); }
 .rm-muted { fill: var(--c-stage-muted); font: 10.5px var(--font-body); }
 .rm-strong { fill: var(--c-stage-text); font: 700 11.5px var(--font-body); }
-.rm-warn { fill: #fca5a5; font: 700 11px var(--font-body); }
 .rm-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
 .rm-road { fill: var(--c-ground); }
 .rm-lane { fill: none; stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 6 5; }
@@ -59,7 +57,6 @@ export function signed2(value: number): string {
 export interface Arrow {
   /** Draws the arrow from (x0, y0) to its tip (x1, y1); a zero-length arrow is hidden. */
   set(x0: number, y0: number, x1: number, y1: number): boolean;
-  hide(): void;
 }
 
 /** A filled arrow polygon added to `parent`. set() returns false when the arrow is too short to draw. */
@@ -72,9 +69,6 @@ export function createArrow(parent: SVGElement, color: string, thickness = 4): A
       el.setAttribute('points', points);
       el.setAttribute('visibility', points ? 'visible' : 'hidden');
       return points !== '';
-    },
-    hide() {
-      el.setAttribute('visibility', 'hidden');
     },
   };
 }

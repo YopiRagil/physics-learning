@@ -60,6 +60,31 @@ export function invertingInputCurrent(inputVoltage: number, input: number): numb
   return inputVoltage / input;
 }
 
+export interface InvertingNode {
+  /** Current through Rin and on through Rf, A (positive from the source towards the output). */
+  inputCurrent: number;
+  /** Voltage at the inverting input, V. */
+  invertingNodeVoltage: number;
+}
+
+/**
+ * Inverting amplifier whose output is held at `outputVoltage` (e.g. clipped at a limit), so the virtual short no longer
+ * holds. With no current into the op-amp, Rin and Rf form a plain divider between the source and the output:
+ * I = (Vin - Vout) / (Rin + Rf), V- = (Vin Rf + Vout Rin) / (Rin + Rf). With Vout = -(Rf / Rin) Vin it gives back
+ * I = Vin / Rin and V- = 0.
+ */
+export function invertingClipped(inputVoltage: number, feedback: number, input: number, outputVoltage: number): InvertingNode {
+  requirePositive(feedback, 'feedback');
+  requirePositive(input, 'input');
+  if (typeof inputVoltage !== 'number' || !Number.isFinite(inputVoltage)) throw new RangeError(`inputVoltage must be finite, got ${inputVoltage}`);
+  if (typeof outputVoltage !== 'number' || !Number.isFinite(outputVoltage)) throw new RangeError(`outputVoltage must be finite, got ${outputVoltage}`);
+  const total = input + feedback;
+  return {
+    inputCurrent: (inputVoltage - outputVoltage) / total,
+    invertingNodeVoltage: (inputVoltage * feedback + outputVoltage * input) / total,
+  };
+}
+
 /** -3 dB bandwidth of an amplifier with closed-loop gain magnitude `gain`, Hz: GBW / |gain|. */
 export function bandwidth(gain: number, gainBandwidth = GAIN_BANDWIDTH): number {
   requirePositive(Math.abs(gain), '|gain|');

@@ -23,7 +23,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Kecepatan relatif di satu garis',
       body: [
-        'Di simulasi ini dua mobil berada di jalan lurus. Arah ke kanan diberi tanda positif. Mobil A selalu melaju ke kanan dengan laju vA. Mobil B bisa ke kanan (kecepatan positif) atau ke kiri, menuju A (kecepatan negatif). Laju adalah besar kecepatan tanpa arah; kecepatan memuat arah, di sini lewat tandanya.',
+        'Di simulasi ini dua mobil berada di jalan lurus. Arah ke kanan diberi tanda positif. Mobil A melaju ke kanan atau diam, dengan laju vA. Mobil B bisa ke kanan (kecepatan positif) atau ke kiri, menuju A (kecepatan negatif). Laju adalah besar kecepatan tanpa arah; kecepatan memuat arah, di sini lewat tandanya.',
         'Kecepatan A dilihat dari B adalah kecepatan A dikurangi kecepatan B. Dilihat dari B, B sendiri diam, dan A mendekat atau menjauh dengan kecepatan vAB.',
       ],
       formulas: ['v<sub>AB</sub> = v<sub>A</sub> − v<sub>B</sub>'],
@@ -121,7 +121,7 @@ const menengah: LevelConfig = {
     {
       heading: 'Haluan tanpa hanyutan',
       body: [
-        'Agar perahu mendarat tepat di seberang, komponen sepanjang sungai harus nol: dorongan perahu ke hulu (u sin θ) harus sama dengan arus w. Ini hanya mungkin bila perahu lebih cepat dari arus (u > w); bila u ≤ w, berapa pun sudutnya perahu tetap hanyut ke hilir.',
+        'Agar perahu mendarat tepat di seberang, komponen sepanjang sungai harus nol: komponen kecepatan perahu ke hulu (u sin θ) harus sama dengan arus w. Ini hanya mungkin bila perahu lebih cepat dari arus (u > w); bila u ≤ w, berapa pun sudutnya perahu tetap hanyut ke hilir.',
       ],
       formulas: ['sin θ<sub>0</sub> = w / u'],
       steps: [
@@ -134,7 +134,7 @@ const menengah: LevelConfig = {
     {
       heading: 'Tercepat atau terpendek?',
       body: [
-        'Waktu menyeberang paling singkat bila haluan lurus ke seberang (θ = 0°), karena seluruh laju u dipakai untuk menyeberang, dan arus tidak mengubah waktunya sama sekali. Lintasan terpendek (tanpa hanyutan) didapat dengan mengarahkan haluan ke hulu sebesar θ₀, tetapi penyeberangannya lebih lama. Sungai dianggap memiliki lebar dan arus yang seragam di seluruh bagian.',
+        'Waktu menyeberang paling singkat bila haluan lurus ke seberang (θ = 0°), karena seluruh laju u dipakai untuk menyeberang, dan arus tidak mengubah waktunya sama sekali. Lintasan terpendek (tanpa hanyutan, bila u > w) didapat dengan mengarahkan haluan ke hulu sebesar θ₀, tetapi penyeberangannya lebih lama. Sungai dianggap memiliki lebar dan arus yang seragam di seluruh bagian.',
       ],
     },
   ],
@@ -171,7 +171,7 @@ const lanjut: LevelConfig = {
         'Komponen tegaknya tidak berubah: hujan tetap turun dengan laju yang sama. Yang berubah hanya komponen mendatar, sehingga arah hujan tampak miring dan lajunya terhadap mobil lebih besar atau lebih kecil.',
       ],
       formulas: [
-        '<b>v</b><sub>hujan thd mobil</sub> = <b>v</b><sub>hujan</sub> − <b>v</b><sub>mobil</sub> = (angin − mobil, −hujan)',
+        '<b>v</b><sub>hujan terhadap mobil</sub> = <b>v</b><sub>hujan</sub> − <b>v</b><sub>mobil</sub> = (angin − mobil, −hujan)',
         'laju = √((angin − mobil)² + hujan²)',
         'tan α = |angin − mobil| / hujan',
       ],
@@ -201,7 +201,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Catatan model',
       body: [
-        'Hujan dianggap jatuh dengan laju tetap (laju terminal, setelah gaya hambat udara mengimbangi beratnya) dan angin dianggap hanya mendatar dan seragam. Laju jatuh hujan di simulasi dipilih 4 sampai 10 m/s sebagai kisaran contoh, bukan data ukur. Penjumlahan kecepatan Galileo ini berlaku untuk laju yang jauh di bawah laju cahaya.',
+        'Hujan dianggap jatuh dengan laju tetap (laju terminal, setelah gaya hambat udara mengimbangi beratnya) dan angin dianggap hanya mendatar dan seragam. Laju jatuh hujan di simulasi dipilih 4 sampai 10 m/s sebagai kisaran contoh, bukan data ukur; nilai teratasnya bisa melebihi laju jatuh hujan yang nyata. Penjumlahan kecepatan Galileo ini berlaku untuk laju yang jauh di bawah laju cahaya.',
       ],
     },
   ],

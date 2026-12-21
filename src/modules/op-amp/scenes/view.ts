@@ -68,10 +68,14 @@ export function engText(value: number, unit: string): string {
   return `${e.value} ${e.unit}`;
 }
 
-/** Three significant digits with a real minus sign and no unit, e.g. -33.33 -> "−33,3". */
+/**
+ * Three significant digits with a real minus sign and no unit, e.g. -33.33 -> "−33,3", 0.8944 -> "0,894". Values below 1
+ * get three decimals (so 0.05 shows as "0,050").
+ */
 export function sig3(value: number): string {
   const magnitude = Math.abs(value);
-  return `${value < 0 ? '−' : ''}${formatFixed(magnitude, digitsAfterRounding(magnitude))}`;
+  const digits = Math.round(magnitude * 100) / 100 < 1 ? 3 : digitsAfterRounding(magnitude);
+  return `${value < 0 ? '−' : ''}${formatFixed(magnitude, digits)}`;
 }
 
 /** Fixed decimals with a real minus sign (and no "−0,00"). */
@@ -207,7 +211,7 @@ export function drawJunction(layer: SVGElement, x: number, y: number, color = '#
   layer.append(svgEl('circle', { cx: x, cy: y, r: 3.2, fill: color }));
 }
 
-export interface OpAmpPins {
+interface OpAmpPins {
   top: Pt;
   bottom: Pt;
   out: Pt;

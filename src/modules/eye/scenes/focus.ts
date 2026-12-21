@@ -96,14 +96,14 @@ export function createScene(host: HTMLElement): Scene<FocusValues> {
     const placeText = focusPlace(r.image);
     title.textContent = `Benda ${formatNumber(distance, 0)} cm, titik dekat ${formatNumber(near, 0)} cm`;
     detail.textContent = r.clear
-      ? `Lensa mata ${neededText} D (rileks ${relaxedText} D, akomodasi +${accText} D)`
+      ? `Lensa mata ${neededText} D (rileks ${signedDiopter(r.relaxed, 2)} D, akomodasi +${accText} D)`
       : `Perlu ${neededText} D, lensa mata paling kuat ${signedDiopter(r.strongest, 1)} D`;
     place.textContent = `Sinar bertemu ${placeText}.`;
     setState(state, r.clear);
 
     readout = {
       formulaHtml:
-        `P = 1/d<sub>o</sub> + 1/d<sub>i</sub> = 1/${formatFixed(r.d, 2)} m + 1/${formatFixed(RETINA_DISTANCE, 3)} m = ${accText} D + ${formatFixed(r.relaxed, 1)} D = <b>${neededText} D</b><br>` +
+        `P = 1/d<sub>o</sub> + 1/d<sub>i</sub> = 1/${formatFixed(r.d, 2)} m + 1/${formatFixed(RETINA_DISTANCE, 3)} m = ${accText} D + ${formatFixed(r.relaxed, 2)} D ≈ <b>${neededText} D</b><br>` +
         (r.clear
           ? `akomodasi ${accText} D ≤ akomodasi maksimum 1/${formatFixed(r.n, 2)} m = ${maxText} D: <b>jelas</b>`
           : `akomodasi ${accText} D > akomodasi maksimum 1/${formatFixed(r.n, 2)} m = ${maxText} D: <b>kabur</b>`),

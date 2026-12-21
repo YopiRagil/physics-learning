@@ -2,7 +2,7 @@
 // Gain A = -Rf / Rin, the inverting input sits at a virtual ground (0 V), and the input current Vin / Rin flows on through
 // Rf. The output is limited to +/- 10.5 V (supply rails +/- 12 V, illustrative values). Formulas come from
 // core/physics/op-amp.ts. The stage shows the schematic and a voltage line from -12 V to +12 V with Vin and Vout.
-import { OUTPUT_LIMIT, SUPPLY_VOLTAGE, invertingGain, invertingInputCurrent, output } from '../../../core/physics/op-amp';
+import { OUTPUT_LIMIT, SUPPLY_VOLTAGE, invertingClipped, invertingGain, invertingInputCurrent, output } from '../../../core/physics/op-amp';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { COLORS, clamp, dot, drawArrow, drawDcSource, drawGround, drawJunction, drawOpAmp, drawResistor, drawTerminal, drawWire, eng, engText, fixed, linear, mountSvg, rich, ring, sig3, signedVolts } from './view';
@@ -30,7 +30,10 @@ export function createScene(host: HTMLElement): Scene<InvertingValues> {
       const vin = values.voltage;
       const gain = invertingGain(rf, rin);
       const out = output(gain, vin);
-      const current = invertingInputCurrent(vin, rin);
+      // ideal: I = Vin / Rin with the inverting input at 0 V; clipped: Rin and Rf divide between Vin and the held output
+      const node = invertingClipped(vin, rf, rin, out.actual);
+      const current = out.clipped ? node.inputCurrent : invertingInputCurrent(vin, rin);
+      const nodeVoltage = out.clipped ? node.invertingNodeVoltage : 0;
       layer.replaceChildren();
 
       // circuit
@@ -52,7 +55,7 @@ export function createScene(host: HTMLElement): Scene<InvertingValues> {
       drawWire(layer, [pins.out, [350, pins.out[1]]]);
       drawJunction(layer, 310, pins.out[1]);
       drawTerminal(layer, 353, pins.out[1]);
-      drawJunction(layer, nx, ny, COLORS.ground);
+      drawJunction(layer, nx, ny, out.clipped ? COLORS.warn : COLORS.ground);
 
       rich(layer, 'oa-text', 127, 86, `R_{in} = ${values.input} kΩ`, 'middle');
       rich(layer, 'oa-text', 230, 33, `R_{f} = ${values.feedback} kΩ`, 'middle');
@@ -62,18 +65,17 @@ export function createScene(host: HTMLElement): Scene<InvertingValues> {
       rich(layer, 'oa-text', 245, 190, `A = −R_{f} / R_{in} = ${sig3(gain)}`, 'middle');
       if (out.clipped) {
         rich(layer, 'oa-warn', 174, 62, 'bumi maya hilang', 'end');
-        rich(layer, 'oa-warn', 174, 74, 'V_{−} ≠ 0 V', 'end');
-        rich(layer, 'oa-warn', 127, 126, 'I ≠ V_{in} / R_{in}', 'middle');
+        rich(layer, 'oa-warn', 174, 74, `V(−) = ${signedVolts(nodeVoltage)}`, 'end');
       } else {
         rich(layer, 'oa-muted', 174, 62, 'bumi maya', 'end', COLORS.ground);
-        rich(layer, 'oa-text', 174, 74, 'V_{−} = 0 V', 'end', COLORS.ground);
-        rich(layer, 'oa-text', 127, 126, `I = ${engText(current, 'A')}`, 'middle', COLORS.current);
-        // the same current flows on through Rf (no current enters the op-amp): left to right for positive I
-        if (current !== 0) {
-          const s = current > 0 ? 1 : -1;
-          drawArrow(layer, 127 - 22 * s, 111, 127 + 22 * s, 111, COLORS.current);
-          drawArrow(layer, 230 - 22 * s, 58, 230 + 22 * s, 58, COLORS.current);
-        }
+        rich(layer, 'oa-text', 174, 74, 'V(−) = 0 V', 'end', COLORS.ground);
+      }
+      rich(layer, 'oa-text', 127, 126, `I = ${engText(current, 'A')}`, 'middle', COLORS.current);
+      // the same current flows on through Rf (no current enters the op-amp): left to right for positive I
+      if (current !== 0) {
+        const s = current > 0 ? 1 : -1;
+        drawArrow(layer, 127 - 22 * s, 111, 127 + 22 * s, 111, COLORS.current);
+        drawArrow(layer, 230 - 22 * s, 58, 230 + 22 * s, 58, COLORS.current);
       }
 
       // voltage line from -12 V to +12 V: unreachable zones beyond the output limit, Vin and Vout markers
@@ -116,20 +118,26 @@ export function createScene(host: HTMLElement): Scene<InvertingValues> {
           `A = −R<sub>f</sub> / R<sub>in</sub> = ${ratio} = <b>${sig3(gain)}</b><br>` +
           `V<sub>out</sub> = A V<sub>in</sub> = ${sig3(gain)} × ${vin < 0 ? `(${fixed(vin, 2)} V)` : `${fixed(vin, 2)} V`} = ${out.clipped ? `${fixed(out.ideal, 2)} V → dibatasi <b>${fixed(out.actual, 2)} V</b> (terpotong)` : `<b>${fixed(out.actual, 2)} V</b>`}<br>` +
           (out.clipped
-            ? 'Keluaran tertahan di batas, jadi hubung singkat maya tidak berlaku lagi: V<sub>−</sub> ≠ 0 V.'
+            ? `Keluaran tertahan di batas, jadi bumi maya hilang. R<sub>in</sub> dan R<sub>f</sub> menjadi pembagi tegangan antara V<sub>in</sub> dan V<sub>out</sub>: ` +
+              `I = (V<sub>in</sub> − V<sub>out</sub>) / (R<sub>in</sub> + R<sub>f</sub>) = ${fixed(vin - out.actual, 2)} V / ${values.input + values.feedback} kΩ = <b>${engText(current, 'A')}</b>, ` +
+              `V(−) = V<sub>in</sub> − I R<sub>in</sub> = <b>${signedVolts(nodeVoltage)}</b>`
             : `I = V<sub>in</sub> / R<sub>in</sub> = ${fixed(vin, 2)} V / ${values.input} kΩ = <b>${engText(current, 'A')}</b>`),
         items: [
           { label: 'Penguatan (A = −R_f / R_in)', value: sig3(gain) },
           { label: 'Tegangan masukan (V_in)', value: fixed(vin, 2), unit: 'V' },
           { label: 'Keluaran yang diminta rumus (A V_in)', value: fixed(out.ideal, 2), unit: 'V' },
           { label: 'Keluaran yang tercapai (V_out)', value: fixed(out.actual, 2), unit: 'V' },
-          { label: 'Tegangan masukan membalik (V_−)', value: out.clipped ? 'bukan 0 V (terpotong)' : '0 V (bumi maya)' },
-          out.clipped ? { label: 'Arus lewat R_in dan R_f', value: 'rumus V_in / R_in tidak berlaku (terpotong)' } : { label: 'Arus lewat R_in dan R_f (V_in / R_in)', ...eng(current, 'A') },
+          out.clipped
+            ? { label: 'Tegangan kaki − (V(−), bumi maya hilang)', value: fixed(nodeVoltage, 2), unit: 'V' }
+            : { label: 'Tegangan kaki − (V(−))', value: '0 V (bumi maya)' },
+          out.clipped
+            ? { label: 'Arus lewat R_in dan R_f ((V_in − V_out) / (R_in + R_f))', ...eng(current, 'A') }
+            : { label: 'Arus lewat R_in dan R_f (V_in / R_in)', ...eng(current, 'A') },
           { label: 'Keadaan', value: out.clipped ? `terpotong di ${signedVolts(out.actual)}` : 'tidak terpotong' },
         ],
         note:
           'Model ideal: penguatan terbuka op-amp dianggap tak hingga dan tidak ada arus yang masuk ke kaki masukan, sehingga kaki − ikut bertegangan 0 V seperti kaki + (bumi maya). ' +
-          'Rel catu ±12 V dan batas keluaran ±10,5 V adalah nilai ilustratif, bukan satu komponen tertentu. Saat keluaran terpotong, op-amp tidak lagi bisa menjaga V_− = 0 V.',
+          'Rel catu ±12 V dan batas keluaran ±10,5 V adalah nilai ilustratif, bukan satu komponen tertentu. Saat keluaran terpotong, op-amp tidak lagi bisa menjaga V(−) = 0 V. Arus tetap mengalir lewat R_in dan R_f, tetapi besarnya (V_in − V_out) / (R_in + R_f), bukan V_in / R_in.',
       };
       return readout;
     },

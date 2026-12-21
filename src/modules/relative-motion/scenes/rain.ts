@@ -150,7 +150,8 @@ export function createScene(host: HTMLElement): Scene<RainValues> {
     dRain.set(ORIGIN.x, ORIGIN.y, rainEnd.x, rainEnd.y);
     const carDrawn = dCar.set(rainEnd.x, rainEnd.y, relEnd.x, relEnd.y);
     dRel.set(ORIGIN.x, ORIGIN.y, relEnd.x, relEnd.y);
-    placeSubLabel(dCarLabel, '−v', 'mobil', '', (rainEnd.x + relEnd.x) / 2, rainEnd.y + 16, 180, 396);
+    // below the arrow, kept right of the 'Laju hujan terhadap mobil' line (ends near x 235) so the two never touch
+    placeSubLabel(dCarLabel, '−v', 'mobil', '', (rainEnd.x + relEnd.x) / 2, rainEnd.y + 16, 242, 396);
     show(dCarLabel, carDrawn);
 
     speedLine.textContent = `Laju hujan terhadap mobil: ${sig3(speed)} m/s`;
@@ -160,7 +161,7 @@ export function createScene(host: HTMLElement): Scene<RainValues> {
     const dxText = signedInt(dx);
     readout = {
       formulaHtml:
-        `v<sub>hujan thd mobil</sub> = v<sub>hujan</sub> − v<sub>mobil</sub> = (angin − mobil, −hujan) = (${signedInt(wind)} − ${signedInt(car)}, −${signedInt(rain)}) = (<b>${dxText}</b>, <b>−${signedInt(rain)}</b>) m/s<br>` +
+        `v<sub>hujan terhadap mobil</sub> = v<sub>hujan</sub> − v<sub>mobil</sub> = (angin − mobil, −hujan) = (${signedInt(wind)} − ${signedInt(car)}, −${signedInt(rain)}) = (<b>${dxText}</b>, <b>−${signedInt(rain)}</b>) m/s<br>` +
         `laju = √(${formatFixed(Math.abs(dx), 0)}² + ${formatFixed(rain, 0)}²) = <b>${sig3(speed)}</b> m/s; ` +
         `sudut dari vertikal = arctan(${formatFixed(Math.abs(dx), 0)} / ${formatFixed(rain, 0)}) = <b>${tiltText(relative.tiltDeg)}°</b>`,
       items: [
@@ -175,7 +176,7 @@ export function createScene(host: HTMLElement): Scene<RainValues> {
         { label: 'Sudut dilihat dari tanah', value: `${tiltText(ground.tiltDeg)}° ${directionText(ground.tiltDeg)}` },
       ],
       note:
-        'Kecepatan hujan terhadap mobil adalah kecepatan hujan terhadap tanah dikurangi kecepatan mobil. Bila mobil lebih cepat daripada angin yang searah gerak, komponen mendatarnya negatif: hujan tampak miring datang dari depan, padahal di tanah hujan bisa jatuh tegak. Laju jatuhnya tidak berubah, hanya arahnya yang tampak berubah. Garis hujan di kedua panel menunjuk arah kecepatan yang sebenarnya pada kerangka itu. Hujan dianggap jatuh dengan laju tetap; penjumlahan kecepatan Galileo ini berlaku untuk laju jauh di bawah laju cahaya.',
+        'Kecepatan hujan terhadap mobil adalah kecepatan hujan terhadap tanah dikurangi kecepatan mobil. Bila kecepatan mobil lebih besar daripada kecepatan angin (angin berlawanan bertanda negatif), komponen mendatarnya negatif: hujan tampak miring datang dari depan, padahal di tanah hujan bisa jatuh tegak. Laju jatuhnya tidak berubah, hanya arahnya yang tampak berubah. Garis hujan di kedua panel menunjuk arah kecepatan yang sebenarnya pada kerangka itu. Hujan dianggap jatuh dengan laju tetap; penjumlahan kecepatan Galileo ini berlaku untuk laju jauh di bawah laju cahaya.',
     };
     return readout;
   }

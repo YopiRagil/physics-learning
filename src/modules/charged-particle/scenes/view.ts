@@ -1,6 +1,7 @@
 // Shared drawing helpers for the charged-particle scenes (SVG, viewBox 0 0 400 300): text with a halo, arrows, field symbols
 // (dot = out of the page, cross = into the page) and number formatting with three significant digits and a real minus sign.
 import { formatFixed } from '../../../core/format';
+import { ELEMENTARY_CHARGE } from '../../../core/physics/constants';
 import { arrowPoints, mountSvgRoot, svgEl } from '../../../core/svg';
 
 export const COLORS = {
@@ -57,7 +58,7 @@ export function addFieldGrid(layer: SVGElement, x0: number, y0: number, x1: numb
 }
 
 /** One field symbol: a small circle with a dot (out of the page) or a cross (into the page). */
-export function addFieldSymbol(layer: SVGElement, x: number, y: number, r: number, out: boolean): void {
+function addFieldSymbol(layer: SVGElement, x: number, y: number, r: number, out: boolean): void {
   layer.append(svgEl('circle', { cx: x, cy: y, r, fill: 'none', stroke: COLORS.field, 'stroke-width': 1 }));
   if (out) {
     layer.append(svgEl('circle', { cx: x, cy: y, r: Math.max(1.2, r * 0.3), fill: COLORS.field }));
@@ -90,4 +91,10 @@ export function sig3(value: number): string {
 export function signed3(value: number): string {
   const text = sig3(value);
   return value > 0 && !isZero(value) ? `+${text}` : text;
+}
+
+/** Charge label from the charge itself, e.g. "e" or "2e". */
+export function chargeLabel(charge: number): string {
+  const n = Math.round(charge / ELEMENTARY_CHARGE);
+  return n === 1 ? 'e' : `${n}e`;
 }

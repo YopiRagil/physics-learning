@@ -8,7 +8,7 @@ import { formatFixed } from '../../../core/format';
 import { PARTICLES, orbitRadius, speedFromVoltage } from '../../../core/physics/charged-particle';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, addArrow, addFieldGrid, addText, mountSvg, sig3 } from './view';
+import { COLORS, addArrow, addFieldGrid, addText, chargeLabel, mountSvg, sig3 } from './view';
 
 export interface SpectrometerValues {
   particle: string; // 'proton' | 'deuteron' | 'alpha'
@@ -94,9 +94,10 @@ export function createScene(host: HTMLElement): Scene<SpectrometerValues> {
       addText(layer, active ? 'cp-strong' : 'cp-text', x, PLATE_Y + 20, label, anchor, active ? color : '#94a3b8');
     });
 
-    // accelerating gap below the slit: source, + plate (voltage V) and 0 V plate with a slit
+    // accelerating gap below the slit: source, +V plate and 0 V plate, both with a slit for the particle
     layer.append(
-      svgEl('rect', { x: SLIT_X - 22, y: 262, width: 44, height: 5, fill: COLORS.plus, 'fill-opacity': 0.85 }),
+      svgEl('rect', { x: SLIT_X - 22, y: 262, width: 18, height: 5, fill: COLORS.plus, 'fill-opacity': 0.85 }),
+      svgEl('rect', { x: SLIT_X + 4, y: 262, width: 18, height: 5, fill: COLORS.plus, 'fill-opacity': 0.85 }),
       svgEl('rect', { x: SLIT_X - 22, y: 238, width: 18, height: 5, fill: COLORS.minus, 'fill-opacity': 0.85 }),
       svgEl('rect', { x: SLIT_X + 4, y: 238, width: 18, height: 5, fill: COLORS.minus, 'fill-opacity': 0.85 }),
       svgEl('circle', { cx: SLIT_X, cy: 280, r: 4, fill: color }),
@@ -131,12 +132,11 @@ export function createScene(host: HTMLElement): Scene<SpectrometerValues> {
       const chosen = all.find((l) => l.id === values.particle) as Landing;
       const byId = (id: string) => all.find((l) => l.id === id) as Landing;
       const p = PARTICLES[values.particle];
-      const charge = values.particle === 'alpha' ? '2e' : 'e';
       const gapMm = (2 * byId('deuteron').radius - 2 * byId('alpha').radius) * 1000;
       readout = {
         formulaHtml: `v = √(2qV/m) = <b>${sig3(chosen.speed / 1e3)} km/s</b>; r = mv/(qB) = <b>${sig3(chosen.radius * 100)} cm</b>; 2r = <b>${sig3(2 * chosen.radius * 100)} cm</b>`,
         items: [
-          { label: 'Partikel', value: `${p.name} (q = ${charge})` },
+          { label: 'Partikel', value: `${p.name} (q = ${chargeLabel(p.charge)})` },
           { label: 'Tegangan pemercepat (V)', value: values.voltage.toFixed(0), unit: 'V' },
           { label: 'Kuat medan magnet (B)', value: formatFixed(values.field, 2), unit: 'T' },
           { label: 'Laju setelah dipercepat (v)', value: sig3(chosen.speed / 1e3), unit: 'km/s' },

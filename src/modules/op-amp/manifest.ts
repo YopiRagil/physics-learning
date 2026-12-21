@@ -62,10 +62,14 @@ const dasar: LevelConfig = {
       body: [
         'Keluaran op-amp tidak bisa melewati tegangan catunya. Di simulasi keluaran berhenti 1,5 V di bawah rel, yaitu di +10,5 V dan −10,5 V. Angka ini ilustratif: jarak ke rel berbeda-beda antarjenis op-amp, dan ada op-amp yang keluarannya bisa hampir mencapai rel.',
         'Bila rumus meminta keluaran di luar batas itu, keluaran tertahan di batas. Keadaan ini disebut terpotong atau saturasi. Saat itu op-amp tidak lagi mampu menyamakan kedua kaki masukannya, jadi bumi maya hilang dan rumus I = V_in / R_in tidak berlaku lagi.',
+        'Arus tetap mengalir. Karena tidak ada arus yang masuk ke op-amp, R_in dan R_f menjadi pembagi tegangan biasa antara V_in dan keluaran yang tertahan. Tegangan kaki −, ditulis V(−), tidak lagi 0 V.',
       ],
       steps: [
         { text: 'Atur R_f = 100 kΩ, R_in = 1 kΩ, V_in = 2,0 V:', formula: 'A = −100,  A V<sub>in</sub> = −200,00 V' },
         { text: 'Keluaran tidak bisa sampai −200 V, jadi tertahan di −10,50 V.' },
+        { text: 'Arus lewat R_in dan R_f:', formula: 'I = (V<sub>in</sub> − V<sub>out</sub>) / (R<sub>in</sub> + R<sub>f</sub>) = (2,00 V + 10,50 V) / 101 kΩ = 124 μA' },
+        { text: 'Tegangan kaki −:', formula: 'V(−) = V<sub>in</sub> − I R<sub>in</sub> = 2,00 V − 124 μA × 1 kΩ = +1,88 V' },
+        { text: 'Jadi V(−) jauh dari 0 V: bumi maya memang hilang.' },
         { text: 'Dengan penguatan −100, masukan terbesar yang belum terpotong:', formula: '10,5 V / 100 = 0,105 V' },
         { text: 'Pada penggeser, V_in = 0,1 V memberi −10,00 V, sedangkan 0,2 V sudah terpotong (rumus meminta −20,00 V).' },
       ],
@@ -73,7 +77,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Membaca gambar',
       body: [
-        'Di atas ada rangkaiannya: sumber V_in di kiri, resistor R_in, titik bumi maya ungu di kaki −, resistor umpan balik R_f di atas op-amp, dan kaki + yang dihubungkan ke bumi. Panah kuning menunjukkan arah arus I lewat R_in dan R_f.',
+        'Di atas ada rangkaiannya: sumber V_in di kiri, resistor R_in, titik bumi maya ungu di kaki −, resistor umpan balik R_f di atas op-amp, dan kaki + yang dihubungkan ke bumi. Panah kuning menunjukkan arah arus I lewat R_in dan R_f. Bila keluaran terpotong, titik di kaki − berubah merah dan tegangannya V(−) ditulis di sampingnya.',
         'Di bawah ada garis tegangan dari −12 V sampai +12 V. Titik biru adalah V_in, titik oranye adalah V_out, dan pita merah di kedua ujung adalah tegangan yang tidak bisa dicapai keluaran. Bila keluaran terpotong, lingkaran atau panah abu-abu menunjukkan nilai yang diminta rumus.',
       ],
     },
@@ -84,7 +88,8 @@ const dasar: LevelConfig = {
     'Kembali ke pengaturan awal, lalu atur V_in = −1,0 V. Berapa V_out dan I? (+2,00 V dan −100 μA) Ke mana panah arus sekarang?',
     'Atur R_f = 10 kΩ, R_in = 10 kΩ, dan V_in = 1,5 V. Mengapa keluarannya −1,50 V?',
     'Atur R_f = 100 kΩ dan R_in = 10 kΩ. Bandingkan V_in = 1,0 V (−10,00 V) dengan V_in = 1,1 V. Mengapa keluaran 1,1 V hanya −10,50 V, bukan −11,00 V?',
-    'Atur R_f = 1 kΩ, R_in = 20 kΩ, dan V_in = 2,0 V. Berapa penguatannya? (−0,05) Apakah penguat membalik bisa memperkecil tegangan?',
+    'Atur R_f = 100 kΩ, R_in = 1 kΩ, dan V_in = 2,0 V. Berapa I dan V(−)? (124 μA dan +1,88 V) Mengapa titik di kaki − berubah merah?',
+    'Atur R_f = 1 kΩ, R_in = 20 kΩ, dan V_in = 2,0 V. Berapa penguatannya? (−0,050) Apakah penguat membalik bisa memperkecil tegangan?',
   ],
 };
 
@@ -194,8 +199,8 @@ const lanjut: LevelConfig = {
       ],
       formulas: ['|A(f)| = A / √(1 + (f / f<sub>c</sub>)²)', 'φ = arctan(f / f<sub>c</sub>)'],
       steps: [
-        { text: 'Pengaturan awal, f = 50 kHz dan f_c = 100 kHz:', formula: 'f / f<sub>c</sub> = 0,50,  |A| = 10,0 / √1,25 = 8,94' },
-        { text: 'Fase tertinggal dan amplitudo keluaran:', formula: 'φ = arctan 0,50 = 26,6°,  8,94 × 100 mV = 894 mV' },
+        { text: 'Pengaturan awal, f = 50 kHz dan f_c = 100 kHz:', formula: 'f / f<sub>c</sub> = 0,500,  |A| = 10,0 / √1,25 = 8,94' },
+        { text: 'Fase tertinggal dan amplitudo keluaran:', formula: 'φ = arctan 0,500 = 26,6°,  8,94 × 100 mV = 894 mV' },
         { text: 'Tepat pada f = f_c = 100 kHz:', formula: '|A| = 10,0 / √2 = 7,07,  φ = 45,0°' },
         { text: 'Jauh di bawah f_c penguatan hampir sama dengan A. Jauh di atas f_c penguatan mendekati GBW / f, dan fasenya mendekati 90°.' },
       ],
@@ -217,7 +222,7 @@ const lanjut: LevelConfig = {
       heading: 'Keluaran yang tertinggal',
       body: [
         'Gelombang bawah membandingkan masukan (biru) dan keluaran (oranye) dalam waktu yang sama. Garis abu-abu putus-putus adalah keluaran bila op-amp tidak punya batas lebar pita, yaitu A × 0,1 V tanpa keterlambatan.',
-        'Garis tegak biru menandai puncak masukan, dan garis tegak oranye menandai puncak keluaran yang datang sesudahnya. Jarak keduanya adalah fase tertinggal. Dalam waktu, keterlambatannya sama dengan φ / 360° dikali periode sinyal.',
+        'Garis tegak biru menandai puncak masukan, dan garis tegak oranye menandai puncak keluaran yang datang sesudahnya (bila keterlambatannya terlihat, yaitu paling sedikit 1°). Jarak keduanya adalah fase tertinggal. Dalam waktu, keterlambatannya sama dengan φ / 360° dikali periode sinyal.',
       ],
       steps: [
         { text: 'Pengaturan awal, f = 50 kHz:', formula: 'T = 1 / 50 kHz = 20 μs,  keterlambatan = 26,6° / 360° × 20 μs = 1,48 μs' },

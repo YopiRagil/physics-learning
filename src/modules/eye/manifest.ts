@@ -38,12 +38,12 @@ const dasar: LevelConfig = {
       heading: 'Kekuatan yang diperlukan',
       body: [
         'Rumus lensa tipis menghubungkan jarak benda dₒ, jarak bayangan dᵢ, dan kekuatan lensa. Agar bayangan jatuh tepat di retina, dᵢ harus 0,017 m.',
-        'Untuk benda yang sangat jauh, 1/dₒ hampir nol. Kekuatan ini disebut kekuatan mata saat rileks.',
+        'Untuk benda yang sangat jauh, 1/dₒ hampir nol, sehingga P = 1/dᵢ. Kekuatan ini disebut kekuatan mata saat rileks.',
       ],
       formulas: ['P = 1/d<sub>o</sub> + 1/d<sub>i</sub>,   d<sub>i</sub> = 0,017 m'],
       steps: [
         { text: 'Mata rileks melihat benda sangat jauh:', formula: 'P = 1 / 0,017 m = 58,8 D' },
-        { text: 'Benda 50 cm (pengaturan awal):', formula: 'P = 1/0,50 m + 1/0,017 m = 2,00 D + 58,8 D = +60,8 D' },
+        { text: 'Benda 50 cm (pengaturan awal):', formula: 'P = 1/0,50 m + 1/0,017 m = 2,00 D + 58,82 D ≈ +60,8 D' },
         { text: 'Benda 500 cm: P = 0,20 D + 58,8 D = +59,0 D. Makin dekat benda, makin kuat lensa yang diperlukan.' },
       ],
     },
@@ -121,6 +121,8 @@ const menengah: LevelConfig = {
         { text: 'Bayangan maya 33,3 cm ada di antara 25 cm dan 50 cm, jadi benda terlihat jelas.' },
         { text: 'Benda 25 cm:', formula: '1/d<sub>i</sub> = −2,00 D − 4,00 D = −6,00 D,   d<sub>i</sub> = −16,7 cm' },
         { text: 'Bayangan 16,7 cm lebih dekat dari titik dekat 25 cm, jadi dengan kacamata benda ini kabur, padahal tanpa kacamata terlihat jelas.' },
+        { text: 'Ini terjadi karena titik dekat dianggap tetap 25 cm. Akomodasi mata ini hanya 4,00 D − 1/PR = 4,00 D − 2,00 D = 2,00 D (untuk PR 50 cm). Dengan kacamata −2,00 D, benda terdekat yang bayangannya masih di titik dekat berada di 50 cm, jadi titik dekatnya bergeser dari 25 cm ke 50 cm.' },
+        { text: 'Pada mata rabun jauh sungguhan, titik dekat umumnya lebih dekat dari 25 cm, sehingga pergeseran ini tidak sebesar dalam model.' },
         { text: 'Bayangan lensa cekung selalu lebih dekat dari benda dan selalu di dalam titik jauh. Karena itu benda jauh menjadi jelas, tetapi benda yang sangat dekat bisa menjadi kabur dalam model ini.' },
       ],
     },
@@ -128,7 +130,7 @@ const menengah: LevelConfig = {
       heading: 'Catatan model',
       body: [
         'Kacamata dianggap menempel pada mata. Kacamata sungguhan berjarak sekitar 1 sampai 2 cm dari mata, sehingga untuk lensa yang kuat kekuatannya sedikit berbeda. Titik dekat 25 cm dan model mata tereduksi adalah penyederhanaan buku teks.',
-        'Modul ini hanya membahas fisika lensa. Resep kacamata sungguhan hanya dibuat oleh tenaga kesehatan mata yang berwenang. Di gambar, jarak memakai skala logaritmik dan mata tidak berskala.',
+        'Modul ini hanya membahas fisika lensa. Resep kacamata sungguhan hanya dibuat oleh tenaga kesehatan mata yang berwenang. Di gambar, jarak memakai skala logaritmik, mata tidak berskala, dan geseran titik fokus dibesar-besarkan.',
       ],
     },
   ],
@@ -196,8 +198,8 @@ const lanjut: LevelConfig = {
     {
       heading: 'Catatan model',
       body: [
-        'Kacamata dianggap menempel pada mata. Kacamata sungguhan berjarak sekitar 1 sampai 2 cm dari mata, sehingga untuk lensa yang kuat kekuatannya sedikit berbeda. Model mata tereduksi adalah penyederhanaan buku teks.',
-        'Modul ini hanya membahas fisika lensa. Resep kacamata sungguhan hanya dibuat oleh tenaga kesehatan mata yang berwenang. Di gambar, jarak memakai skala logaritmik dan mata tidak berskala.',
+        'Kacamata dianggap menempel pada mata. Kacamata sungguhan berjarak sekitar 1 sampai 2 cm dari mata, sehingga untuk lensa yang kuat kekuatannya sedikit berbeda. Model mata tereduksi adalah penyederhanaan buku teks, begitu pula model di tingkat ini (titik jauh tetap di tak hingga, hanya titik dekat yang menjauh).',
+        'Modul ini hanya membahas fisika lensa. Resep kacamata sungguhan hanya dibuat oleh tenaga kesehatan mata yang berwenang. Di gambar, jarak memakai skala logaritmik, mata tidak berskala, dan geseran titik fokus dibesar-besarkan.',
       ],
     },
   ],

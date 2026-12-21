@@ -7,7 +7,7 @@ Spec fondasi: `docs/specs/2026-11-25-physic-gravity-design.md`. Aturan proyek: `
 Dioda dan transistor sudah ada; penguat operasional (op-amp) adalah komponen penguat yang paling sering dipakai di sekolah dan laboratorium dengan umpan balik negatif. **[Saya]**
 
 ## 2. Tujuan (id `op-amp`, rumus di `src/core/physics/op-amp.ts`)
-- **Dasar (`inverting`):** penguat membalik. Model ideal (penguatan terbuka tak hingga, tidak ada arus masukan, hubung singkat maya): A = −R_f/R_in; titik masukan membalik di 0 V (bumi maya); arus V_in/R_in. Keluaran dibatasi ±10,5 V.
+- **Dasar (`inverting`):** penguat membalik. Model ideal (penguatan terbuka tak hingga, tidak ada arus masukan, hubung singkat maya): A = −R_f/R_in; titik masukan membalik di 0 V (bumi maya); arus V_in/R_in. Keluaran dibatasi ±10,5 V. Saat terpotong bumi maya hilang: R_in dan R_f menjadi pembagi tegangan, I = (V_in − V_out)/(R_in + R_f) dan V(−) = (V_in R_f + V_out R_in)/(R_in + R_f) (`invertingClipped`), titik kaki − digambar merah dengan nilai V(−).
 - **Menengah (`noninverting`):** penguat tak membalik A = 1 + R_f/R_g (R_g = 10 kΩ tetap; R_f = 0 menjadi pengikut tegangan). Layar menunjukkan keluaran yang diminta rumus dan keluaran yang tercapai, dengan penanda saat terpotong (saturasi).
 - **Lanjut (`bandwidth`):** keterbatasan lebar pita. Hasil kali penguatan dan lebar pita 1 MHz: f_c = GBW / A; |A(f)| = A / √(1 + (f/f_c)²); fase tertinggal arctan(f/f_c). R_g = 1 kΩ tetap, A = 1 + R_f/R_g, amplitudo masukan 0,1 V tetap.
 
@@ -29,7 +29,7 @@ Rel catu ±12 V, keluaran berhenti 1,5 V di bawah rel (±10,5 V), GBW 1 MHz (nil
 | Lanjut | `frequency` f (kHz) | 1–1000 langkah 1 | 50 |
 
 ## 6. Nilai acuan (dari `op-amp.ts`, sudah dicek di Node)
-- Dasar 20 kΩ, 10 kΩ, 1,0 V: A −2; V_out −2,00 V; arus masukan 100 µA. Dengan 100 kΩ, 1 kΩ, 2,0 V: diminta −200 V, terpotong di −10,5 V.
+- Dasar 20 kΩ, 10 kΩ, 1,0 V: A −2; V_out −2,00 V; arus masukan 100 µA. Dengan 100 kΩ, 1 kΩ, 2,0 V: diminta −200 V, terpotong di −10,5 V; I = 12,5 V / 101 kΩ = 124 µA, V(−) = +1,88 V.
 - Menengah R_f 20 kΩ: A 3; 1,0 V menjadi 3,00 V; 4,0 V diminta 12,0 V, terpotong 10,5 V. R_f 0: A 1.
 - Lanjut R_f 9 kΩ (A 10): f_c 100 kHz; pada 50 kHz |A| 8,94; pada 100 kHz 7,07 (−3 dB, fase 45°); A 20 dB. R_f 100 kΩ (A 101): f_c 9,90 kHz.
 

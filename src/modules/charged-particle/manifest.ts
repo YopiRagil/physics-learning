@@ -2,7 +2,7 @@ import type { ChoiceSlider, LevelConfig, ModuleManifest } from '@/core/types';
 
 // Charged particles in electric and magnetic fields: velocity selector, mass spectrometer and cyclotron. Learner-facing text is
 // a DRAFT: `reviewed` stays false per level until a physics reviewer has checked the physics and the wording. Uniform fields,
-// no collisions, non-relativistic formulas (the Lorentz factor is shown as a warning). Numbers in the lessons come from
+// no collisions; non-relativistic formulas, and at the Lanjut level also relativistic values from the momentum p = qBR. Numbers in the lessons come from
 // core/physics/charged-particle.ts.
 
 const particleChoice: ChoiceSlider = {
@@ -53,11 +53,11 @@ const dasar: LevelConfig = {
     },
     {
       heading: 'Contoh hitungan',
-      body: ['Ambil pengaturan awal: E = 10 kV/m = 10 000 V/m dan B = 0,50 T.'],
+      body: ['Ambil pengaturan awal: E = 10 kV/m = 10000 V/m dan B = 0,50 T.'],
       steps: [
-        { text: 'Laju yang lolos lurus:', formula: 'v<sub>lolos</sub> = E / B = 10 000 / 0,50 = 20 000 m/s = 20,0 km/s' },
-        { text: 'Dengan v = 20 km/s, gaya magnet per muatan vB = 20 000 × 0,50 = 10,0 kN/C, sama dengan E. Gaya bersihnya nol dan proton lolos lurus.' },
-        { text: 'Naikkan laju menjadi v = 30 km/s:', formula: 'v B − E = 30 000 × 0,50 − 10 000 = +5000 N/C = +5,00 kN/C' },
+        { text: 'Laju yang lolos lurus:', formula: 'v<sub>lolos</sub> = E / B = 10000 / 0,50 = 20000 m/s = 20,0 km/s' },
+        { text: 'Dengan v = 20 km/s, gaya magnet per muatan vB = 20000 × 0,50 = 10,0 kN/C, sama dengan E. Gaya bersihnya nol dan proton lolos lurus.' },
+        { text: 'Naikkan laju menjadi v = 30 km/s:', formula: 'v B − E = 30000 × 0,50 − 10000 = +5000 N/C = +5,00 kN/C' },
         { text: 'Gaya magnet menang, proton membelok ke atas. Gaya bersih pada proton sendiri hanya q × 5000 N/C = 8,01 × 10⁻¹⁶ N, tetapi massanya juga sangat kecil.' },
         { text: 'Turunkan laju menjadi v = 10 km/s: vB = 5,00 kN/C, jadi vB − E = −5,00 kN/C. Gaya listrik menang dan proton membelok ke bawah.' },
       ],
@@ -157,6 +157,7 @@ const lanjut: LevelConfig = {
       heading: 'Cara kerja siklotron',
       body: [
         'Siklotron mempercepat partikel bermuatan berkali-kali dengan tegangan yang tidak terlalu besar. Alat ini terdiri dari dua elektroda logam berongga berbentuk huruf D (disebut dee) di dalam medan magnet seragam B. Di celah antara kedua dee dipasang tegangan bolak-balik.',
+        'Polaritas tegangan dibalik tiap setengah putaran, sehingga medan di celah selalu searah gerak partikel saat ia menyeberang.',
         'Di dalam dee tidak ada medan listrik, jadi partikel hanya dibelokkan medan magnet dan menempuh setengah lingkaran dengan laju tetap. Setiap kali melewati celah, partikel didorong medan listrik sehingga lajunya naik. Karena lajunya naik, jari-jari setengah lingkaran berikutnya lebih besar, dan lintasannya membentuk spiral.',
         'Setelah mencapai tepi dee (jari-jari R), partikel dikeluarkan sebagai berkas.',
       ],
@@ -164,7 +165,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Frekuensi siklotron',
       body: [
-        'Waktu untuk setengah putaran adalah keliling setengah lingkaran dibagi laju: πr/v. Karena r = mv/(qB), waktu itu menjadi πm/(qB), yang tidak bergantung pada laju maupun jari-jari.',
+        'Waktu untuk setengah putaran adalah keliling setengah lingkaran dibagi laju: πr/v. Karena r = mv/(qB), waktu itu menjadi πm/(qB), yang tidak bergantung pada laju maupun jari-jari (selama v ≪ c).',
         'Jadi partikel selalu tiba di celah dengan selang waktu yang sama, dan tegangan bolak-balik cukup memakai satu frekuensi tetap, yaitu frekuensi siklotron f.',
       ],
       formulas: ['f = q B / (2π m)'],
@@ -172,7 +173,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Laju dan energi keluar',
       body: [
-        'Pada tepi dee, jari-jari lintasan sama dengan R. Dari r = mv/(qB) didapat laju keluar. Energi kinetiknya dihitung dengan rumus non-relativistik dan ditampilkan dalam megaelektronvolt (1 MeV = 1,602 × 10⁻¹³ J).',
+        'Pada tepi dee, jari-jari lintasan sama dengan R. Dari r = mv/(qB) didapat laju keluar. Energi kinetiknya mula-mula dihitung dengan rumus non-relativistik dan ditampilkan dalam megaelektronvolt (1 MeV = 1,602 × 10⁻¹³ J).',
         'Energi keluar sebanding dengan B² dan R²: menggandakan medan atau jari-jari membuat energinya empat kali.',
       ],
       formulas: ['v = q B R / m', 'E = ½ m v² = q² B² R² / (2m)'],
@@ -180,10 +181,10 @@ const lanjut: LevelConfig = {
     {
       heading: 'Batas rumus non-relativistik',
       body: [
-        'Rumus di atas menganggap massa partikel tetap. Bila laju partikel mendekati laju cahaya c, menurut relativitas khusus partikel berperilaku seolah massanya naik sebesar faktor Lorentz γ. Frekuensi edarnya lalu turun, sehingga partikel makin tertinggal dari tegangan bolak-balik yang frekuensinya tetap.',
-        'Simulasi menampilkan v/c dan γ, dan memberi peringatan bila v/c lebih dari 0,1. Pada keadaan itu energi yang tampil hanya hasil rumus model yang kurang tepat. Siklotron sederhana dalam simulasi ini tidak mengoreksi efek tersebut.',
+        'Rumus di atas menganggap laju jauh di bawah laju cahaya c. Hubungan antara momentum dan jari-jari, p = qBR, tetap berlaku pada laju berapa pun. Menurut relativitas khusus, momentum menjadi γmv dengan γ faktor Lorentz, sehingga v = qBR/m terlalu besar dan frekuensi edar f = qB/(2πγm) turun. Partikel lalu makin tertinggal dari tegangan bolak-balik yang frekuensinya tetap.',
+        'Karena itu simulasi juga menghitung nilai yang lebih tepat dari momentum p = qBR: faktor Lorentz γ, v/c, energi kinetik relativistik (γ − 1)mc², dan frekuensi edar relativistik. Peringatan muncul bila v/c lebih dari 0,1; batas ini patokan modul ini sendiri. Siklotron sederhana dalam simulasi ini tidak mengoreksi turunnya frekuensi.',
       ],
-      formulas: ['γ = 1 / √(1 − v²/c²)'],
+      formulas: ['p = q B R', 'γ = √(1 + (p / (m c))²)', 'v / c = p / (γ m c)', 'E<sub>k</sub> = (γ − 1) m c²', 'f = q B / (2π γ m)'],
     },
     {
       heading: 'Contoh hitungan',
@@ -191,27 +192,28 @@ const lanjut: LevelConfig = {
       steps: [
         { text: 'Frekuensi siklotron:', formula: 'f = 1,602 × 10<sup>−19</sup> × 1,0 / (2π × 1,673 × 10<sup>−27</sup>) = 1,52 × 10<sup>7</sup> Hz = 15,2 MHz' },
         { text: 'Laju keluar:', formula: 'v = 1,602 × 10<sup>−19</sup> × 1,0 × 0,50 / 1,673 × 10<sup>−27</sup> = 4,79 × 10<sup>7</sup> m/s = 47,9 Mm/s' },
-        { text: 'Itu 0,160 kali laju cahaya, lebih dari 0,1, jadi layar memberi peringatan. Faktor Lorentznya γ = 1,013.' },
         { text: 'Energi kinetik (non-relativistik):', formula: 'E = ½ × 1,673 × 10<sup>−27</sup> × (4,79 × 10<sup>7</sup>)² = 1,92 × 10<sup>−12</sup> J = 12,0 MeV' },
-        { text: 'Deuteron pada pengaturan yang sama: f = 7,63 MHz, v = 24,0 Mm/s (v/c = 0,080, tanpa peringatan), E = 5,99 MeV. Partikel alfa: f = 7,68 MHz, v = 24,1 Mm/s, E = 12,1 MeV.' },
-        { text: 'Pengaturan terbesar untuk alfa (2,0 T, 1,00 m) memberi v = 96,4 Mm/s (v/c = 0,322), γ = 1,056, dan E = 193 MeV menurut rumus non-relativistik; angka energi ini hanya hasil rumus model.' },
+        { text: 'Dari momentum p = qBR, nilai yang lebih tepat:', formula: 'γ = 1,013, v/c = 0,158, E<sub>k</sub> = (γ − 1) m c² = 11,9 MeV, f = 15,1 MHz' },
+        { text: 'v/c = 0,158 lebih dari 0,1, jadi layar memberi peringatan. Laju non-relativistik 47,9 Mm/s terlalu besar sedikit, dan energinya 12,0 MeV, bukan 11,9 MeV.' },
+        { text: 'Deuteron pada pengaturan yang sama: f = 7,63 MHz, v = 24,0 Mm/s, v/c = 0,080 (tanpa peringatan), E = 5,99 MeV non-relativistik dan 5,98 MeV relativistik. Partikel alfa: f = 7,68 MHz, v = 24,1 Mm/s, E = 12,1 MeV non-relativistik dan 12,0 MeV relativistik.' },
+        { text: 'Alfa pada 2,0 T dan 1,00 m: rumus non-relativistik memberi v = 96,4 Mm/s dan E = 193 MeV, tetapi dari momentum v/c = 0,306, γ = 1,050, dan E = 188 MeV. Proton pada 2,0 T dan 1,00 m: v = 192 Mm/s dan E = 192 MeV non-relativistik, tetapi v/c = 0,538, γ = 1,187, dan E = 175 MeV. Frekuensi edarnya turun dari 30,5 MHz menjadi 25,7 MHz.' },
       ],
     },
     {
       heading: 'Membaca gambar',
       body: [
         'Dua bentuk D abu-abu adalah dee, dilihat dari atas. Medan magnet B mengarah masuk bidang gambar (⊗), sehingga partikel bermuatan positif berputar berlawanan arah jarum jam. Lingkaran bertanda ~ di bawah adalah sumber tegangan bolak-balik yang terhubung ke kedua dee.',
-        'Spiral hanya skema dengan beberapa putaran; siklotron nyata membuat partikel berputar ratusan kali. Ukuran dee ikut membesar bila R dinaikkan, tetapi tidak digambar dengan skala. Kolom kanan menampilkan f, v, v/c, E, dan γ, serta kotak peringatan bila v/c lebih dari 0,1. Medan dianggap seragam dan tumbukan dengan sisa gas diabaikan.',
+        'Spiral hanya skema dengan beberapa putaran; siklotron nyata membuat partikel berputar ratusan kali. Ukuran dee ikut membesar bila R dinaikkan, tetapi tidak digambar dengan skala. Kolom kanan menampilkan f, v, dan E menurut rumus non-relativistik, lalu v/c, γ, E, dan f yang dihitung dari momentum, serta kotak peringatan bila v/c lebih dari 0,1. Medan dianggap seragam dan tumbukan dengan sisa gas diabaikan.',
       ],
     },
   ],
   tryThis: [
-    'Dengan pengaturan awal (proton, 1,0 T, 0,50 m), cocokkan f, v, dan E di layar dengan hitungan (15,2 MHz, 47,9 Mm/s, 12,0 MeV). Mengapa muncul peringatan?',
-    'Ubah R dari 0,50 m menjadi 0,30 m. Apakah f berubah? Berapa E sekarang, dan apakah peringatannya hilang?',
+    'Dengan pengaturan awal (proton, 1,0 T, 0,50 m), cocokkan f, v, dan E non-relativistik di layar dengan hitungan (15,2 MHz, 47,9 Mm/s, 12,0 MeV). Berapa v/c dan E dari momentum, dan mengapa muncul peringatan?',
+    'Ubah R dari 0,50 m menjadi 0,30 m. Apakah f berubah? Berapa E relativistik sekarang (4,30 MeV), dan apakah peringatannya hilang (v/c = 0,095)?',
     'Ganti partikel menjadi deuteron (1,0 T, 0,50 m). Berapa f dan E? Berapa v/c-nya?',
-    'Ganti partikel menjadi alfa. Energinya 12,1 MeV, hampir sama dengan proton. Jelaskan dengan rumus E = q²B²R²/(2m).',
-    'Untuk proton dengan R = 0,50 m, gandakan B dari 1,0 T menjadi 2,0 T. Berapa kali f dan E berubah?',
-    'Untuk proton dengan B = 1,0 T, berapa R terbesar di slider yang masih memberi v/c ≤ 0,1?',
+    'Ganti partikel menjadi alfa. Energi non-relativistiknya 12,1 MeV, hampir sama dengan proton. Jelaskan dengan rumus E = q²B²R²/(2m).',
+    'Untuk proton dengan R = 0,50 m, gandakan B dari 1,0 T menjadi 2,0 T. Berapa kali f dan E non-relativistik berubah? Mengapa E relativistik (46,7 MeV) kurang dari empat kali 11,9 MeV?',
+    'Untuk proton dengan B = 1,0 T, berapa R terbesar di slider yang masih memberi v/c ≤ 0,1? (Jawaban: 0,30 m; pada 0,35 m v/c = 0,111.)',
   ],
 };
 

@@ -135,7 +135,9 @@ export function createScene(host: HTMLElement): Scene<RiverValues> {
       placeLabel(landingLabel, 'mendarat tepat di seberang', START_X, 35, true);
     } else if (inside) {
       const right = calc.drift > 0;
-      placeLabel(landingLabel, `mendarat, ${driftText(calc.drift)}`, landX, 35, true, right ? START_X + 4 : 4, right ? 396 : START_X - 4);
+      // an upstream landing label goes below the far-bank labels so it may use the whole stage width
+      if (right) placeLabel(landingLabel, `mendarat, ${driftText(calc.drift)}`, landX, 35, true, START_X + 4, 396);
+      else placeLabel(landingLabel, `mendarat, ${driftText(calc.drift)}`, landX, 54, true, 4, 396);
     } else {
       placeLabel(landingLabel, `mendarat di luar gambar, ${driftText(calc.drift)}`, landX > X_MAX ? 300 : 80, 58, true);
     }
@@ -164,16 +166,22 @@ export function createScene(host: HTMLElement): Scene<RiverValues> {
     placeLabel(vLabel, 'v', vTip.x + vDir.x * 4 - vDir.y * 10, vTip.y + vDir.y * 4 + vDir.x * 10 + 4);
 
     // zero-drift heading
-    if (calc.noDrift !== null) {
+    if (calc.noDrift !== null && river > 0) {
       const t0 = (calc.noDrift * Math.PI) / 180;
       const rx = START_X - Math.sin(t0) * 74;
       const ry = NEAR_Y - Math.cos(t0) * 74;
       setLine(zeroRay, START_X, NEAR_Y, rx, ry);
       show(zeroRay, true);
-      placeLabel(zeroLabel, `θ₀ = ${formatFixed(calc.noDrift, 1)}°`, rx - 26, ry - 4);
+      // at the far side of the ray tip, away from the boat and its u and v labels
+      placeLabel(zeroLabel, `θ₀ = ${formatFixed(calc.noDrift, 1)}°`, rx - 40, ry - 12);
       show(zeroLabel, true);
       zeroLine.textContent = `Tanpa hanyutan: θ₀ = ${formatFixed(calc.noDrift, 1)}°`;
       zeroLine2.textContent = '(garis hijau putus-putus)';
+    } else if (calc.noDrift !== null) {
+      show(zeroRay, false);
+      show(zeroLabel, false);
+      zeroLine.textContent = 'Air diam: θ = 0° tanpa hanyutan';
+      zeroLine2.textContent = '(u = v bila w = 0)';
     } else {
       show(zeroRay, false);
       show(zeroLabel, false);
@@ -198,17 +206,22 @@ export function createScene(host: HTMLElement): Scene<RiverValues> {
       calc.noDrift !== null
         ? `θ₀ = arcsin(w / u) = arcsin(${formatFixed(river, 1)} / ${formatFixed(boat, 1)}) = <b>${formatFixed(calc.noDrift, 1)}°</b>`
         : `w / u = ${formatFixed(river, 1)} / ${formatFixed(boat, 1)} ≥ 1: tidak ada sudut tanpa hanyutan`;
+    // the crossing component is shown with 3 significant digits, or more when 3 would not reproduce the shown time
+    let acrossText = sig3(across);
+    for (let extra = 1; extra <= 3 && sig3(WIDTH / Number(acrossText.replace(',', '.'))) !== sig3(calc.time); extra++) {
+      acrossText = formatFixed(across, Math.max(0, 2 + extra - Math.floor(Math.log10(Math.abs(across)) + 1e-9)));
+    }
     readout = {
       formulaHtml:
-        `v<sub>seberang</sub> = u cos θ = ${formatFixed(boat, 1)} × cos ${formatFixed(heading, 0)}° = <b>${formatFixed(across, 2)}</b> m/s; ` +
+        `v<sub>seberang</sub> = u cos θ = ${formatFixed(boat, 1)} × cos ${formatFixed(heading, 0)}° = <b>${acrossText}</b> m/s; ` +
         `v<sub>sungai</sub> = w − u sin θ = ${formatFixed(river, 1)} − ${formatFixed(boat, 1)} × sin ${formatFixed(heading, 0)}° = <b>${signed2(along)}</b> m/s<br>` +
-        `t = 60 / ${formatFixed(across, 2)} = <b>${sig3(calc.time)}</b> s; hanyutan = v<sub>sungai</sub> × t = <b>${driftText(calc.drift)}</b><br>` +
+        `t = 60 / ${acrossText} = <b>${sig3(calc.time)}</b> s; hanyutan = v<sub>sungai</sub> × t = <b>${driftText(calc.drift)}</b><br>` +
         zeroText,
       items: [
         { label: 'Laju perahu terhadap air (u)', value: formatFixed(boat, 1), unit: 'm/s' },
         { label: 'Laju arus (w)', value: formatFixed(river, 1), unit: 'm/s' },
         { label: 'Sudut haluan ke arah hulu (θ)', value: formatFixed(heading, 0), unit: '°' },
-        { label: 'Komponen menyeberang (u cos θ)', value: formatFixed(across, 2), unit: 'm/s' },
+        { label: 'Komponen menyeberang (u cos θ)', value: acrossText, unit: 'm/s' },
         { label: `Komponen sepanjang sungai (w − u sin θ)${alongWord}`, value: formatFixed(Math.abs(along), 2), unit: 'm/s' },
         { label: 'Laju terhadap tanah (|v|)', value: sig3(calc.groundSpeed), unit: 'm/s' },
         { label: 'Waktu menyeberang (t)', value: sig3(calc.time), unit: 's' },
@@ -218,7 +231,7 @@ export function createScene(host: HTMLElement): Scene<RiverValues> {
           : { label: 'Sudut tanpa hanyutan (θ₀)', value: 'tidak ada (u ≤ w)' },
       ],
       note:
-        'Perahu menghadap ke arah haluannya (panah biru u), tetapi bergerak di atas tanah sepanjang panah kuning v: arus ikut membawanya ke hilir. Waktu menyeberang hanya bergantung pada komponen menyeberang u cos θ, bukan pada arus. Mengarahkan haluan ke hulu mengurangi hanyutan tetapi memperlama penyeberangan. Lebar sungai dan lintasan digambar berskala sejauh panggung cukup; panjang panah sebanding dengan laju. Sungai dianggap memiliki lebar dan arus yang seragam.',
+        'Perahu menghadap ke arah haluannya (panah biru u), tetapi bergerak di atas tanah sepanjang panah kuning v: arus ikut membawanya ke hilir. Waktu menyeberang hanya bergantung pada komponen menyeberang u cos θ, bukan pada arus. Bila w = 0, panah u dan v berimpit (u = v). Mengarahkan haluan ke hulu mengurangi hanyutan ke hilir (melewati θ₀, perahu justru bergeser ke hulu) tetapi memperlama penyeberangan. Lebar sungai dan lintasan digambar berskala sejauh panggung cukup; panjang panah sebanding dengan laju. Sungai dianggap memiliki lebar dan arus yang seragam.',
     };
     return readout;
   }

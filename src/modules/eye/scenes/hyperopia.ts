@@ -79,9 +79,10 @@ export function createScene(host: HTMLElement): Scene<HyperopiaValues> {
     svgEl('rect', { x: 10, y: 246, width: 9, height: 9, fill: COLORS.band, stroke: COLORS.clear, 'stroke-width': 0.8 }),
     svgEl('text', { class: 'ey-muted', x: 23, y: 254 }, 'daerah jelas mata: titik dekat sampai jauh tak hingga'),
     svgEl('text', { class: 'ey-muted', x: 10, y: 271 }, 'Model mata tereduksi; kacamata dianggap menempel pada mata.'),
-    svgEl('text', { class: 'ey-muted', x: 10, y: 286 }, 'Jarak berskala logaritmik; mata tidak berskala.'),
+    svgEl('text', { class: 'ey-muted', x: 10, y: 286 }, 'Jarak logaritmik, mata tidak berskala, geseran titik fokus dibesar-besarkan.'),
   );
-  const axis2 = svgEl('line', { class: 'ey-axis', x1: 10, y1: AY2, x2: GX - 6, y2: AY2, 'stroke-dasharray': '2 3' });
+  // x2 is set in update (it depends on whether glasses are needed)
+  const axis2 = svgEl('line', { class: 'ey-axis', x1: 10, y1: AY2, y2: AY2, 'stroke-dasharray': '2 3' });
   svg.append(axis2);
   drawScale(scale, toX, [10, 20, 30, 50, 100, 200], SCALE_Y, X0, X1);
 

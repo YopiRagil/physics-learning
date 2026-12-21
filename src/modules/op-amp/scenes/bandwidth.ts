@@ -66,7 +66,9 @@ export function createScene(host: HTMLElement): Scene<BandwidthValues> {
       // the op-amp's own limit GBW / f (dashed), drawn from 60 dB down to the right edge
       const fTop = GAIN_BANDWIDTH / 10 ** (DB_MAX / 20);
       layer.append(svgEl('line', { class: 'oa-dash', stroke: COLORS.ghost, x1: px(fTop).toFixed(1), y1: py(DB_MAX).toFixed(1), x2: px(10 ** LOG_F1).toFixed(1), y2: py(20 * Math.log10(GAIN_BANDWIDTH / 10 ** LOG_F1)).toFixed(1) }));
-      rich(layer, 'oa-small', BODE.x + BODE.width - 4, 76, 'GBW / f', 'end', COLORS.ghost);
+      // label just above the dashed line (which falls to the right) near x = 330 (about 2 MHz)
+      const fLabel = 10 ** (LOG_F0 + ((330 - BODE.x) / BODE.width) * (LOG_F1 - LOG_F0));
+      rich(layer, 'oa-small', 330, py(20 * Math.log10(GAIN_BANDWIDTH / fLabel)) - 6, 'GBW / f', 'start', COLORS.ghost);
       // closed-loop gain curve
       const curve: Pt[] = [];
       for (let i = 0; i <= SAMPLES; i += 1) {
@@ -74,8 +76,6 @@ export function createScene(host: HTMLElement): Scene<BandwidthValues> {
         curve.push([px(freq), py(decibels(gainAtFrequency(gain, freq)))]);
       }
       layer.append(svgEl('polyline', { class: 'oa-curve', stroke: COLORS.gain, points: pointsAttr(curve) }));
-      // under the flat part, or above it when it is low (so the label stays clear of the 0 dB line)
-      rich(layer, 'oa-small', BODE.x + 4, py(decibels(gain)) + (decibels(gain) < 20 ? -5 : 12), `A = ${sig3(gain)} (${fixed(decibels(gain), 1)} dB)`, 'start', COLORS.gain);
       // -3 dB point
       const xc = px(fc);
       layer.append(svgEl('line', { class: 'oa-guide', x1: xc.toFixed(1), x2: xc.toFixed(1), y1: BODE.y, y2: BODE.y + BODE.height }));
@@ -85,6 +85,14 @@ export function createScene(host: HTMLElement): Scene<BandwidthValues> {
       else rich(layer, 'oa-text', xc - 4, BODE.y + 11, fcText, 'end', COLORS.gain);
       // chosen frequency
       const xf = px(f);
+      // A label: under the flat part, or above it when it is low (so it stays clear of the 0 dB line); at the left edge,
+      // or just right of the chosen-frequency line when that line would cross it
+      const aText = `A = ${sig3(gain)} (${fixed(decibels(gain), 1)} dB)`;
+      const aX = xf < BODE.x + 100 ? xf + 8 : BODE.x + 4;
+      // pushed further down when it would run into the -3 dB dot (rough width of 5.3 px per character)
+      const hitsCorner = aX + aText.length * 5.3 > xc - 6 && aX < xc + 6;
+      const aY = py(decibels(gain)) + (decibels(gain) < 20 ? -5 : hitsCorner ? 24 : 12);
+      rich(layer, 'oa-small', aX, aY, aText, 'start', COLORS.gain);
       layer.append(svgEl('line', { stroke: COLORS.output, 'stroke-width': 1.5, x1: xf.toFixed(1), x2: xf.toFixed(1), y1: BODE.y, y2: BODE.y + BODE.height }));
       dot(layer, xf, py(decibels(gf)), COLORS.output, 5);
       rich(layer, 'oa-text', clamp(xf, 100, 295), BODE.y + BODE.height + 26, `f = ${engText(f, 'Hz')}: |A| = ${sig3(gf)} (${fixed(decibels(gf), 1)} dB)`, 'middle', COLORS.output);

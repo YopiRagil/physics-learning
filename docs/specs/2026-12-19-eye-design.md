@@ -33,4 +33,4 @@ Jarak lensa ke retina 17 mm, titik dekat normal 25 cm, titik jauh normal tak hin
 - Lanjut PP 100 cm, jarak baca 25 cm: P +3,00 D, f 33,3 cm; bayangan maya 100 cm. PP 30 cm, jarak baca 40 cm: tidak perlu lensa.
 
 ## 7. Catatan jujur
-Lensa dianggap menempel pada mata; pada kacamata nyata ada jarak sekitar 1–2 cm sehingga kekuatan resep sedikit berbeda untuk kekuatan besar. Model mata tereduksi adalah penyederhanaan.
+Lensa dianggap menempel pada mata; pada kacamata nyata ada jarak sekitar 1–2 cm sehingga kekuatan resep sedikit berbeda untuk kekuatan besar. Model mata tereduksi adalah penyederhanaan. Di Menengah titik dekat dianggap tetap 25 cm, jadi akomodasi mata rabun jauh hanya 4,00 D − 1/PR (2,00 D untuk PR 50 cm) dan dengan kacamata titik dekatnya bergeser ke 50 cm; pelajaran menyebut ini sebagai sifat model. Di Lanjut titik jauh tetap di tak hingga dan hanya titik dekat yang menjauh (penyederhanaan buku teks). Di gambar semua tingkat, geseran titik fokus dari retina dibesar-besarkan. Rumus di Dasar menampilkan suku 2 desimal dan total 1 desimal dengan tanda ≈, karena tidak ada pembulatan tetap yang membuat semua jumlah pas untuk semua jarak.

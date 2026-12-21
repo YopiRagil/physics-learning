@@ -79,7 +79,7 @@ export function createScene(host: HTMLElement): Scene<MyopiaValues> {
     svgEl('rect', { x: 10, y: 246, width: 9, height: 9, fill: COLORS.band, stroke: COLORS.clear, 'stroke-width': 0.8 }),
     svgEl('text', { class: 'ey-muted', x: 23, y: 254 }, 'daerah jelas mata: titik dekat (25 cm) sampai titik jauh'),
     svgEl('text', { class: 'ey-muted', x: 10, y: 271 }, 'Model mata tereduksi; kacamata dianggap menempel pada mata.'),
-    svgEl('text', { class: 'ey-muted', x: 10, y: 286 }, 'Jarak berskala logaritmik; mata tidak berskala.'),
+    svgEl('text', { class: 'ey-muted', x: 10, y: 286 }, 'Jarak logaritmik, mata tidak berskala, geseran titik fokus dibesar-besarkan.'),
   );
   drawScale(scale, toX, [10, 25, 50, 100, 200, 500], SCALE_Y, X0, X1);
 
