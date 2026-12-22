@@ -1,0 +1,75 @@
+/* Home page: search, stage filter and the module list. Each topic has its own colour (icon and tile). */
+[data-topic] { --t: #334155; --t-bg: #e2e8f0; }
+[data-topic="mekanika"] { --t: #1d4ed8; --t-bg: #dbeafe; }
+[data-topic="fluida"] { --t: #0e7490; --t-bg: #cffafe; }
+[data-topic="gelombang"] { --t: #6d28d9; --t-bg: #ede9fe; }
+[data-topic="panas"] { --t: #c2410c; --t-bg: #ffedd5; }
+[data-topic="listrik-magnet"] { --t: #854d0e; --t-bg: #fef3c7; }
+[data-topic="modern"] { --t: #be185d; --t-bg: #fce7f3; }
+@media (prefers-color-scheme: dark) {
+  [data-topic] { --t: #cbd5e1; --t-bg: #273449; }
+  [data-topic="mekanika"] { --t: #93c5fd; --t-bg: #1a2f5c; }
+  [data-topic="fluida"] { --t: #67e8f9; --t-bg: #0f3a48; }
+  [data-topic="gelombang"] { --t: #c4b5fd; --t-bg: #322660; }
+  [data-topic="panas"] { --t: #fdba74; --t-bg: #4a2413; }
+  [data-topic="listrik-magnet"] { --t: #fcd34d; --t-bg: #42320a; }
+  [data-topic="modern"] { --t: #f9a8d4; --t-bg: #4a1a35; }
+}
+
+.home-brand { margin: 0; color: var(--c-accent); font-weight: 700; }
+.home-title { margin: var(--space-1) 0 var(--space-2); font-size: clamp(1.75rem, 5vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+.home-lead { max-width: 40rem; margin: 0 0 var(--space-5); color: var(--c-muted); }
+
+.school-filter { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1); background: var(--c-surface);
+  border: 1px solid var(--c-border); border-radius: 999px; }
+.school-filter button { min-height: 2.25rem; padding: var(--space-1) var(--space-4); font: inherit; font-size: var(--fs-sm); font-weight: 600;
+  color: var(--c-text); background: transparent; border: 0; border-radius: 999px; cursor: pointer; }
+.school-filter button[aria-pressed="true"] { color: var(--c-accent-text); background: var(--c-accent); }
+.module-count { margin: var(--space-3) 0 var(--space-2); color: var(--c-muted); font-size: var(--fs-sm); }
+
+/* Stays in sight while scrolling, so searching and changing topic never needs a scroll back to the top. */
+.module-toolbar { position: sticky; top: 0; z-index: 10; margin: 0 calc(-1 * var(--space-4)) var(--space-5); padding: var(--space-3) var(--space-4) var(--space-2);
+  background: var(--c-bg); border-bottom: 1px solid var(--c-border); }
+.module-search { position: relative; }
+.module-search svg { position: absolute; left: 0.9rem; top: 50%; width: 1.25rem; height: 1.25rem; transform: translateY(-50%);
+  fill: none; stroke: var(--c-muted); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.module-search input { width: 100%; height: 3rem; padding: 0 var(--space-4) 0 2.75rem; font: inherit; color: var(--c-text);
+  background: var(--c-surface); border: 1px solid var(--c-control); border-radius: var(--radius-md); }
+.module-search input::placeholder { color: var(--c-muted); opacity: 1; }
+
+.topic-nav { position: relative; display: flex; gap: var(--space-1); margin-top: var(--space-2); overflow-x: auto; scrollbar-width: none; }
+.topic-nav::-webkit-scrollbar { display: none; }
+.topic-nav a { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.25rem; padding: 0 var(--space-3);
+  color: var(--c-muted); font-size: var(--fs-sm); font-weight: 600; text-decoration: none; white-space: nowrap; border-radius: 999px; outline-offset: -2px; }
+.topic-nav a span { font-weight: 400; font-variant-numeric: tabular-nums; }
+.topic-nav a:hover { color: var(--t); }
+.topic-nav a[aria-current] { color: var(--t); background: var(--t-bg); }
+
+.topic { margin-bottom: 2.75rem; scroll-margin-top: 8rem; }
+.topic h2 { margin: 0; font-size: 1.375rem; line-height: 1.3; }
+.topic > p { margin: var(--space-1) 0 0; color: var(--c-muted); }
+
+.module-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--space-3); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.module-card { position: relative; display: flex; align-items: center; gap: var(--space-3); height: 100%; padding: var(--space-3); color: var(--c-text); text-decoration: none;
+  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius-md); transition: border-color 0.15s; }
+.module-icon { flex: none; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; color: var(--t); background: var(--t-bg); border-radius: 10px; }
+.module-icon svg { width: 2.25rem; height: 2.25rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.module-text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.module-text strong { padding-right: 1.5rem; line-height: 1.3; }
+.module-hook { color: var(--c-muted); font-size: var(--fs-sm); line-height: 1.4; text-wrap: pretty; }
+.module-meta { color: var(--t); font-size: 0.8125rem; line-height: 1.4; }
+.module-number { position: absolute; top: var(--space-3); right: var(--space-3); color: var(--c-muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.module-card:hover { border-color: var(--t); }
+
+.module-empty { padding: var(--space-6) var(--space-4); text-align: center; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius-md); }
+.module-empty p { margin: 0 0 var(--space-2); }
+.module-empty button { min-height: 2.75rem; margin-top: var(--space-2); padding: 0 var(--space-4); font: inherit; font-weight: 600; color: var(--c-accent-text);
+  background: var(--c-accent); border: 0; border-radius: var(--radius-sm); cursor: pointer; }
+
+@media (max-width: 479px) {
+  .school-filter { display: flex; flex-wrap: nowrap; }
+  .school-filter button { flex: 1 1 auto; padding-inline: var(--space-2); }
+}
+@media (pointer: coarse) {
+  .school-filter button, .topic-nav a { min-height: 2.75rem; }
+}
