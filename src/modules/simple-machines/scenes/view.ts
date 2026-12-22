@@ -1,7 +1,7 @@
-// Shared drawing helpers for the simple machines scenes (SVG, viewBox 0 0 400 300): text with subscripts and a halo, arrows,
-// dimension lines, and number formatting (Indonesian decimals, real minus sign, a chosen number of significant digits).
+// Shared drawing helpers for the simple machines scenes (SVG, viewBox 0 0 400 300): text with subscripts and a halo, lines
+// and number formatting (Indonesian decimals, real minus sign, a chosen number of significant digits).
 import { formatFixed } from '../../../core/format';
-import { arrowPoints, mountSvgRoot, svgEl } from '../../../core/svg';
+import { mountSvgRoot, svgEl } from '../../../core/svg';
 
 export const COLORS = {
   effort: '#4ade80',
@@ -23,7 +23,7 @@ const STYLE = `
 .sm-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; opacity: 0.6; }
 .sm-dim { stroke: var(--c-stage-muted); stroke-width: 1.2; fill: none; }
 .sm-ground { stroke: var(--c-stage-muted); stroke-width: 1.5; fill: none; }
-.sm-box-text { fill: #0f172a; font: 700 9px var(--font-body); }
+.sm-box-text { fill: #0f172a; stroke: none; font: 700 9px var(--font-body); }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string): { root: HTMLDivElement; svg: SVGSVGElement } {
@@ -62,30 +62,8 @@ export function rich(
   return text;
 }
 
-/** A filled arrow from (x0, y0) to the tip (x1, y1); a very short arrow is a plain triangle, a zero-length one is not drawn. */
-export function arrow(layer: SVGElement, x0: number, y0: number, x1: number, y1: number, color: string, thickness = 3): void {
-  const length = Math.hypot(x1 - x0, y1 - y0);
-  if (length >= 0.5 && length < 9) {
-    const half = Math.max(2.5, length * 0.6);
-    const nx = (-(y1 - y0) / length) * half;
-    const ny = ((x1 - x0) / length) * half;
-    layer.append(svgEl('polygon', { points: `${px(x0 + nx)},${px(y0 + ny)} ${px(x1)},${px(y1)} ${px(x0 - nx)},${px(y0 - ny)}`, fill: color }));
-    return;
-  }
-  const points = arrowPoints(x0, y0, x1, y1, thickness);
-  if (points) layer.append(svgEl('polygon', { points, fill: color }));
-}
-
 export function line(layer: SVGElement, cls: string, x1: number, y1: number, x2: number, y2: number): void {
   layer.append(svgEl('line', { class: cls, x1: px(x1), y1: px(y1), x2: px(x2), y2: px(y2) }));
-}
-
-/** Horizontal dimension line with end ticks and its label centred above it. */
-export function dimension(layer: SVGElement, x1: number, x2: number, y: number, label: string, color?: string): void {
-  line(layer, 'sm-dim', x1, y, x2, y);
-  line(layer, 'sm-dim', x1, y - 3, x1, y + 3);
-  line(layer, 'sm-dim', x2, y - 3, x2, y + 3);
-  rich(layer, 'sm-muted', (x1 + x2) / 2, y - 5, label, 'middle', color);
 }
 
 /** Fixed decimals with a real minus sign. */

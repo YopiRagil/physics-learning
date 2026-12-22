@@ -3,10 +3,10 @@ import type { LevelConfig, ModuleManifest } from '@/core/types';
 // Statics module manifest. Learner-facing text is a DRAFT: `reviewed` stays false per level until a physics reviewer has
 // checked the physics and the wording. All bodies are rigid and at rest; g = 9.80665 m/s². Numbers in the lessons come from
 // core/physics/statics.ts and match the screen (one decimal for forces and torques, three for the friction coefficient).
-// All levels are static scenes.
+// Dasar is an animated 3D scene; Menengah and Lanjut are static scenes.
 const dasar: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/lever'),
   sliders: [
     { id: 'm1', label: 'Massa kiri (m₁)', kind: 'range', unit: 'kg', min: 1, max: 10, step: 1, default: 4 },
@@ -53,8 +53,8 @@ const dasar: LevelConfig = {
     {
       heading: 'Membaca simulasi',
       body: [
-        'Panah kuning adalah gaya berat tiap beban; panjangnya sebanding massa. Garis tipis pada papan berjarak 0,5 m. Garis hijau putus-putus menandai jarak seimbang untuk m₂ bila jarak itu tidak lebih dari 3,0 m.',
-        'Papan yang tidak seimbang digambar sedikit miring ke sisi yang turun. Kemiringan itu hanya menunjukkan arah putar, bukan keadaan akhirnya. Torsi di layar dihitung saat papan datar. Bila papan miring, untuk beban titik yang dianggap tepat di papan, lengan gaya kedua beban berkurang dengan faktor yang sama, jadi sisi yang menang tidak berubah.',
+        'Panah kuning adalah gaya berat tiap beban; panjangnya sebanding massa. Garis tipis pada papan berjarak 0,5 m. Kotak hijau putus-putus menandai jarak seimbang untuk m₂ bila jarak itu tidak lebih dari 3,0 m.',
+        'Tekan Mulai untuk melepas papan dari keadaan datar: torsi neto memutarnya sampai ujungnya menyentuh lantai. Papan yang seimbang hanya bergoyang karena disentuh pelan. Geser gambar untuk melihatnya dari arah lain. Torsi di layar dihitung saat papan datar. Bila papan miring, untuk beban titik yang dianggap tepat di papan, lengan gaya kedua beban berkurang dengan faktor yang sama, jadi sisi yang menang tidak berubah.',
       ],
     },
   ],
@@ -70,6 +70,7 @@ const dasar: LevelConfig = {
 const menengah: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'position',
   scene: () => import('./scenes/beam'),
   sliders: [
     { id: 'beamMass', label: 'Massa balok (M)', kind: 'range', unit: 'kg', min: 5, max: 50, step: 5, default: 20 },
@@ -135,6 +136,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'position',
   scene: () => import('./scenes/ladder'),
   sliders: [
     { id: 'angle', label: 'Sudut tangga dengan lantai (θ)', kind: 'range', unit: '°', min: 40, max: 80, step: 5, default: 60 },

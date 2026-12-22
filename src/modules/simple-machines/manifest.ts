@@ -3,7 +3,7 @@ import type { LevelConfig, ModuleManifest, Slider } from '@/core/types';
 // Simple machines module manifest: the three lever classes, the inclined plane with friction, and pulley systems with an overall
 // efficiency. Learner-facing text is a DRAFT: `reviewed` stays false per level until a physics reviewer has checked the physics
 // and the wording. Formulas come from core/physics/simple-machines.ts (see docs/specs/2026-12-22-simple-machines-design.md).
-// Numbers in the lessons match the screen. All levels are static scenes. No advice on the safe use of tools (spec non-goal).
+// Numbers in the lessons match the screen. All levels are animated 3D scenes. No advice on the safe use of tools (spec non-goal).
 
 const load: Slider = { id: 'load', label: 'Massa beban (m)', kind: 'range', unit: 'kg', min: 10, max: 100, step: 10, default: 50 };
 const kind: Slider = {
@@ -27,7 +27,7 @@ const pulleyHeight: Slider = { id: 'height', label: 'Beban naik setinggi (h)', k
 
 const dasar: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/lever'),
   sliders: [kind, load, arm],
   lesson: [
@@ -93,6 +93,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Catatan model',
       body: [
+        'Tekan Mulai untuk melihat beban diangkat dan diturunkan lagi. Garis putus-putus menunjukkan jalan yang dilalui beban dan titik kuasa. Gambarnya tiga dimensi: geser untuk melihatnya dari arah lain.',
         'Tuas di layar panjangnya 2,0 m. Batangnya dianggap tidak bermassa, gaya kuasa tegak lurus pada tuas, dan tidak ada gesekan di tumpu. Alat nyata bentuk dan ukurannya berbeda-beda.',
         'Hasil dihitung dari angka sebelum dibulatkan, jadi digit terakhir bisa sedikit berbeda bila kamu menghitung dari angka yang sudah dibulatkan.',
       ],
@@ -111,7 +112,7 @@ const dasar: LevelConfig = {
 
 const menengah: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/incline'),
   sliders: [load, angle, friction, inclineHeight],
   lesson: [
@@ -170,6 +171,7 @@ const menengah: LevelConfig = {
     {
       heading: 'Catatan model',
       body: [
+        'Tekan Mulai untuk mendorong beban dari kaki sampai puncak bidang; usaha kuasa dihitung sepanjang jalan. Geser gambar untuk melihatnya dari arah lain.',
         'Gaya kuasa sejajar dengan bidang dan laju beban tetap, jadi tidak ada percepatan. Gaya untuk mulai menggerakkan beban dari keadaan diam (gesekan statis) tidak dihitung.',
         'Hasil dihitung dari angka sebelum dibulatkan, jadi digit terakhir bisa sedikit berbeda bila kamu menghitung dari angka yang sudah dibulatkan.',
       ],
@@ -188,7 +190,7 @@ const menengah: LevelConfig = {
 
 const lanjut: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/pulley'),
   sliders: [load, segments, efficiency, pulleyHeight],
   lesson: [
@@ -246,6 +248,7 @@ const lanjut: LevelConfig = {
       heading: 'Catatan model',
       body: [
         'Beban bergerak dengan laju tetap, dan tali digambar lurus tegak. Efisiensi adalah satu angka keseluruhan yang kamu pilih, bukan hasil hitungan gesekan tiap katrol. Pada sistem nyata, menambah katrol biasanya menurunkan efisiensi; di sini n dan η bisa diatur terpisah.',
+        'Tekan Mulai untuk mengangkat beban. Pada gambar, ujung tali bergerak tepat n kali lebih jauh daripada beban. Geser gambar untuk melihatnya dari arah lain.',
         'Katrol di layar digambar berjajar supaya semua tali terlihat. Pada alat nyata, beberapa katrol sering dipasang pada satu poros.',
         'Hasil dihitung dari angka sebelum dibulatkan, jadi digit terakhir bisa sedikit berbeda bila kamu menghitung dari angka yang sudah dibulatkan.',
       ],

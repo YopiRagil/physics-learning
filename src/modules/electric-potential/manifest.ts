@@ -7,6 +7,7 @@ import type { LevelConfig, ModuleManifest } from '@/core/types';
 const dasar: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'distance',
   scene: () => import('./scenes/point'),
   sliders: [
     { id: 'charge', label: 'Muatan sumber (q)', kind: 'range', unit: 'nC', min: -5, max: 5, step: 1, default: 2 },
@@ -77,6 +78,7 @@ const dasar: LevelConfig = {
 const menengah: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'probe',
   scene: () => import('./scenes/pair'),
   sliders: [
     { id: 'q1', label: 'Muatan 1 (q₁) di x = 0', kind: 'range', unit: 'nC', min: -5, max: 5, step: 1, default: 3 },
@@ -147,6 +149,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'r',
   scene: () => import('./scenes/sphere'),
   sliders: [
     { id: 'charge', label: 'Muatan bola (Q)', kind: 'range', unit: 'nC', min: 1, max: 10, step: 1, default: 5 },

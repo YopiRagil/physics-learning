@@ -94,6 +94,7 @@ const dasar: LevelConfig = {
 const menengah: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'ratio',
   scene: () => import('./scenes/ratio'),
   sliders: [r1, ratio],
   lesson: [

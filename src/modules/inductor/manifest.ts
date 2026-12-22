@@ -89,6 +89,7 @@ const menengah: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/rl'),
   animated: false,
+  play: 'time',
   sliders: [
     { id: 'voltage', label: 'Tegangan baterai (V)', kind: 'range', unit: 'V', min: 2, max: 24, step: 2, default: 12 },
     { id: 'resistance', label: 'Hambatan (R)', kind: 'range', unit: 'Ω', min: 5, max: 100, step: 5, default: 10 },
@@ -159,6 +160,7 @@ const lanjut: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/interrupt'),
   animated: false,
+  play: 'current',
   sliders: [
     { id: 'inductance', label: 'Induktansi (L)', kind: 'range', unit: 'mH', min: 10, max: 500, step: 10, default: 100 },
     { id: 'current', label: 'Arus sebelum diputus (I)', kind: 'range', unit: 'A', min: 0.5, max: 5, step: 0.5, default: 2 },

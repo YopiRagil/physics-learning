@@ -4,7 +4,7 @@ import type { LevelConfig, ModuleManifest, Slider } from '@/core/types';
 // four-level (Nd:YAG) medium, and the threshold and output of a simple laser cavity. Learner-facing text is a DRAFT: `reviewed`
 // stays false per level until a physics reviewer has checked the physics and the wording. Formulas come from
 // core/physics/laser.ts; media data are rounded and illustrative (see docs/specs/2026-12-21-laser-design.md). Numbers in the
-// lessons match the screen. All levels are static scenes. No laser safety advice or claims anywhere (spec non-goal).
+// lessons match the screen. Dasar and Lanjut are animated; Menengah is a static scene. No laser safety advice or claims anywhere (spec non-goal).
 
 const upper: Slider = { id: 'upper', label: 'Atom di tingkat atas (f₂)', kind: 'range', unit: '%', min: 0, max: 100, step: 5, default: 20 };
 const photons: Slider = { id: 'photons', label: 'Foton masuk', kind: 'range', unit: '', min: 1, max: 10, step: 1, default: 5 };
@@ -22,7 +22,7 @@ const pumpPct: Slider = { id: 'pump', label: 'Laju pompa (persen dari ambang ron
 
 const dasar: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/processes'),
   sliders: [upper, photons],
   lesson: [
@@ -31,6 +31,7 @@ const dasar: LevelConfig = {
       body: [
         'Bayangkan atom yang hanya punya dua tingkat energi: tingkat bawah E₁ dan tingkat atas E₂. Atom bisa berpindah dari satu tingkat ke tingkat lain dengan menyerap atau memancarkan foton yang energinya tepat sama dengan selisih kedua tingkat (lihat modul fisika kuantum dan atom Bohr).',
         'Kata laser adalah singkatan dari light amplification by stimulated emission of radiation: penguatan cahaya oleh emisi terstimulasi. Untuk memahaminya, kita perlu tiga proses berikut.',
+        'Tekan Mulai untuk melihat ketiga proses berulang. Pada deretan 20 atom, foton mengenai atom yang dipilih acak, jadi hasil tiap putaran naik turun; rata-ratanya makin dekat ke angka hitungan.',
       ],
       formulas: ['E<sub>foton</sub> = h f = E<sub>2</sub> − E<sub>1</sub>'],
     },
@@ -156,7 +157,7 @@ const menengah: LevelConfig = {
 
 const lanjut: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/cavity'),
   sliders: [mediumYag, reflectivity, length, pumpPct],
   lesson: [
@@ -165,6 +166,7 @@ const lanjut: LevelConfig = {
       body: [
         'Penguatan satu kali lewat batang biasanya kecil. Karena itu batang medium diletakkan di antara dua cermin: cermin R₁ memantulkan semua cahaya (R₁ = 100 %), dan cermin keluaran memantulkan sebagian (R₂) serta meneruskan sisanya sebagai berkas laser.',
         'Cahaya bolak-balik melewati batang. Dalam satu putaran cahaya melewati batang dua kali, dikuatkan dengan faktor exp(2gL), dilemahkan oleh rugi dalam α (serapan dan hamburan, di sini α = 1 m⁻¹, ilustratif), dan sebagian keluar lewat cermin.',
+        'Tekan Mulai untuk melihat cahaya bolak-balik di antara cermin dan sebagian keluar lewat R₂. Di bawah ambang, batang hanya bersinar lemah ke segala arah (emisi spontan) dan tidak ada berkas.',
       ],
       formulas: ['G = R<sub>1</sub> R<sub>2</sub> exp(2 (g − α) L)'],
     },

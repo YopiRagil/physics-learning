@@ -20,7 +20,7 @@ const particleChoice: ChoiceSlider = {
 const dasar: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/selector'),
-  animated: false,
+  animated: true,
   sliders: [
     { id: 'electric', label: 'Kuat medan listrik (E)', kind: 'range', unit: 'kV/m', min: 2, max: 20, step: 2, default: 10 },
     { id: 'speed', label: 'Laju proton (v)', kind: 'range', unit: 'km/s', min: 4, max: 40, step: 2, default: 20 },
@@ -37,7 +37,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Penyaring kecepatan',
       body: [
-        'Pada penyaring kecepatan, dua pelat sejajar membuat medan listrik yang mengarah ke bawah, dari pelat + ke pelat −. Medan magnet mengarah masuk ke bidang gambar (⊗). Proton bergerak ke kanan di antara keduanya.',
+        'Pada penyaring kecepatan, dua pelat sejajar membuat medan listrik yang mengarah ke bawah, dari pelat + ke pelat −. Medan magnet mengarah menjauhi kita, ke belakang gambar. Proton bergerak ke kanan di antara keduanya.',
         'Gaya listrik pada proton mengarah ke bawah. Menurut kaidah tangan kanan, gaya magnetnya mengarah ke atas. Kedua gaya berlawanan arah, jadi yang menentukan lintasan adalah selisihnya.',
         'Bila kedua gaya sama besar, qE = qvB, partikel bergerak lurus dan lolos melalui celah di ujung. Muatan q ada di kedua ruas sehingga saling meniadakan: laju yang lolos hanya bergantung pada E dan B, tidak pada muatan atau massa partikel.',
         'Partikel yang lebih cepat mendapat gaya magnet lebih besar dan membelok ke atas. Partikel yang lebih lambat kalah oleh gaya listrik dan membelok ke bawah. Keduanya tertahan dinding, jadi alat ini hanya meloloskan satu laju.',
@@ -65,7 +65,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Membaca gambar',
       body: [
-        'Pelat merah bermuatan +, pelat biru bermuatan −. Panah kuning kecil menunjukkan arah medan listrik E, dan lambang ⊗ biru menunjukkan medan magnet B yang masuk bidang gambar.',
+        'Pelat merah bermuatan +, pelat biru bermuatan −. Panah kuning kecil menunjukkan arah medan listrik E, dan panah biru yang menjauhi kita menunjukkan medan magnet B. Gambarnya tiga dimensi: geser untuk melihatnya dari arah lain, dan tekan Mulai untuk mengalirkan proton.',
         'Pada proton, panah merah muda adalah gaya magnet (ke atas) dan panah kuning adalah gaya listrik (ke bawah). Panjang kedua panah digambar dengan skala yang sama, jadi panah yang lebih panjang menunjukkan gaya yang menang. Panah hijau v menunjukkan arah gerak.',
         'Lintasan hijau lurus bila kedua gaya seimbang. Bila tidak, lintasan melengkung ke arah gaya yang lebih besar; besar lengkungan itu hanya skema. Medan dianggap seragam di antara pelat.',
       ],
@@ -84,7 +84,7 @@ const dasar: LevelConfig = {
 const menengah: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/spectrometer'),
-  animated: false,
+  animated: true,
   sliders: [
     particleChoice,
     { id: 'voltage', label: 'Tegangan pemercepat (V)', kind: 'range', unit: 'V', min: 500, max: 5000, step: 500, default: 2000 },
@@ -127,8 +127,8 @@ const menengah: LevelConfig = {
     {
       heading: 'Membaca gambar',
       body: [
-        'Partikel keluar dari sumber di bawah, dipercepat ke atas melewati celah antara pelat merah (+V) dan pelat biru (0 V), lalu masuk ke daerah medan magnet melalui celah pada pelat detektor. Lambang ⊙ biru menunjukkan medan magnet yang keluar dari bidang gambar; dengan arah ini partikel bermuatan positif membelok ke kanan.',
-        'Setengah lingkaran dan jarak detektor digambar dengan skala. Skala gambar berubah (10, 20, atau 40 px per cm) supaya ketiga titik jatuh muat di panggung, jadi baca jaraknya dari penggaris cm di bawah detektor.',
+        'Partikel keluar dari sumber di bawah, dipercepat ke atas melewati celah antara pelat merah (+V) dan pelat biru (0 V), lalu masuk ke daerah medan magnet melalui celah pada pelat detektor. Panah biru menunjukkan medan magnet yang mengarah ke kita; dengan arah ini partikel bermuatan positif membelok ke kanan.',
+        'Setengah lingkaran dan jarak detektor digambar dengan skala. Skala gambar berubah supaya ketiga titik jatuh muat di panggung, jadi baca jaraknya dari penggaris cm di bawah detektor.',
         'Garis tipis di detektor menandai titik jatuh proton (p), deuteron (d), dan alfa (α) pada V dan B yang sama. Titik deuteron dan alfa hampir berimpit sehingga diberi satu label "d ≈ α". Medan dianggap seragam dan rumus yang dipakai non-relativistik; laju di sini kurang dari 0,4 persen laju cahaya.',
       ],
     },
@@ -146,7 +146,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/cyclotron'),
-  animated: false,
+  animated: true,
   sliders: [
     particleChoice,
     { id: 'field', label: 'Kuat medan magnet (B)', kind: 'range', unit: 'T', min: 0.5, max: 2, step: 0.1, default: 1 },
@@ -202,7 +202,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Membaca gambar',
       body: [
-        'Dua bentuk D abu-abu adalah dee, dilihat dari atas. Medan magnet B mengarah masuk bidang gambar (⊗), sehingga partikel bermuatan positif berputar berlawanan arah jarum jam. Lingkaran bertanda ~ di bawah adalah sumber tegangan bolak-balik yang terhubung ke kedua dee.',
+        'Dua bentuk D abu-abu adalah dee, dilihat miring dari atas. Medan magnet B mengarah ke bawah, sehingga dilihat dari atas partikel bermuatan positif berputar berlawanan arah jarum jam. Lingkaran bertanda ~ di bawah adalah sumber tegangan bolak-balik yang terhubung ke kedua dee.',
         'Spiral hanya skema dengan beberapa putaran; siklotron nyata membuat partikel berputar ratusan kali. Ukuran dee ikut membesar bila R dinaikkan, tetapi tidak digambar dengan skala. Kolom kanan menampilkan f, v, dan E menurut rumus non-relativistik, lalu v/c, γ, E, dan f yang dihitung dari momentum, serta kotak peringatan bila v/c lebih dari 0,1. Medan dianggap seragam dan tumbukan dengan sisa gas diabaikan.',
       ],
     },

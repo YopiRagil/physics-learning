@@ -1,9 +1,11 @@
 // Menengah level: the Bohr model of hydrogen. Energy levels E_n = -13.5984 eV / n^2; a jump between two levels emits
-// (down) or absorbs (up) one photon of energy |E_f - E_i| and wavelength h c / E. Static scene: it redraws when a slider changes.
+// (down) or absorbs (up) one photon of energy |E_f - E_i| and wavelength h c / E. Played, the electron
+// jumps again and again and each jump sends out or takes in one photon.
 import { HYDROGEN_IONIZATION_EV } from '../../../core/physics/constants';
 import { hydrogenLevel, hydrogenTransition } from '../../../core/physics/quantum';
 import { lightRgb } from '../../../core/color';
 import { formatFixed, formatNumber } from '../../../core/format';
+import { jumpMoment, photonShift } from '../../../core/photon-jump';
 import { arrowPoints, svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { mountSvg, photonColor } from './view';
@@ -14,6 +16,7 @@ const BALMER_NM = [3, 4, 5, 6, 7].map((n) => hydrogenTransition(n, 2).wavelength
 const DIAGRAM = { x0: 56, x1: 140, yTop: 40, yBottom: 226 }; // yTop is E = 0, yBottom is the ground state
 const STRIP = { x0: 20, x1: 380, y: 262, height: 14, nmMin: 380, nmMax: 780 };
 const PHOTON_X = { near: 198, far: 252 };
+const PHOTON_WAY = 90; // px from the atom to the place where the photon is drawn when the scene is not played
 const LABEL_GAP = 11; // px, minimum distance between level labels
 const MIN_ARROW = 12; // px, shortest jump arrow drawn (very close levels would otherwise give an invisible arrow)
 
@@ -63,6 +66,8 @@ export function createScene(host: HTMLElement): Scene<HydrogenValues> {
   const jumpArrow = svgEl('polygon');
   const photonWave = svgEl('polyline', { fill: 'none', 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
   const photonHead = svgEl('polygon');
+  const electron = svgEl('circle', { cx: DIAGRAM.x0 + 64, r: 5, fill: '#facc15', stroke: '#0f172a', 'stroke-width': 1.2 });
+  const flash = svgEl('circle', { cx: DIAGRAM.x0 + 64, fill: 'none', stroke: '#facc15', 'stroke-width': 2 });
   const infoTitle = svgEl('text', { class: 'qm-strong', x: 262, y: 56 });
   const infoLines = [0, 1, 2, 3, 4].map((i) => {
     const line = svgEl('text', { class: 'qm-text', x: 262, y: 76 + i * 18 });
@@ -94,7 +99,7 @@ export function createScene(host: HTMLElement): Scene<HydrogenValues> {
     svgEl('line', { x1: DIAGRAM.x0, x2: DIAGRAM.x1, y1: DIAGRAM.yTop, y2: DIAGRAM.yTop, class: 'qm-dim' }),
     ...infinityLabels,
     ...LEVELS.flatMap((n) => [levelLines.get(n)!, levelLabels.get(n)!, energyLabels.get(n)!]),
-    photonWave, photonHead, jumpArrow,
+    photonWave, photonHead, jumpArrow, flash, electron,
     infoTitle, ...infoLines, swatch,
     svgEl('text', { class: 'qm-muted', x: STRIP.x0, y: STRIP.y - 6 }, 'Spektrum tampak (perkiraan warna); garis kecil di bawah = deret Balmer'),
     strip, stripMarks, selectedHalo, selectedMark,
@@ -102,6 +107,26 @@ export function createScene(host: HTMLElement): Scene<HydrogenValues> {
 
   let values: HydrogenValues;
   let calc: HydrogenResult;
+  let time: number | null = null; // s since Mulai; null shows the jump as a still picture
+
+  function drawMoment(): void {
+    const emission = calc.kind === 'emisi';
+    const none = calc.kind === 'tidak ada';
+    const moment = time === null || none ? null : jumpMoment(time, emission);
+    const y = yOfEnergy(moment?.jumped ? calc.finalEv : calc.initialEv).toFixed(1);
+    electron.setAttribute('cy', y);
+    flash.setAttribute('cy', y);
+    flash.setAttribute('r', (5 + 12 * (1 - (moment?.flash ?? 0))).toFixed(1));
+    flash.setAttribute('opacity', (moment?.flash ?? 0).toFixed(2));
+    const shift = !moment ? { dx: 0, opacity: 1 } : moment.photon === null ? { dx: 0, opacity: 0 } : photonShift(moment.photon, emission, PHOTON_WAY);
+    for (const part of [photonWave, photonHead]) {
+      part.setAttribute('transform', `translate(${shift.dx.toFixed(1)} 0)`);
+      part.setAttribute('opacity', shift.opacity.toFixed(2));
+    }
+    // the spectral line gets stronger with every photon
+    const line = moment ? Math.min(1, 0.2 + 0.2 * moment.jumps) : 1;
+    for (const mark of [selectedHalo, selectedMark]) mark.setAttribute('opacity', line.toFixed(2));
+  }
 
   function draw(): void {
     const selected = new Set([values.nInitial, values.nFinal]);
@@ -212,7 +237,7 @@ export function createScene(host: HTMLElement): Scene<HydrogenValues> {
         { label: 'Deret', value: calc.series || (calc.kind === 'tidak ada' ? '–' : 'di luar Pfund'), unit: '' },
       ],
       note: `${note}${outside} Model Bohr cocok untuk hidrogen, tetapi bukan gambaran lengkap atom (lihat Batas model).`,
-      done: true,
+      done: calc.kind === 'tidak ada',
     };
   }
 
@@ -220,13 +245,20 @@ export function createScene(host: HTMLElement): Scene<HydrogenValues> {
     update(next: HydrogenValues) {
       values = next;
       calc = computeHydrogen(values);
+      time = null;
       draw();
+      drawMoment();
       return readout();
     },
-    tick() {
+    tick(dt) {
+      time = (time ?? 0) + dt;
+      drawMoment();
       return readout();
     },
-    reset() {},
+    reset() {
+      time = null;
+      if (calc) drawMoment();
+    },
     destroy() {
       root.remove();
     },

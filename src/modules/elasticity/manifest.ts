@@ -8,6 +8,7 @@ import type { LevelConfig, ModuleManifest } from '@/core/types';
 const dasar: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'mass',
   scene: () => import('./scenes/spring'),
   sliders: [
     { id: 'k', label: 'Tetapan pegas (k)', kind: 'range', unit: 'N/m', min: 100, max: 500, step: 20, default: 200 },
@@ -97,6 +98,7 @@ const materialChoice: LevelConfig['sliders'][number] = {
 const menengah: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'force',
   scene: () => import('./scenes/wire'),
   sliders: [
     materialChoice,
@@ -193,6 +195,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'force',
   scene: () => import('./scenes/combine'),
   sliders: [
     {

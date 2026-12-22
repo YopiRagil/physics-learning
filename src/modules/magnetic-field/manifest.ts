@@ -8,6 +8,7 @@ const dasar: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/wire'),
   animated: false,
+  play: 'distance',
   sliders: [
     { id: 'current', label: 'Arus di kawat (I)', kind: 'range', unit: 'A', min: 1, max: 50, step: 1, default: 10 },
     { id: 'distance', label: 'Jarak titik P dari kawat (r)', kind: 'range', unit: 'cm', min: 1, max: 20, step: 1, default: 5 },
@@ -78,6 +79,7 @@ const menengah: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/force'),
   animated: false,
+  play: 'angle',
   sliders: [
     { id: 'field', label: 'Kuat medan (B)', kind: 'range', unit: 'T', min: 0.05, max: 1, step: 0.05, default: 0.1 },
     { id: 'current', label: 'Arus di kawat (I)', kind: 'range', unit: 'A', min: 1, max: 20, step: 1, default: 5 },
@@ -133,7 +135,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/motor'),
-  animated: false,
+  animated: true,
   sliders: [
     { id: 'turns', label: 'Jumlah lilitan (N)', kind: 'range', unit: 'lilitan', min: 10, max: 200, step: 10, default: 50 },
     { id: 'current', label: 'Arus di kumparan (I)', kind: 'range', unit: 'A', min: 0.5, max: 5, step: 0.5, default: 2 },
@@ -178,8 +180,9 @@ const lanjut: LevelConfig = {
     {
       heading: 'Membaca gambar',
       body: [
-        'Kumparan dilihat dari ujung sumbu putarnya, jadi hanya tampak sebagai garis kuning. Kedua sisi panjangnya tampak sebagai lingkaran: ⊙ berarti arus keluar bidang gambar dan ⊗ berarti arus masuk bidang gambar. Panah hijau n adalah normal kumparan, dan busur θ menunjukkan sudutnya terhadap medan B.',
-        'Panah merah muda adalah gaya pada kedua sisi. Besar gaya pada tiap sisi memang tidak bergantung pada θ, tetapi panjang panah juga tidak berubah dengan N, I, dan B: besar gaya tidak digambar dengan skala. Di dekat θ = 180° kedua panah dipendekkan supaya tidak saling menimpa. Busur ungu menunjukkan arah putaran. Pada grafik, titik ungu menandai torsi pada sudut yang dipilih. Komutator di bawah grafik hanya gambar skema.',
+        'Kumparan berada di antara kutub N (merah) dan S (biru) dan berputar pada sumbunya. Panah putih pada kedua sisi panjang menunjukkan arah arus, panah hijau n adalah normal kumparan, dan busur θ menunjukkan sudutnya terhadap medan B. Geser gambar untuk melihatnya dari arah lain.',
+        'Panah merah muda adalah gaya pada kedua sisi. Besar gaya pada tiap sisi memang tidak bergantung pada θ, tetapi panjang panah juga tidak berubah dengan N, I, dan B: besar gaya tidak digambar dengan skala. Pada grafik, titik ungu menandai torsi pada sudut saat itu.',
+        'Tekan Mulai untuk memutar motor. Kumparan mulai dari sudut yang kamu pilih. Setiap kali θ mencapai 0°, komutator (dua setengah cincin di ujung sumbu) membalik arus, sehingga θ dihitung lagi dari 180° dan torsinya tetap searah. Bila mulai dari 0° atau 180°, torsinya nol dan motor hanya bisa jalan karena didorong sedikit. Kecepatan putarnya hanya skema.',
         'Kumparan dianggap kaku dan medan seragam. Motor nyata juga mengalami gesekan dan GGL induksi balik yang tidak dihitung di sini.',
       ],
     },

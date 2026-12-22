@@ -150,6 +150,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'distance',
   scene: () => import('./scenes/lens'),
   sliders: [
     {

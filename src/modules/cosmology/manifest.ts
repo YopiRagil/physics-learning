@@ -15,6 +15,7 @@ const redshift: Slider = { id: 'redshift', label: 'Pergeseran merah (z)', kind: 
 const dasar: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'distance',
   scene: () => import('./scenes/law'),
   sliders: [hubble, distance],
   lesson: [
@@ -80,6 +81,7 @@ const dasar: LevelConfig = {
 const menengah: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'matter',
   scene: () => import('./scenes/age'),
   sliders: [hubble, matter],
   lesson: [
@@ -156,6 +158,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'redshift',
   scene: () => import('./scenes/distance'),
   sliders: [hubble, matter, redshift],
   lesson: [

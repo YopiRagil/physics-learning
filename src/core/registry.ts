@@ -508,6 +508,24 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Lepaskan bandul ganda dan lihat bagaimana aturan yang pasti menghasilkan gerak yang tidak dapat diramalkan dalam jangka panjang.',
     load: () => import('@/modules/double-pendulum/manifest'),
   },
+  {
+    id: 'center-of-mass',
+    title: 'Titik Berat dan Kestabilan',
+    summary: 'Miringkan papan sampai balok terguling, cari titik berat pelat berbentuk L, dan susun balok sejauh mungkin melewati tepi meja.',
+    load: () => import('@/modules/center-of-mass/manifest'),
+  },
+  {
+    id: 'blackbody',
+    title: 'Radiasi Benda Hitam dan Hukum Planck',
+    summary: 'Panaskan benda sampai berpijar, bandingkan kurva Planck pada dua suhu, dan lihat mengapa fisika klasik gagal di ultraungu.',
+    load: () => import('@/modules/blackbody/manifest'),
+  },
+  {
+    id: 'xray',
+    title: 'Sinar-X: Bayangan, Tabung, dan Kristal',
+    summary: 'Lihat mengapa tulang tampak putih di foto rontgen, bagaimana tabung menghasilkan sinar-X, dan cara kristal mengungkap susunan atomnya.',
+    load: () => import('@/modules/xray/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

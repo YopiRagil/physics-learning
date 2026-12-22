@@ -52,6 +52,7 @@ const stripTemperature: Slider = { id: 'temperature', label: 'Suhu (T)', kind: '
 const dasar: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'temperature',
   scene: () => import('./scenes/solid'),
   sliders: [material, solidLength, solidTemperature],
   lesson: [
@@ -133,6 +134,7 @@ const dasar: LevelConfig = {
 const menengah: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'temperature',
   scene: () => import('./scenes/liquid'),
   sliders: [liquid, volume, liquidTemperature],
   lesson: [
@@ -211,6 +213,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'temperature',
   scene: () => import('./scenes/bimetal'),
   sliders: [pair, thickness, stripLength, stripTemperature],
   lesson: [

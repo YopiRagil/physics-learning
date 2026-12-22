@@ -82,6 +82,7 @@ const dasar: LevelConfig = {
 const menengah: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'object',
   scene: () => import('./scenes/myopia'),
   sliders: [
     { id: 'far', label: 'Titik jauh (PR)', kind: 'range', unit: 'cm', min: 25, max: 200, step: 5, default: 50 },
@@ -147,6 +148,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'reading',
   scene: () => import('./scenes/hyperopia'),
   sliders: [
     { id: 'near', label: 'Titik dekat (PP)', kind: 'range', unit: 'cm', min: 30, max: 150, step: 5, default: 100 },

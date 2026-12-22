@@ -86,6 +86,7 @@ const dasar: LevelConfig = {
 const menengah: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'tube',
   scene: () => import('./scenes/microscope'),
   sliders: [
     { id: 'objective', label: 'Jarak fokus objektif (f_ob)', kind: 'range', unit: 'cm', min: 0.4, max: 2, step: 0.1, default: 1 },

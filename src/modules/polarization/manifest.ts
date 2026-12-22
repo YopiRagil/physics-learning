@@ -72,6 +72,7 @@ const dasar: LevelConfig = {
 const menengah: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'steps',
   scene: () => import('./scenes/three'),
   sliders: [
     { id: 'total', label: 'Sudut polarisator terakhir (Θ)', kind: 'range', unit: '°', min: 30, max: 90, step: 10, default: 90 },

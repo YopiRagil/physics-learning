@@ -2,7 +2,9 @@
 // relative wind. Lift L = q S C_L with q = rho v^2 / 2 and the thin-airfoil coefficient C_L = 2 pi alpha (zero at 0 degrees),
 // wing area S = 16 m^2 and sea-level density (core/physics/aerodynamics.ts). The lift arrow (perpendicular to the wind) and the
 // weight arrow share one scale (3 px per kN, shown by a scale bar); a lift arrow longer than the space is cut and marked.
-// A small C_L-alpha graph shows the chosen point and the 12 degree limit of the linear model. Static scene.
+// A small C_L-alpha graph shows the chosen point and the 12 degree limit of the linear model. Animated: air parcels flow past a
+// slice of wing drawn at a slant; their paths and relative speeds come from the ideal flow in flow.ts (illustrative), and their
+// overall pace is proportional to the airspeed.
 import { formatFixed } from '../../../core/format';
 import {
   LINEAR_LIFT_LIMIT_DEG,
@@ -16,7 +18,7 @@ import {
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { COLORS, WING_AREA, addArrow, addText, drawAxes, forceItem, forceText, mountSvg, px, sig3 } from './view';
-
+import { FLOW_STEP, airfoil, streamline } from './flow';
 
 export interface LiftValues {
   /** Airspeed, m/s. */
@@ -30,6 +32,14 @@ export interface LiftValues {
 const CX = 125; // quarter-chord point of the airfoil (where the forces are drawn)
 const CY = 118;
 const CHORD = 130; // px
+/** Offset of the far end of the wing slice, px. */
+const SPAN = { x: 24, y: -15 };
+/** Air shown from x = -FLOW.before to FLOW.after chords around the quarter-chord point, on lines at these heights (chords). */
+const FLOW = { before: 0.86, after: 1.02, rows: [-0.44, -0.33, -0.22, -0.11, 0, 0.11, 0.22, 0.33, 0.44] };
+/** Screen speed of the undisturbed air, chords per second at 1 m/s. */
+const PACE = 0.012;
+/** Distance between two rows of parcels, chords. */
+const SPACING = 0.3;
 const PX_PER_KN = 3;
 const MAX_ARROW = 88; // px, longest lift arrow before it is cut
 const GRAPH = { x0: 282, x1: 385, y0: 44, y1: 132 };
@@ -52,50 +62,63 @@ export function computeLift({ speed, angle, mass }: LiftValues) {
   };
 }
 
-/** Symmetric 12 % thick airfoil (NACA 0012 shape) with its quarter-chord point at (CX, CY) and the leading edge on the left. */
-function airfoilPath(): string {
-  const n = 24;
-  const upper: string[] = [];
-  const lower: string[] = [];
-  for (let i = 0; i <= n; i++) {
-    const x = (1 - Math.cos((Math.PI * i) / n)) / 2; // denser points near the leading edge
-    const yt = 5 * 0.12 * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4);
-    const sx = CX + (x - 0.25) * CHORD;
-    upper.push(`${px(sx)},${px(CY - yt * CHORD)}`);
-    lower.unshift(`${px(sx)},${px(CY + yt * CHORD)}`);
-  }
-  return `M${upper.join('L')}L${lower.join('L')}Z`;
-}
-
 export function createScene(host: HTMLElement): Scene<LiftValues> {
   const { root, svg } = mountSvg(
     host,
     'Penampang sayap yang dimiringkan sebesar sudut serang terhadap angin relatif, dengan panah gaya angkat dan berat, serta grafik koefisien gaya angkat terhadap sudut serang',
   );
   const layer = svgEl('g');
+  const parcels = svgEl('g');
   svg.append(layer);
-  const shape = airfoilPath();
   let readout: Readout;
+  let time = 0;
+  let airspeed = 0;
+  let paths: [number, number][][] = [];
+  const at = ([x, y]: [number, number], far = 0): string => `${px(CX + x * CHORD + far * SPAN.x)},${px(CY - y * CHORD + far * SPAN.y)}`;
+
+  /** Rows of parcels that left the inlet together: over the wing they get ahead of the ones below it. */
+  function drawParcels(): void {
+    parcels.replaceChildren();
+    const shift = (time * airspeed * PACE) % SPACING;
+    paths.forEach((path) => {
+      for (let travelled = shift; travelled / FLOW_STEP < path.length - 1; travelled += SPACING) {
+        const i = Math.floor(travelled / FLOW_STEP);
+        const part = travelled / FLOW_STEP - i;
+        const [a, b] = [path[i], path[i + 1]];
+        const [cx, cy] = at([a[0] + (b[0] - a[0]) * part, a[1] + (b[1] - a[1]) * part]).split(',');
+        parcels.append(svgEl('circle', { cx, cy, r: 2, fill: '#7dd3fc' }));
+      }
+    });
+  }
 
   function draw(values: LiftValues, r: ReturnType<typeof computeLift>): void {
     layer.replaceChildren();
     const { speed, angle, mass } = values;
     addText(layer, 'ae-muted', 10, 14, `Sayap S = ${WING_AREA} m², permukaan laut (ρ = ${formatFixed(r.rho, 3)} kg/m³)`);
 
-    // relative wind (from the left, horizontal)
-    for (const y of [96, 118, 140]) addArrow(layer, 18, y, 64, y, COLORS.wind, 2);
-    addText(layer, 'ae-small', 14, 74, 'angin relatif');
-    addText(layer, 'ae-small', 14, 85, `v = ${formatFixed(speed, 0)} m/s`);
+    // relative wind (from the left, horizontal): paths of the air around the wing
+    airspeed = speed;
+    const alpha = (angle * Math.PI) / 180;
+    paths = FLOW.rows.map((y) => streamline(alpha, -FLOW.before, y, FLOW.after).points);
+    for (const path of paths) layer.append(svgEl('polyline', { points: path.map((p) => at(p)).join(' '), fill: 'none', stroke: COLORS.wind, 'stroke-width': 0.8, opacity: 0.45 }));
+    drawParcels();
+    layer.append(parcels);
+    addText(layer, 'ae-small', 10, 28, `angin relatif v = ${formatFixed(speed, 0)} m/s →`);
 
     // horizontal reference and the tilted airfoil with its chord line
     const le = { x: CX - (CHORD / 4) * Math.cos((angle * Math.PI) / 180), y: CY - (CHORD / 4) * Math.sin((angle * Math.PI) / 180) };
     layer.append(svgEl('line', { x1: px(CX - CHORD / 4 - 22), x2: px(CX + (3 * CHORD) / 4 + 8), y1: CY, y2: CY, stroke: COLORS.wind, 'stroke-width': 1, opacity: 0.45 }));
-    const wing = svgEl('g', { transform: `rotate(${angle} ${CX} ${CY})` });
-    wing.append(
-      svgEl('path', { d: shape, fill: '#64748b', stroke: COLORS.body, 'stroke-width': 1.2 }),
-      svgEl('line', { x1: px(CX - CHORD / 4 - 22), x2: px(CX + (3 * CHORD) / 4 + 8), y1: CY, y2: CY, stroke: COLORS.body, 'stroke-width': 0.8, 'stroke-dasharray': '5 3' }),
-    );
-    layer.append(wing);
+    // slice of wing: far end, skin between both ends, near end
+    const profile = airfoil(alpha);
+    layer.append(svgEl('polygon', { points: profile.map((p) => at(p, 1)).join(' '), fill: '#334155' }));
+    for (let i = 0; i < profile.length - 1; i += 1) {
+      const lit = 0.55 + 0.35 * Math.max(0, Math.sin((2 * Math.PI * (i + 0.5)) / (profile.length - 1)));
+      const tone = Math.round(150 * lit);
+      const fill = `rgb(${tone},${tone + 14},${tone + 34})`;
+      if (i < profile.length / 2) layer.append(svgEl('polygon', { points: [at(profile[i]), at(profile[i + 1]), at(profile[i + 1], 1), at(profile[i], 1)].join(' '), fill, stroke: fill, 'stroke-width': 0.6 }));
+    }
+    const chordLine = svgEl('line', { x1: px(CX - CHORD / 4 - 22), x2: px(CX + (3 * CHORD) / 4 + 8), y1: CY, y2: CY, stroke: COLORS.body, 'stroke-width': 0.8, 'stroke-dasharray': '5 3', transform: `rotate(${angle} ${CX} ${CY})` });
+    layer.append(svgEl('polygon', { points: profile.map((p) => at(p)).join(' '), fill: '#64748b', stroke: COLORS.body, 'stroke-width': 1.2 }), chordLine);
     if (angle > 0) {
       const rr = CHORD / 4 + 16;
       const a = (angle * Math.PI) / 180;
@@ -174,14 +197,19 @@ export function createScene(host: HTMLElement): Scene<LiftValues> {
           { label: 'Laju agar L = W pada α ini', value: r.levelSpeed === null ? 'tidak ada (C_L = 0)' : sig3(r.levelSpeed), unit: r.levelSpeed === null ? undefined : 'm/s' },
         ],
         note:
-          'C_L = 2πα berasal dari teori sayap tipis untuk profil simetris dan hanya berlaku kira-kira pada sudut kecil; modul ini memakainya sampai 12°. Sayap nyata kehilangan gaya angkat (stall) pada sudut yang lebih besar, dan itu tidak dimodelkan. Luas sayap 16 m² dan massa pesawat adalah angka ilustratif untuk pesawat kecil, bukan data satu pesawat. Massa jenis udara dari atmosfer standar di permukaan laut, bukan cuaca nyata. Berat dihitung dengan g = 9,80665 m/s² (di layar dibulatkan 9,81). Garis putus yang ikut miring adalah tali busur sayap; garis tipis mendatar adalah arah angin relatif. Panjang panah gaya memakai satu skala (lihat batang skala); panah gaya angkat yang terlalu panjang dipotong.',
+          'C_L = 2πα berasal dari teori sayap tipis untuk profil simetris dan hanya berlaku kira-kira pada sudut kecil; modul ini memakainya sampai 12°. Sayap nyata kehilangan gaya angkat (stall) pada sudut yang lebih besar, dan itu tidak dimodelkan. Luas sayap 16 m² dan massa pesawat adalah angka ilustratif untuk pesawat kecil, bukan data satu pesawat. Massa jenis udara dari atmosfer standar di permukaan laut, bukan cuaca nyata. Berat dihitung dengan g = 9,80665 m/s² (di layar dibulatkan 9,81). Garis putus yang ikut miring adalah tali busur sayap; garis tipis mendatar adalah arah angin relatif. Panjang panah gaya memakai satu skala (lihat batang skala); panah gaya angkat yang terlalu panjang dipotong. Titik biru adalah butir udara; lintasannya dihitung dari aliran ideal tanpa gesekan dan hanya ilustrasi. Udara di atas sayap mengalir lebih cepat dan tiba di belakang sayap lebih dulu daripada udara di bawahnya.',
       };
       return readout;
     },
-    tick() {
+    tick(dt) {
+      time += dt;
+      drawParcels();
       return readout;
     },
-    reset() {},
+    reset() {
+      time = 0;
+      drawParcels();
+    },
     destroy() {
       root.remove();
     },

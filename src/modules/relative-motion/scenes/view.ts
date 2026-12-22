@@ -98,19 +98,6 @@ export function show(el: SVGElement, visible: boolean): void {
   el.setAttribute('visibility', visible ? 'visible' : 'hidden');
 }
 
-/** A side-view car (no lettering, so it can be mirrored) facing +x (right), drawn around (0, 0) = middle of the road contact line; translate the group to place it. */
-export function carShape(color: string, stroke: string): SVGGElement {
-  const group = svgEl('g');
-  group.append(
-    svgEl('rect', { x: -22, y: -16, width: 44, height: 11, rx: 3, fill: color, stroke, 'stroke-width': 1.2 }),
-    svgEl('path', { d: 'M -13 -16 L -9 -24 L 7 -24 L 13 -16 Z', fill: color, stroke, 'stroke-width': 1.2 }),
-    svgEl('path', { d: 'M 8 -23 L 12 -16.5 L 1 -16.5 L 1 -23 Z', fill: '#e2e8f0', opacity: 0.8 }),
-    svgEl('circle', { cx: -12, cy: -4, r: 4, fill: '#1e293b', stroke: '#94a3b8', 'stroke-width': 1 }),
-    svgEl('circle', { cx: 12, cy: -4, r: 4, fill: '#1e293b', stroke: '#94a3b8', 'stroke-width': 1 }),
-  );
-  return group;
-}
-
 /**
  * Writes "base" + subscript "sub" + "tail" into `el` (e.g. v, AB, " = 10 m/s") centred at (x, y) and kept between xMin and xMax.
  * Returns the estimated width.

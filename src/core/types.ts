@@ -97,8 +97,10 @@ export interface LevelConfig {
   explanation?: string[];
   lesson?: LessonSection[];
   tryThis: string[];
-  /** false hides the Mulai/Ulang buttons (static scene). */
+  /** false: the scene has no motion of its own, so Mulai moves a slider instead (see core/sweep.ts). */
   animated?: boolean;
+  /** Only with animated: false. Id of the slider that Mulai moves; default: the first range slider. */
+  play?: string;
   /** true shows the time scrubber, the speed choices and the story button. */
   timeline?: boolean;
 }

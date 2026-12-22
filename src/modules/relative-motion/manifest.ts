@@ -6,7 +6,7 @@ import type { LevelConfig, ModuleManifest } from '@/core/types';
 // core/physics/relative-motion.ts. All levels are static scenes.
 const dasar: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/line'),
   sliders: [
     { id: 'speedA', label: 'Laju A (vA, ke kanan)', kind: 'range', unit: 'm/s', min: 0, max: 30, step: 1, default: 20 },
@@ -78,7 +78,7 @@ const dasar: LevelConfig = {
 
 const menengah: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/river'),
   sliders: [
     { id: 'boat', label: 'Laju perahu terhadap air (u)', kind: 'range', unit: 'm/s', min: 1, max: 5, step: 0.5, default: 3 },
@@ -150,7 +150,7 @@ const menengah: LevelConfig = {
 
 const lanjut: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/rain'),
   sliders: [
     { id: 'car', label: 'Laju mobil', kind: 'range', unit: 'm/s', min: 0, max: 30, step: 1, default: 15 },

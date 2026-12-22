@@ -4,7 +4,7 @@ import type { LevelConfig, ModuleManifest, Slider } from '@/core/types';
 // average of many, and the spreading Gaussian profile with the time to diffuse a distance L.
 // Learner-facing text is a DRAFT: `reviewed` stays false per level until a physics reviewer has checked the physics and the
 // wording. Formulas come from core/physics/brownian.ts; see docs/specs/2026-12-23-brownian-design.md. Numbers in the lessons
-// match the screen. Dasar is a finite animated run (Mulai/Ulang); Menengah and Lanjut are static.
+// match the screen. All three levels are finite animated runs (Mulai/Ulang).
 
 const radius: Slider = { id: 'radius', label: 'Jari-jari partikel (r)', kind: 'range', unit: 'µm', min: 0.1, max: 2, step: 0.1, default: 0.5 };
 const fluid: Slider = {
@@ -118,7 +118,7 @@ const dasar: LevelConfig = {
 
 const menengah: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/msd'),
   sliders: [radius, fluid, totalTime],
   lesson: [
@@ -180,7 +180,7 @@ const menengah: LevelConfig = {
 
 const lanjut: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/profile'),
   sliders: [size, spreadTime, distance],
   lesson: [

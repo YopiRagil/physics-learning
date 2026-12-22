@@ -1,13 +1,14 @@
-// Lanjut level: a flat coil (fixed area 20 cm^2) in a uniform field, seen end-on along its rotation axis, plus a graph of the
+// Lanjut level: a flat coil (fixed area 20 cm^2) turning between two magnet poles (animated 3D view, rotation axis along z), plus a graph of the
 // torque tau = N I A B sin(theta) against the angle theta between the coil's normal and B (core/physics/magnetic-field.ts).
-// Each long side carries current out of (dot) or into (cross) the page; the forces on the two sides are equal, opposite and
-// vertical, so they turn the coil. The commutator is schematic: the graph shows how it keeps the torque in one direction after
-// half a turn (solid) compared with a coil without one (dashed).
+// The forces on the two long sides are equal, opposite and vertical, so they turn the coil. When theta reaches 0 the commutator
+// reverses the current, theta starts again from 180 degrees and the torque keeps its direction (solid curve); without one it
+// would reverse (dashed). The angular speed follows a sketched inertia and friction, not real values.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { coilTorque } from '../../../core/physics/magnetic-field';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, addArrow, addChevron, addConductor, addText, isZero, mountSvg, sig3 } from './view';
+import { attachOrbit, createView3d, type Camera, type Vec3 } from '../../../core/view3d';
+import { COLORS, addText, isZero, mountSvg, sig3 } from './view';
 
 export interface MotorValues {
   turns: number;
@@ -19,84 +20,95 @@ export interface MotorValues {
 /** Coil area, m^2 (20 cm^2, fixed by the spec). */
 const AREA = 20e-4;
 const DEG = Math.PI / 180;
-const CX = 100;
-const CY = 140;
-const HALF = 48;
-const SIDE_R = 8;
-const FORCE_PX = 28;
-/** Shorter force arrows near theta = 180 degrees, where both forces point toward the coil's centre and would meet there. */
-const FORCE_PX_INWARD = 14;
+const HALF = 44;
+const HALF_LENGTH = 34;
+const FORCE_PX = 26;
 const NORMAL_PX = 40;
+/** Sketched dynamics: steady angular speed (rad/s) grows with the torque; the coil needs about 1/GRIP seconds to reach it. */
+const SPEED_MIN = 1;
+const SPEED_RANGE = 5;
+const GRIP = 1.5;
+/** Largest torque on the sliders, N m (200 turns, 5 A, 0.5 T). */
+const TORQUE_TOP = coilTorque(200, 5, AREA, 0.5, 90);
+/** A gentle push, so the coil also leaves the dead points at 0 and 180 degrees. */
+const NUDGE = 0.35;
 const GRAPH = { x: 242, y: 62, width: 148, height: 110 };
-
-/** Screen point at a world offset from the coil centre (y up). */
-function at(wx: number, wy: number): [number, number] {
-  return [CX + wx, CY - wy];
-}
 
 export function createScene(host: HTMLElement): Scene<MotorValues> {
   const { root, svg } = mountSvg(host, 'Kumparan dalam medan magnet dilihat dari ujung sumbu putar, dan grafik torsi terhadap sudut');
   const layer = svgEl('g');
   svg.append(layer);
-  let readout: Readout;
+  const camera: Camera = { cx: 100, cy: 142, scale: 0.86, yaw: 0.5, pitch: 0.32 };
+  const view = createView3d(camera, addText);
+  let current: MotorValues;
+  /** Angle between the normal and B (degrees, 0 to 180), the number of commutations, and the angular speed (rad/s, clockwise). */
+  let theta = 0;
+  let flips = 0;
+  let spin = 0;
+  const orbit = attachOrbit(svg, camera, () => draw());
 
   function drawCoil(values: MotorValues, torque: number): void {
-    // uniform field, left to right
-    for (const y of [80, 110, 140, 170, 200]) {
-      layer.append(svgEl('line', { class: 'mf-fieldline', x1: 16, y1: y, x2: 182, y2: y, opacity: 0.6 }));
-      addChevron(layer, 182, y, 1, 0, COLORS.field, 4.5, 0.85);
-    }
-    addText(layer, 'mf-strong', 188, 204, 'B', 'start', COLORS.field);
+    // poles and the uniform field from N to S (+x)
+    view.box([-86, 0, 0], [22, 84, 80], COLORS.north, { bias: -200 });
+    view.box([86, 0, 0], [22, 84, 80], COLORS.south, { bias: camera.yaw > 0 ? -200 : 0 });
+    view.label([-86, 0, 40], 'mf-strong', 'N', { dy: 4, fill: '#fff' });
+    view.label([86, 0, 40], 'mf-strong', 'S', { dy: 4, fill: '#fff' });
+    for (const y of [-32, 0, 32]) for (const z of [-28, 28]) view.arrow([-72, y, z], [73, y, z], COLORS.field, 1.2, { opacity: 0.55, bias: z });
+    view.label([60, 32, -28], 'mf-strong', 'B', { dy: -6, fill: COLORS.field });
 
     const s = Math.sin(values.angle * DEG);
     const c = Math.cos(values.angle * DEG);
-    // side 1 at p = HALF (-sin, cos) carries current out of the page; with the normal n = (cos, sin) this matches the right-hand rule
-    const [x1, y1] = at(-HALF * s, HALF * c);
-    const [x2, y2] = at(HALF * s, -HALF * c);
-    layer.append(svgEl('line', { class: 'mf-edge', x1, y1, x2, y2 }));
+    // side 1 at HALF (-sin, cos) carries current toward the viewer; with the normal n = (cos, sin) this is the right-hand rule
+    const p1: [number, number] = [-HALF * s, HALF * c];
+    const p2: [number, number] = [HALF * s, -HALF * c];
+    const L = HALF_LENGTH;
+    view.line([[0, 0, -L - 22], [0, 0, L + 22]], '#cbd5e1', 2, { opacity: 0.8 });
+    view.face([[...p1, L], [...p1, -L], [...p2, -L], [...p2, L]], COLORS.current, { opacity: 0.14 });
+    // the two long sides keep their own color, so the turning can be followed through a commutation
+    const odd = flips % 2 === 1;
+    const [color1, color2] = odd ? ['#fb923c', COLORS.current] : [COLORS.current, '#fb923c'];
+    view.line([[...p1, L], [...p1, -L]], color1, 4.5);
+    view.line([[...p2, L], [...p2, -L]], color2, 4.5);
+    view.line([[...p1, -L], [...p2, -L]], COLORS.current, 3);
+    for (const [p, q] of [[p1, 5], [p2, 5]] as const) view.line([[...p, L], [(p[0] * q) / HALF, (p[1] * q) / HALF, L]], COLORS.current, 3);
+    // current direction on the long sides
+    view.arrow([...p1, -12], [...p1, 16], '#ffffff', 2, { bias: 30 });
+    view.arrow([...p2, 16], [...p2, -12], '#ffffff', 2, { bias: 30 });
 
-    // angle arc from B (+x) to the normal, and the normal itself
-    if (values.angle > 0) {
-      const points: string[] = [];
-      for (let i = 0; i <= 30; i += 1) {
-        const a = (values.angle * DEG * i) / 30;
-        const [x, y] = at(20 * Math.cos(a), 20 * Math.sin(a));
-        points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
-      }
-      layer.append(svgEl('polyline', { points: points.join(' '), fill: 'none', stroke: '#e2e8f0', 'stroke-width': 1.2 }));
-      const [lx, ly] = at(30 * Math.cos((values.angle * DEG) / 2), 30 * Math.sin((values.angle * DEG) / 2));
-      // near theta = 180 degrees the label would sit on the vertical force arrow: shift it sideways
-      addText(layer, 'mf-text', values.angle > 150 ? lx - 10 : lx, ly + 4, 'θ', 'middle');
+    // commutator: two half rings that turn with the coil, and the fixed brushes
+    const ringZ = L + 14;
+    for (const [side, color] of [[1, color1], [-1, color2]] as const) {
+      const ring: Vec3[] = Array.from({ length: 13 }, (_, i) => {
+        const a = values.angle * DEG + (side * Math.PI) / 2 + (i / 12 - 0.5) * Math.PI * 0.86;
+        return [8 * Math.cos(a), 8 * Math.sin(a), ringZ];
+      });
+      view.line(ring, color, 4, { bias: 40 });
     }
-    const [nx, ny] = at(NORMAL_PX * c, NORMAL_PX * s);
-    addArrow(layer, CX, CY, nx, ny, COLORS.normal, 3);
-    const [tx, ty] = at((NORMAL_PX + 10) * c, (NORMAL_PX + 10) * s);
-    addText(layer, 'mf-strong', tx, ty + 4, 'n', 'middle', COLORS.normal);
+    for (const x of [-14, 14]) view.box([x, 0, ringZ], [7, 6, 8], '#94a3b8', { bias: 45 });
 
-    addConductor(layer, x1, y1, SIDE_R, true);
-    addConductor(layer, x2, y2, SIDE_R, false);
-    // forces on the sides: up on the side with current out of the page, down on the other (F = I L x B)
-    const forcePx = c < -0.9 ? FORCE_PX_INWARD : FORCE_PX;
-    addArrow(layer, x1, y1 - SIDE_R - 1, x1, y1 - SIDE_R - 1 - forcePx, COLORS.force, 4);
-    addArrow(layer, x2, y2 + SIDE_R + 1, x2, y2 + SIDE_R + 1 + forcePx, COLORS.force, 4);
-    addText(layer, 'mf-strong', x1 + 7, y1 - SIDE_R - forcePx + 6, 'F', 'start', COLORS.force);
-    addText(layer, 'mf-strong', x2 + 7, y2 + SIDE_R + forcePx, 'F', 'start', COLORS.force);
+    // angle from B (+x) to the normal, and the normal itself
+    if (values.angle > 1) {
+      view.line(Array.from({ length: 25 }, (_, i): Vec3 => [20 * Math.cos((values.angle * DEG * i) / 24), 20 * Math.sin((values.angle * DEG * i) / 24), 0]), '#e2e8f0', 1.4, { bias: 60 });
+      const mid = (values.angle * DEG) / 2;
+      view.label([30 * Math.cos(mid), 30 * Math.sin(mid), 0], 'mf-text', 'θ', { dy: 4 });
+    }
+    view.arrow([0, 0, 0], [NORMAL_PX * c, NORMAL_PX * s, 0], COLORS.normal, 3, { bias: 65 });
+    view.label([(NORMAL_PX + 9) * c, (NORMAL_PX + 9) * s, 0], 'mf-strong', 'n', { dy: 4, fill: COLORS.normal });
 
-    // turning direction (clockwise as seen), only when there is a torque
+    // forces on the sides: up on side 1, down on side 2 (F = I L x B)
+    view.arrow([...p1, 0], [p1[0], p1[1] + FORCE_PX, 0], COLORS.force, 4, { bias: 70 });
+    view.arrow([...p2, 0], [p2[0], p2[1] - FORCE_PX, 0], COLORS.force, 4, { bias: 70 });
+    view.label([p1[0], p1[1] + FORCE_PX, 0], 'mf-strong', 'F', { dx: 9, dy: 4, fill: COLORS.force });
+    view.label([p2[0], p2[1] - FORCE_PX, 0], 'mf-strong', 'F', { dx: 9, dy: 4, fill: COLORS.force });
+
+    // turning direction (clockwise seen from the front), only when there is a torque
     if (!isZero(torque)) {
-      const r = 68;
-      const points: string[] = [];
-      for (let i = 0; i <= 20; i += 1) {
-        const a = (200 - (40 * i) / 20) * DEG;
-        const [x, y] = at(r * Math.cos(a), r * Math.sin(a));
-        points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
-      }
-      layer.append(svgEl('polyline', { points: points.join(' '), fill: 'none', stroke: COLORS.torque, 'stroke-width': 2.5 }));
-      const [ex, ey] = at(r * Math.cos(160 * DEG), r * Math.sin(160 * DEG));
-      addChevron(layer, ex, ey, Math.sin(160 * DEG), Math.cos(160 * DEG), COLORS.torque, 6);
-      const [lx, ly] = at((r + 10) * Math.cos(180 * DEG), 0);
-      addText(layer, 'mf-strong', lx, ly + 4, 'τ', 'middle', COLORS.torque);
+      const turn = (a: number): Vec3 => [58 * Math.cos(a * DEG), 58 * Math.sin(a * DEG), ringZ];
+      view.line(Array.from({ length: 13 }, (_, i) => turn(65 - i * 3)), COLORS.torque, 2.5, { bias: 80 });
+      view.arrow(turn(34), turn(20), COLORS.torque, 2.5, { bias: 80 });
+      view.label(turn(45), 'mf-strong', 'τ', { dx: 10, dy: -2, fill: COLORS.torque });
     }
+    view.paint(layer);
   }
 
   function drawGraph(values: MotorValues, torque: number, maxTorque: number): void {
@@ -133,7 +145,7 @@ export function createScene(host: HTMLElement): Scene<MotorValues> {
       svgEl('polyline', { class: 'mf-curve', points: solid.join(' '), stroke: COLORS.torque }),
     );
     // the chosen angle
-    const xNow = px(values.angle);
+    const xNow = px(values.angle + (flips % 2 === 1 ? 180 : 0));
     layer.append(svgEl('line', { x1: xNow, y1: g.y, x2: xNow, y2: g.y + g.height, stroke: '#e2e8f0', 'stroke-width': 1.2 }));
     layer.append(svgEl('circle', { cx: xNow, cy: py(torque / maxTorque), r: 4.5, fill: COLORS.torque, stroke: '#0f172a', 'stroke-width': 1.5 }));
 
@@ -145,63 +157,62 @@ export function createScene(host: HTMLElement): Scene<MotorValues> {
     addText(layer, 'mf-muted', g.x + 26, ly + 14, 'tanpa komutator');
   }
 
-  function drawCommutator(): void {
-    const x = 214;
-    const y = 238;
-    const r = 9;
-    // two half rings with gaps at top and bottom, brushes left (+) and right (−)
-    const arc = (start: number, end: number): string => {
-      const a0 = start * DEG;
-      const a1 = end * DEG;
-      return `M${(x + r * Math.cos(a0)).toFixed(1)} ${(y - r * Math.sin(a0)).toFixed(1)}A${r} ${r} 0 0 0 ${(x + r * Math.cos(a1)).toFixed(1)} ${(y - r * Math.sin(a1)).toFixed(1)}`;
+  /** Draws the present angle and returns its readout. The angle is rounded to 1 degree, so the numbers can be checked by hand. */
+  function draw(): Readout {
+    const values = { ...current, angle: Math.round(theta) };
+    const torque = coilTorque(values.turns, values.current, AREA, values.field, values.angle);
+    const maxTorque = coilTorque(values.turns, values.current, AREA, values.field, 90);
+    layer.replaceChildren();
+    drawCoil({ ...values, angle: theta }, torque);
+    drawGraph(values, torque, maxTorque);
+    addText(layer, 'mf-muted', GRAPH.x, 236, 'Komutator membalik arah arus');
+    addText(layer, 'mf-muted', GRAPH.x, 249, 'tiap ½ putaran.');
+    addText(layer, 'mf-text', 200, 18, `Kumparan ${formatNumber(values.turns, 0)} lilitan, A = 20 cm², di antara kutub magnet N dan S`, 'middle');
+    addText(layer, 'mf-muted', 200, 33, 'Panah putih: arah arus, n = normal kumparan. Geser gambar untuk memutar.', 'middle');
+    addText(layer, 'mf-big', 200, 270, `τ = N I A B sin θ = ${sig3(torque)} N·m`, 'middle', COLORS.torque);
+    addText(layer, 'mf-text', 200, 288, `Torsi maksimum (θ = 90°): ${sig3(maxTorque)} N·m`, 'middle');
+    const direction = isZero(torque) ? 'tidak ada torsi' : 'searah jarum jam (n berputar menuju B)';
+    return {
+      formulaHtml:
+        `τ = N I A B sin θ = ${formatNumber(values.turns, 0)} × ${formatFixed(values.current, 1)} A × 2,0 × 10<sup>−3</sup> m² × ${formatFixed(values.field, 2)} T × sin ${formatNumber(values.angle, 0)}° = <b>${sig3(torque)} N·m</b><br>` +
+        `τ<sub>maks</sub> = N I A B = <b>${sig3(maxTorque)} N·m</b> (θ = 90°)`,
+      items: [
+        { label: 'Jumlah lilitan (N)', value: formatNumber(values.turns, 0), unit: 'lilitan' },
+        { label: 'Arus (I)', value: formatFixed(values.current, 1), unit: 'A' },
+        { label: 'Luas kumparan (A, tetap)', value: '20', unit: 'cm²' },
+        { label: 'Kuat medan (B)', value: formatFixed(values.field, 2), unit: 'T' },
+        { label: 'Sudut normal kumparan dan medan (θ)', value: formatNumber(values.angle, 0), unit: '°' },
+        { label: 'sin θ', value: formatFixed(Math.sin(values.angle * DEG), 3) },
+        { label: 'Torsi (τ)', value: sig3(torque), unit: 'N·m' },
+        { label: 'Torsi maksimum (θ = 90°)', value: sig3(maxTorque), unit: 'N·m' },
+        { label: 'Arah putar', value: direction },
+      ],
+      note:
+        'Medan dianggap seragam dan kumparan kaku. Gaya pada kedua sisi panjang selalu sama besar dan berlawanan arah; yang berubah dengan θ adalah lengan gayanya, sehingga torsi sebanding dengan sin θ. Pada θ = 0° dan 180° torsi nol. Saat θ mencapai 0° komutator membalik arus, sehingga θ dihitung lagi dari 180° dan torsi tetap searah. Kecepatan putar pada animasi hanya skema. Motor nyata juga mengalami gesekan dan GGL induksi balik yang tidak dimodelkan di sini.',
     };
-    layer.append(
-      svgEl('path', { d: arc(105, 255), fill: 'none', stroke: '#f59e0b', 'stroke-width': 3.5 }),
-      svgEl('path', { d: arc(-75, 75), fill: 'none', stroke: '#f59e0b', 'stroke-width': 3.5 }),
-      svgEl('rect', { x: x - r - 9, y: y - 3, width: 7, height: 6, fill: '#94a3b8' }),
-      svgEl('rect', { x: x + r + 2, y: y - 3, width: 7, height: 6, fill: '#94a3b8' }),
-    );
-    addText(layer, 'mf-muted', x + r + 14, y - 3, 'Komutator (skema): membalik');
-    addText(layer, 'mf-muted', x + r + 14, y + 10, 'arah arus tiap ½ putaran');
   }
 
   return {
     update(values: MotorValues) {
-      const torque = coilTorque(values.turns, values.current, AREA, values.field, values.angle);
-      const maxTorque = coilTorque(values.turns, values.current, AREA, values.field, 90);
-      layer.replaceChildren();
-      drawCoil(values, torque);
-      drawGraph(values, torque, maxTorque);
-      drawCommutator();
-      addText(layer, 'mf-text', 200, 18, `Kumparan ${formatNumber(values.turns, 0)} lilitan, A = 20 cm², dilihat dari ujung sumbu putarnya`, 'middle');
-      addText(layer, 'mf-muted', 200, 33, '⊙ arus keluar bidang, ⊗ arus masuk bidang, n = normal kumparan', 'middle');
-      addText(layer, 'mf-big', 200, 270, `τ = N I A B sin θ = ${sig3(torque)} N·m`, 'middle', COLORS.torque);
-      addText(layer, 'mf-text', 200, 288, `Torsi maksimum (θ = 90°): ${sig3(maxTorque)} N·m`, 'middle');
-      const direction = isZero(torque) ? 'tidak ada torsi' : 'searah jarum jam (n berputar menuju B)';
-      readout = {
-        formulaHtml:
-          `τ = N I A B sin θ = ${formatNumber(values.turns, 0)} × ${formatFixed(values.current, 1)} A × 2,0 × 10<sup>−3</sup> m² × ${formatFixed(values.field, 2)} T × sin ${formatNumber(values.angle, 0)}° = <b>${sig3(torque)} N·m</b><br>` +
-          `τ<sub>maks</sub> = N I A B = <b>${sig3(maxTorque)} N·m</b> (θ = 90°)`,
-        items: [
-          { label: 'Jumlah lilitan (N)', value: formatNumber(values.turns, 0), unit: 'lilitan' },
-          { label: 'Arus (I)', value: formatFixed(values.current, 1), unit: 'A' },
-          { label: 'Luas kumparan (A, tetap)', value: '20', unit: 'cm²' },
-          { label: 'Kuat medan (B)', value: formatFixed(values.field, 2), unit: 'T' },
-          { label: 'Sudut normal kumparan dan medan (θ)', value: formatNumber(values.angle, 0), unit: '°' },
-          { label: 'sin θ', value: formatFixed(Math.sin(values.angle * DEG), 3) },
-          { label: 'Torsi (τ)', value: sig3(torque), unit: 'N·m' },
-          { label: 'Torsi maksimum (θ = 90°)', value: sig3(maxTorque), unit: 'N·m' },
-          { label: 'Arah putar', value: direction },
-        ],
-        note:
-          'Medan dianggap seragam dan kumparan kaku. Gaya pada kedua sisi panjang selalu sama besar dan berlawanan arah; yang berubah dengan θ adalah lengan gayanya, sehingga torsi sebanding dengan sin θ. Pada θ = 0° dan 180° torsi nol. Komutator digambar secara skematis. Motor nyata juga mengalami gesekan dan GGL induksi balik yang tidak dimodelkan di sini.',
-      };
-      return readout;
+      current = values;
+      theta = values.angle;
+      flips = 0;
+      spin = 0;
+      return draw();
     },
-    tick() {
-      return readout;
+    tick(dt) {
+      const { turns, current: amps, field } = current;
+      const strength = coilTorque(turns, amps, AREA, field, 90) / TORQUE_TOP;
+      const steady = SPEED_MIN + SPEED_RANGE * Math.cbrt(strength);
+      spin = Math.max(NUDGE, spin + GRIP * dt * (steady * (Math.PI / 2) * Math.sin(theta * DEG) - spin));
+      theta -= (spin * dt) / DEG;
+      if (theta <= 0) {
+        theta += 180;
+        flips += 1;
+      }
+      return draw();
     },
-    reset() {},
+    reset: orbit.reset,
     destroy() {
       root.remove();
     },

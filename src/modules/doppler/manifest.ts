@@ -2,11 +2,11 @@ import type { LevelConfig, ModuleManifest } from '@/core/types';
 
 // Doppler effect, sound level and beats module manifest. Learner-facing text is a DRAFT: `reviewed` stays false per level
 // until a physics reviewer has checked the physics and the wording. Speed of sound 343.2 m/s = speedOfSound(20) from
-// core/physics/sound.ts; every other number in the lessons comes from core/physics/doppler.ts. All levels are static scenes.
+// core/physics/sound.ts; every other number in the lessons comes from core/physics/doppler.ts. Lanjut (beats) is animated; Menengah is a static scene.
 // Choice sliders pass their value as a string; the scenes convert it with Number().
 const dasar: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/moving'),
   sliders: [
     { id: 'frequency', label: 'Frekuensi sumber (f)', kind: 'range', unit: 'Hz', min: 200, max: 1000, step: 20, default: 440 },
@@ -118,6 +118,7 @@ const distanceChoice: LevelConfig['sliders'][number] = {
 const menengah: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'distance',
   scene: () => import('./scenes/level'),
   sliders: [
     powerChoice,
@@ -202,7 +203,7 @@ const ratioChoice: LevelConfig['sliders'][number] = {
 
 const lanjut: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/beats'),
   sliders: [
     { id: 'f1', label: 'Frekuensi nada 1 (f₁)', kind: 'range', unit: 'Hz', min: 400, max: 500, step: 5, default: 440 },
@@ -257,6 +258,7 @@ const lanjut: LevelConfig = {
         'Dua kotak atas memperbesar jendela 3 ms di sekitar t = 0 (A) dan di sekitar saat berlawanan fase pertama (B). Garis biru dan oranye adalah masing-masing nada, garis kuning jumlahnya.',
         'Grafik bawah menampilkan jumlah kedua nada selama 1 detik. Ratusan getaran tiap detik terlalu rapat untuk digambar satu per satu, jadi tiap kolom gambar menunjukkan rentang nilai jumlah di dalam potongan waktu kolom itu; yang tampak adalah selubungnya. Garis putus-putus menandai a₁ + a₂ dan |a₁ − a₂|.',
         'Pemain musik memakai layangan untuk menyetel alat musik: dua senar yang hampir sama nadanya berlayangan, dan layangan melambat lalu hilang saat frekuensinya disamakan.',
+        'Tekan Mulai untuk menjalankan bunyi itu dalam gerak lambat. Kotak kiri mengikuti garis putih di grafik bawah: nada 1 tampak diam dan nada 2 bergeser terhadapnya. Kotak kanan menggambar tiap nada sebagai panah; bila kedua panah searah bunyinya keras, bila berlawanan bunyinya pelan.',
       ],
     },
   ],

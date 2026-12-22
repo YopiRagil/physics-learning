@@ -3,12 +3,12 @@ import type { LevelConfig, ModuleManifest } from '@/core/types';
 // Aerodynamics module manifest: lift of a wing (thin-airfoil C_L = 2 pi alpha), air drag and terminal speed, and the drag of an
 // aircraft in level flight. Learner-facing text is a DRAFT: `reviewed` stays false per level until a physics reviewer has checked
 // the physics and the wording. Formulas come from core/physics/aerodynamics.ts; coefficients are rounded textbook values
-// (illustrative, see docs/specs/2026-12-21-aerodynamics-design.md). Numbers in the lessons match the screen. All levels are
-// static scenes.
+// (illustrative, see docs/specs/2026-12-21-aerodynamics-design.md). Numbers in the lessons match the screen. Dasar and
+// Menengah are animated; Lanjut is a static scene.
 
 const dasar: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/lift'),
   sliders: [
     { id: 'speed', label: 'Laju udara (v)', kind: 'range', unit: 'm/s', min: 10, max: 100, step: 5, default: 50 },
@@ -63,6 +63,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Catatan model',
       body: [
+        'Tekan Mulai untuk melihat udara mengalir melewati potongan sayap. Lintasan butir udara dihitung dari aliran ideal tanpa gesekan, jadi hanya ilustrasi. Perhatikan bahwa udara di atas sayap mengalir lebih cepat dan sampai di belakang lebih dulu; kedua aliran itu tidak tiba bersamaan.',
         'Luas sayap 16 m² dan massa 600 sampai 1.200 kg adalah angka ilustratif untuk pesawat kecil, bukan data satu pesawat. Massa jenis udara diambil dari atmosfer standar di permukaan laut, bukan cuaca nyata hari itu. Panjang panah gaya memakai satu skala (lihat batang skala 10 kN); panah gaya angkat yang lebih dari kira-kira 29 kN dipotong supaya tetap muat.',
       ],
     },
@@ -79,7 +80,7 @@ const dasar: LevelConfig = {
 
 const menengah: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/drag'),
   sliders: [
     {
@@ -110,6 +111,7 @@ const menengah: LevelConfig = {
       body: [
         'Benda yang dijatuhkan dari diam mula-mula hanya ditarik beratnya, jadi lajunya bertambah. Makin cepat benda jatuh, makin besar gaya hambat. Akhirnya gaya hambat sama dengan berat, gaya total nol, dan laju tidak bertambah lagi. Laju ini disebut laju terminal v_t.',
         'Dengan hambatan kuadrat, laju setelah waktu t mengikuti fungsi tanh: mula-mula naik hampir seperti jatuh bebas, lalu mendekati v_t pelan-pelan tanpa pernah tepat mencapainya. Karena itu layar memakai t₉₅, waktu sampai laju mencapai 95 % v_t.',
+        'Tekan Mulai untuk menjatuhkan benda dari diam. Panah berat tetap, sedangkan panah gaya hambat tumbuh sampai hampir sama panjang. Titik putih pada grafik menunjukkan laju pada saat itu.',
       ],
       formulas: [
         'v<sub>t</sub> = √(2 m g / (ρ C<sub>d</sub> A))',

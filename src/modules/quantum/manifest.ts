@@ -5,7 +5,7 @@ import type { LevelConfig, ModuleManifest } from '@/core/types';
 // Bohr model of hydrogen, and non-relativistic electrons in a double slit.
 const dasar: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/photoelectric'),
   sliders: [
     {
@@ -59,7 +59,7 @@ const dasar: LevelConfig = {
       heading: 'Peran intensitas',
       body: [
         'Intensitas yang lebih besar berarti lebih banyak foton tiap detik. Bila energi tiap foton cukup, lebih banyak foton melepaskan lebih banyak elektron, jadi arus listrik bertambah. Tetapi energi tiap elektron tetap, karena satu elektron hanya bertemu satu foton. Inilah yang tidak bisa dijelaskan oleh teori gelombang klasik dan yang mendorong gagasan kuantum cahaya.',
-        'Pada gambar, jumlah foton dan jumlah elektron bertambah bila intensitas dinaikkan, tetapi panjang panah elektron (yang menggambarkan kecepatan) hanya berubah bila panjang gelombang atau logam diganti.',
+        'Pada gambar, jumlah foton dan jumlah elektron bertambah bila intensitas dinaikkan, tetapi kecepatan elektron hanya berubah bila panjang gelombang atau logam diganti.',
       ],
     },
     {
@@ -86,7 +86,7 @@ const dasar: LevelConfig = {
 
 const menengah: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/hydrogen'),
   sliders: [
     { id: 'nInitial', label: 'Tingkat awal (n)', kind: 'range', unit: '', min: 1, max: 7, step: 1, default: 3 },
@@ -97,6 +97,7 @@ const menengah: LevelConfig = {
       heading: 'Spektrum garis',
       body: [
         'Bila gas hidrogen diberi listrik, gas itu bercahaya, tetapi cahayanya terdiri dari beberapa garis dengan panjang gelombang tertentu saja, bukan semua warna seperti cahaya matahari. Tiap unsur punya garis-garis sendiri, seperti sidik jari. Fisika klasik tidak bisa menjelaskan mengapa atom hanya memancarkan cahaya pada panjang gelombang tertentu.',
+        'Tekan Mulai untuk melihat elektron (titik kuning) meloncat berulang kali. Elektron langsung berpindah tingkat, tanpa pernah berada di antaranya, dan setiap loncatan memancarkan atau menyerap satu foton.',
       ],
     },
     {

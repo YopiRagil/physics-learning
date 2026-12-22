@@ -17,6 +17,7 @@ const dasar: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/plates'),
   animated: false,
+  play: 'gap',
   sliders: [
     { id: 'area', label: 'Luas keping (A)', kind: 'range', unit: 'cm²', min: 10, max: 200, step: 10, default: 100 },
     { id: 'gap', label: 'Jarak antar keping (d)', kind: 'range', unit: 'mm', min: 0.1, max: 2, step: 0.1, default: 1 },
@@ -182,6 +183,7 @@ const lanjut: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/dielectric'),
   animated: false,
+  play: 'fraction',
   sliders: [
     dielectricChoice('glass'),
     { id: 'fraction', label: 'Lempeng yang sudah masuk', kind: 'range', unit: '%', min: 0, max: 100, step: 10, default: 0 },

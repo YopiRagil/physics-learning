@@ -8,6 +8,7 @@ import type { LevelConfig, ModuleManifest } from '@/core/types';
 const dasar: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'incidence',
   scene: () => import('./scenes/prism'),
   sliders: [
     {

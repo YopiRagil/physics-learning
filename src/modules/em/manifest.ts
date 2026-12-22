@@ -211,7 +211,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/source'),
-  animated: false,
+  animated: true,
   sliders: [
     { id: 'power', label: 'Daya sumber (P)', kind: 'range', unit: 'W', min: 10, max: 1000, step: 10, default: 100 },
     { id: 'distance', label: 'Jarak dari sumber (r)', kind: 'range', unit: 'm', min: 1, max: 50, step: 1, default: 5 },
@@ -221,6 +221,7 @@ const lanjut: LevelConfig = {
       heading: 'Sumber titik dan daya',
       body: [
         'Sumber titik adalah sumber yang sangat kecil dan memancarkan gelombang elektromagnetik sama kuat ke segala arah di ruang hampa. Daya P (satuan watt, W = J/s) adalah energi yang dipancarkan per detik. Model ini ideal: tidak ada antena yang memancar benar-benar sama kuat ke segala arah, dan di sini tidak ada medium yang menyerap gelombang.',
+        'Tekan Mulai untuk melihat cahaya mengalir keluar dari sumber. Kotak putih ikut bergerak bersama cahaya: luasnya tumbuh seperti r², sedangkan titik putih pada grafik turun seperti 1/r². Geser gambar untuk melihatnya dari arah lain.',
       ],
     },
     {

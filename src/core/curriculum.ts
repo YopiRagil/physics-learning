@@ -16,7 +16,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'solar-system', 'tides', 'hohmann', 'gps', 'energy', 'simple-machines', 'elasticity', 'momentum', 'rocket', 'rotation', 'coriolis', 'statics', 'double-pendulum'],
+    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'solar-system', 'tides', 'hohmann', 'gps', 'energy', 'simple-machines', 'elasticity', 'momentum', 'rocket', 'rotation', 'coriolis', 'statics', 'center-of-mass', 'double-pendulum'],
   },
   {
     id: 'fluida',
@@ -46,11 +46,11 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['quantum', 'compton', 'tunneling', 'atom', 'laser', 'diode', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'cosmology', 'stars', 'black-hole', 'nuclear'],
+    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'tunneling', 'atom', 'laser', 'diode', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'cosmology', 'stars', 'black-hole', 'nuclear'],
   },
 ];
 
-/** Modules worth knowing first, for the "Sebaiknya setelah" line on each card. Only ids that are registered are shown. */
+/** Modules worth knowing first, for the "Sebaiknya setelah" line on each module page. Only ids that are registered are shown. */
 export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   projectile: ['linear-motion'],
   newton: ['linear-motion'],
@@ -82,6 +82,9 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   rotation: ['circular', 'energy', 'momentum'],
   coriolis: ['circular', 'relative-motion', 'rotation'],
   statics: ['newton', 'rotation'],
+  'center-of-mass': ['newton', 'statics'],
+  blackbody: ['heat-transfer', 'em'],
+  xray: ['em', 'quantum', 'diffraction'],
   doppler: ['sound'],
   diffraction: ['waves', 'optics'],
   carnot: ['thermo', 'gas'],

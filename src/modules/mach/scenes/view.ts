@@ -1,4 +1,4 @@
-// Shared drawing helpers for the Mach scenes (SVG, viewBox 0 0 400 300): text with subscripts and a halo, arrows, a small aircraft
+// Shared drawing helpers for the Mach scenes (SVG, viewBox 0 0 400 300): text with subscripts and a halo, arrows
 // and number formatting (Indonesian decimals, real minus sign, significant digits). In all three scenes the source or aircraft moves
 // to the LEFT, so the pattern behind it is on the right and, seen from the source, the air flows to the right.
 import { formatFixed } from '../../../core/format';
@@ -91,24 +91,6 @@ export function angleArc(layer: SVGElement, x: number, y: number, angleDeg: numb
   );
   const r = radius + 6;
   rich(layer, 'mc-strong', x + r * Math.cos(a / 2) + 4, y + r * Math.sin(a / 2) + 4, `α = ${fixed(angleDeg, 2)}°`, 'start', COLORS.cone);
-}
-
-/** Small aircraft seen from the side, nose to the left at (x, y). `ghost` draws only its outline (an earlier position). */
-export function aircraft(layer: SVGElement, x: number, y: number, ghost = false): void {
-  const points = [
-    [0, 0], [8, -3], [22, -3], [28, -10], [31, -10], [30, 2], [20, 3], [17, 6], [11, 6], [13, 3], [6, 3],
-  ].map(([dx, dy]) => `${px(x + dx)},${px(y + dy)}`).join(' ');
-  layer.append(
-    svgEl('polygon', {
-      points,
-      fill: ghost ? 'none' : COLORS.aircraft,
-      stroke: COLORS.aircraft,
-      'stroke-width': 1,
-      'stroke-dasharray': ghost ? '2 2' : 'none',
-      'stroke-linejoin': 'round',
-      opacity: ghost ? 0.8 : 1,
-    }),
-  );
 }
 
 /** Fixed decimals with a real minus sign. */

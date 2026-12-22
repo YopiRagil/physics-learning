@@ -163,7 +163,7 @@ const menengah: LevelConfig = {
 
 const lanjut: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/dispersion'),
   sliders: [claddingFine, pulseLength],
   lesson: [
@@ -172,6 +172,7 @@ const lanjut: LevelConfig = {
       body: [
         'Data digital dikirim sebagai deretan pulsa cahaya. Pada serat multimode indeks-tangga, satu pulsa dibawa oleh banyak sinar dengan kemiringan berbeda. Sinar yang lurus menempuh jalan terpendek, sedangkan sinar yang zig-zag menempuh jalan lebih panjang dengan laju yang sama.',
         'Semua sinar berangkat bersamaan, tetapi tibanya tidak bersamaan. Pulsa yang pendek di awal menjadi lebar di ujung serat. Gejala ini disebut dispersi modal.',
+        'Tekan Mulai untuk mengikuti dua pulsa. Tiap pulsa terdiri dari tujuh sinar dengan kemiringan berbeda. Selisih waktu di dalam serat digambar jauh lebih besar daripada sebenarnya; pelebaran di grafik bawah sesuai hitungan.',
       ],
     },
     {

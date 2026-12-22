@@ -8,6 +8,7 @@ import { AIR_FLOWS, ROD_MATERIALS, WALL_MATERIALS, kText } from './scenes/view';
 const dasar: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'hot',
   scene: () => import('./scenes/conduction'),
   sliders: [
     {

@@ -1,19 +1,27 @@
-// Lanjut level: a Carnot cycle of 0.1 mol of a monatomic ideal gas on a P-V diagram, V1 = 1.000 L fixed. Static scene. The
+// Lanjut level: a Carnot cycle of 0.1 mol of a monatomic ideal gas on a P-V diagram, V1 = 1.000 L fixed. The
 // corner states, the heats and the work come from carnotCycle(). The curves are sampled from the same physics: isotherms from
 // P V = n R T, adiabats from T V^(gamma - 1) = constant with P = n R T / V, so they pass exactly through the corner states. Both
-// axes start at zero and rescale with the settings (tick labels are drawn); the enclosed area is the net work.
+// axes start at zero and rescale with the settings (tick labels are drawn); the enclosed area is the net work. Animated: a
+// point runs around the cycle while a 3D cylinder on the right shows the same state (gas height proportional to V on the volume
+// axis, gas color from Tc to Th) on the hot reservoir, on an insulator or on the cold reservoir. Every step takes the same time.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { GAMMA, carnotCycle } from '../../../core/physics/carnot';
 import type { CarnotCycle } from '../../../core/physics/carnot';
 import { GAS_CONSTANT } from '../../../core/physics/thermo';
 import { arrowPoints, svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import { attachOrbit, createView3d, type Camera } from '../../../core/view3d';
 import { COLORS, joule, mountSvg, niceStep, percent, px, sig4 } from './view';
 
 const MOLES = 0.1;
 const V1 = 0.001; // m^3 (1.000 L)
-const GRAPH = { x0: 56, x1: 386, top: 34, bottom: 222 };
+const GRAPH = { x0: 56, x1: 262, top: 34, bottom: 222 };
 const SAMPLES = 48;
+const STEP_SECONDS = 2.5;
+const CYLINDER_RADIUS = 34;
+const CYLINDER_HEIGHT = 118;
+const STEPS = ['1→2: isoterm Th', '2→3: adiabat', '3→4: isoterm Tc', '4→1: adiabat'];
+const STEP_NOTES = ['Qh masuk, T tetap', 'Q = 0, T turun', 'Qc keluar, T tetap', 'Q = 0, T naik'];
 
 export interface CycleValues {
   /** Hot reservoir temperature, K. */
@@ -35,6 +43,13 @@ const isothermPressure = (t: number, v: number): number => (MOLES * GAS_CONSTANT
 /** Pressure in Pa on the adiabat through (t0, v0) at volume v: T = t0 (v0 / v)^(gamma - 1), P = n R T / v. */
 const adiabatPressure = (t0: number, v0: number, v: number): number => isothermPressure(t0 * (v0 / v) ** (GAMMA - 1), v);
 
+/** Mixes the cold and hot colors: 0 cold, 1 hot, as "#rrggbb". */
+function gasColor(warmth: number): string {
+  const cold = [56, 189, 248];
+  const hot = [248, 113, 113];
+  return `#${cold.map((c, i) => Math.round(c + (hot[i] - c) * warmth).toString(16).padStart(2, '0')).join('')}`;
+}
+
 export function createScene(host: HTMLElement): Scene<CycleValues> {
   const { root, svg } = mountSvg(host, 'Diagram tekanan terhadap volume untuk siklus Carnot: dua isoterm, dua adiabat, dan luas siklus sebagai kerja');
 
@@ -47,6 +62,8 @@ export function createScene(host: HTMLElement): Scene<CycleValues> {
   const heads = segments.map((_, i) => svgEl('polygon', { fill: [COLORS.hot, COLORS.adiabat, COLORS.cold, COLORS.adiabat][i] }));
   const dots = segments.map(() => svgEl('circle', { r: 3.5, fill: '#facc15', stroke: '#0b1220', 'stroke-width': 1 }));
   const labels = segments.map(() => svgEl('text', { class: 'cn-strong cn-halo' }));
+  const marker = svgEl('circle', { r: 5.5, fill: '#ffffff', stroke: '#0b1220', 'stroke-width': 1.5 });
+  const machine = svgEl('g');
   const tempText = svgEl('text', { class: 'cn-text', x: 390, y: 28, 'text-anchor': 'end' });
   const heatLine = svgEl('text', { class: 'cn-text', x: 10, y: 262 });
   const workLine = svgEl('text', { class: 'cn-text', x: 10, y: 276 });
@@ -59,11 +76,62 @@ export function createScene(host: HTMLElement): Scene<CycleValues> {
     svgEl('text', { class: 'cn-muted', x: 6, y: 24 }, 'P (kPa)'),
     svgEl('text', { class: 'cn-muted', x: GRAPH.x1, y: 246, 'text-anchor': 'end' }, 'V (L)'),
     ...dots, ...labels,
+    marker, machine,
     heatLine, workLine,
-    svgEl('text', { class: 'cn-muted', x: 10, y: 292 }, 'Merah: isoterm Th · Biru: isoterm Tc · Ungu: adiabat · Hijau: W'),
+    svgEl('text', { class: 'cn-muted', x: 10, y: 292 }, 'Merah: Th · Biru: Tc · Ungu: adiabat · Hijau: W'),
   );
 
+  const drawText = (layer: SVGElement, cls: string, x: number, y: number, content: string, anchor = 'start', fill?: string) =>
+    layer.append(svgEl('text', { class: `${cls} cn-halo`, x, y, 'text-anchor': anchor, ...(fill ? { style: `fill:${fill}` } : {}) }, content));
+  const camera: Camera = { cx: 336, cy: 196, scale: 1, yaw: 0, pitch: 0.32 };
+  const view = createView3d(camera, drawText);
   let readout: Readout;
+  let time = 0;
+  /** Filled by update(): the four branches as [V, P] samples and the mapping to the graph. */
+  let path: { branches: [number, number][][]; x: (v: number) => number; y: (p: number) => number; vMax: number; hot: number; cold: number };
+  const orbit = attachOrbit(svg, camera, () => drawMotion());
+
+  function drawMotion(): void {
+    const { branches, x, y, vMax, hot, cold } = path;
+    const progress = (time / STEP_SECONDS) % 4;
+    const step = Math.floor(progress);
+    const at = (progress - step) * SAMPLES;
+    const i = Math.min(SAMPLES - 1, Math.floor(at));
+    const mix = (a: number, b: number) => a + (b - a) * (at - i);
+    const volume = mix(branches[step][i][0], branches[step][i + 1][0]);
+    const pressure = mix(branches[step][i][1], branches[step][i + 1][1]);
+    const temperature = (pressure * volume) / (MOLES * GAS_CONSTANT);
+    marker.setAttribute('cx', px(x(volume)));
+    marker.setAttribute('cy', px(y(pressure)));
+
+    // reservoir under the cylinder: hot, insulator, cold, insulator
+    const base = [COLORS.hot, '#64748b', COLORS.cold, '#64748b'][step];
+    machine.replaceChildren();
+    view.cylinder([0, -16, 0], CYLINDER_RADIUS + 9, 13, base, { bias: -300 });
+    view.label([0, -10, CYLINDER_RADIUS + 9], 'cn-strong', ['Th', 'isolator', 'Tc', 'isolator'][step], { dy: 4, fill: '#ffffff' });
+    const height = Math.max(3, (CYLINDER_HEIGHT * volume * 1000) / vMax);
+    view.cylinder([0, 0, 0], CYLINDER_RADIUS, height, gasColor((temperature - cold) / (hot - cold)), { bias: -100, opacity: 0.85 });
+    view.cylinder([0, height, 0], CYLINDER_RADIUS, 7, '#cbd5e1', { bias: 0 });
+    view.cylinder([0, height + 7, 0], 4, 14, '#94a3b8', { bias: 50 });
+    // glass wall
+    const ring = (level: number) => Array.from({ length: 33 }, (_, k): [number, number, number] => [CYLINDER_RADIUS * Math.cos((k * Math.PI) / 16), level, CYLINDER_RADIUS * Math.sin((k * Math.PI) / 16)]);
+    view.line(ring(CYLINDER_HEIGHT), '#94a3b8', 1, { bias: 200, opacity: 0.8 });
+    for (const side of [camera.yaw, camera.yaw + Math.PI]) {
+      const wall = (level: number): [number, number, number] => [CYLINDER_RADIUS * Math.cos(side), level, CYLINDER_RADIUS * Math.sin(side)];
+      view.line([wall(0), wall(CYLINDER_HEIGHT)], '#94a3b8', 1, { bias: 200, opacity: 0.8 });
+    }
+    view.paint(machine);
+    // heat in on the hot isotherm, out on the cold one
+    if (step === 0 || step === 2) {
+      const [from, to] = step === 0 ? [232, 214] : [214, 232];
+      for (const dx of [-18, 0, 18]) machine.append(svgEl('polygon', { points: arrowPoints(camera.cx + dx, from + 2, camera.cx + dx, to + 2, 3), fill: base }));
+    }
+    drawText(machine, 'cn-strong', camera.cx, 42, STEPS[step], 'middle');
+    drawText(machine, 'cn-muted', camera.cx, 54, STEP_NOTES[step], 'middle');
+    drawText(machine, 'cn-text', 392, 262, `P = ${sig4(pressure / 1000)} kPa`, 'end');
+    drawText(machine, 'cn-text', 392, 276, `V = ${sig4(volume * 1000)} L`, 'end');
+    drawText(machine, 'cn-text', 392, 290, `T = ${formatFixed(temperature, 0)} K`, 'end');
+  }
 
   function update(values: CycleValues): Readout {
     const { hot, cold } = values;
@@ -130,6 +198,9 @@ export function createScene(host: HTMLElement): Scene<CycleValues> {
       const mx = (ax + bx) / 2, my = (ay + by) / 2;
       heads[i].setAttribute('points', len > 0.5 ? arrowPoints(mx - ((bx - ax) / len) * 6, my - ((by - ay) / len) * 6, mx + ((bx - ax) / len) * 6, my + ((by - ay) / len) * 6, 0.1) : '');
     });
+    path = { branches, x: xOf, y: yOf, vMax, hot, cold };
+    time = 0;
+    drawMotion();
     area.setAttribute('points', branches.flatMap((pts) => pts.map(([v, p]) => point(v, p))).join(' '));
 
     // Corner dots and numbers: 1 and 4 to the left, 2 and 3 to the right of their points, all outside the cycle.
@@ -168,15 +239,22 @@ export function createScene(host: HTMLElement): Scene<CycleValues> {
         { label: 'Efisiensi (η = W/Qh = 1 − Tc/Th)', value: percent(r.efficiency), unit: '%' },
       ],
       note:
-        'Kalor hanya masuk dan keluar pada kedua isoterm; pada adiabat Q = 0. Luas daerah hijau adalah kerja bersih per siklus. Skala kedua sumbu berubah mengikuti pengaturan, jadi bacalah angka pada sumbu. Suhu dalam kelvin.',
+        'Kalor hanya masuk dan keluar pada kedua isoterm; pada adiabat Q = 0. Luas daerah hijau adalah kerja bersih per siklus. Titik putih dan silinder menunjukkan keadaan gas yang sama; tempo tiap langkah dibuat sama, bukan lama yang sebenarnya. Skala kedua sumbu berubah mengikuti pengaturan, jadi bacalah angka pada sumbu. Suhu dalam kelvin.',
     };
     return readout;
   }
 
   return {
     update,
-    tick: () => readout,
-    reset() {},
+    tick(dt) {
+      time += dt;
+      drawMotion();
+      return readout;
+    },
+    reset() {
+      time = 0;
+      orbit.reset();
+    },
     destroy() {
       root.remove();
     },

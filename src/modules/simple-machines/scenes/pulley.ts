@@ -1,11 +1,13 @@
 // Lanjut level: a pulley system with n numbered rope segments that carry the moving block (n = 1: a single fixed pulley). The rope
 // is drawn unrolled: ceil(n/2) fixed pulleys on the beam and floor(n/2) movable pulleys side by side, the pulled end always coming
 // down from a fixed pulley, so n segments support the load. Arrow lengths are proportional to force relative to the weight.
-// Every number comes from core/physics/simple-machines.ts. Static scene.
+// Every number comes from core/physics/simple-machines.ts. Animated in 3D: the load rises once while the pulled end travels n times
+// as far on screen too, and every wheel turns with the rope that runs over it.
 import { pulley } from '../../../core/physics/simple-machines';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, ROUNDING_NOTE, arrow, compareToOne, fixed, mountSvg, px, rich, sig } from './view';
+import { attachOrbit, createView3d, type Camera, type Vec3 } from '../../../core/view3d';
+import { COLORS, ROUNDING_NOTE, compareToOne, fixed, mountSvg, rich, sig } from './view';
 
 export interface PulleyValues {
   /** Load mass, kg. */
@@ -20,13 +22,19 @@ export interface PulleyValues {
 
 const CENTER_X = 128;
 const R = 15;
-const BEAM_Y = 44;
-const FIXED_Y = 70;
-const MOVING_Y = 158;
-const BAR_Y = 182;
-const PULL_Y = 128;
+// heights above the world origin, px (the beam is at the top)
+const BEAM_Y = 0;
+const FIXED_Y = -26;
+const MOVING_Y = -114;
+const BAR_Y = -138;
+const PULL_Y = -84;
 /** Length of the weight arrow, px. */
-const WEIGHT_PX = 36;
+const WEIGHT_PX = 34;
+/** The pulled end travels at most this far on screen, and the load at most RISE_MAX, px. */
+const PULL_MAX = 100;
+const RISE_MAX = 36;
+const LIFT_TIME = 6; // s
+const METAL = '#94a3b8';
 
 function systemName(n: number): string {
   if (n === 1) return 'satu katrol tetap';
@@ -42,9 +50,13 @@ export function createScene(host: HTMLElement): Scene<PulleyValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let time = 0;
+  let values: PulleyValues;
+  const camera: Camera = { cx: CENTER_X, cy: 50, scale: 1, yaw: 0, pitch: 0.16 };
+  const view = createView3d(camera, rich);
+  const orbit = attachOrbit(svg, camera, () => draw());
 
-  return {
-    update(values: PulleyValues) {
+  function draw(): Readout {
       const n = Math.round(values.segments);
       const eta = Math.round(values.efficiency) / 100;
       const h = Math.round(values.height);
@@ -57,45 +69,51 @@ export function createScene(host: HTMLElement): Scene<PulleyValues> {
       rich(layer, 'sm-muted', 8, 30, `Skema: ${systemName(n)}`);
 
       // rope i (1..n) supports the load; rope n + 1 is the pulled end
-      const first = CENTER_X - n * R;
+      const part = Math.min(1, time / LIFT_TIME);
+      const rise = part * Math.min(RISE_MAX, PULL_MAX / n);
+      const first = -n * R;
       const ropeX = (i: number) => first + (i - 1) * 2 * R;
       const loadX = (ropeX(1) + ropeX(n)) / 2;
       const pullX = ropeX(n + 1);
       const barHalf = Math.max(14, (ropeX(n) - ropeX(1)) / 2 + 4);
+      const movingY = MOVING_Y + rise;
+      const barY = BAR_Y + rise;
+      const pullY = PULL_Y - n * rise;
 
-      layer.append(svgEl('rect', { x: px(first - 16), y: BEAM_Y - 6, width: px(2 * R * n + 32), height: 6, fill: COLORS.body }));
-      layer.append(svgEl('rect', { x: px(loadX - barHalf), y: BAR_Y, width: px(2 * barHalf), height: 5, rx: 2, fill: COLORS.body }));
-
-      const wheel = (x: number, y: number, stemTo: number) => {
-        layer.append(svgEl('circle', { cx: px(x), cy: y, r: R - 2, fill: COLORS.body, 'fill-opacity': 0.3, stroke: COLORS.body, 'stroke-width': 1.5 }));
-        layer.append(svgEl('line', { x1: px(x), y1: y, x2: px(x), y2: stemTo, stroke: COLORS.body, 'stroke-width': 2.5 }));
-        layer.append(svgEl('circle', { cx: px(x), cy: y, r: 2.5, fill: COLORS.body }));
-      };
-      // walk from the pulled end back to the fixed end: over a fixed pulley, under a movable one, ...
-      let path = `M${px(pullX)} ${PULL_Y} L${px(pullX)} ${FIXED_Y}`;
+      view.box([0, BEAM_Y + 4, 0], [2 * R * n + 32, 8, 30], METAL);
+      view.box([loadX, barY - 3, 0], [2 * barHalf, 6, 16], METAL);
+      const rope = (points: Vec3[]) => view.line(points, COLORS.rope, 2, { bias: 100 });
+      rope([[pullX, pullY, 0], [pullX, FIXED_Y, 0]]);
       for (let i = n; i >= 1; i--) {
         const over = (n - i) % 2 === 0;
-        const y = over ? FIXED_Y : MOVING_Y;
-        wheel(ropeX(i) + R, y, over ? BEAM_Y : BAR_Y);
-        path += ` A${R} ${R} 0 0 ${over ? 0 : 1} ${px(ropeX(i))} ${y}`;
-        const last = i === 1;
-        path += ` L${px(ropeX(i))} ${last ? (over ? BAR_Y : BEAM_Y) : over ? MOVING_Y : FIXED_Y}`;
-      }
-      layer.append(svgEl('path', { d: path, fill: 'none', stroke: COLORS.rope, 'stroke-width': 2 }));
-      for (let i = 1; i <= n; i++) {
-        layer.append(svgEl('circle', { cx: px(ropeX(i)), cy: 114, r: 7.5, fill: COLORS.rope }));
-        layer.append(svgEl('text', { class: 'sm-box-text', x: px(ropeX(i)), y: 117.2, 'text-anchor': 'middle' }, String(i)));
+        const y = over ? FIXED_Y : movingY;
+        const x = ropeX(i) + R;
+        view.box([x, (y + (over ? BEAM_Y : barY)) / 2, 0], [4, Math.abs(y - (over ? BEAM_Y : barY)), 12], METAL, { bias: -20 });
+        // relative to its wheel, the rope between parts i and i + 1 moves i times as fast as the load
+        view.wheel([x, y, 0], R - 1, 8, METAL, { turn: ((over ? -1 : 1) * i * rise) / R, bias: 20 });
+        rope(Array.from({ length: 13 }, (_, k): Vec3 => [x + R * Math.cos((Math.PI * k) / 12), y + (over ? 1 : -1) * R * Math.sin((Math.PI * k) / 12), 0]));
+        const end = i === 1 ? (over ? barY : BEAM_Y) : over ? movingY : FIXED_Y;
+        rope([[ropeX(i), y, 0], [ropeX(i), end, 0]]);
       }
 
       // load and forces
-      layer.append(svgEl('line', { x1: px(loadX), x2: px(loadX), y1: BAR_Y + 5, y2: 194, stroke: COLORS.body, 'stroke-width': 2.5 }));
-      layer.append(svgEl('rect', { x: px(loadX - 19), y: 194, width: 38, height: 22, rx: 2, fill: COLORS.load }));
-      layer.append(svgEl('text', { class: 'sm-box-text', x: px(loadX), y: 208.2, 'text-anchor': 'middle' }, `${values.load} kg`));
-      arrow(layer, loadX, 216, loadX, 216 + WEIGHT_PX, COLORS.weight, 4);
-      rich(layer, 'sm-strong', loadX - 9, 246, 'W', 'end', COLORS.weight);
+      const boxTop = barY - 14;
+      view.line([[loadX, barY - 6, 0], [loadX, boxTop, 0]], METAL, 2.5);
+      view.box([loadX, boxTop - 11, 0], [38, 22, 26], COLORS.load);
+      view.label([loadX, boxTop - 11, 14], 'sm-box-text', `${values.load} kg`, { dy: 3 });
+      view.arrow([loadX, boxTop - 22, 0], [loadX, boxTop - 22 - WEIGHT_PX, 0], COLORS.weight, 4);
+      view.label([loadX, boxTop - 22 - WEIGHT_PX / 2, 0], 'sm-strong', 'W', { dx: -9, dy: 4, anchor: 'end', fill: COLORS.weight });
       const lf = (WEIGHT_PX * r.effort) / r.loadWeight;
-      arrow(layer, pullX, PULL_Y, pullX, PULL_Y + lf, COLORS.effort, 4);
-      rich(layer, 'sm-strong', pullX + 9, PULL_Y + lf / 2 + 4, 'F', 'start', COLORS.effort);
+      view.arrow([pullX, pullY, 0], [pullX, pullY - lf, 0], COLORS.effort, 4, { bias: 100 });
+      view.ball([pullX, pullY, 0], 4, COLORS.effort, { bias: 200 });
+      view.label([pullX, pullY - lf / 2, 0], 'sm-strong', 'F', { dx: 9, dy: 4, anchor: 'start', fill: COLORS.effort });
+      // numbers of the supporting parts, in the gap that stays free between both rows of wheels
+      const tags = Array.from({ length: n }, (_, k) => view.at([ropeX(k + 1), -52, 0]));
+      view.paint(layer);
+      tags.forEach((q, k) => {
+        layer.append(svgEl('circle', { cx: q.x.toFixed(1), cy: q.y.toFixed(1), r: 7, fill: COLORS.rope }));
+        layer.append(svgEl('text', { class: 'sm-box-text', x: q.x.toFixed(1), y: (q.y + 3.2).toFixed(1), 'text-anchor': 'middle' }, String(k + 1)));
+      });
 
       // numbers
       const rows: [string, string?][] = [
@@ -103,8 +121,8 @@ export function createScene(host: HTMLElement): Scene<PulleyValues> {
         [`F ideal = ${sig(r.idealEffort)} N`],
         [`F nyata = ${sig(r.effort)} N`, COLORS.effort],
         [`KM = n η = ${sig(r.advantage)}`],
-        [`Beban naik ${fixed(h, 0)} m`],
-        [`Tali ditarik ${fixed(r.effortDistance, 0)} m`],
+        [`Beban naik ${fixed(h * part, 1)} dari ${fixed(h, 0)} m`],
+        [`Tali ditarik ${fixed(r.effortDistance * part, 1)} dari ${fixed(r.effortDistance, 0)} m`],
         [`Usaha berguna ${sig(r.usefulWork)} J`],
         [`Usaha kuasa ${sig(r.workIn)} J`],
         [`Efisiensi η = ${fixed(eta * 100, 0)} %`],
@@ -126,7 +144,7 @@ export function createScene(host: HTMLElement): Scene<PulleyValues> {
       rich(layer, 'sm-muted', 200, 283, fixedLoss || work, 'middle');
       rich(layer, 'sm-small', 200, 295, 'Skema, tidak berskala. Angka menandai bagian tali penopang beban.', 'middle');
 
-      readout = {
+      return {
         formulaHtml:
           `F ideal = W / n = ${sig(r.loadWeight)} N / ${n} = <b>${sig(r.idealEffort)} N</b>` +
           `<br>F nyata = W / (n η) = ${sig(r.loadWeight)} N / (${n} × ${fixed(eta, 2)}) = <b>${sig(r.effort)} N</b>` +
@@ -147,12 +165,25 @@ export function createScene(host: HTMLElement): Scene<PulleyValues> {
           `${status} ${fixedLoss ? `${fixedLoss} ` : ''}${work} Efisiensi η adalah satu angka keseluruhan yang kamu pilih, bukan hasil hitungan gesekan tiap katrol. ` +
           `Panjang panah F dibandingkan dengan panah berat W yang panjangnya selalu sama. ${ROUNDING_NOTE}`,
       };
+  }
+
+  return {
+    update(next: PulleyValues) {
+      values = next;
+      time = 0;
+      readout = draw();
       return readout;
     },
-    tick() {
-      return readout;
+    tick(dt) {
+      time += dt;
+      draw();
+      return { ...readout, done: time >= LIFT_TIME };
     },
-    reset() {},
+    reset() {
+      time = 0;
+      orbit.reset();
+      if (values) draw();
+    },
     destroy() {
       root.remove();
     },

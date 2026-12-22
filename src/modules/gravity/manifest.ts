@@ -35,6 +35,7 @@ const dasar: LevelConfig = {
 const menengah: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'r',
   scene: () => import('./scenes/force-pair'),
   sliders: [
     { id: 'm1', label: 'Massa 1', kind: 'range', unit: '× 10²⁴ kg', min: 1, max: 100, step: 1, default: 6 },

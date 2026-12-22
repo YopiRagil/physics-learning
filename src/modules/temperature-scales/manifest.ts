@@ -94,6 +94,7 @@ const dasar: LevelConfig = {
 const menengah: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'celsius',
   scene: () => import('./scenes/calibrate'),
   sliders: [low, high, calibrationCelsius],
   lesson: [
@@ -173,6 +174,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'temperature',
   scene: () => import('./scenes/gas'),
   sliders: [p0, gasTemperature],
   lesson: [

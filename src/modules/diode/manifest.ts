@@ -186,7 +186,7 @@ const capacitanceOptions = [
 const lanjut: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/rectifier'),
-  animated: false,
+  animated: true,
   sliders: [
     { id: 'peak', label: 'Tegangan puncak sumber (V puncak)', kind: 'range', unit: 'V', min: 5, max: 20, step: 1, default: 10 },
     { id: 'capacitance', label: 'Kapasitor penyaring (C)', kind: 'choice', options: capacitanceOptions, default: '470' },
@@ -235,6 +235,7 @@ const lanjut: LevelConfig = {
       body: [
         'Di atas ada rangkaiannya: sumber AC di kiri, dioda, kapasitor (bila dipilih), dan resistor beban. Grafik menampilkan dua periode dalam keadaan tunak, yaitu setelah rangkaian berjalan cukup lama sehingga bentuk gelombang berulang sama tiap periode. Garis biru adalah tegangan sumber, garis oranye tegangan keluaran pada beban, dan garis kuning putus-putus rata-rata tegangan keluaran.',
         'Perhatikan bagian oranye yang naik mengikuti sumber: hanya pada bagian itu dioda menghantar dan kapasitor diisi. Bagian oranye yang turun pelan adalah kapasitor yang melepas muatan lewat beban.',
+        'Tekan Mulai untuk menjalankan rangkaian dalam gerak lambat (satu periode 20 ms menjadi 5 detik). Titik kuning adalah arus dari sumber lewat dioda; titik oranye adalah arus dari kapasitor saat dioda menutup.',
       ],
     },
   ],

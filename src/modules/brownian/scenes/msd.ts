@@ -1,7 +1,7 @@
-// Menengah level (static): mean-square displacement. Left: one seeded two-dimensional trajectory (300 steps over T) with its start,
+// Menengah level: mean-square displacement; Mulai replays the walk from t = 0 to T. Left: one seeded two-dimensional trajectory (300 steps over T) with its start,
 // its end and the straight displacement. Right: r^2 against t for that trajectory (jagged), for the average of 40 seeded
 // trajectories, and the theory line 4 D t. The shown trajectory is the first of the 40.
-import { diffusionCoefficient, meanSquareDisplacement, seededRandom, simulateWalk } from '../../../core/physics/brownian';
+import { diffusionCoefficient, meanSquareDisplacement, seededRandom, simulateWalk, type Walk } from '../../../core/physics/brownian';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { COLORS, SEED, diffusionFormula, fixed, fluidById, line, mountSvg, niceBelow, num, pathData, px, rich, scaleBar, sig, stepDigits, toUm2 } from './view';
@@ -18,6 +18,7 @@ const WALKS = 40;
 const STEPS = 300;
 const BOX = { x: 8, y: 34, size: 172 };
 const PAD = 16;
+const PLAY_SECONDS = 12;
 const GRAPH = { x: 232, y: 40, w: 156, h: 166 };
 
 export function createScene(host: HTMLElement): Scene<MsdValues> {
@@ -27,17 +28,30 @@ export function createScene(host: HTMLElement): Scene<MsdValues> {
   );
   const layer = svgEl('g');
   svg.append(layer);
-  let current: Readout = { formulaHtml: '', items: [] };
 
-  function render(values: MsdValues): Readout {
-    const fluid = fluidById(values.fluid);
-    const T = values.time;
-    const D = diffusionCoefficient(values.radius * 1e-6, fluid.viscosity);
+  let currentValues: MsdValues;
+  let samples: { single: Walk; r2: number[]; mean: number[] };
+  /** Steps shown while playing; null shows the whole walk. */
+  let played: number | null = null;
+
+  /** The walks depend only on the slider values, so they are drawn once per change. */
+  function simulate(values: MsdValues): typeof samples {
+    const D = diffusionCoefficient(values.radius * 1e-6, fluidById(values.fluid).viscosity);
     const random = seededRandom(SEED);
-    const walks = Array.from({ length: WALKS }, () => simulateWalk(D, T / STEPS, STEPS, random));
+    const walks = Array.from({ length: WALKS }, () => simulateWalk(D, values.time / STEPS, STEPS, random));
     const single = walks[0];
     const r2 = single.x.map((x, i) => x * x + single.y[i] * single.y[i]);
     const mean = r2.map((_, i) => walks.reduce((sum, w) => sum + w.x[i] * w.x[i] + w.y[i] * w.y[i], 0) / WALKS);
+    return { single, r2, mean };
+  }
+
+  function render(): Readout {
+    const values = currentValues;
+    const { single, r2, mean } = samples;
+    const last = Math.min(STEPS, Math.floor(played ?? STEPS));
+    const fluid = fluidById(values.fluid);
+    const T = values.time;
+    const D = diffusionCoefficient(values.radius * 1e-6, fluid.viscosity);
     const theory = meanSquareDisplacement(D, T, 2);
     // r^2 = slope * t with slope = 4 D; the same average gives an estimate of D
     const slope = meanSquareDisplacement(D, 1, 2);
@@ -54,11 +68,11 @@ export function createScene(host: HTMLElement): Scene<MsdValues> {
     const scale = (BOX.size - 2 * PAD) / Math.max(maxX - minX, maxY - minY);
     const sx = (x: number) => BOX.x + BOX.size / 2 + (x - (minX + maxX) / 2) * scale;
     const sy = (y: number) => BOX.y + BOX.size / 2 - (y - (minY + maxY) / 2) * scale;
-    const path = svgEl('path', { class: 'bw-curve', d: pathData(single.x.map((x, i) => ({ x: sx(x), y: sy(single.y[i]) }))), stroke: COLORS.particle });
+    const path = svgEl('path', { class: 'bw-curve', d: pathData(single.x.slice(0, last + 1).map((x, i) => ({ x: sx(x), y: sy(single.y[i]) }))), stroke: COLORS.particle });
     path.style.strokeWidth = '1.1';
     layer.append(path);
     const a = { x: sx(0), y: sy(0) };
-    const b = { x: sx(single.x[STEPS]), y: sy(single.y[STEPS]) };
+    const b = { x: sx(single.x[last]), y: sy(single.y[last]) };
     line(layer, 'bw-dash', a.x, a.y, b.x, b.y, COLORS.tracked);
     layer.append(
       svgEl('circle', { cx: px(a.x), cy: px(a.y), r: 4.5, fill: COLORS.start, stroke: '#0f172a' }),
@@ -68,7 +82,7 @@ export function createScene(host: HTMLElement): Scene<MsdValues> {
     // marker legend under the box
     const legend = [
       { color: COLORS.start, text: 'mulai' },
-      { color: COLORS.end, text: 'akhir' },
+      { color: COLORS.end, text: last < STEPS ? 'kini' : 'akhir' },
     ];
     legend.forEach((item, i) => {
       layer.append(svgEl('circle', { cx: 16 + i * 52, cy: 235, r: 4, fill: item.color }));
@@ -94,7 +108,7 @@ export function createScene(host: HTMLElement): Scene<MsdValues> {
     rich(layer, 'bw-small', GRAPH.x, GRAPH.y + GRAPH.h + 12, '0', 'middle');
     rich(layer, 'bw-small', GRAPH.x + GRAPH.w / 2, GRAPH.y + GRAPH.h + 12, 't (s)', 'middle');
     rich(layer, 'bw-small', GRAPH.x + GRAPH.w, GRAPH.y + GRAPH.h + 12, num(T, 0), 'end');
-    const curve = (data: number[]) => pathData(data.map((v, i) => ({ x: gx((i / STEPS) * T), y: gy(v) })));
+    const curve = (data: number[]) => pathData(data.slice(0, last + 1).map((v, i) => ({ x: gx((i / STEPS) * T), y: gy(v) })));
     const jagged = svgEl('path', { class: 'bw-curve', d: curve(r2), stroke: COLORS.particle });
     jagged.style.strokeWidth = '1.1';
     layer.append(
@@ -105,11 +119,11 @@ export function createScene(host: HTMLElement): Scene<MsdValues> {
 
     // legend with the values at T
     const rows: [string, string, number][] = [
-      ['garis teori 4Dt', COLORS.theory, theory],
-      ['rata-rata 40 lintasan (contoh acak)', COLORS.average, mean[STEPS]],
-      ['satu lintasan (contoh acak)', COLORS.particle, r2[STEPS]],
+      ['garis teori 4Dt', COLORS.theory, (theory * last) / STEPS],
+      ['rata-rata 40 lintasan (contoh acak)', COLORS.average, mean[last]],
+      ['satu lintasan (contoh acak)', COLORS.particle, r2[last]],
     ];
-    rich(layer, 'bw-small', 392, 248, `nilai pada t = ${num(T, 0)} s`, 'end');
+    rich(layer, 'bw-small', 392, 248, `nilai pada t = ${num((T * last) / STEPS, last < STEPS ? 1 : 0)} s`, 'end');
     rows.forEach(([text, color, value], i) => {
       const y = 262 + i * 14;
       line(layer, 'bw-curve', 12, y - 3.5, 30, y - 3.5, color);
@@ -136,17 +150,23 @@ export function createScene(host: HTMLElement): Scene<MsdValues> {
       note:
         'Satu lintasan tidak mengikuti garis teori: simpangan kuadratnya naik turun. Rata-rata banyak lintasan mendekati garis 4Dt, dan makin banyak lintasan makin dekat. ' +
         'D, kemiringan, dan MSD teori dihitung dari rumus; nilai berlabel contoh acak berasal dari lintasan yang diundi komputer dan selalu sama karena undiannya memakai benih tetap.',
-      done: true,
     };
   }
 
   return {
     update(next: MsdValues) {
-      current = render(next);
-      return current;
+      currentValues = next;
+      samples = simulate(next);
+      played = null;
+      return render();
     },
-    tick: () => current,
-    reset() {},
+    tick(dt) {
+      played = Math.min(STEPS, (played ?? 0) + (dt * STEPS) / PLAY_SECONDS);
+      return { ...render(), done: played >= STEPS };
+    },
+    reset() {
+      played = null;
+    },
     destroy() {
       root.remove();
     },

@@ -58,7 +58,7 @@ const dasar: LevelConfig = {
 
 const menengah: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/power'),
   sliders: [
     {
@@ -82,7 +82,7 @@ const menengah: LevelConfig = {
   lesson: [
     {
       heading: 'Daya dari tiga sumber',
-      body: ['Rumus di bawah memakai efisiensi contoh: panel surya 20%, turbin angin mengambil 40% daya angin, turbin air 90%.'],
+      body: ['Rumus di bawah memakai efisiensi contoh: panel surya 20%, turbin angin mengambil 40% daya angin, turbin air 90%.', 'Tekan Mulai untuk menjalankan pembangkitnya dan melihat energi E = P t bertambah; satu detik di layar dihitung sebagai satu menit. Baling-baling yang panjang memang berputar lebih pelan daripada yang pendek pada angin yang sama. Geser gambar untuk melihatnya dari arah lain.'],
       formulas: ['Surya: P = η × G × A', 'Angin: P = ½ρπr²v³ × Cp', 'Air: P = η × ρ × g × Q × h'],
       steps: [
         { text: 'Panel 10 m² pada cahaya 1000 W/m²:', formula: 'P = 0,2 × 1000 × 10 = 2000 W' },
@@ -110,6 +110,7 @@ const share = (id: string, label: string, value: number): Slider => range(id, la
 const lanjut: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'solar',
   scene: () => import('./scenes/compare'),
   sliders: [
     share('coal', 'Batu bara', 60),

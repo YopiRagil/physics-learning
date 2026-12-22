@@ -26,6 +26,7 @@ const STYLE = `
 .he-big { fill: var(--c-stage-text); font: 700 14px var(--font-body); }
 .he-sign { font: 700 9px var(--font-body); fill: #0f172a; }
 .he-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
+.he-sign.he-halo { stroke: none; }
 .he-frame { fill: none; stroke: var(--c-border); stroke-opacity: 0.6; }
 .he-tick { stroke: var(--c-stage-muted); stroke-width: 1; opacity: 0.35; }
 .he-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }

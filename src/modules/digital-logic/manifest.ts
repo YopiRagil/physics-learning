@@ -192,6 +192,7 @@ const lanjut: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/cmos'),
   animated: false,
+  play: 'vin',
   sliders: [
     { id: 'vdd', label: 'Tegangan catu (V_DD)', kind: 'range', unit: 'V', min: 1, max: 5, step: 0.1, default: 1.8 },
     { id: 'vt', label: 'Tegangan ambang (V_t)', kind: 'range', unit: 'V', min: 0.2, max: 1, step: 0.1, default: 0.5 },

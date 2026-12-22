@@ -6,7 +6,7 @@ import type { LevelConfig, ModuleManifest } from '@/core/types';
 // slipping (or sliding without friction) on a straight incline.
 const dasar: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/seesaw'),
   sliders: [
     { id: 'm1', label: 'Massa beban kiri (m₁)', kind: 'range', unit: 'kg', min: 1, max: 10, step: 1, default: 4 },
@@ -71,8 +71,8 @@ const dasar: LevelConfig = {
     {
       heading: 'Membaca simulasi',
       body: [
-        'Ukuran kotak menunjukkan massa, dan garis bantu putus-putus di atas gambar menunjukkan jarak beban dari tumpuan (jarak diukur sepanjang papan, yang panjang tiap sisinya 2,5 m). Anak panah di bawah papan adalah gaya berat; makin besar massa, makin panjang panahnya. Kotak putus-putus menunjukkan letak beban kanan agar papan seimbang; bila letaknya di luar papan, tulisan di bawah gambar memberi tahu.',
-        'Papan dianggap tidak bermassa (atau seragam dengan tumpuan tepat di tengahnya, sehingga beratnya sendiri tidak menghasilkan torsi), dan perhitungan memakai papan yang mendatar. Kemiringan pada gambar selalu 8° ke sisi yang turun: itu hanya penanda arah dan bukan ukuran selisih torsinya. Simulasi tidak menunjukkan gerak jatuhnya, hanya sisi mana yang akan turun.',
+        'Ukuran kotak menunjukkan massa, dan garis berwarna di lantai menunjukkan jarak beban dari tumpuan (jarak diukur sepanjang papan, yang panjang tiap sisinya 2,5 m). Panah kuning adalah gaya berat; makin besar massa, makin panjang panahnya. Kotak putus-putus menunjukkan letak beban kanan agar papan seimbang; bila letaknya di luar papan, tulisan di bawah gambar memberi tahu.',
+        'Papan dianggap tidak bermassa (atau seragam dengan tumpuan tepat di tengahnya, sehingga beratnya sendiri tidak menghasilkan torsi), dan perhitungan memakai papan yang mendatar. Tekan Mulai untuk melepas papan dari keadaan datar. Selisih torsi memutar papan makin cepat sampai ujungnya menyentuh lantai; makin besar selisihnya dibandingkan kelembaman kedua beban, makin cepat papan jatuh. Tulisan di atas papan memberi tahu berapa kali gerak itu diperlambat atau dipercepat. Papan yang seimbang tidak berputar sendiri: di layar ia hanya bergoyang karena disentuh pelan. Geser gambar untuk melihatnya dari arah lain.',
       ],
     },
   ],

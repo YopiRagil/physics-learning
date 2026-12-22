@@ -8,6 +8,7 @@ import type { LevelConfig, ModuleManifest } from '@/core/types';
 const dasar: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'shrink',
   scene: () => import('./scenes/squeeze'),
   sliders: [
     {
@@ -159,6 +160,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'x',
   scene: () => import('./scenes/anatomy'),
   sliders: [
     {

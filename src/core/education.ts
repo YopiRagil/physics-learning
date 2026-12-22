@@ -44,6 +44,7 @@ export const MODULE_STAGES: Record<string, readonly [Stage, Stage, Stage]> = {
   rotation: ['sma11', 'sma11', 'univ'],
   coriolis: ['univ', 'univ', 'univ'],
   statics: ['sma11', 'sma11', 'univ'],
+  'center-of-mass': ['sma11', 'sma11', 'univ'],
   // Fluida
   'fluid-statics': ['smp8', 'sma11', 'sma11'],
   'air-pressure': ['smp8', 'smp8', 'sma11'],
@@ -104,7 +105,9 @@ export const MODULE_STAGES: Record<string, readonly [Stage, Stage, Stage]> = {
   'digital-logic': ['sma12', 'univ', 'univ'],
   // Fisika modern
   quantum: ['sma12', 'sma12', 'univ'],
+  blackbody: ['sma12', 'sma12', 'univ'],
   compton: ['sma12', 'sma12', 'univ'],
+  xray: ['sma12', 'sma12', 'univ'],
   tunneling: ['sma12', 'univ', 'univ'],
   atom: ['sma12', 'sma12', 'univ'],
   laser: ['sma12', 'univ', 'univ'],

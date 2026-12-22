@@ -4,6 +4,7 @@
 // the time scrubber, the playback speed choices and the "Putar cerita" button.
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
+import { RichText } from './RichText';
 
 export const SPEEDS = [0.25, 0.5, 1, 2] as const;
 const SCRUB_STEPS = 1000;
@@ -11,11 +12,11 @@ const SCRUB_STEPS = 1000;
 const ARROW_STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
 interface Props {
-  /** false hides the Mulai/Ulang buttons (scenes that do not animate). */
-  controls: boolean;
+  /** Name of the slider that Mulai moves, for scenes without a motion of their own. */
+  playHint?: string;
   /** true shows the time scrubber and the playback speed choices. */
   timeline: boolean;
-  /** true shows the "Putar cerita" button (only meaningful with a timeline and controls). */
+  /** true shows the "Putar cerita" button (only meaningful with a timeline). */
   story: boolean;
   running: boolean;
   /** 0..1, moves the scrubber to follow playback. */
@@ -32,7 +33,7 @@ interface Props {
 
 const formatSpeed = (speed: number): string => `${String(speed).replace('.', ',')}×`;
 
-export function Stage({ controls, timeline, story, running, progress, speed, onRun, onPause, onReset, onSeek, onSpeed, onStory, children }: Props) {
+export function Stage({ playHint, timeline, story, running, progress, speed, onRun, onPause, onReset, onSeek, onSpeed, onStory, children }: Props) {
   const speedButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const steps = Math.round((Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0) * SCRUB_STEPS);
 
@@ -49,21 +50,24 @@ export function Stage({ controls, timeline, story, running, progress, speed, onR
   return (
     <div>
       <div className="stage-frame">{children}</div>
-      {controls && (
-        <div className="stage-bar">
-          <button type="button" className="primary" onClick={running ? onPause : onRun}>
-            {running ? 'Jeda' : 'Mulai'}
+      <div className="stage-bar">
+        <button type="button" className="primary" onClick={running ? onPause : onRun}>
+          {running ? 'Jeda' : 'Mulai'}
+        </button>
+        <button type="button" onClick={onReset}>
+          Ulang
+        </button>
+        {story && (
+          <button type="button" onClick={onStory}>
+            Putar cerita
           </button>
-          <button type="button" onClick={onReset}>
-            Ulang
-          </button>
-          {story && (
-            <button type="button" onClick={onStory}>
-              Putar cerita
-            </button>
-          )}
-        </div>
-      )}
+        )}
+        {playHint && (
+          <span className="stage-hint">
+            Menggerakkan: <RichText text={playHint} />
+          </span>
+        )}
+      </div>
       {timeline && (
         <div className="stage-timeline">
           <input

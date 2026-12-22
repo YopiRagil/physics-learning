@@ -9,6 +9,7 @@ import type { LevelConfig, ModuleManifest } from '@/core/types';
 const dasar: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'angleB',
   scene: () => import('./scenes/vector'),
   sliders: [
     { id: 'a', label: 'Besar A', kind: 'range', unit: 'N', min: 1, max: 10, step: 1, default: 3 },
@@ -187,6 +188,7 @@ const operationChoice: LevelConfig['sliders'][number] = {
 const lanjut: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'dp',
   scene: () => import('./scenes/propagation'),
   sliders: [
     operationChoice,

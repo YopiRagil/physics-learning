@@ -1,10 +1,11 @@
-// Lanjut level (static): the spreading Gaussian profile of a drop released at x = 0, at the chosen time t (solid) and at t/4
+// Lanjut level: the spreading Gaussian profile of a drop released at x = 0, at the chosen time t (solid) and at t/4
 // (dashed, twice as tall and half as wide), its width sigma = sqrt(2 D t), and markers at +-L with the part beyond L shaded.
 // Below: the time L^2/(2D) for all four distances, which shows the factor 100 for every factor 10 in distance.
-import { diffusionCoefficient, diffusionTime, FLUIDS, fractionBeyond, profile, profileWidth } from '../../../core/physics/brownian';
+// Mulai replays the spreading from the release to t on fixed axes; the dots are sample particles (seeded one-dimensional walks).
+import { diffusionCoefficient, diffusionTime, FLUIDS, fractionBeyond, gaussian, profile, profileWidth, seededRandom } from '../../../core/physics/brownian';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, join, lengthText, lengthUnit, line, mountSvg, niceBelow, num, pathData, px, rich, sci, sig, stepDigits, timeText, toUm2 } from './view';
+import { COLORS, SEED, join, lengthText, lengthUnit, line, mountSvg, niceBelow, num, pathData, px, rich, sci, sig, stepDigits, timeText, toUm2 } from './view';
 
 export interface ProfileValues {
   size: string;
@@ -32,8 +33,22 @@ const GRAPH = { x: 16, y: 46, w: 368, h: 134 };
 const CX = GRAPH.x + GRAPH.w / 2;
 const BASE = GRAPH.y + GRAPH.h;
 const SAMPLES = 240;
+const PLAY_SECONDS = 10;
+const FIRST = 0.004; // start of the replay, fraction of t (the profile is a spike at t = 0)
+const PARTICLES = 70;
+const WALK_STEPS = 250;
 /** Below this the fraction is written as an upper bound. */
 const TINY = 1e-6;
+
+/** Sample particles: a walk in units of sigma(t) over the whole time, and a height as a fraction of the curve above the axis. */
+function sampleParticles(): { walk: number[]; height: number }[] {
+  const random = seededRandom(SEED);
+  return Array.from({ length: PARTICLES }, () => {
+    const walk = [0];
+    for (let i = 0; i < WALK_STEPS; i += 1) walk.push(walk[i] + gaussian(random) / Math.sqrt(WALK_STEPS));
+    return { walk, height: 0.08 + 0.84 * random() };
+  });
+}
 
 export function createScene(host: HTMLElement): Scene<ProfileValues> {
   const { root, svg } = mountSvg(
@@ -42,13 +57,19 @@ export function createScene(host: HTMLElement): Scene<ProfileValues> {
   );
   const layer = svgEl('g');
   svg.append(layer);
-  let current: Readout = { formulaHtml: '', items: [] };
+  const particles = sampleParticles();
+  let current: ProfileValues;
+  /** Fraction of the time t while playing; null shows the end. */
+  let played: number | null = null;
 
-  function render(values: ProfileValues): Readout {
+  function render(): Readout {
+    const values = current;
     const size = SIZES[values.size] ?? SIZES.protein;
     const chosen = DISTANCES.find((d) => d.value === values.distance) ?? DISTANCES[1];
     const L = Number(chosen.value);
-    const t = values.time;
+    const share = played ?? 1;
+    const t = values.time * share;
+    const tText = num(t, share < 1 && values.time < 100 ? 1 : 0);
     const D = diffusionCoefficient(size.radius, WATER.viscosity);
     const sigma = profileWidth(D, t);
     const beyond = fractionBeyond(D, t, L);
@@ -58,12 +79,13 @@ export function createScene(host: HTMLElement): Scene<ProfileValues> {
     const beyondText = beyond < TINY ? 'kurang dari 0,000001' : sig(beyond);
 
     // horizontal range: four sigma, widened to show L when L is not too far away
+    const finalSigma = profileWidth(D, values.time);
     const wanted = 1.15 * L;
-    const half = wanted <= 10 * sigma ? Math.max(4 * sigma, wanted) : 4 * sigma;
+    const half = wanted <= 10 * finalSigma ? Math.max(4 * finalSigma, wanted) : 4 * finalSigma;
     const visible = L <= half;
     const gx = (x: number) => CX + (x / half) * (GRAPH.w / 2);
-    const top = 1.05 * profile(D, t / 4, 0);
-    const gy = (c: number) => BASE - (c / top) * GRAPH.h;
+    const top = 1.05 * profile(D, values.time / 4, 0);
+    const gy = (c: number) => BASE - Math.min(1, c / top) * GRAPH.h; // the early spike is cut at the top of the graph
     const curve = (time: number, from: number, to: number) => {
       const pts = [];
       for (let i = 0; i <= SAMPLES; i++) {
@@ -74,7 +96,7 @@ export function createScene(host: HTMLElement): Scene<ProfileValues> {
     };
 
     layer.replaceChildren();
-    rich(layer, 'bw-strong', 8, 14, `${size.name} (r = ${size.radiusText}) di air, t = ${num(t, 0)} s`);
+    rich(layer, 'bw-strong', 8, 14, `${size.name} (r = ${size.radiusText}) di air, t = ${tText} s`);
     line(layer, 'bw-curve', 10, 25, 26, 25, COLORS.profile);
     rich(layer, 'bw-muted', 31, 28.5, 'konsentrasi saat t');
     line(layer, 'bw-dash', 134, 25, 152, 25, COLORS.earlier);
@@ -102,6 +124,14 @@ export function createScene(host: HTMLElement): Scene<ProfileValues> {
       svgEl('path', { class: 'bw-dash', d: pathData(curve(t / 4, -half, half)), stroke: COLORS.earlier }),
       svgEl('path', { class: 'bw-curve', d: pathData(curve(t, -half, half)), stroke: COLORS.profile }),
     );
+    // sample particles under the curve
+    for (const { walk, height } of particles) {
+      const at = share * WALK_STEPS;
+      const i = Math.min(WALK_STEPS - 1, Math.floor(at));
+      const x = (walk[i] + (walk[i + 1] - walk[i]) * (at - i)) * finalSigma;
+      if (Math.abs(x) > half) continue;
+      layer.append(svgEl('circle', { cx: px(gx(x)), cy: px(BASE - 2 - (BASE - gy(profile(D, t, x)) - 4) * height), r: 1.8, fill: '#facc15', opacity: 0.8 }));
+    }
     // sigma, drawn at the height of the curve one sigma from the centre
     const ySigma = gy(profile(D, t, sigma));
     line(layer, 'bw-bar', CX, ySigma, gx(sigma), ySigma);
@@ -153,18 +183,23 @@ export function createScene(host: HTMLElement): Scene<ProfileValues> {
       ],
       note:
         `Waktu difusi naik sebagai kuadrat jarak: 10 kali lebih jauh butuh 100 kali waktu. Pada t = L²/(2D) lebar σ tepat sama dengan L; itu ukuran kasar, bukan saat semua partikel tiba. ` +
-        'Jari-jari benda adalah nilai khas yang dibulatkan, dan rumus Stokes–Einstein untuk benda berukuran nanometer hanya perkiraan. Tinggi kurva bersifat relatif: luas di bawah kedua kurva sama.',
-      done: true,
+        'Jari-jari benda adalah nilai khas yang dibulatkan, dan rumus Stokes–Einstein untuk benda berukuran nanometer hanya perkiraan. Tinggi kurva bersifat relatif: luas di bawah kedua kurva sama. Titik kuning adalah contoh partikel.',
     };
   }
 
   return {
     update(next: ProfileValues) {
-      current = render(next);
-      return current;
+      current = next;
+      played = null;
+      return render();
     },
-    tick: () => current,
-    reset() {},
+    tick(dt) {
+      played = Math.min(1, (played ?? FIRST) + dt / PLAY_SECONDS);
+      return { ...render(), done: played >= 1 };
+    },
+    reset() {
+      played = null;
+    },
     destroy() {
       root.remove();
     },
