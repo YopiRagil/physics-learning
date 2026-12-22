@@ -364,6 +364,72 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Atur sumber foton, energi, dan sudut hamburan untuk melihat pergeseran panjang gelombang, energi foton hambur, pental elektron, dan batasnya.',
     load: () => import('@/modules/compton/manifest'),
   },
+  {
+    id: 'dispersion',
+    title: 'Dispersi Cahaya dan Pelangi: Prisma, Tetes Air, dan Busur di Langit',
+    summary: 'Lihat cahaya putih terurai di prisma, ikuti satu sinar di dalam tetes air, dan atur tinggi Matahari untuk melihat pelangi utama dan pelangi kedua.',
+    load: () => import('@/modules/dispersion/manifest'),
+  },
+  {
+    id: 'tunneling',
+    title: 'Sumur Potensial dan Terowongan Kuantum',
+    summary: 'Kurung elektron dalam sumur untuk melihat tingkat energinya, lalu atur penghalang dan lihat gelombang elektron menembusnya.',
+    load: () => import('@/modules/tunneling/manifest'),
+  },
+  {
+    id: 'mach',
+    title: 'Kerucut Mach dan Gelombang Kejut: Lebih Cepat dari Bunyi',
+    summary: 'Percepat sumber bunyi sampai melewati laju bunyi, lihat muka gelombang membentuk kerucut Mach, hitung dentuman sonik di tanah, dan bandingkan sisi depan dan belakang gelombang kejut.',
+    load: () => import('@/modules/mach/manifest'),
+  },
+  {
+    id: 'hohmann',
+    title: 'Transfer Orbit Hohmann: Pindah Orbit dengan Dua Pembakaran',
+    summary: 'Pindahkan satelit dari orbit rendah ke orbit tinggi dengan dua pembakaran, bandingkan dengan transfer bi-elips, lalu rancang perjalanan dari Bumi ke Venus, Mars, Jupiter, atau Saturnus.',
+    load: () => import('@/modules/hohmann/manifest'),
+  },
+  {
+    id: 'brownian',
+    title: 'Gerak Brown dan Difusi: Partikel Acak yang Menyebar Teratur',
+    summary: 'Lepaskan 60 partikel di air, minyak, atau gliserol, bandingkan satu lintasan acak dengan rata-rata banyak lintasan, dan hitung berapa lama difusi menempuh jarak seukuran sel sampai satu sentimeter.',
+    load: () => import('@/modules/brownian/manifest'),
+  },
+  {
+    id: 'household-electricity',
+    title: 'Listrik Rumah Tangga: kWh, Biaya, dan MCB',
+    summary: 'Hitung biaya listrik alat di rumah, lihat mengapa MCB putus, dan berapa daya yang hilang menjadi panas di kabel.',
+    load: () => import('@/modules/household-electricity/manifest'),
+  },
+  {
+    id: 'energy-sources',
+    title: 'Sumber Energi dan Energi Terbarukan',
+    summary: 'Lihat bagaimana listrik dibuat, hitung daya surya, angin, dan air, lalu bandingkan emisi tiap sumber.',
+    load: () => import('@/modules/energy-sources/manifest'),
+  },
+  {
+    id: 'greenhouse',
+    title: 'Efek Rumah Kaca dan Pemanasan Global',
+    summary: 'Atur gas rumah kaca dan pantulan Bumi, lihat keseimbangan energi, dan hitung kenaikan suhu akibat CO₂.',
+    load: () => import('@/modules/greenhouse/manifest'),
+  },
+  {
+    id: 'states-of-matter',
+    title: 'Wujud Zat dan Model Partikel',
+    summary: 'Lihat partikel air saat padat, cair, dan gas, ikuti kurva pemanasan, dan ubah titik didih dengan tekanan.',
+    load: () => import('@/modules/states-of-matter/manifest'),
+  },
+  {
+    id: 'tides',
+    title: 'Pasang Surut Air Laut',
+    summary: 'Lihat dua tonjolan air karena Bulan, gabungkan dengan Matahari, dan pahami mengapa jarak sangat menentukan.',
+    load: () => import('@/modules/tides/manifest'),
+  },
+  {
+    id: 'seismic',
+    title: 'Gempa Bumi dan Gelombang Seismik',
+    summary: 'Bandingkan gelombang P dan S, hitung jarak gempa dari seismogram, dan temukan episentrum dengan tiga stasiun.',
+    load: () => import('@/modules/seismic/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

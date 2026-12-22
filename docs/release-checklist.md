@@ -7,7 +7,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, `src/modules/relativity/manifest.ts`, `src/modules/em/manifest.ts`, `src/modules/nuclear/manifest.ts`, `src/modules/capacitor/manifest.ts`, dan `src/modules/elasticity/manifest.ts`, `src/modules/statics/manifest.ts`, `src/modules/surface/manifest.ts`, `src/modules/measurement/manifest.ts`, `src/modules/atom/manifest.ts`, `src/modules/doppler/manifest.ts`, `src/modules/transformer/manifest.ts`, `src/modules/diffraction/manifest.ts`, `src/modules/carnot/manifest.ts`, `src/modules/heat-transfer/manifest.ts`, `src/modules/polarization/manifest.ts`, `src/modules/diode/manifest.ts`, `src/modules/inductor/manifest.ts`, `src/modules/optical-instruments/manifest.ts`, `src/modules/electric-potential/manifest.ts`, `src/modules/magnetic-field/manifest.ts`, `src/modules/transistor/manifest.ts`, `src/modules/relative-motion/manifest.ts`, `src/modules/op-amp/manifest.ts`, `src/modules/eye/manifest.ts`, `src/modules/charged-particle/manifest.ts`, `src/modules/aerodynamics/manifest.ts`, `src/modules/digital-logic/manifest.ts`, `src/modules/hall-effect/manifest.ts`, `src/modules/laser/manifest.ts`, `src/modules/coriolis/manifest.ts`, `src/modules/cosmology/manifest.ts`, `src/modules/thermal-expansion/manifest.ts`, `src/modules/simple-machines/manifest.ts`, `src/modules/temperature-scales/manifest.ts`, `src/modules/air-pressure/manifest.ts`, `src/modules/solar-system/manifest.ts`, dan `src/modules/compton/manifest.ts`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, `src/modules/relativity/manifest.ts`, `src/modules/em/manifest.ts`, `src/modules/nuclear/manifest.ts`, `src/modules/capacitor/manifest.ts`, dan `src/modules/elasticity/manifest.ts`, `src/modules/statics/manifest.ts`, `src/modules/surface/manifest.ts`, `src/modules/measurement/manifest.ts`, `src/modules/atom/manifest.ts`, `src/modules/doppler/manifest.ts`, `src/modules/transformer/manifest.ts`, `src/modules/diffraction/manifest.ts`, `src/modules/carnot/manifest.ts`, `src/modules/heat-transfer/manifest.ts`, `src/modules/polarization/manifest.ts`, `src/modules/diode/manifest.ts`, `src/modules/inductor/manifest.ts`, `src/modules/optical-instruments/manifest.ts`, `src/modules/electric-potential/manifest.ts`, `src/modules/magnetic-field/manifest.ts`, `src/modules/transistor/manifest.ts`, `src/modules/relative-motion/manifest.ts`, `src/modules/op-amp/manifest.ts`, `src/modules/eye/manifest.ts`, `src/modules/charged-particle/manifest.ts`, `src/modules/aerodynamics/manifest.ts`, `src/modules/digital-logic/manifest.ts`, `src/modules/hall-effect/manifest.ts`, `src/modules/laser/manifest.ts`, `src/modules/coriolis/manifest.ts`, `src/modules/cosmology/manifest.ts`, `src/modules/thermal-expansion/manifest.ts`, `src/modules/simple-machines/manifest.ts`, `src/modules/temperature-scales/manifest.ts`, `src/modules/air-pressure/manifest.ts`, `src/modules/solar-system/manifest.ts`, dan `src/modules/compton/manifest.ts`, `src/modules/dispersion/manifest.ts`, `src/modules/tunneling/manifest.ts`, `src/modules/mach/manifest.ts`, `src/modules/hohmann/manifest.ts`, `src/modules/brownian/manifest.ts`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
@@ -98,7 +98,7 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 1. Jalankan `npm run build`, lalu `npm start`, dan buka `http://localhost:8080/`. Service worker hanya didaftarkan pada build produksi; `npm run dev` tidak bisa dipakai untuk uji ini.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 629, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
+3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 680, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, optik geometri, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, kalor dan termodinamika, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, bunyi dan gelombang berdiri, momentum dan tumbukan, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
@@ -1460,3 +1460,126 @@ Catatan untuk pemeriksa: elektron dianggap bebas dan diam (elektron terikat memb
 ## 6. Setiap kali file berubah
 
 Tidak ada yang perlu dipelihara manual: jalankan `npm run build` lagi. `out/sw.js` dibuat ulang dengan daftar berkas yang sebenarnya dan nama cache baru dari hash isinya, jadi pengunjung lama otomatis mendapat versi baru.
+
+### 4bh. Dispersi cahaya dan pelangi (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/dispersion.ts`. Indeks bias: kaca kron BK7 dan kaca flint N-SF10 (Sellmeier, koefisien katalog Schott), air (fit Cauchy lewat nilai buku teks dibulatkan nC 1,3312, nD 1,3330, nF 1,3371). Enam warna: 410, 470, 530, 580, 610, 680 nm. Minimum deviasi tetes dicek dengan pemindaian sudut.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** kron, puncak 60°, datang 50° | n ungu 1,5296, merah 1,5136; deviasi ungu 39,78°, merah 38,38°; sebaran 1,40° |
+| **Dasar:** flint 45°/50° | deviasi ungu 41,09°, merah 38,12°; sebaran 2,97° |
+| **Dasar:** flint 60°/50° | ungu "tidak keluar" (terpantul sempurna), merah 61,73°; sebaran tidak dapat dihitung |
+| **Dasar:** flint 60°/30° / flint 55°/35° | semua warna "tidak keluar" / hanya merah keluar, 66,70° |
+| **Dasar:** air 60°/50° / kron 45°/70° | ungu 24,87°, merah 24,01°, sebaran 0,86° / 35,89°, 35,05°, 0,84° |
+| **Menengah:** hijau, i = 59° | r 39,95°; D 138,22°; 180° − D = 41,78°; D minimum 138,22° pada 59,29° |
+| **Menengah:** hijau i = 30° / 75° | r 21,99°, D 152,02°, 27,98° / r 46,35°, D 144,61°, 35,39° |
+| **Menengah:** merah i = 59° / ungu i = 59° | D 137,59°, 42,41° / D 139,27°, 40,73°; D minimum merah 137,59° (59,54°), ungu 139,27° (58,86°) |
+| **Lanjut:** radius merah / ungu | utama 42,41° / 40,73°; kedua 50,29° / 53,32° |
+| **Lanjut:** h = 10°, keduanya | puncak utama merah 32,41°, ungu 30,73°; kedua merah 40,29°, ungu 43,32°; setengah lebar di cakrawala utama merah 41,44°, ungu 39,69°; kedua merah 49,55°, ungu 52,66° |
+| **Lanjut:** h = 0° / 30° | setengah lebar = radius (42,41°) / puncak utama merah 12,41°, kedua merah 20,29° |
+| **Lanjut:** h = 45° / 55° | busur utama "di bawah cakrawala", kedua merah puncak 5,29°, pita Alexander tetap tergambar / tidak ada busur di atas cakrawala |
+
+Catatan untuk pemeriksa: koefisien N-SF10 dan Cauchy air harus dicek ke sumber; hanya enam panjang gelombang yang digambar; peta langit adalah peta azimut-elevasi datar sehingga bentuk busur sedikit terdistorsi; kecerahan dan lebar warna pelangi nyata (ukuran tetes) tidak dimodelkan.
+
+### 4bi. Sumur potensial dan terowongan kuantum (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/tunneling.ts` (CODATA 2018; elektron nonrelativistik, keadaan stasioner). Dicek di Node: normalisasi ψ = 1,0000, peluang di luar sumur sama dengan integral numerik, ψ kontinu di tepi, |t|² = T, dan T sama dengan integrasi RK4 persamaan Schrödinger untuk 11 kasus.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** L = 1,0 nm, n = 1 | E 0,3760 eV; simpul 0; λ 2,000 nm; peluang di separuh tengah 0,8183; "tidak ada tingkat lebih rendah" |
+| **Dasar:** L = 1,0 nm, n = 2 / n = 3 / n = 5 | 1,504 eV, 0,5000, foton 1.099 nm / 3,384 eV, 0,3939 / 9,401 eV, simpul 4 |
+| **Dasar:** L = 0,5, n = 3 / L = 0,2, n = 1 / L = 2,0, n = 1 | 13,54 eV, foton 3 → 2: 164,9 nm / 9,401 eV / 0,09401 eV |
+| **Menengah:** V₀ 10 eV, L 1,0 nm, tingkat 1 | N = 6; E 0,2976 eV; 1/κ 0,063 nm; peluang di luar 0,0033; E sumur tak hingga 0,3760 eV; tingkat 6: 9,769 eV, 0,406 nm, 0,4380 |
+| **Menengah:** V₀ 1, L 1,0, tingkat 1 / 2 | N = 2; 0,1908 eV, 0,217 nm, 0,0577 / 0,7028 eV, 0,2932; tingkat 5 menampilkan tingkat 2 dengan catatan "hanya 2 tingkat terikat" |
+| **Menengah:** V₀ 5, L 0,5, tingkat 1 / V₀ 1, L 0,2 | N = 2; 0,8139 eV, 0,095 nm, 0,0450 / N = 1; 0,8035 eV, 0,440 nm, 0,6548 |
+| **Lanjut:** E 2, V₀ 5, a 0,3 | T 1,854 × 10⁻²; R 0,9815; κ 8,874 nm⁻¹; κa 2,662; hampiran 1,871 × 10⁻² (κa > 2, tampil); "sekitar 1 dari 54 elektron"; layar "amplitudo diperbesar ×5" |
+| **Lanjut:** a 0,5 / a 1,0 (E 2, V₀ 5) | T 5,376 × 10⁻⁴, hampiran 5,378 × 10⁻⁴, ×20 / T 7,531 × 10⁻⁸, hampiran 7,531 × 10⁻⁸ |
+| **Lanjut:** E 1, V₀ 5, a 0,5 / E 4,5, V₀ 5, a 0,5 | T 9,085 × 10⁻⁵, κ 10,246 / T 3,902 × 10⁻², κ 3,623, hampiran tidak ditampilkan (κa 1,811) |
+| **Lanjut:** E = V₀ (5, 5, 0,5) / E > V₀ (6, 5, 0,5) | T 0,1087 / T 0,7617, R 0,2383 (pantulan walau E > V₀) |
+| **Lanjut:** STM, φ 4,5 eV | κ 10,868 nm⁻¹; celah +0,1 nm → arus 0,1138 kali (sekitar 11%) |
+
+Catatan untuk pemeriksa: ψ yang digambar adalah bagian riil (frekuensi gambar bukan frekuensi nyata); T adalah rasio arus, bukan satu elektron yang "berjalan melewati"; sisi kanan penghalang digambar amplitudonya diperbesar dengan pengali yang tertulis di layar.
+
+### 4bj. Kerucut Mach dan gelombang kejut (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/mach.ts` (laju bunyi c = 331,3√(1 + T/273,15); kejut tegak Rankine–Hugoniot untuk gas ideal berkalor jenis tetap; dicek di Node: kekekalan massa, momentum, dan energi pada 10 pasangan M₁ dan γ).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** M 0,5 / 0,9 | panjang gelombang depan 0,5 λ₀, belakang 1,5 λ₀ / 0,1 dan 1,9 λ₀ |
+| **Dasar:** M 1,0 | semua lingkaran bersinggungan di tempat sumber, tidak ada kerucut |
+| **Dasar:** M 1,2 / 1,5 / 2,0 / 3,0 | α 56,44° / 41,81° / 30,00° / 19,47° |
+| **Menengah:** M 1,5, H 10.000 m, −50 °C | c 299,4 m/s; v 449,2 m/s; α 41,81°; d 11,18 km; t 24,89 s |
+| **Menengah:** M 2,0, 10.000 m, −50 °C | c 299,4; v 598,9; α 30,00°; d 17,32 km; t 28,92 s |
+| **Menengah:** M 1,2, 5.000 m, 15 °C / M 3,0, 15.000 m, −60 °C | 340,3; 408,3; 56,44°; 3,317 km; 8,12 s / 292,7; 878,0; 19,47°; 42,43 km; 48,32 s |
+| **Menengah:** M 1,1, 1.000 m, 40 °C | 354,7; 390,2; 65,38°; 458,3 m; 1,17 s |
+| **Lanjut:** γ 1,4, M₁ 1,5 / 2,0 | p₂/p₁ 2,458, ρ₂/ρ₁ 1,862, T₂/T₁ 1,320, M₂ 0,7011 / 4,500; 2,667; 1,688 (tepat 1,6875, dibulatkan ke atas); 0,5774 |
+| **Lanjut:** γ 1,4, M₁ 3,0 / 5,0 | 10,33; 3,857; 2,679; 0,4752 / 29,00; 5,000; 5,800; 0,4152 |
+| **Lanjut:** γ 1,67, M₁ 2,0 / γ 1,3, M₁ 3,0 | 4,753; 2,282; 2,083; 0,6073 / 10,04; 4,404; 2,280; 0,4511 |
+| **Lanjut:** M₁ = 1,0 | semua rasio 1,000, M₂ 1,000; batas ρ₂/ρ₁ untuk M₁ → ∞: 6,00 (γ 1,4), 3,99 (1,67), 7,67 (1,3) |
+
+Catatan untuk pemeriksa: muka gelombang dianggap lingkaran di udara diam dan seragam; dentuman tidak dihitung tekanannya; pembelokan bunyi oleh lapisan udara hanya disebut; kejut tegak adalah model satu dimensi dan gas ideal dengan γ tetap tidak berlaku baik di atas sekitar M 5.
+
+### 4bk. Transfer orbit Hohmann (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/hohmann.ts` (μ Bumi = G × massa NASA = 3,98616 × 10¹⁴ m³/s²; μ Matahari nominal IAU 2015; jarak planet dari NASA Planetary Fact Sheet dibulatkan; ambang bi-elips 11,9388 dan 15,5814 dicari numerik dan dicek ulang oleh reviewer).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** h₁ 400, h₂ 36.000 km | v₁ 7,669; v₂ 3,067; Δv₁ +2,401; Δv₂ +1,456; total 3,857 km/s; 5,326 jam; a 24.578,1 km; e 0,7242 |
+| **Dasar:** 200, 2.500 / 200, 40.000 | 7,784; 6,701; +0,559; +0,519; 1,078; 0,939 jam; 7.728,1 km; 0,1488 / 7,784; 2,932; +2,518; +1,470; 3,988; 5,955 jam |
+| **Dasar:** 2.000, 2.500 | 6,898; 6,701; +0,099; +0,098; 0,197; 1,108 jam; e 0,0290 |
+| **Menengah:** h₁ 400 km, rasio 6,2 | Δv₁ +2,395; Δv₂ +1,457; total 3,852 km/s; total/v₁ 0,5023; perigee 10,064 dan apogee 1,623 km/s; 5,268 jam |
+| **Menengah:** rasio 1,1 / 20 | total/v₁ 0,0465, Δv total 0,357 km/s / 0,5347, 4,101 km/s; bi-elips (titik jauh) lebih hemat pada 20: 0,5068 |
+| **Menengah:** rasio 11 / 13 | kurva Hohmann dan bi-elips terlihat berpotongan di antaranya (titik silang 11,94); puncak Hohmann 0,5363 di sekitar rasio 15,58 |
+| **Lanjut:** Mars, orbit parkir 300 km | a 1,262 AU; e 0,2075; 258,8 hari; Δv₁ +2,944; Δv₂ +2,648; total 5,592 km/s; sudut fase 44,3°; sinodis 780,1 hari; laju elips 32,729 dan 21,482 km/s; pembakaran dari orbit parkir 3,590 km/s (600 km: 3,529) |
+| **Lanjut:** Venus | 0,862 AU; 146,1 hari; −2,495; −2,707; 5,202 km/s; sudut fase −54,0° (Venus di belakang Bumi); sinodis 583,9 hari; 3,482 km/s |
+| **Lanjut:** Jupiter / Saturn | 3,102 AU; 997,9 hari; +8,794; +5,643; 14,437 km/s; 97,2°; 398,9 hari; 6,299 km/s / 5,291 AU; 2.222,9 hari; +10,298; +5,439; 15,736; 106,1°; 378,0; 7,288; laju elips 40,082 dan 4,183 km/s |
+
+Catatan untuk pemeriksa: pembakaran sesaat dan tangensial; orbit melingkar sebidang; tidak ada pembakaran penangkapan atau gravitasi planet tujuan; skala gambar dinyatakan di layar (benda diperbesar); animasi dipercepat; pernyataan efek Oberth dan tahun 1925 untuk buku Hohmann perlu dikonfirmasi.
+
+### 4bl. Gerak Brown dan difusi (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/brownian.ts` (Stokes–Einstein D = k_B T/(6πηr) pada 20 °C; air 1,0 mPa·s, minyak zaitun 0,081 Pa·s, gliserol 1,41 Pa·s; lintasan acak berbenih tetap).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** air, 0,5 µm, T = 10 s (di akhir animasi) | D 0,4294 µm²/s; jari-jari teori 4,145 µm; contoh 60 partikel 4,163 µm; jam "10,00 s" |
+| **Dasar:** air 2,0 µm, 10 s / air 0,1 µm, 300 s / gliserol 0,5 µm, 10 s | D 0,1074, teori 2,072, contoh 2,081 / 2,147, 50,76, 50,98 / 0,0003046, 0,1104, 0,1109 |
+| **Dasar:** tekan Mulai dua kali | gerak partikel sama persis (benih tetap) dan teks menyebutnya |
+| **Menengah:** air, 0,5 µm, 10 s | D 0,4294; 4D 1,718 µm²/s; MSD 1D/2D/3D 8,589 / 17,18 / 25,77 µm²; satu lintasan 28,28; rata-rata 40 lintasan 18,69 (contoh acak) |
+| **Menengah:** air 1,0 µm / minyak 0,5 µm, 10 s | D 0,2147; 4D 0,8589; MSD 4,294/8,589/12,88 / D 0,005302; 4D 0,02121; MSD 0,1060/0,2121/0,3181 |
+| **Lanjut:** protein, 10 s, L = 100 µm | D 4,294 × 10⁻¹¹ m²/s; σ 29,31 µm; bagian lebih jauh 0,0006444; t = L²/2D 116,4 detik |
+| **Lanjut:** protein, L = 10 µm / 1 mm / 1 cm | 1,164 detik (bagian lebih jauh 0,7329 pada t = 10 s) / 3,234 jam / 13,48 hari |
+| **Lanjut:** molekul, 3600 s, L = 1 mm / virus 1 s, 10 µm / bakteri 1 s, 1 cm | σ 1,758 mm, 0,5696, 19,41 menit / σ 2,931 µm, 0,0006444, 11,64 detik / σ 0,6553 µm, "kurang dari 0,000001", 7,379 tahun |
+
+Catatan untuk pemeriksa: lintasan adalah contoh acak berbenih tetap, bukan hasil pengukuran; Stokes–Einstein untuk ukuran nanometer hanya perkiraan; difusi di sel yang padat lebih lambat daripada di air; pernyataan sejarah (Brown 1827, Einstein 1905, Perrin) dari pengetahuan umum dan perlu dikonfirmasi.
+
+## Household electricity, energy sources, greenhouse (2026-12-22)
+
+Reference values (a physics reviewer confirms them; see the three `docs/specs/2026-12-22-*-design.md` specs).
+
+| Module, level | Settings | Expected |
+|---|---|---|
+| Household, Dasar | LED 10 W, 6 h, Rp1.500 | 1,8 kWh, Rp2.700 |
+| Household, Menengah | LED + iron, MCB 2 A | 1,64 A, stays on; add pump: 2,77 A, trips |
+| Household, Lanjut | 1000 W, 20 m, 1,5 mm² | 0,448 ohm, 4,50 A, 2,02 V, 9,09 W |
+| Energy, Menengah | wind, r 40 m, 6 m/s | 266 kW, about 591 houses |
+| Energy, Lanjut | default mix | 596,2 g CO2-eq/kWh, 20% renewable |
+| Greenhouse, Dasar and Menengah | ε 0,78, albedo 0,30 | 14,9 °C (−18,6 °C without gas); 238 W/m² in and out |
+| Greenhouse, Lanjut | 420 ppm, S 3 °C | 2,17 W/m², 1,75 °C |
+
+- [ ] Physics reviewer checked the three modules (`reviewed` is still false).
+
+## States of matter, tides, seismic waves (2026-12-22)
+
+| Module, level | Settings | Expected |
+|---|---|---|
+| States, Menengah | 1500 kJ/kg | 100 °C, boiling |
+| States, Lanjut | 70 kPa / 200 kPa | 89,8 °C / 120,4 °C |
+| Tides, Menengah | 0° / 90° | range 0,78 m / 0,29 m |
+| Seismic, Menengah | 150 km | P 25,0 s, S 42,9 s, lag 17,9 s |
+
+- [ ] Physics reviewer checked the three modules (`reviewed` is still false).
