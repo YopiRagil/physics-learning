@@ -7,7 +7,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, `src/modules/relativity/manifest.ts`, `src/modules/em/manifest.ts`, `src/modules/nuclear/manifest.ts`, `src/modules/capacitor/manifest.ts`, dan `src/modules/elasticity/manifest.ts`, `src/modules/statics/manifest.ts`, `src/modules/surface/manifest.ts`, `src/modules/measurement/manifest.ts`, `src/modules/atom/manifest.ts`, `src/modules/doppler/manifest.ts`, `src/modules/transformer/manifest.ts`, `src/modules/diffraction/manifest.ts`, `src/modules/carnot/manifest.ts`, `src/modules/heat-transfer/manifest.ts`, `src/modules/polarization/manifest.ts`, `src/modules/diode/manifest.ts`, `src/modules/inductor/manifest.ts`, `src/modules/optical-instruments/manifest.ts`, `src/modules/electric-potential/manifest.ts`, `src/modules/magnetic-field/manifest.ts`, `src/modules/transistor/manifest.ts`, `src/modules/relative-motion/manifest.ts`, `src/modules/op-amp/manifest.ts`, `src/modules/eye/manifest.ts`, `src/modules/charged-particle/manifest.ts`, `src/modules/aerodynamics/manifest.ts`, `src/modules/digital-logic/manifest.ts`, `src/modules/hall-effect/manifest.ts`, `src/modules/laser/manifest.ts`, `src/modules/coriolis/manifest.ts`, dan `src/modules/cosmology/manifest.ts`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, `src/modules/relativity/manifest.ts`, `src/modules/em/manifest.ts`, `src/modules/nuclear/manifest.ts`, `src/modules/capacitor/manifest.ts`, dan `src/modules/elasticity/manifest.ts`, `src/modules/statics/manifest.ts`, `src/modules/surface/manifest.ts`, `src/modules/measurement/manifest.ts`, `src/modules/atom/manifest.ts`, `src/modules/doppler/manifest.ts`, `src/modules/transformer/manifest.ts`, `src/modules/diffraction/manifest.ts`, `src/modules/carnot/manifest.ts`, `src/modules/heat-transfer/manifest.ts`, `src/modules/polarization/manifest.ts`, `src/modules/diode/manifest.ts`, `src/modules/inductor/manifest.ts`, `src/modules/optical-instruments/manifest.ts`, `src/modules/electric-potential/manifest.ts`, `src/modules/magnetic-field/manifest.ts`, `src/modules/transistor/manifest.ts`, `src/modules/relative-motion/manifest.ts`, `src/modules/op-amp/manifest.ts`, `src/modules/eye/manifest.ts`, `src/modules/charged-particle/manifest.ts`, `src/modules/aerodynamics/manifest.ts`, `src/modules/digital-logic/manifest.ts`, `src/modules/hall-effect/manifest.ts`, `src/modules/laser/manifest.ts`, `src/modules/coriolis/manifest.ts`, `src/modules/cosmology/manifest.ts`, `src/modules/thermal-expansion/manifest.ts`, dan `src/modules/simple-machines/manifest.ts`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
@@ -98,7 +98,7 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 1. Jalankan `npm run build`, lalu `npm start`, dan buka `http://localhost:8080/`. Service worker hanya didaftarkan pada build produksi; `npm run dev` tidak bisa dipakai untuk uji ini.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 569, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
+3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 589, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, optik geometri, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, kalor dan termodinamika, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, bunyi dan gelombang berdiri, momentum dan tumbukan, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
@@ -1280,6 +1280,51 @@ Nilai acuan dari `src/core/physics/cosmology.ts`. Model alam semesta datar denga
 | Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
 
 Catatan untuk pemeriksa: model datar dengan materi dan Λ saja (tanpa radiasi, lengkungan, dan Λ yang berubah); H₀ diukur berbeda menurut metode (sekitar 67 sampai 73 km/s/Mpc) dan rentang slider 60 sampai 80 hanya ilustrasi; Ωm terbaik sekitar 0,3 perlu dikonfirmasi; H₀·D_C yang melebihi c dan puncak D_A adalah tambahan di luar spec awal; pernyataan bahwa pergeseran merah kosmologis adalah peregangan ruang (bukan efek Doppler biasa) dan bahwa 1/H₀ dekat usia hanya kebetulan perlu dikonfirmasi; tidak ada klaim tentang nasib alam semesta.
+
+### 4bb. Pemuaian zat: panjang, volume, air, dan bimetal (diperiksa 2026-12-22)
+
+Nilai acuan dari `src/core/physics/thermal-expansion.ts`. Suhu acuan 20 °C; koefisien nilai buku teks yang dibulatkan (aluminium 23, kuningan 19, tembaga 17, besi 12, kaca 9, semua ×10⁻⁶ /K; etanol 1,1×10⁻³, gliserin 5,0×10⁻⁴, raksa 1,8×10⁻⁴ /K).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** besi, 50 cm, 100 °C | ΔL 0,480 mm (L 500,480 mm); ΔA pelat 4,800 cm²; diameter lubang bertambah 0,2400 mm |
+| **Dasar:** aluminium, 100 cm, −20 °C | ΔL −0,920 mm (L 999,080 mm); ΔA −18,400 cm²; Δd −0,4600 mm |
+| **Dasar:** aluminium, 100 cm, 120 °C | ΔL 2,300 mm; ΔA 46,000 cm²; Δd 1,1500 mm |
+| **Dasar:** tembaga, 10 cm, 80 °C / semua bahan pada 20 °C | ΔL 0,102 mm; ΔA 0,204 cm² / semua perubahan 0 (0,000 mm) |
+| **Menengah:** air, 200 mL, 40 °C | ΔV 1,2077 mL; wadah 0,1080; tumpah 1,0997 mL; V 201,21 mL |
+| **Menengah:** air, 200 mL, 4 °C / 0 °C | ΔV −0,3536; wadah −0,0864; turun 0,2672 mL; V 199,65 / ΔV −0,3273; turun 0,2193 mL |
+| **Menengah:** air, 200 mL, suhu paling kecil volume | "Perubahan volume cairan" paling negatif pada 4 °C (3 °C −0,3521; 5 °C −0,3520); permukaan di leher labu paling rendah sekitar 6 °C (turun 0,2717 mL) |
+| **Menengah:** etanol / gliserin / raksa, 200 mL, 40 °C | ΔV 4,4000 dan tumpah 4,2920 / 2,0000 dan 1,8920 / 0,7200 dan 0,6120 mL |
+| **Menengah:** etanol, 500 mL, 0 °C; 20 °C | ΔV −11,0000; wadah −0,2700; turun 10,7300 mL; pada 20 °C "Tepat penuh" |
+| **Lanjut:** aluminium dan besi, h 1,0 mm, L 10 cm, 120 °C | R 0,6061 m; ujung 8,231 mm; sudut 9,454°; ΔT untuk 5 mm 60,61 K |
+| **Lanjut:** aluminium dan besi, h 0,5 mm, L 20 cm, 120 °C / 0 °C | R 0,3030 m; 63,64 mm; 37,82°; 7,576 K / R 1,515 m; 13,18 mm; menekuk ke sisi aluminium |
+| **Lanjut:** kuningan dan besi, h 2,0, L 5, 120 °C | R 1,905 m; 0,6562 mm; 1,504°; 761,9 K (catatan di luar rentang slider) |
+| **Lanjut:** tembaga dan besi, h 1,0, L 10, 70 °C; pada 20 °C | R 2,667 m; 1,875 mm; 2,149°; 133,3 K; pada 20 °C R tak terhingga, ujung 0 |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: koefisien dibulatkan dan dianggap tetap (cairan sekitar 10 % beda antar sumber); rumus massa jenis air (Tanaka dkk. 2001) dan nilainya perlu dicek; rumus bimetal mengandaikan ketebalan dan modulus elastis sama (Timoshenko); contoh sehari-hari (sambungan rel, tutup botol, kawat, danau membeku dari atas) perlu dikonfirmasi; gambar memakai faktor pembesaran yang tertulis di layar.
+
+### 4bc. Pesawat sederhana: tuas, bidang miring, dan katrol (diperiksa 2026-12-22)
+
+Nilai acuan dari `src/core/physics/simple-machines.ts`, g = 9,80665 m/s². KM = gaya beban / gaya kuasa. Tuas sepanjang 2,0 m.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** kelas 1, 50 kg, arm 1,0 m / 0,2 m | W 490,3 N; F 490,3 N, KM 1,000 / lengan kuasa 1,8 m, F 54,48 N, KM 9,000 |
+| **Dasar:** kelas 1, 100 kg, arm 1,8 m | lengan kuasa 0,2 m; F 8.826 N; KM 0,1111 (panah dibatasi, tertulis di layar) |
+| **Dasar:** kelas 2, 50 kg, arm 1,0 / 100 kg, arm 1,8 | F 245,2 N, KM 2,000 / F 882,6 N, KM 1,111 |
+| **Dasar:** kelas 3, 50 kg, arm 1,0 / 100 kg, arm 0,2 | lengan beban 2,0 m; F 980,7 N, KM 0,5000 (ujung beban bergerak 2,000 cm tiap 1 cm) / F 9.807 N, KM 0,1000 |
+| **Menengah:** 50 kg, 30°, μ 0, h 1 m | F 245,2 N; s 2,000 m; KM 2,000; usaha berguna dan usaha kuasa 490,3 J; efisiensi 100 % |
+| **Menengah:** 50 kg, 30°, μ 0,20, h 1 m | F 330,1 N; N 424,6 N; gesekan 84,93 N; KM 1,485; usaha kuasa 660,2 J; efisiensi 74,27 % |
+| **Menengah:** 100 kg, 10°, μ 0,10, h 1 m | F 266,9 N; KM ideal 5,759; KM 3,675; usaha kuasa 1.537 J; efisiensi 63,81 % |
+| **Menengah:** 100 kg, 60°, μ 0,50, h 2 m | F 1.094 N; KM 0,8960 (tidak menguntungkan); s 2,309 m; usaha kuasa 2.528 J; efisiensi 77,60 % |
+| **Lanjut:** 50 kg, n 4, η 80 %, h 2 m | F ideal 122,6 N; F 153,2 N; KM 3,200; tali 8 m; usaha berguna 980,7 J; usaha kuasa 1.226 J (selisih 245,2 J) |
+| **Lanjut:** 50 kg, n 1, η 100 % / 80 %, h 2 m | F 490,3 N, tali 2 m, 980,7 J / F 612,9 N, KM 0,8000 |
+| **Lanjut:** 50 kg, n 2, η 50 %, h 2 m | F 490,3 N; KM 1,000; usaha kuasa 1.961 J (kalimat rugi terlalu besar) |
+| **Lanjut:** 100 kg, n 6, η 60 %, h 1 m | F ideal 163,4 N; F 272,4 N; KM 3,600; tali 6 m; usaha kuasa 1.634 J |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: mesin ideal dengan tuas dan tali tak bermassa, laju tetap; efisiensi katrol adalah satu angka keseluruhan yang dipilih pembelajar, bukan model gesekan tiap katrol; tumpu tuas kelas 3 digambarkan sebagai engsel; klasifikasi contoh sehari-hari (gunting, sekop, pancing, pinset, gerobak, pemecah kemiri) perlu dikonfirmasi; panah gaya memakai skala tetap terhadap panah berat dan memiliki batas panjang.
 
 ## 5. Perintah verifikasi
 

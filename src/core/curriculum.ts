@@ -16,7 +16,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'energy', 'elasticity', 'momentum', 'rotation', 'coriolis', 'statics'],
+    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'energy', 'simple-machines', 'elasticity', 'momentum', 'rotation', 'coriolis', 'statics'],
   },
   {
     id: 'fluida',
@@ -34,7 +34,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'panas',
     title: 'Panas',
     blurb: 'Kalor, suhu, dan energi pada gas.',
-    moduleIds: ['thermo', 'heat-transfer', 'gas', 'carnot'],
+    moduleIds: ['thermo', 'thermal-expansion', 'heat-transfer', 'gas', 'carnot'],
   },
   {
     id: 'listrik-magnet',
@@ -65,6 +65,8 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   sound: ['waves'],
   optics: ['waves'],
   thermo: ['energy'],
+  'thermal-expansion': ['thermo'],
+  'simple-machines': ['newton', 'energy'],
   electrostatics: ['newton', 'energy'],
   circuits: ['electrostatics'],
   ac: ['circuits', 'magnetism', 'vibration'],

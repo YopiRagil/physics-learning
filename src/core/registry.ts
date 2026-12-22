@@ -328,6 +328,18 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Atur laju pemuaian, jarak galaksi, kerapatan materi, dan pergeseran merah untuk melihat hukum Hubble, usia alam semesta, faktor skala, dan jarak komoving, luminositas, serta diameter sudut.',
     load: () => import('@/modules/cosmology/manifest'),
   },
+  {
+    id: 'thermal-expansion',
+    title: 'Pemuaian Zat: Panjang, Volume, Air, dan Bimetal',
+    summary: 'Atur bahan, suhu, dan ukuran untuk melihat pemuaian batang dan pelat, cairan yang tumpah dari wadah, keanehan air di dekat 4 °C, dan lengkung keping bimetal.',
+    load: () => import('@/modules/thermal-expansion/manifest'),
+  },
+  {
+    id: 'simple-machines',
+    title: 'Pesawat Sederhana: Tuas, Bidang Miring, dan Katrol',
+    summary: 'Atur beban, lengan, sudut, gesekan, dan jumlah tali penopang untuk melihat gaya kuasa, keuntungan mekanis, usaha, dan efisiensi pada tuas, bidang miring, dan katrol.',
+    load: () => import('@/modules/simple-machines/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
