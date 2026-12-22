@@ -16,7 +16,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'solar-system', 'tides', 'hohmann', 'gps', 'energy', 'simple-machines', 'elasticity', 'momentum', 'rocket', 'rotation', 'coriolis', 'statics', 'center-of-mass', 'double-pendulum'],
+    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'solar-system', 'tides', 'hohmann', 'gps', 'energy', 'simple-machines', 'elasticity', 'momentum', 'rocket', 'rotation', 'gyroscope', 'coriolis', 'statics', 'center-of-mass', 'double-pendulum'],
   },
   {
     id: 'fluida',
@@ -34,7 +34,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'panas',
     title: 'Panas',
     blurb: 'Kalor, suhu, dan energi pada gas.',
-    moduleIds: ['temperature-scales', 'states-of-matter', 'thermo', 'thermal-expansion', 'heat-transfer', 'gas', 'brownian', 'carnot', 'four-stroke', 'refrigerator', 'greenhouse'],
+    moduleIds: ['temperature-scales', 'states-of-matter', 'humidity', 'thermo', 'thermal-expansion', 'heat-transfer', 'gas', 'brownian', 'carnot', 'four-stroke', 'refrigerator', 'greenhouse'],
   },
   {
     id: 'listrik-magnet',
@@ -80,6 +80,8 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   pendulum: ['vibration'],
   relativity: ['linear-motion', 'energy'],
   rotation: ['circular', 'energy', 'momentum'],
+  gyroscope: ['rotation'],
+  humidity: ['states-of-matter', 'temperature-scales'],
   coriolis: ['circular', 'relative-motion', 'rotation'],
   statics: ['newton', 'rotation'],
   'center-of-mass': ['newton', 'statics'],

@@ -526,6 +526,18 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Lihat mengapa tulang tampak putih di foto rontgen, bagaimana tabung menghasilkan sinar-X, dan cara kristal mengungkap susunan atomnya.',
     load: () => import('@/modules/xray/manifest'),
   },
+  {
+    id: 'gyroscope',
+    title: 'Giroskop dan Gasing',
+    summary: 'Gantung roda berputar di satu ujung porosnya, putar kursi dengan membalik roda, dan lihat gasing berpresesi sambil mengangguk.',
+    load: () => import('@/modules/gyroscope/manifest'),
+  },
+  {
+    id: 'humidity',
+    title: 'Kelembapan, Embun, dan Awan',
+    summary: 'Dinginkan udara sampai uapnya mengembun, cari titik embun di gelas dingin, dan ikuti udara lembap melewati gunung.',
+    load: () => import('@/modules/humidity/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

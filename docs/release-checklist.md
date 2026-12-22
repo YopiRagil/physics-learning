@@ -1725,6 +1725,31 @@ Nilai acuan dari `src/core/physics/xray.ts`; data dicocokkan dengan NIST dan LBN
 
 - [ ] Pemeriksa fisika memeriksa ketiga modul (`reviewed` masih false).
 
+### 4bu. Giroskop dan gasing (diperiksa 2026-12-22)
+
+Nilai acuan dari `src/core/physics/gyroscope.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 240 / 480 putaran/menit, d 15, r 30 | Ω 0,650 rad/s, satu keliling 9,66 s / 19,32 s |
+| **Dasar:** 0 putaran/menit | roda jatuh, berhenti saat poros menggantung |
+| **Menengah:** 300 putaran/menit, 4 kg·m², 180° / 90° | L 5,65 kg·m²/s; kursi 27,0 / 13,5 putaran/menit; jumlah tetap |
+| **Lanjut:** 2.400, 20°, dari diam / didorong pas | rumus 3,47; simulasi 3,68; 20,0–22,6° / presesi mulus 3,67 rad/s |
+| **Lanjut:** 1.000, 20° | jatuh setelah 0,16 s; putaran minimum 1.101 putaran/menit |
+
+### 4bv. Kelembapan, embun, dan awan (diperiksa 2026-12-22)
+
+Nilai acuan dari `src/core/physics/humidity.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 18 g, 30 °C / 20 °C | batas 30,26 g, RH 59,5% / batas 17,24 g, embun 0,76 g |
+| **Menengah:** 30 °C, 70%, gelas 5 °C | e 29,64 hPa; titik embun 23,9 °C; 71% mengembun |
+| **Lanjut:** 30 °C, 70%, 2.500 m | dasar awan 780 m; puncak 15,5 °C; sisi lain 39,9 °C, RH 32%; hujan 4,01 g/kg |
+| **Lanjut:** 30 °C, 70%, 500 m | tanpa awan, kembali ke 30,0 °C |
+
+- [ ] Pemeriksa fisika memeriksa giroskop dan kelembapan (`reviewed` masih false), termasuk rumus tekanan uap jenuh terhadap dokumen resmi WMO-No. 8.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).

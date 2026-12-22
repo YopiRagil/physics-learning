@@ -44,6 +44,7 @@ export const MODULE_STAGES: Record<string, readonly [Stage, Stage, Stage]> = {
   rotation: ['sma11', 'sma11', 'univ'],
   coriolis: ['univ', 'univ', 'univ'],
   statics: ['sma11', 'sma11', 'univ'],
+  gyroscope: ['sma11', 'sma11', 'univ'],
   'center-of-mass': ['sma11', 'sma11', 'univ'],
   // Fluida
   'fluid-statics': ['smp8', 'sma11', 'sma11'],
@@ -73,6 +74,7 @@ export const MODULE_STAGES: Record<string, readonly [Stage, Stage, Stage]> = {
   gas: ['sma11', 'sma11', 'univ'],
   brownian: ['sma11', 'univ', 'univ'],
   greenhouse: ['smp7', 'sma10', 'sma10'],
+  humidity: ['smp7', 'sma11', 'univ'],
   'states-of-matter': ['smp7', 'smp7', 'sma11'],
   tides: ['smp7', 'sma10', 'sma11'],
   seismic: ['smp8', 'sma10', 'sma11'],
