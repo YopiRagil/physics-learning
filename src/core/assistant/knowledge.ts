@@ -1,9 +1,12 @@
 // Course material index and keyword search for the learning assistant.
 // The index is built at runtime from every module manifest, so the material keeps a single source.
+import { CURRICULUM, RECOMMENDED_BEFORE } from '../curriculum';
+import { stageSentence } from '../education';
 import { LEVELS, LEVEL_LABELS } from '../levels';
 import { MODULES, type ModuleEntry } from '../registry';
 import type { Level, ModuleManifest, Slider } from '../types';
 import { RETRIEVAL_MAX_CHARS, RETRIEVAL_TOP_K } from './config';
+import { GLOSSARY } from './glossary';
 
 /** A module manifest together with its id: the input of buildIndex. */
 export interface IndexEntry {
@@ -108,6 +111,19 @@ function makeChunk(entry: IndexEntry, level: Level | null, heading: string, text
   };
 }
 
+
+/** Where a module belongs: its topic group, the school stages of its three levels, and what to study first. */
+function placementText(moduleId: string, titles: Map<string, string>): string {
+  const parts: string[] = [`${titles.get(moduleId) ?? moduleId}.`];
+  const group = CURRICULUM.find((candidate) => candidate.moduleIds.includes(moduleId));
+  if (group) parts.push(`Kelompok topik: ${group.title}.`);
+  const stages = stageSentence(moduleId);
+  if (stages) parts.push(`${stages[0].toUpperCase()}${stages.slice(1)}`);
+  const before = (RECOMMENDED_BEFORE[moduleId] ?? []).map((id) => titles.get(id)).filter((title): title is string => Boolean(title));
+  if (before.length) parts.push(`Sebaiknya dipelajari dulu: ${before.join(', ')}.`);
+  return parts.length > 1 ? parts.join(' ') : '';
+}
+
 function sliderSummary(sliders: Slider[]): string {
   return sliders
     .map((slider) => {
@@ -123,10 +139,15 @@ function sliderSummary(sliders: Slider[]): string {
  */
 export function buildIndex(entries: IndexEntry[]): SearchIndex {
   const chunks: Chunk[] = [];
+  const titles = new Map(entries.map((entry) => [entry.moduleId, entry.manifest.title]));
   for (const entry of entries) {
     const { manifest } = entry;
     let serial = 0;
     chunks.push(makeChunk(entry, null, 'Ringkasan modul', `${manifest.title}. ${manifest.summary}`, serial++));
+    const placement = placementText(entry.moduleId, titles);
+    if (placement) chunks.push(makeChunk(entry, null, PLACEMENT_HEADING, placement, serial++));
+    const keywords = GLOSSARY[entry.moduleId];
+    if (keywords) chunks.push(makeChunk(entry, null, 'Kata kunci', `${manifest.title}. ${keywords}`, serial++));
     for (const level of LEVELS) {
       const config = manifest.levels[level];
       if (!config) continue;
@@ -160,6 +181,12 @@ const PARTIAL_WEIGHT = 0.4;
 const SAME_MODULE_BONUS = 1.25;
 const SAME_LEVEL_BONUS = 1.6;
 
+/** Heading of the chunk that says which school stage a module fits and what to study first. */
+const PLACEMENT_HEADING = 'Jenjang dan urutan belajar';
+const PLACEMENT_BONUS = 1.4;
+/** Query words that ask about school stage or study order; they favour the placement chunk of the module named in the question. */
+const PLACEMENT_WORDS = new Set(['jenjang', 'kelas', 'smp', 'sma', 'smk', 'cocok', 'sebelum', 'prasyarat', 'urutan', 'dulu', 'tingkat', 'kuliah', 'mahasiswa', 'sesuai']);
+
 function partialMatch(chunk: Chunk, term: string): boolean {
   if (term.length < 4) return false;
   for (const candidate of chunk.terms.keys()) {
@@ -176,6 +203,7 @@ function partialMatch(chunk: Chunk, term: string): boolean {
 export function search(index: SearchIndex, query: string, page: PageHint = {}): Hit[] {
   const queryTerms = [...new Set(tokenize(query))];
   if (queryTerms.length === 0) return [];
+  const asksPlacement = queryTerms.some((term) => PLACEMENT_WORDS.has(term));
 
   const scored: Hit[] = [];
   for (const chunk of index.chunks) {
@@ -197,6 +225,12 @@ export function search(index: SearchIndex, query: string, page: PageHint = {}): 
     if (!wordMatched || score < MIN_SCORE) continue;
     if (page.moduleId && chunk.moduleId === page.moduleId) score *= SAME_MODULE_BONUS;
     if (page.level && chunk.level === page.level) score *= SAME_LEVEL_BONUS;
+    if (chunk.heading === PLACEMENT_HEADING) {
+      // The placement chunk answers only for the module the question names (or the page the learner is on).
+      const named = tokenize(chunk.moduleTitle.split(':')[0]).some((term) => term !== 'hukum' && queryTerms.includes(term));
+      if (!asksPlacement || !(named || (page.moduleId && chunk.moduleId === page.moduleId))) continue;
+      score *= PLACEMENT_BONUS;
+    }
     scored.push({ chunk, score });
   }
   scored.sort((a, b) => b.score - a.score);

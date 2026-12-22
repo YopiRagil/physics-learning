@@ -117,3 +117,10 @@ Setiap tahap diverifikasi manual di browser dan di-commit lokal. Tidak ada unit 
 4. **Izin commit lokal per tahap** untuk pekerjaan ini (izin sebelumnya untuk modul parabola). Repo git sudah ada (branch `main`, belum di-push); tidak perlu `git init`.
 5. Opsional, usulan saya yang cukup kamu setujui: bila `shader-f16` tidak ada, langsung fallback tanpa AI; label "Asisten bisa keliru"; tautan langsung `#tingkat` (4.4); penanda `localStorage` untuk cache model (4.6); nama cache runtime di luar `physic-*` (4.3).
 6. Persetujuan juga mencakup perubahan catatan di `CLAUDE.md` dan spec fondasi: pengecualian jaringan untuk unduhan model, dan `vendor/web-llm/` dikecualikan dari cek URL eksternal.
+
+## Tambahan 2026-12-22: pengelompokan jenjang dan kata kunci
+
+- `src/core/education.ts` memetakan tiap modul ke jenjang untuk tiap tingkatnya (Dasar, Menengah, Lanjut): SMP kelas VII-IX, SMA kelas X-XII, dan perguruan tinggi tahun awal. Ini **usulan Physic** yang mengikuti urutan umum pelajaran fisika di Indonesia (Kurikulum Merdeka dan buku teks), **bukan acuan resmi dan belum diperiksa guru**; rumusan resmi Capaian Pembelajaran belum bisa dibaca dari sumbernya, jadi pemetaan ini harus ditinjau pemeriksa sebelum rilis publik. Asisten selalu menyebut hal itu.
+- Pertanyaan seperti "materi SMA kelas 1 apa saja?" dijawab langsung dari daftar itu (tanpa model, jadi tepat dan cepat), lengkap dengan tautan ke tiap modul. "Kelas 1" dibaca sebagai kelas pertama di jenjang yang disebut (SMA kelas 1 = kelas X).
+- Indeks pencarian mendapat dua potongan baru per modul: "Jenjang dan urutan belajar" (kelompok topik, jenjang tiap tingkat, modul yang sebaiknya dipelajari dulu) dan "Kata kunci" (`src/core/assistant/glossary.ts`: istilah sehari-hari, nama Inggris, dan kata soal).
+- Daftar bab di prompt dipersingkat (tanpa subjudul) supaya muat di jendela 4096 token.
