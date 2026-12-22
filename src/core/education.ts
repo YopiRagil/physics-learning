@@ -51,6 +51,7 @@ export const MODULE_STAGES: Record<string, readonly [Stage, Stage, Stage]> = {
   sound: ['smp8', 'sma11', 'sma11'],
   doppler: ['sma11', 'sma11', 'univ'],
   optics: ['smp8', 'sma10', 'sma11'],
+  dispersion: ['smp8', 'sma11', 'sma11'],
   'optical-instruments': ['smp8', 'sma11', 'sma11'],
   eye: ['smp8', 'smp8', 'sma11'],
   diffraction: ['sma11', 'sma11', 'univ'],
@@ -82,6 +83,7 @@ export const MODULE_STAGES: Record<string, readonly [Stage, Stage, Stage]> = {
   // Fisika modern
   quantum: ['sma12', 'sma12', 'univ'],
   compton: ['sma12', 'sma12', 'univ'],
+  tunneling: ['sma12', 'univ', 'univ'],
   atom: ['sma12', 'sma12', 'univ'],
   laser: ['sma12', 'univ', 'univ'],
   relativity: ['sma12', 'sma12', 'univ'],

@@ -364,6 +364,18 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Atur sumber foton, energi, dan sudut hamburan untuk melihat pergeseran panjang gelombang, energi foton hambur, pental elektron, dan batasnya.',
     load: () => import('@/modules/compton/manifest'),
   },
+  {
+    id: 'dispersion',
+    title: 'Dispersi Cahaya dan Pelangi: Prisma, Tetes Air, dan Busur di Langit',
+    summary: 'Lihat cahaya putih terurai di prisma, ikuti satu sinar di dalam tetes air, dan atur tinggi Matahari untuk melihat pelangi utama dan pelangi kedua.',
+    load: () => import('@/modules/dispersion/manifest'),
+  },
+  {
+    id: 'tunneling',
+    title: 'Sumur Potensial dan Terowongan Kuantum',
+    summary: 'Kurung elektron dalam sumur untuk melihat tingkat energinya, lalu atur penghalang dan lihat gelombang elektron menembusnya.',
+    load: () => import('@/modules/tunneling/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
