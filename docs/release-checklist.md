@@ -7,7 +7,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, `src/modules/relativity/manifest.ts`, `src/modules/em/manifest.ts`, `src/modules/nuclear/manifest.ts`, `src/modules/capacitor/manifest.ts`, dan `src/modules/elasticity/manifest.ts`, `src/modules/statics/manifest.ts`, `src/modules/surface/manifest.ts`, `src/modules/measurement/manifest.ts`, `src/modules/atom/manifest.ts`, `src/modules/doppler/manifest.ts`, `src/modules/transformer/manifest.ts`, `src/modules/diffraction/manifest.ts`, dan `src/modules/carnot/manifest.ts`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, `src/modules/relativity/manifest.ts`, `src/modules/em/manifest.ts`, `src/modules/nuclear/manifest.ts`, `src/modules/capacitor/manifest.ts`, dan `src/modules/elasticity/manifest.ts`, `src/modules/statics/manifest.ts`, `src/modules/surface/manifest.ts`, `src/modules/measurement/manifest.ts`, `src/modules/atom/manifest.ts`, `src/modules/doppler/manifest.ts`, `src/modules/transformer/manifest.ts`, `src/modules/diffraction/manifest.ts`, `src/modules/carnot/manifest.ts`, `src/modules/heat-transfer/manifest.ts`, `src/modules/polarization/manifest.ts`, `src/modules/diode/manifest.ts`, `src/modules/inductor/manifest.ts`, `src/modules/optical-instruments/manifest.ts`, `src/modules/electric-potential/manifest.ts`, `src/modules/magnetic-field/manifest.ts`, `src/modules/transistor/manifest.ts`, `src/modules/relative-motion/manifest.ts`, `src/modules/op-amp/manifest.ts`, `src/modules/eye/manifest.ts`, `src/modules/charged-particle/manifest.ts`, `src/modules/aerodynamics/manifest.ts`, `src/modules/digital-logic/manifest.ts`, `src/modules/hall-effect/manifest.ts`, `src/modules/laser/manifest.ts`, `src/modules/coriolis/manifest.ts`, `src/modules/cosmology/manifest.ts`, `src/modules/thermal-expansion/manifest.ts`, `src/modules/simple-machines/manifest.ts`, `src/modules/temperature-scales/manifest.ts`, dan `src/modules/air-pressure/manifest.ts`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
@@ -86,6 +86,10 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
   - Transformator: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: model trafo ideal, penyederhanaan Menengah (Vₛ tetap, semua rugi dalam η), saluran dianggap hambatan murni dengan faktor daya 1 dan rugi I²R memakai hambatan total, serta kalimat "salah satu alasan utama" listrik jaringan memakai arus bolak-balik. Tidak ada klaim keselamatan.
   - Difraksi, kisi, dan lapisan tipis: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: celah tunggal pendekatan sudut kecil, kecerahan strip dilebihkan (I^0,4) dan diberi label, pantulan lapisan tipis dua berkas sama kuat (idealisasi, diberi label; hasil berkas ganda tepat nol pada syarat gelap), indeks bias 1,33/1,40/1,50 adalah nilai buku teks atau contoh yang dibulatkan, warna pantulan dihitung kasar dan bergantung layar.
   - Mesin kalor dan siklus Carnot: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: gas ideal monoatomik (γ = 5/3), R = 8,3145 J/(mol·K), alasan mesin nyata di bawah Carnot ("gesekan, aliran kalor tak ideal"), atribusi Sadi Carnot, COP pendingin Carnot yang hanya acuan. Pada Th/Tc besar isoterm dingin menempel sumbu V di diagram P–V (sumbu linear dari nol; teks meminta membaca angka).
+  - Perpindahan kalor: seluruh teks `lesson` adalah draf Claude. Konduktivitas k (tembaga 400, aluminium 237, besi 80, kaca 1,0, kayu 0,15, styrofoam 0,033, batu bata 0,8 W/(m·K)) dan koefisien konveksi h (10, 25, 50 W/(m²K), hanya orde besar) dibulatkan dari buku teks: wajib dicocokkan. Perlu dinilai: keadaan tunak, benda abu-abu (menyerap dengan ε yang sama), rugi tepi diabaikan, batas cahaya tampak 380–750 nm di simulasi, pernyataan Matahari sekitar 5800 K.
+  - Polarisasi: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: polarisator ideal tanpa rugi, garis di gambar menandai sumbu transmisi (polarisator kawat nyata tegak lurus; ada catatan), indeks bias 1,33/1,50/2,42 dibulatkan, pernyataan layar LCD, kacamata polarisasi, filter fotografer, dan silau dari permukaan datar yang terutama terpolarisasi s.
+  - Dioda dan penyearah: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: Iₛ = 1 pA pada 300 K ilustratif (bukan komponen tertentu), Iₛ(T) ∝ T³ exp[(E_g/k)(1/300 − 1/T)] dengan E_g = 1,12 eV (sederhana; tidak memasukkan ketergantungan E_g pada suhu), −2 mV/K sebagai angka buku teks, penyearah memakai penurunan tetap 0,7 V (berbeda dari model Shockley di Dasar dan Menengah; dinyatakan), batas 20 % untuk menampilkan perkiraan riak I/(fC), serta arus sangat tinggi di Dasar yang hanya hasil rumus (diberi peringatan).
+  - Induktor dan rangkaian RL: seluruh teks `lesson` adalah draf Claude. Perlu dinilai: solenoid panjang ideal (peringatan ℓ < 10 r dan koreksi sekitar 8 % pada ℓ = 10 r adalah aturan praktis pembuat), μr konstan 100/1000 sebagai contoh dengan inti mengisi seluruh jalur medan (inti terbuka dan jenuh jauh berbeda), pemutusan arus dimodelkan linear (saklar nyata berbusur), kalimat dioda pembebas. Tidak ada klaim keselamatan.
 - [ ] **GSAP:** lisensi "Standard No Charge" (khusus, bukan open source; lihat `public/vendor/gsap/NOTICE.md`). Paket npm tidak menyertakan berkas lisensi, jadi hanya banner di `gsap.min.js` dan NOTICE yang ada. Bila web ini dipakai di luar lab, minta tim legal Farmacare memastikan syaratnya.
 
 ## 2. Uji yang harus dilakukan di browser sendiri (belum terverifikasi)
@@ -94,7 +98,7 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 1. Jalankan `npm run build`, lalu `npm start`, dan buka `http://localhost:8080/`. Service worker hanya didaftarkan pada build produksi; `npm run dev` tidak bisa dipakai untuk uji ini.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 389, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
+3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 609, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, optik geometri, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, kalor dan termodinamika, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, bunyi dan gelombang berdiri, momentum dan tumbukan, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
@@ -906,6 +910,462 @@ Nilai acuan dari `src/core/physics/carnot.ts` (γ = 5/3, R = 8,314462618 J/(mol�
 | **Lanjut:** 600 / 300 K, rasio 4 | Qh 691,6 J; W 345,8 J; η 50,0 % |
 | **Lanjut:** 1000 / 250 K, rasio 4 | P₃ 6,496 kPa pada 32,00 L; Qh 1.152,6 J; Qc 288,2 J; W 864,5 J; η 75,0 % |
 | Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+### 4aj. Perpindahan kalor: konduksi, konveksi, dan radiasi (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/heat-transfer.ts` (σ = 5,670374419×10⁻⁸, b = 2,897771955×10⁻³ m·K; k dan h dibulatkan: **pemeriksa fisika harus mencocokkan**).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** tembaga, 0,5 m, 10 cm², 100 °C | R 1,25 K/W; P 64,0 W; gradien 160 K/m; titik tengah 60,0 °C |
+| **Dasar:** styrofoam / aluminium (sama) | R 15.152 K/W, P 0,00528 W / P 37,9 W |
+| **Dasar:** tembaga 1,0 m / 20 cm² | 32,0 W / 128 W |
+| **Menengah:** batu bata 20 cm, udara diam, 20 °C | R dinding 0,125; R udara 0,0500; P 114,3 W; muka luar 5,71 °C; 71,4 % ΔT di dinding |
+| **Menengah:** batu bata, angin kencang | 148,1 W; muka luar 1,48 °C |
+| **Menengah:** kaca 0,5 cm, udara diam / angin kencang | 381,0 W (4,8 % ΔT di dinding) / 1.600,0 W |
+| **Menengah:** styrofoam 5 cm, udara diam | 24,8 W; 93,8 % |
+| **Lanjut:** 5800 K, ε 1,0 | P 6,417×10⁷ W; λ_maks 499,6 nm (hijau) |
+| **Lanjut:** 300 K / 600 K | 459,3 W (bersih 0) ; λ_maks 9,659 µm / 7.349 W |
+| **Lanjut:** 400 K, ε 0,9 | dipancarkan 1.306 W; diserap 413,4 W; bersih 893,1 W |
+| **Lanjut:** 3000 K / 3900 K | λ_maks 965,9 nm (inframerah) / 743,0 nm (merah; T terendah dengan puncak tampak) |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+### 4ak. Polarisasi cahaya, hukum Malus, dan sudut Brewster (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/polarization.ts` (polarisator ideal; indeks bias dibulatkan).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** θ 0° / 30° / 45° / 60° / 90° | 50,0 / 37,5 / 25,0 / 12,5 / 0,0 % dari I₀ |
+| **Menengah:** Θ 90°, N 0 / 1 / 2 / 3 / 10 | 0,0 / 12,5 / 21,1 / 26,5 / 39,9 % |
+| **Menengah:** Θ 60°, N 0 / 1 | 12,5 / 28,1 % |
+| **Lanjut:** n 1,50, 0° | R_s = R_p = 4,00 % |
+| **Lanjut:** n 1,50, 56° | θ_t 33,55°; R_s 14,58 %; R_p "< 0,01"; R 7,29 % |
+| **Lanjut:** n 1,50, 60° / 80° / 85° | R_s 17,66 / 53,86 / 73,23 %; R_p 0,18 / 23,68 / 49,33 % |
+| **Lanjut:** sudut Brewster n 1,33 / 1,50 / 2,42 | 53,06° / 56,31° / 67,55° |
+| **Lanjut:** n 1,50 tepat di Brewster (56,31°) | R_p 0; R_s 14,79 %; R 7,40 %; θ_t 33,69° (jumlah 90°) |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; tebal sinar pantul dan bias tidak melebihi sinar datang |
+
+### 4al. Dioda dan penyearah (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/diode.ts` (Iₛ 1 pA pada 300 K ilustratif, Iₛ(T) dengan E_g = 1,12 eV; penyearah memakai penurunan tetap 0,7 V).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 300 K, V 0,30 / 0,60 / 0,70 | 110 nA / 12,0 mA / 575 mA (peringatan merah di atas 100 mA) |
+| **Dasar:** 300 K, V −1,00 | −1,00 pA |
+| **Dasar:** V_T pada 250 / 300 / 400 K | 21,54 / 25,85 / 34,47 mV |
+| **Dasar:** Iₛ pada 250 / 300 / 400 K | 99,9 aA / 1,00 pA / 120 nA |
+| **Dasar:** I pada 0,60 V, 250 / 300 / 400 K | 124 µA / 12,0 mA / 4,35 A (peringatan merah) |
+| **Dasar:** tegangan untuk 10 mA, 250 / 300 / 400 K | 0,695 / 0,595 / 0,391 V; dV/dT ≈ −2,0 mV/K (0,575 V pada 310 K) |
+| **Menengah:** 5 V, 330 Ω | V_d 0,603 V; I 13,3 mA; V_R 4,40 V |
+| **Menengah:** 12 V, 1 kΩ / 1 V, 1 kΩ / 12 V, 100 Ω | 0,599 V, 11,4 mA / 0,517 V, 483 µA / 0,658 V, 113 mA |
+| **Lanjut:** 10 V, 470 µF, 500 Ω | V_maks 9,30; V_min 8,59; riak 0,714; rata-rata 8,95 V; perkiraan riak 0,791 V |
+| **Lanjut:** 10 V, tanpa kapasitor | V_maks 9,30 V; rata-rata 2,84 V; perkiraan riak tidak tampil |
+| **Lanjut:** 20 V, 100 µF, 100 Ω | riak 15,1 V; perkiraan "tidak berlaku" |
+| **Lanjut:** 10 V, 2200 µF, 500 Ω | riak 0,163 V (perkiraan 0,169 V) |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+### 4am. Induktor dan rangkaian RL (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/inductor.ts` (μ₀ = 1,25663706212×10⁻⁶; layar memakai awalan SI dengan 3 angka penting).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 500 lilitan, 10 cm, 1,0 cm, udara | L 987 µH; energi pada 1 A 493 µJ; A 3,14 cm² |
+| **Dasar:** μr 100 / 1000 | L 98,7 mH / 987 mH |
+| **Dasar:** N 1000 / ℓ 20 cm / r 2,0 cm | 3,95 mH / 493 µH / 3,95 mH (peringatan ℓ < 10 r untuk r 2,0 cm) |
+| **Menengah:** 12 V, 10 Ω, 100 mH, t = 1,0 τ | τ 10,0 ms; I_akhir 1,20 A; I 759 mA (63,2 %); V_L 4,41 V; IR 7,59 V; energi 28,8 mJ (akhir 72,0 mJ) |
+| **Menengah:** waktu ke 50 % / 99 % | 6,93 ms / 46,1 ms |
+| **Menengah:** t 0 / 3τ / 5τ | 0 A, 12,0 V / 1,14 A, 597 mV / 1,19 A (99,3 %), 80,9 mV |
+| **Menengah:** R 20 Ω / 500 mH dan 5 Ω / 2 V, 100 Ω, 10 mH | τ 5,00 ms / 100 ms / 100 µs |
+| **Lanjut:** 100 mH, 2,0 A, 1 ms | I/Δt 2,00 kA/s; GGL rata-rata 200 V; energi 200 mJ; daya 200 W |
+| **Lanjut:** Δt 10 µs / 10 ms | 20,0 kV, 20,0 kW / 20,0 V |
+| **Lanjut:** 500 mH, 5 A, 10 µs | 250 kV; 6,25 J; 625 kW (hanya hasil rumus model linear) |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+### 4an. Alat optik: lup, mikroskop, dan teleskop (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/instruments.ts` (titik dekat N = 25 cm; layar memakai `formatNumber`, jadi 5,0× tampil 5×).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** f 5 cm, mata rileks | jarak benda 5 cm, bayangan di tak hingga; M 5× |
+| **Dasar:** f 5 cm, titik dekat | jarak benda 4,17 cm; M 6× |
+| **Dasar:** f 10 cm, titik dekat / rileks | jarak benda 7,14 cm; M 3,5× / 2,5× |
+| **Dasar:** f 2 cm / 20 cm, rileks | 12,5× / 1,25× |
+| **Menengah:** 1,0 / 2,5 cm, L 16 cm | M_ob 16×; M_ok 10×; M 160× |
+| **Menengah:** 0,5 / 2,5, L 16 dan 0,4 / 1,0, L 20 | 320× dan 1.250× |
+| **Menengah:** 2,0 / 5,0, L 10 dan 1,0 / 5,0, L 16 | 25× dan 80× |
+| **Lanjut:** 100 / 5 cm | M 20×; panjang 105 cm; Bulan 0,5° menjadi ≈ 10° |
+| **Lanjut:** 100 / 10 dan 200 / 2 dan 50 / 10 | 10×, 110 cm; 100×, 202 cm, ≈ 50° (hitungan tepat ≈ 47°); 5×, 60 cm, ≈ 2,5° |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: sudut Bulan 0,5° adalah nilai bulat; hasil kali Menengah dihitung dari nilai tanpa pembulatan (ada catatan di layar); pada perbesaran di atas sekitar 74× diameter Bulan di panggung dibatasi 37 px sehingga keterangan "sebanding" tidak lagi tepat; tabung 16 cm adalah penyederhanaan.
+
+### 4ao. Potensial listrik, energi, dan hukum Gauss (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/potential.ts` (k = 8,9875517923×10⁹; V = 0 di tak hingga).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 2 nC, 0,30 m | V 59,9 V; E 199,7 N/C; energi muatan uji 1 nC 59,9 nJ |
+| **Dasar:** 2 nC, 0,60 m / 0,15 m | V 30,0 V, E 49,9 N/C / V 119,8 V, E 798,9 N/C |
+| **Dasar:** −5 nC, 0,05 m | V −898,8 V; E 17.975,1 N/C (menuju muatan) |
+| **Menengah:** 3 dan −1 nC, d 0,4 m, P 75 % | V 0; titik V = 0 di 0,300 m; energi pasangan −67,4 nJ |
+| **Menengah:** P 50 % | V₁ 134,8 V; V₂ −44,9 V; V 89,9 V |
+| **Menengah:** 3 dan −3 nC / 1 dan −5 nC (d 0,4 m) | V = 0 di 0,200 m, −202,2 nJ / di 0,067 m, −112,3 nJ |
+| **Lanjut:** konduktor 5 nC, R 10 cm, r 5 / 20 cm | E 0, V 449,4 V, Φ 0 / E 1.123,4 N/C, V 224,7 V, Φ 564,7 N·m²/C |
+| **Lanjut:** isolator 5 nC, R 10 cm, r 5 / 0 cm | E 2.246,9 N/C, V 617,9 V, muatan dalam 0,625 nC, Φ 70,6 / V 674,1 V |
+| **Lanjut:** isolator 1 nC, R 30 cm, r 1 cm | muatan dalam 3,7×10⁻⁵ nC; Φ 4,18×10⁻³ N·m²/C (tidak tampil 0) |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: pada gambar Dasar sebagian lingkaran ekipotensial tidak digambar dekat muatan (terlalu rapat; ada catatan di layar); gambar Lanjut berskala tetap 1,5 px/cm.
+
+### 4ap. Medan magnet arus, gaya pada kawat, dan motor listrik (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/magnetic-field.ts` (μ₀ = 4π×10⁻⁷ T·m/A; luas kumparan tetap 20 cm²).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 10 A, 5 cm | B 40,0 µT ("setara" medan Bumi); gaya per meter dua kawat 4,00×10⁻⁴ N/m |
+| **Dasar:** 20 A, 5 cm / 10 A, 10 cm | 80,0 µT, 1,60×10⁻³ N/m / 20,0 µT, 2,00×10⁻⁴ N/m |
+| **Dasar:** 50 A, 1 cm / 1 A, 20 cm | 1,00 mT, 5,00×10⁻² N/m / 1,00 µT, 1,00×10⁻⁶ N/m |
+| **Menengah:** 0,10 T, 5 A, 0,5 m, 90° | F 0,250 N |
+| **Menengah:** sudut 30° / 45° / 0° | 0,125 N / 0,177 N / 0 N (tidak ada gaya) |
+| **Menengah:** 1,00 T, 20 A, 1,0 m, 90° | 20,0 N |
+| **Lanjut:** 50 lilitan, 2,0 A, 0,20 T, 90° | τ 0,0400 N·m (maksimum) |
+| **Lanjut:** sudut 30° / 150° / 45° / 0° | 0,0200 / 0,0200 / 0,0283 / 0 N·m |
+| **Lanjut:** 200, 5,0 A, 0,50 T, 90° | 1,00 N·m |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: rentang medan Bumi "kira-kira 25–65 µT" dan label "setara/lebih lemah/lebih kuat" (dibandingkan pada nilai yang tampil) perlu dikonfirmasi; kalimat bahwa jarum kompas di dekat kawat berarus biasanya menyimpang; gambar jarak P untuk r < 3 cm dibesarkan (ada catatan di layar); kawat dianggap sangat panjang dan medan seragam.
+
+### 4aq. Transistor: saklar dan penguat (diperiksa 2026-12-19)
+
+Nilai acuan dari `src/core/physics/transistor.ts` (V_BE = 0,7 V dan V_CE(jenuh) = 0,2 V tetap; V_T pada 300 K).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 20 µA, β 100 | aktif; I_c 2,00 mA; V_ce 8,00 V; I_c jenuh 9,80 mA |
+| **Dasar:** 100 µA, β 300 | jenuh; I_c 9,80 mA; V_ce 0,20 V; β efektif 98,0 |
+| **Dasar:** 0 µA / 95 µA, β 100 | mati, V_ce 10,00 V / aktif, V_ce 0,50 V |
+| **Menengah:** 3,0 V, 10 kΩ, β 100 | I_b 230 µA; jenuh; I_c 9,80 mA; V_ce 0,20 V; β efektif 42,6; V_in minimum 1,68 V |
+| **Menengah:** 0,5 V / 1,0 V | mati, V_ce 10,00 V / I_b 30,0 µA, aktif, I_c 3,00 mA, V_ce 7,00 V |
+| **Menengah:** 5,0 V, 100 kΩ, β 100 / β 300 | I_b 43,0 µA, aktif, V_in minimum 10,50 V / jenuh, 3,97 V |
+| **Lanjut:** 2,0 mA, 1,0 kΩ, 5 mV | V_T 25,85 mV; g_m 77,4 mS; A_v −77,4; keluaran 387 mV; V_ce 10,00 V |
+| **Lanjut:** 2,0 mA, 2,0 kΩ | A_v −155; keluaran 774 mV |
+| **Lanjut:** 5,0 mA, 2,0 kΩ, 5 mV / 4 mV | V_ce 2,00 V; 1,93 V terpotong di −1,80 V / 1,55 V tidak terpotong |
+| **Lanjut:** sinyal 11 mV | peringatan sinyal kecil |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: model V_BE dan V_CE(jenuh) tetap (nilai buku teks); batas 10 mV adalah aturan praktis modul ini; hambatan keluaran r_o diabaikan; lampu dimodelkan 1 kΩ tetap dengan kecerahan (I_c/I_c,jenuh)²; di rentang slider keluaran hanya terpotong di sisi jenuh.
+
+### 4ar. Gerak relatif: perahu di sungai dan hujan dari mobil (diperiksa 2026-12-21)
+
+Nilai acuan dari `src/core/physics/relative-motion.ts` (fisika Galileo; sungai selebar 60 m, jarak awal kendaraan 100 m).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** A 20, B 10 m/s | v_AB 10 m/s; menyusul dalam 10,0 s; A menempuh 200 m |
+| **Dasar:** A 20, B −10 | 30 m/s; berpapasan 3,33 s; 66,7 m |
+| **Dasar:** A 10, B 20 | −10 m/s; tidak bertemu |
+| **Dasar:** A 30, B −30 / A 0, B −20 | 60 m/s, 1,67 s / 20 m/s, 5,00 s |
+| **Menengah:** u 3, w 2, θ 0° | komponen 3,00 dan 2,00 m/s; laju tanah 3,61 m/s; 20,0 s; hanyut 40,0 m ke hilir; θ₀ 41,8° |
+| **Menengah:** u 3, w 2, θ 40° / 45° | hanyut 1,87 m ke hilir / 3,43 m ke hulu (28,3 s) |
+| **Menengah:** u 4, w 2, θ 30° | 17,3 s; tepat di seberang; θ₀ 30,0° |
+| **Menengah:** u 2, w 3, θ 0° | hanyut 90,0 m; tidak ada haluan tanpa hanyutan |
+| **Menengah:** u 5, w 0, θ 80° | 340 m ke hulu; 69,1 s |
+| **Lanjut:** mobil 15, hujan 8, angin 0 | laju relatif 17,0 m/s; 61,9° dari depan |
+| **Lanjut:** angin 5 / −5 | 12,8 m/s, 51,3° / 21,5 m/s, 68,2° |
+| **Lanjut:** mobil 0, angin 5 / mobil 5, angin 5 | 9,43 m/s, 32,0° dari belakang / 8,00 m/s, 0,0° (tegak) |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: penjumlahan kecepatan Galileo hanya baik jika laju jauh di bawah c; rentang laju hujan sampai 10 m/s sedikit di atas laju jatuh hujan nyata (ada catatan di layar).
+
+### 4as. Penguat operasional (diperiksa 2026-12-21)
+
+Nilai acuan dari `src/core/physics/op-amp.ts` (model ideal; rel ±12 V, keluaran ±10,5 V, GBW 1 MHz: nilai ilustratif).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 20 kΩ, 10 kΩ, 1,0 V | A −2,00; V_out −2,00 V; I 100 µA; V(−) 0 V (titik ungu) |
+| **Dasar:** 100 kΩ, 1 kΩ, 2,0 V | diminta −200 V, terpotong −10,50 V; I 124 µA; V(−) +1,88 V (titik merah) |
+| **Dasar:** 100 kΩ, 10 kΩ, 1,1 V | diminta −11,00 V; mencapai −10,50 V |
+| **Menengah:** R_f 20 kΩ, 1,0 V | A 3,00; 3,00 V |
+| **Menengah:** R_f 20 kΩ, 3,6 V / 4,0 V | diminta 10,80 V / 12,00 V; mencapai 10,50 V |
+| **Menengah:** R_f 0, 1,0 V | A 1,00; 1,00 V (pengikut tegangan) |
+| **Lanjut:** R_f 9 kΩ, 50 kHz | A 10,0 (20,0 dB); f_c 100 kHz; |A| 8,94; fase 26,6°; keluaran 894 mV |
+| **Lanjut:** R_f 9 kΩ, 100 kHz | |A| 7,07 (17,0 dB); 45,0° |
+| **Lanjut:** R_f 100 kΩ, 50 kHz | A 101 (40,1 dB); f_c 9,90 kHz; |A| 19,6; 78,8°; 1,96 V |
+| **Lanjut:** R_f 100 kΩ, 1000 kHz / R_f 1 kΩ, 1000 kHz | |A| 1,00 (0,0 dB), 89,4° / |A| 0,894 (−1,0 dB), 63,4°, 89,4 mV |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: kalimat "penguatan terbuka sering lebih dari seratus ribu kali" dan "penguatan menurun sekitar 1/f di atas f_c"; respons satu kutub disederhanakan; laju perubahan (slew rate) tidak dimodelkan (ada catatan di layar).
+
+### 4at. Mata, cacat mata, dan kacamata (diperiksa 2026-12-21)
+
+Nilai acuan dari `src/core/physics/eye.ts` (mata tereduksi, lensa-retina 17 mm; lensa kacamata menempel pada mata).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 50 cm, titik dekat 25 cm | +60,8 D; rileks +58,8 D; akomodasi 2,00 D (maks 4,00 D); 17,00 mm; jelas |
+| **Dasar:** 10 cm, titik dekat 25 cm | butuh 10,00 D > 4,00 D; bayangan 18,93 mm di belakang retina; kabur |
+| **Dasar:** 500 cm / 25 cm dengan titik dekat 50 | +59,0 D, akomodasi 0,20 D, jelas / 4,00 D > 2,00 D, kabur |
+| **Menengah:** PR 50, objek 100 cm | P −2,00 D; f −50 cm; bayangan maya 33,3 cm; tanpa kacamata kabur, dengan kacamata jelas |
+| **Menengah:** PR 50, objek 25 cm | bayangan maya 16,7 cm; dengan kacamata kabur, tanpa kacamata jelas |
+| **Menengah:** PR 200, objek 500 / PR 25, objek 500 | P −0,50 D, 142,9 cm, jelas / P −4,00 D, 23,8 cm, kabur |
+| **Lanjut:** PP 100, jarak baca 25 cm | +3,00 D; f 33,3 cm; bayangan maya 100 cm; tanpa kacamata kabur, dengan kacamata jelas |
+| **Lanjut:** PP 150, 20 cm / PP 60, 40 cm | +4,33 D, f 23,1 cm / +0,83 D, f 120 cm |
+| **Lanjut:** PP 30, jarak baca 40 cm | tidak perlu lensa; jelas |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: model mata tereduksi dan jarak lensa-mata nol; di Menengah titik dekat dianggap tetap 25 cm (dengan PR 50 cm titik dekat bergeser ke 50 cm; mata nyata lebih fleksibel); di Lanjut titik jauh tetap di tak hingga; jumlah suku di Dasar ditampilkan dengan tanda ≈ karena pembulatan; geseran titik fokus pada gambar dibesar-besarkan; modul tidak memberi saran kesehatan.
+
+### 4au. Partikel bermuatan di medan listrik dan magnet (diperiksa 2026-12-21)
+
+Nilai acuan dari `src/core/physics/charged-particle.ts` (massa deuteron 3,3435837724×10⁻²⁷ kg dan alfa 6,6446573357×10⁻²⁷ kg: nilai CODATA 2018 untuk dikonfirmasi pemeriksa).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** E 10 kV/m, v 20 km/s (B 0,50 T) | laju lolos 20,0 km/s; gaya bersih 0; lurus |
+| **Dasar:** v 30 / 10 km/s | +5,00 kN/C (membelok ke atas) / −5,00 kN/C (ke bawah) |
+| **Menengah:** proton, 2000 V, 0,20 T | v 619 km/s; r 3,23 cm; 2r 6,46 cm |
+| **Menengah:** deuteron / alfa | 438 km/s, 4,57 cm, 9,14 cm / 439 km/s, 4,55 cm, 9,11 cm (selisih 0,291 mm) |
+| **Menengah:** proton 500 V atau 0,40 T | 2r 3,23 cm |
+| **Menengah:** 5000 V, 0,10 T | proton 20,4 cm; deuteron 28,9 cm; alfa 28,8 cm (selisih 0,920 mm) |
+| **Lanjut:** proton, 1,0 T, 0,50 m | non-relativistik 15,2 MHz, 47,9 Mm/s, 12,0 MeV; dari momentum v/c 0,158, γ 1,013, 11,9 MeV, 15,1 MHz; peringatan |
+| **Lanjut:** proton, 1,0 T, 0,30 m / 0,35 m | v/c 0,095, 4,30 MeV, tanpa peringatan / v/c 0,111, peringatan |
+| **Lanjut:** deuteron / alfa, 1,0 T, 0,50 m | 7,63 MHz, 24,0 Mm/s, 5,99 MeV; v/c 0,080, 5,98 MeV, 7,60 MHz / 7,68 MHz, 24,1 Mm/s, 12,1 MeV; 0,080, 12,0 MeV, 7,65 MHz |
+| **Lanjut:** proton, 2,0 T, 0,50 m | 0,304, γ 1,050, 46,7 MeV, 29,0 MHz; peringatan |
+| **Lanjut:** alfa, 2,0 T, 1,00 m | non-relativistik 193 MeV; dari momentum 0,306, γ 1,050, 188 MeV, 14,6 MHz |
+| **Lanjut:** proton, 2,0 T, 1,00 m | non-relativistik 192 MeV; dari momentum 0,538, γ 1,187, 175 MeV, 25,7 MHz |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: ambang peringatan v/c > 0,1 adalah patokan modul ini; siklotron memakai satu frekuensi sehingga turunnya frekuensi edar tidak dikoreksi; medan dianggap seragam; peluruhan energi besar hanya hasil rumus model; rumus relativistik dari momentum p = qBR perlu dikonfirmasi.
+
+### 4av. Aerodinamika: gaya angkat dan hambatan udara (diperiksa 2026-12-21)
+
+Nilai acuan dari `src/core/physics/aerodynamics.ts` (ρ₀ 1,225 kg/m³, g 9,80665 m/s², S 16 m²; layar menampilkan gaya dalam kN mulai 1000 N).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 50 m/s, 4°, 800 kg | q 1.531 Pa; C_L 0,439; L 10,7 kN; berat 7,85 kN; L/W 1,37; laju L = W 42,7 m/s |
+| **Dasar:** 8° / 0° | L 21,5 kN (laju L = W 30,2 m/s) / L 0 (tidak ada gaya angkat) |
+| **Dasar:** 100 m/s, 4° / 45 m/s, 4° | 43,0 kN / 8,70 kN |
+| **Dasar:** 1200 kg, 50 m/s, 4° | L/W 0,913; laju L = W 52,3 m/s |
+| **Dasar:** 100 m/s, 12°, 1200 kg | C_L 1,32; L 129 kN; panah dipotong |
+| **Menengah:** bola, 10 cm, 0,1 kg | A 0,00785 m²; v_t 20,8 m/s; t₉₅ 3,89 s; v(2 s) 15,3 m/s; Re 1,39×10⁵; gaya hambat 0,981 N |
+| **Menengah:** cakram / tetesan, 10 cm, 0,1 kg | v_t 13,2 m/s, Re 8,80×10⁴, t₉₅ 2,47 s / v_t 71,4 m/s, Re 4,76×10⁵ (tanpa krisis tajam) |
+| **Menengah:** bola 0,4 kg / 1,0 kg | v_t 41,7 m/s, Re 2,78×10⁵ / 65,9 m/s, 4,39×10⁵: peringatan krisis hambatan |
+| **Menengah:** bola 2 cm, 10 kg / tetesan 2 cm, 10 kg | v_t 1.041 m/s / 3.569 m/s: model tidak berlaku (melebihi laju bunyi) |
+| **Lanjut:** 60 m/s, 0 m, 800 kg | C_L 0,222; C_D 0,0325; hambatan 1,15 kN (parasit 1,06 kN, induksi 86,8 N); L/D 6,85; laju hambatan minimum 32,1 m/s; L/D maks 12,9 |
+| **Lanjut:** 30 m/s / 100 m/s, 0 m | 612 N (parasit 265 N, induksi 347 N), L/D 12,8 / 2,97 kN, L/D 2,64 |
+| **Lanjut:** 60 m/s, 3000 m | ρ 0,909 kg/m³; C_L 0,300; 902 N |
+| **Lanjut:** 30 m/s, 6000 m | ρ 0,660 kg/m³; C_L 1,65: peringatan di atas batas model; kurva putus-putus di bawah 33,6 m/s |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: C_L = 2πα (sayap tipis) hanya kira-kira dan stall tidak dimodelkan; koefisien C_d (0,47, 1,17, 0,04), C_D0 0,030, e 0,8, AR 8, ν_udara 1,5×10⁻⁵ m²/s adalah nilai buku teks yang dibulatkan dan ilustratif; ambang Reynolds 10³ dan 2×10⁵, serta peringatan kompresibilitas di atas 100 m/s dan batas laju bunyi 340 m/s, adalah patokan modul ini; penjelasan gaya angkat (Bernoulli ditambah pembelokan udara ke bawah) perlu dikonfirmasi.
+
+### 4aw. Rangkaian logika digital: gerbang, penjumlah, dan inverter CMOS (diperiksa 2026-12-21)
+
+Nilai acuan dari `src/core/physics/digital-logic.ts`. Slider V_in dalam langkah 5 % V_DD, jadi 0,6 V pada 1,8 V tidak bisa dipilih (dipakai 35 % = 0,63 V).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** keluaran Q untuk A,B = 00, 01, 10, 11 | AND 0001; OR 0111; NAND 1110; NOR 1000; XOR 0110; XNOR 1001; NOT: A=0 → 1, A=1 → 0 (B tidak dipakai, tabel dua baris) |
+| **Menengah:** 11 + 6, C_in 0 | bit hasil 0001 (nilai 1); carry per tingkat 0,1,1,1; C_out 1; jumlah 17; peringatan luap (17 − 16 = 1) |
+| **Menengah:** 5 + 3 / 9 + 6 | 1000₂ = 8, tanpa luap / 1111₂ = 15, tanpa carry |
+| **Menengah:** 15 + 15 + 1 / 15 + 0 + 1 | hasil 1111 (15), C_out 1, jumlah 31 / hasil 0000, C_out 1 (16) |
+| **Lanjut:** awal (1,8 V; 0,5 V; 25 %; 100 MHz) | V_in 0,450 V; V_out 1,800 V; NMOS putus, PMOS linear; V_IL 0,800 V; V_IH 1,000 V; NM_L = NM_H = 0,800 V; P 3,24 μW; E 32,4 fJ; tingkat logika masukan 0 |
+| **Lanjut:** 1,8 V; 0,5 V; V_in 35 % / 50 % / 65 % | V_out 1,787 V (NMOS jenuh, PMOS linear) / 0,900 V (keduanya jenuh) / 0,013 V (NMOS linear, PMOS jenuh) |
+| **Lanjut:** tingkat logika masukan pada 1,8 V; 0,5 V | 0 pada 0–40 %; tak tentu pada 45–55 % (V_out 1,689 V pada 45 %); 1 pada 60–100 % |
+| **Lanjut:** 1,0 V; V_t 0,5 V | V_t dibatasi 0,4 V (pesan di layar); V_IL 0,475 V; V_IH 0,525 V |
+| **Lanjut:** 1,8 V; 0,3 V / 5,0 V; 1,0 V | V_IL 0,750 V, V_IH 1,050 V / V_IL 2,125 V |
+| **Lanjut:** daya pada 100 MHz | 2,0 V → 4,00 μW; 1,0 V → 1,00 μW; 5,0 V → 25,0 μW; 1,8 V pada 200 MHz → 6,48 μW; 5,0 V; 0,2 V; 1000 MHz → 250 μW |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: model inverter adalah ideal (transistor sama kuat, hukum kuadrat, tanpa modulasi panjang kanal dan tanpa kebocoran), sehingga batas derau hanya menunjukkan tren; kurva vertikal di V_DD/2 adalah akibat model ideal; C beban 10 fF dan aktivitas 1 adalah ilustrasi; klaim tentang turunnya V_DD pada chip dan tentang kebocoran perlu dikonfirmasi; penempatan modul di kelompok "Fisika modern" perlu keputusan.
+
+### 4ax. Efek Hall: tegangan Hall dan pembawa muatan (diperiksa 2026-12-21)
+
+Nilai acuan dari `src/core/physics/hall-effect.ts` (lebar w = 4 mm, panjang L = 10 mm). Tanda V_H = V_atas − V_bawah: elektron memberi V_H positif, lubang negatif.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** silikon tipe-n, 10 mA, 100 mT, t = 100 μm | V_H +6,24 mV; R_H −6,24×10⁻⁴ m³/C |
+| **Dasar:** silikon tipe-p, 10 mA, 100 mT | V_H −6,24 mV |
+| **Dasar:** tipe-n, 20 mA / 500 mT | +12,5 mV / +31,2 mV; tipe-p 20 mA, 500 mT → −62,4 mV |
+| **Dasar:** tembaga, 10 mA, 100 mT / 20 mA, 500 mT | +0,734 nV / +7,34 nV (catatan: tembaga sangat kecil karena n besar) |
+| **Menengah:** tipe-n, 10 mA, 100 mT, t = 100 μm | laju hanyut 15,6 m/s; E_H 1,56 V/m; V_H +6,24 mV; n dihitung balik 1,00×10²² m⁻³ |
+| **Menengah:** tipe-n, t = 500 / 250 / 50 μm | 3,12 m/s, 312 mV/m, +1,25 mV / +2,50 mV / +12,5 mV |
+| **Menengah:** tipe-p, t = 500 μm | V_H −1,25 mV |
+| **Menengah:** tembaga, awal | laju hanyut 1,84 μm/s; n 8,50×10²⁸ m⁻³ |
+| **Lanjut:** tipe-n, 10 mA, 100 mT, t = 100 μm | ρ 5,20×10⁻³ Ω·m; μ_H 0,120 m²/(V·s); tan θ 0,0120, θ 0,688°; V 1,30 V; \|V_H\|/V 0,00480; S 6,24 V/(A·T); P 13,0 mW |
+| **Lanjut:** tipe-n, 500 mT / t = 500 μm / t = 50 μm | θ 3,43°, V_H +31,2 mV / V 260 mV, S 1,25 V/(A·T) / S 12,5 V/(A·T) |
+| **Lanjut:** tipe-p, 20 mA, t = 50 μm | V 15,6 V; P 312 mW |
+| **Lanjut:** ρ tembaga / tipe-p; θ pada 100 mT tembaga / tipe-p | 1,67×10⁻⁸ Ω·m / 1,56×10⁻² Ω·m; 0,0252° / 0,229° |
+| **Lanjut:** tembaga, awal | S 734 nV/(A·T); batang bahan memakai skala log 1 pV sampai 1 V |
+| **Lanjut:** konstanta von Klitzing | h/e² = 25.812,807 Ω |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: model satu jenis pembawa muatan dengan n dan μ tetap, nilai bahan dibulatkan dan ilustratif (tembaga n 8,5×10²⁸, silikon 10²² m⁻³); faktor Hall, pembawa ganda, magnetoresistansi, dan suhu tidak dimodelkan; konvensi tanda V_H dan penjelasan lubang perlu dikonfirmasi; satu kalimat tentang efek Hall kuantum (R_K) dan tahun penemuan Hall (1879) perlu dicek; kalimat "sensor Hall umumnya dari semikonduktor" sudah dilunakkan.
+
+### 4ay. Laser dan emisi terstimulasi: inversi populasi dan ambang laser (diperiksa 2026-12-21)
+
+Nilai acuan dari `src/core/physics/laser.ts`; layar Lanjut menampilkan empat angka penting. Energi foton: rubi 2,861×10⁻¹⁹ J = 1,786 eV; Nd:YAG 1,867×10⁻¹⁹ J = 1,165 eV.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** f₂ 20 %, 5 foton masuk | 0,4 foton keluar per foton masuk, 2 foton keluar, peredam |
+| **Dasar:** 50 %, 5 / 80 %, 5 / 100 %, 10 / 0 %, 1 | 1,0 dan 5 keluar / 1,6 dan 8 / 2,0 dan 20 / 0 |
+| **Menengah:** rubi x 0,5, 300 K | N₂/N₁ 1,00×10⁻³⁰; W 167 s⁻¹; f₂ 0,333; ΔN/N −0,333; g −13,2 m⁻¹ |
+| **Menengah:** rubi x 1,0 / x 5, 6000 K | W 333 s⁻¹, ΔN/N 0, g 0 / N₂/N₁ 0,0316, f₂ 0,833, ΔN/N 0,667, g 26,3 m⁻¹ |
+| **Menengah:** Nd:YAG x 0,1, 6000 K | N₂/N₁ 0,105; W 435 s⁻¹; ΔN/N 0,0909; g 351 m⁻¹ |
+| **Menengah:** Nd:YAG x 1 | W 4.348 s⁻¹; g 1.932 m⁻¹ |
+| **Lanjut:** Nd:YAG, R₂ 90 %, L 10 cm, pompa 200 % | g_th 1,527 m⁻¹; ΔN_th/N 3,951×10⁻⁴; W_th 1,719 s⁻¹; W 3,437 s⁻¹; G₀ 1,357, aktual 1; P 43,18 W (300 % → 86,36 W) |
+| **Lanjut:** Nd:YAG 90 / 10 / 100 % | G₀ 1,000; P 0 W; "tepat di ambang" |
+| **Lanjut:** Nd:YAG 50 / 5 / 200 % | g_th 7,931; W_th 8,943; G₀ 0,6139; P 0 W; "di bawah ambang" |
+| **Lanjut:** Nd:YAG 99 / 20 / 300 % | W_th 1,154 s⁻¹; P 14,29 W |
+| **Lanjut:** rubi 90 / 10 / 200 % | ΔN_th/N 0,03865; W_th 360,1 s⁻¹; G₀ 13,41; P 763,4 W |
+| **Lanjut:** rubi 50 / 20 / 300 % | g_th 2,733 m⁻¹; W_th 382,9 s⁻¹; P 5,262 kW |
+| **Lanjut:** R₂ terbaik Nd:YAG, pompa 200 % | L 20 cm → 74 % dengan 91,57 W (33,24 W pada 50 %, 8,152 W pada 99 %); L 10 cm → 86 % dengan 45,79 W |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: data medium (λ, τ, σ, kerapatan atom) adalah nilai buku teks yang dibulatkan dan ilustratif, perlu dicek; model tunak dengan pompa seragam, tanpa jenuh serapan dan efisiensi pompa; rugi dalam α = 1 m⁻¹ dan jari-jari batang 3 mm adalah pilihan ilustratif; daya rubi (ratusan watt sampai kilowatt) adalah daya sesaat model karena laser rubi umumnya berdenyut; bobot statistik tingkat dianggap sama; klaim arah berkas (emisi terstimulasi dan rongga) dan satu kalimat tentang koherensi perlu dikonfirmasi; tidak ada klaim keselamatan laser.
+
+### 4az. Gaya Coriolis dan kerangka berputar (diperiksa 2026-12-21)
+
+Nilai acuan dari `src/core/physics/coriolis.ts`. Meja putar R = 2 m; kecepatan sudut positif = berlawanan arah jarum jam; gerak dibelokkan ke kanan (ccw) atau ke kiri (cw).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 15 rpm, v 2,0 m/s, ccw | ω 1,571 rad/s; t 1,000 s; meja berputar 90°; titik tiba (0; −2) m (ke kanan); busur 3,142 m; lintasan di meja 2,647 m; dari luar 2,000 m |
+| **Dasar:** 10 rpm, v 1,0 m/s | t 2,000 s; 120°; (−1; −1,732) m; busur 4,189 m; lintasan 3,030 m |
+| **Dasar:** 5 rpm, v 4,0 m/s | t 0,500 s; 15°; (1,932; −0,518) m; busur 0,5236 m; lintasan 2,023 m |
+| **Dasar:** 30 rpm, v 0,5 m/s | t 4,000 s; 720° (dua putaran); titik tiba (2; 0) m tepat di tanda merah; lintasan 12,86 m |
+| **Dasar:** 0 rpm / 15 rpm cw | lintasan lurus 2,000 m / titik tiba (0; 2) m, ke kiri |
+| **Dasar:** putaran bulat (15 rpm, 0,5 m/s) | 360°, bola tiba tepat di tanda merah walau lintasan di meja tetap melengkung; catatan putaran bulat tampil |
+| **Menengah:** m 0,5 kg, ω 2, r 1, u 1 | F sentrifugal 2,000 N; F Coriolis = N 2,000 N; a pusat 4,000 m/s²; a singgung 4,000 m/s²; T tali = F sentrifugal |
+| **Menengah:** m 1, ω 3, r 2, u 2 / m 2, ω 5, r 2, u 2 | 18,00 N dan 12,00 N / 100,0 N dan 40,00 N |
+| **Menengah:** m 0,1, ω 0,5, r 0,5, u 0 | 0,01250 N dan 0 N (tanpa gaya Coriolis) |
+| **Lanjut:** 40°, 20 m/s, 12 jam, 2 hPa per 100 km | f 9,375×10⁻⁵ s⁻¹; T 18,62 jam; R 213,3 km; (−168,2; −344,6) km ke kanan; Foucault 37,24 jam; v_g 17,42 m/s |
+| **Lanjut:** 45°, 10 m/s, 12 jam; −45° | R 96,97 km; (−93,78; −121,6) km; di −45° y +121,6 km (ke kiri) |
+| **Lanjut:** 80°, 5 m/s, 24 jam | R 34,81 km; (−5,444; −0,4283) km; Foucault 24,30 jam |
+| **Lanjut:** 10° | f 2,533×10⁻⁵ s⁻¹; T 68,92 jam; Foucault 137,8 jam; v_g 64,47 m/s; catatan |φ| < 15° |
+| **Lanjut:** 0° (ekuator) | f 0; R, T, Foucault "tak terhingga"; v_g "tidak berlaku (f = 0)"; lintasan lurus; 40 m/s dan 24 jam → peringatan v·t = 3.456 km > 1000 km |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: model bidang-f dengan f tetap hanya perkiraan untuk jarak sampai beberapa ratus kilometer; manik pada batang diberi tali yang diulur dengan laju tetap supaya u konstan (tambahan di luar spec awal), perlu dikonfirmasi; v_g bergantung pada gradien tekanan yang dipilih dan bukan prakiraan; Ω = 2π / hari sideris, ρ = 1,225 kg/m³ (ISA); kalimat tentang bak mandi (arah putaran tidak ditentukan gaya Coriolis dalam keadaan sehari-hari) perlu dikonfirmasi.
+
+### 4ba. Hukum Hubble dan kosmologi dasar (diperiksa 2026-12-22)
+
+Nilai acuan dari `src/core/physics/cosmology.ts`. Model alam semesta datar dengan materi (Ωm) dan konstanta kosmologi (ΩΛ = 1 − Ωm); jarak dalam Mpc (1 Mpc = 3,2616 juta tahun cahaya), waktu dalam miliar tahun.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** H₀ 70, d 100 Mpc | v 7.000 km/s; z 0,02335; λ 671,6 nm (Δλ 15,3 nm); 326,2 juta tahun cahaya |
+| **Dasar:** H₀ 70, d 400 | v 28.000 km/s; z 0,09340; λ 717,6 nm; 1.304,6 juta tahun cahaya |
+| **Dasar:** H₀ 60, d 10 | v 600 km/s; z 0,002001; λ 657,6 nm (Δλ 1,3 nm) |
+| **Dasar:** H₀ 80, d 400 | v 32.000 km/s; z 0,1067; λ 726,4 nm; catatan "z > 0,1: z ≈ v/c makin kasar" tampil |
+| **Menengah:** H₀ 70, Ωm 0,30 | t₀ 13,47; 1/H₀ 13,97; t₀H₀ 0,964; c/H₀ 4.283 Mpc; a(t₀/2) 0,5614 |
+| **Menengah:** H₀ 70, Ωm 1,00 | t₀ 9,312 (t₀H₀ 0,667); a(t₀/2) 0,6300 |
+| **Menengah:** H₀ 60, Ωm 0,10 | t₀ 20,82; 1/H₀ 16,30; t₀H₀ 1,278; c/H₀ 4.997 Mpc |
+| **Menengah:** H₀ 80, Ωm 1,00 / H₀ 70, Ωm 0,25 | t₀ 8,148; 1/H₀ 12,22; c/H₀ 3.747 Mpc / t₀ 14,16; t₀H₀ 1,014 |
+| **Lanjut:** H₀ 70, Ωm 0,30, z 0,1 | D_C 418,5; D_L 460,3; D_A 380,4 Mpc; lookback 1,301; m−M 38,32; Doppler 0,0950 c |
+| **Lanjut:** z 1,0 | D_C 3.303,8 Mpc; lookback 7,715; D_L 6.607,7; D_A 1.651,9; m−M 44,10; H₀D_C 231.268 km/s (0,7714 c); Doppler 0,6000 c |
+| **Lanjut:** z 2,0 | D_C 5.179,9; lookback 10,24; D_L 15.539,6; D_A 1.726,6; m−M 45,96; H₀D_C 1,209 c; Doppler 0,8000 c |
+| **Lanjut:** z 2,0, H₀ 60, Ωm 0,10 / H₀ 80, Ωm 1,00 | D_C 7.666,3; lookback 14,53; D_L 22.998,9; D_A 2.555,4 / D_C 3.167,7; lookback 6,580; D_L 9.503,0; D_A 1.055,9 |
+| **Lanjut:** puncak D_A, H₀ 70, Ωm 0,30 | sekitar z ≈ 1,6 (1.747,6 Mpc); H₀D_C melewati c sekitar z ≈ 1,46 |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: model datar dengan materi dan Λ saja (tanpa radiasi, lengkungan, dan Λ yang berubah); H₀ diukur berbeda menurut metode (sekitar 67 sampai 73 km/s/Mpc) dan rentang slider 60 sampai 80 hanya ilustrasi; Ωm terbaik sekitar 0,3 perlu dikonfirmasi; H₀·D_C yang melebihi c dan puncak D_A adalah tambahan di luar spec awal; pernyataan bahwa pergeseran merah kosmologis adalah peregangan ruang (bukan efek Doppler biasa) dan bahwa 1/H₀ dekat usia hanya kebetulan perlu dikonfirmasi; tidak ada klaim tentang nasib alam semesta.
+
+### 4bb. Pemuaian zat: panjang, volume, air, dan bimetal (diperiksa 2026-12-22)
+
+Nilai acuan dari `src/core/physics/thermal-expansion.ts`. Suhu acuan 20 °C; koefisien nilai buku teks yang dibulatkan (aluminium 23, kuningan 19, tembaga 17, besi 12, kaca 9, semua ×10⁻⁶ /K; etanol 1,1×10⁻³, gliserin 5,0×10⁻⁴, raksa 1,8×10⁻⁴ /K).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** besi, 50 cm, 100 °C | ΔL 0,480 mm (L 500,480 mm); ΔA pelat 4,800 cm²; diameter lubang bertambah 0,2400 mm |
+| **Dasar:** aluminium, 100 cm, −20 °C | ΔL −0,920 mm (L 999,080 mm); ΔA −18,400 cm²; Δd −0,4600 mm |
+| **Dasar:** aluminium, 100 cm, 120 °C | ΔL 2,300 mm; ΔA 46,000 cm²; Δd 1,1500 mm |
+| **Dasar:** tembaga, 10 cm, 80 °C / semua bahan pada 20 °C | ΔL 0,102 mm; ΔA 0,204 cm² / semua perubahan 0 (0,000 mm) |
+| **Menengah:** air, 200 mL, 40 °C | ΔV 1,2077 mL; wadah 0,1080; tumpah 1,0997 mL; V 201,21 mL |
+| **Menengah:** air, 200 mL, 4 °C / 0 °C | ΔV −0,3536; wadah −0,0864; turun 0,2672 mL; V 199,65 / ΔV −0,3273; turun 0,2193 mL |
+| **Menengah:** air, 200 mL, suhu paling kecil volume | "Perubahan volume cairan" paling negatif pada 4 °C (3 °C −0,3521; 5 °C −0,3520); permukaan di leher labu paling rendah sekitar 6 °C (turun 0,2717 mL) |
+| **Menengah:** etanol / gliserin / raksa, 200 mL, 40 °C | ΔV 4,4000 dan tumpah 4,2920 / 2,0000 dan 1,8920 / 0,7200 dan 0,6120 mL |
+| **Menengah:** etanol, 500 mL, 0 °C; 20 °C | ΔV −11,0000; wadah −0,2700; turun 10,7300 mL; pada 20 °C "Tepat penuh" |
+| **Lanjut:** aluminium dan besi, h 1,0 mm, L 10 cm, 120 °C | R 0,6061 m; ujung 8,231 mm; sudut 9,454°; ΔT untuk 5 mm 60,61 K |
+| **Lanjut:** aluminium dan besi, h 0,5 mm, L 20 cm, 120 °C / 0 °C | R 0,3030 m; 63,64 mm; 37,82°; 7,576 K / R 1,515 m; 13,18 mm; menekuk ke sisi aluminium |
+| **Lanjut:** kuningan dan besi, h 2,0, L 5, 120 °C | R 1,905 m; 0,6562 mm; 1,504°; 761,9 K (catatan di luar rentang slider) |
+| **Lanjut:** tembaga dan besi, h 1,0, L 10, 70 °C; pada 20 °C | R 2,667 m; 1,875 mm; 2,149°; 133,3 K; pada 20 °C R tak terhingga, ujung 0 |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: koefisien dibulatkan dan dianggap tetap (cairan sekitar 10 % beda antar sumber); rumus massa jenis air (Tanaka dkk. 2001) dan nilainya perlu dicek; rumus bimetal mengandaikan ketebalan dan modulus elastis sama (Timoshenko); contoh sehari-hari (sambungan rel, tutup botol, kawat, danau membeku dari atas) perlu dikonfirmasi; gambar memakai faktor pembesaran yang tertulis di layar.
+
+### 4bc. Pesawat sederhana: tuas, bidang miring, dan katrol (diperiksa 2026-12-22)
+
+Nilai acuan dari `src/core/physics/simple-machines.ts`, g = 9,80665 m/s². KM = gaya beban / gaya kuasa. Tuas sepanjang 2,0 m.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** kelas 1, 50 kg, arm 1,0 m / 0,2 m | W 490,3 N; F 490,3 N, KM 1,000 / lengan kuasa 1,8 m, F 54,48 N, KM 9,000 |
+| **Dasar:** kelas 1, 100 kg, arm 1,8 m | lengan kuasa 0,2 m; F 8.826 N; KM 0,1111 (panah dibatasi, tertulis di layar) |
+| **Dasar:** kelas 2, 50 kg, arm 1,0 / 100 kg, arm 1,8 | F 245,2 N, KM 2,000 / F 882,6 N, KM 1,111 |
+| **Dasar:** kelas 3, 50 kg, arm 1,0 / 100 kg, arm 0,2 | lengan beban 2,0 m; F 980,7 N, KM 0,5000 (ujung beban bergerak 2,000 cm tiap 1 cm) / F 9.807 N, KM 0,1000 |
+| **Menengah:** 50 kg, 30°, μ 0, h 1 m | F 245,2 N; s 2,000 m; KM 2,000; usaha berguna dan usaha kuasa 490,3 J; efisiensi 100 % |
+| **Menengah:** 50 kg, 30°, μ 0,20, h 1 m | F 330,1 N; N 424,6 N; gesekan 84,93 N; KM 1,485; usaha kuasa 660,2 J; efisiensi 74,27 % |
+| **Menengah:** 100 kg, 10°, μ 0,10, h 1 m | F 266,9 N; KM ideal 5,759; KM 3,675; usaha kuasa 1.537 J; efisiensi 63,81 % |
+| **Menengah:** 100 kg, 60°, μ 0,50, h 2 m | F 1.094 N; KM 0,8960 (tidak menguntungkan); s 2,309 m; usaha kuasa 2.528 J; efisiensi 77,60 % |
+| **Lanjut:** 50 kg, n 4, η 80 %, h 2 m | F ideal 122,6 N; F 153,2 N; KM 3,200; tali 8 m; usaha berguna 980,7 J; usaha kuasa 1.226 J (selisih 245,2 J) |
+| **Lanjut:** 50 kg, n 1, η 100 % / 80 %, h 2 m | F 490,3 N, tali 2 m, 980,7 J / F 612,9 N, KM 0,8000 |
+| **Lanjut:** 50 kg, n 2, η 50 %, h 2 m | F 490,3 N; KM 1,000; usaha kuasa 1.961 J (kalimat rugi terlalu besar) |
+| **Lanjut:** 100 kg, n 6, η 60 %, h 1 m | F ideal 163,4 N; F 272,4 N; KM 3,600; tali 6 m; usaha kuasa 1.634 J |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: mesin ideal dengan tuas dan tali tak bermassa, laju tetap; efisiensi katrol adalah satu angka keseluruhan yang dipilih pembelajar, bukan model gesekan tiap katrol; tumpu tuas kelas 3 digambarkan sebagai engsel; klasifikasi contoh sehari-hari (gunting, sekop, pancing, pinset, gerobak, pemecah kemiri) perlu dikonfirmasi; panah gaya memakai skala tetap terhadap panah berat dan memiliki batas panjang.
+
+### 4bd. Skala suhu dan termometer (diperiksa 2026-12-22)
+
+Nilai acuan dari `src/core/physics/temperature-scales.ts`. 0 °C = 273,15 K; titik tetap: es melebur 0 °C, air mendidih 100 °C.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 25 °C / 0 °C | 20 °R; 77 °F; 298,15 K / 0 °R; 32 °F; 273,15 K |
+| **Dasar:** 100 °C / 120 °C | 80 °R; 212 °F; 373,15 K / 96 °R; 248 °F; 393,15 K |
+| **Dasar:** −40 °C | −32 °R; −40 °F (sama dengan Celsius); 233,15 K |
+| **Menengah:** low −10, high 110, 40 °C | 38 °X; perbandingan 0,40; langkah 1 °X = 0,8333 °C; pembacaan 38 °X kembali ke 40 °C |
+| **Menengah:** low 20, high 200, 25 °C | 65 °X; 0,25; langkah 0,5556 °C |
+| **Menengah:** low −20, high 80, 100 °C / −20 °C | 80 °X; 1,00; 1,000 °C / −40 °X; −0,20 |
+| **Menengah:** low −15, high 190, −15 °C / 85 °C | −45,75 °X; −30,75/205 = −0,15 / 159,25 °X; 174,25/205 = 0,85 (dua desimal) |
+| **Lanjut:** p₀ 100 kPa, 100 °C / −100 °C | 136,61 kPa (p/p₀ 1,366; 373,15 K) / 63,39 kPa (0,6339) |
+| **Lanjut:** p₀ 100 kPa, 0 °C / −250 °C | 100,00 kPa / 8,475 kPa (23,15 K) |
+| **Lanjut:** p₀ 50 kPa, 350 °C; kemiringan | 114,07 kPa (p/p₀ 2,281); 0,1830 kPa/K (p₀ 100: 0,3661) |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: 0 °C = 273,15 K (SMP sering membulatkan 273); gas ideal tidak mencair, garis grafik hanya perpanjangan di bawah −250 °C; pernyataan "gas nyata mencair sebelum nol mutlak" (sebagian gas membeku langsung); tidak ada makna kesehatan pada angka suhu.
+
+### 4be. Tekanan udara, bejana berhubungan, barometer, dan manometer (diperiksa 2026-12-22)
+
+Nilai acuan dari `src/core/physics/air-pressure.ts`, g = 9,80665 m/s². Massa jenis: air 998,2; minyak zaitun 910; raksa 13.595,1 kg/m³ (nilai konvensional 0 °C; `fluid-statics` memakai 13.546 pada 20 °C).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** minyak di atas air, 20 cm / 5 cm / 30 cm | kolom air 18,23 cm (1.785 Pa kedua sisi) / 4,558 cm (446 Pa) / 27,35 cm (2.677 Pa) |
+| **Dasar:** air di atas raksa, 20 cm | kolom raksa 1,468 cm; 1.958 Pa |
+| **Dasar:** minyak di atas raksa, 20 cm | kolom raksa 1,339 cm; 1.785 Pa (inset diperbesar 4× pada tinggi) |
+| **Dasar:** air saja, 20 cm | kedua kaki 20 cm; 1.958 Pa |
+| **Menengah:** 0 m | 101,325 kPa = 760,0 mmHg = 1,000 atm; kolom raksa 0,7600 m; kolom air 10,351 m |
+| **Menengah:** 1.000 m / 3.000 m | 89,875 kPa = 674,1 mmHg = 0,887 atm; 0,6741 m; 9,181 m / 70,109 kPa = 525,9 mmHg = 0,692 atm; 0,5259 m; 7,162 m |
+| **Menengah:** 5.000 m | 54,020 kPa = 405,2 mmHg = 0,533 atm; 0,4052 m; 5,518 m |
+| **Lanjut:** gas 120, atm 101 kPa | tekanan ukur 19 kPa; Δh raksa 0,1425 m (142,5 mm); air 1,941 m; minyak 2,129 m |
+| **Lanjut:** gas 130, atm 95 kPa | 35 kPa; raksa 0,2625 m; air 3,575 m; minyak 3,922 m |
+| **Lanjut:** gas 80, atm 105 kPa | −25 kPa; raksa −0,1875 m (−187,5 mm, sisi terbuka lebih rendah); air −2,554 m; minyak −2,801 m |
+| **Lanjut:** gas 100, atm 101 / gas = atm | −1 kPa; raksa −0,0075 m (−7,5 mm) / Δh = 0, permukaan sama tinggi |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: atmosfer standar ICAO (eksponen 5,255876; berlaku di bawah 11 km) adalah model rata-rata; barometer air mengabaikan tekanan uap air; selisih massa jenis raksa dengan `fluid-statics` (sekitar 0,4 %) dijelaskan di layar; pernyataan sejarah Torricelli (abad ke-17, kolom sekitar 76 cm) perlu dikonfirmasi; satuan mmHg dan cmHg.
 
 ## 5. Perintah verifikasi
 
