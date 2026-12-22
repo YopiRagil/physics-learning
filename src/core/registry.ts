@@ -448,6 +448,66 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Ikuti pemisahan muatan di awan, hitung jarak petir dari guntur, dan lihat kerja penangkal petir.',
     load: () => import('@/modules/lightning/manifest'),
   },
+  {
+    id: 'color-light',
+    title: 'Warna dan Cahaya',
+    summary: 'Campur cahaya merah, hijau, dan biru, lihat mengapa benda tampak berwarna, dan hubungkan warna dengan panjang gelombang.',
+    load: () => import('@/modules/color-light/manifest'),
+  },
+  {
+    id: 'four-stroke',
+    title: 'Mesin Bensin Empat Langkah',
+    summary: 'Ikuti gerak piston dan katup, lihat siklus Otto, dan hitung daya mesin.',
+    load: () => import('@/modules/four-stroke/manifest'),
+  },
+  {
+    id: 'refrigerator',
+    title: 'Kulkas dan Pompa Kalor',
+    summary: 'Ikuti zat pendingin mengelilingi kulkas, hitung aliran energinya, dan temukan batas efisiensinya.',
+    load: () => import('@/modules/refrigerator/manifest'),
+  },
+  {
+    id: 'modulation',
+    title: 'Radio AM dan FM',
+    summary: 'Lihat bagaimana suara dititipkan pada gelombang radio, dan hitung panjang gelombang siaran.',
+    load: () => import('@/modules/modulation/manifest'),
+  },
+  {
+    id: 'digital-signal',
+    title: 'Sinyal Analog dan Digital',
+    summary: 'Cuplik gelombang, bulatkan ke bit, dan lihat apa yang terjadi bila pencuplikan terlalu lambat.',
+    load: () => import('@/modules/digital-signal/manifest'),
+  },
+  {
+    id: 'stars',
+    title: 'Bintang dan Diagram HR: Warna, Suhu, dan Umur Bintang',
+    summary: 'Lihat bagaimana suhu menentukan warna bintang, massa menentukan umur dan akhir hidupnya, dan jarak menentukan seberapa terang ia tampak.',
+    load: () => import('@/modules/stars/manifest'),
+  },
+  {
+    id: 'black-hole',
+    title: 'Lubang Hitam: Cakrawala, Waktu yang Melambat, dan Orbit',
+    summary: 'Mampatkan Bumi atau Matahari sampai cahaya tidak bisa lolos, bandingkan jam di dekat lubang hitam dengan jam yang jauh, dan jelajahi bola foton, orbit stabil terdalam, pasang surut, serta suhu Hawking.',
+    load: () => import('@/modules/black-hole/manifest'),
+  },
+  {
+    id: 'gps',
+    title: 'Satelit Navigasi (GPS): Posisi, Waktu, dan Relativitas',
+    summary: 'Atur posisi penerima, galat jam, dan ketinggian orbit untuk melihat cara satelit navigasi menentukan posisi dari waktu tempuh sinyal, serta mengapa jam satelit harus dikoreksi menurut relativitas.',
+    load: () => import('@/modules/gps/manifest'),
+  },
+  {
+    id: 'fiber',
+    title: 'Serat Optik: Cahaya yang Membawa Data',
+    summary: 'Pandu cahaya di dalam benang kaca: sudut terima, rugi daya di sepanjang serat, dan pelebaran pulsa yang membatasi laju data.',
+    load: () => import('@/modules/fiber/manifest'),
+  },
+  {
+    id: 'double-pendulum',
+    title: 'Bandul Ganda dan Kekacauan',
+    summary: 'Lepaskan bandul ganda dan lihat bagaimana aturan yang pasti menghasilkan gerak yang tidak dapat diramalkan dalam jangka panjang.',
+    load: () => import('@/modules/double-pendulum/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
