@@ -22,7 +22,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'fluida',
     title: 'Fluida',
     blurb: 'Zat cair dan gas yang diam, lalu yang mengalir.',
-    moduleIds: ['fluid-statics', 'fluid-dynamics', 'aerodynamics', 'surface'],
+    moduleIds: ['fluid-statics', 'air-pressure', 'fluid-dynamics', 'aerodynamics', 'surface'],
   },
   {
     id: 'gelombang',
@@ -34,7 +34,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'panas',
     title: 'Panas',
     blurb: 'Kalor, suhu, dan energi pada gas.',
-    moduleIds: ['thermo', 'thermal-expansion', 'heat-transfer', 'gas', 'carnot'],
+    moduleIds: ['temperature-scales', 'thermo', 'thermal-expansion', 'heat-transfer', 'gas', 'carnot'],
   },
   {
     id: 'listrik-magnet',
@@ -61,6 +61,8 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   energy: ['newton'],
   momentum: ['newton', 'energy'],
   'fluid-statics': ['newton'],
+  'air-pressure': ['fluid-statics'],
+  'temperature-scales': [],
   'fluid-dynamics': ['fluid-statics', 'energy'],
   sound: ['waves'],
   optics: ['waves'],

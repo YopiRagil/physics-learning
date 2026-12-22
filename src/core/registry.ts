@@ -340,6 +340,18 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Atur beban, lengan, sudut, gesekan, dan jumlah tali penopang untuk melihat gaya kuasa, keuntungan mekanis, usaha, dan efisiensi pada tuas, bidang miring, dan katrol.',
     load: () => import('@/modules/simple-machines/manifest'),
   },
+  {
+    id: 'temperature-scales',
+    title: 'Skala Suhu dan Termometer: Celsius, Reamur, Fahrenheit, dan Kelvin',
+    summary: 'Ubah suhu untuk melihat empat skala berdampingan, kalibrasi termometer dengan dua titik tetap, dan garis tekanan termometer gas yang menuju nol mutlak.',
+    load: () => import('@/modules/temperature-scales/manifest'),
+  },
+  {
+    id: 'air-pressure',
+    title: 'Tekanan Udara dan Bejana Berhubungan: Barometer dan Manometer',
+    summary: 'Atur zat cair, ketinggian, dan tekanan gas untuk melihat bejana berhubungan, tinggi kolom barometer, tekanan udara di ketinggian, dan selisih tinggi pada manometer.',
+    load: () => import('@/modules/air-pressure/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
