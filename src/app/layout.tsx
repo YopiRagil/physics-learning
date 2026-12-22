@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import './tokens.css';
 import './base.css';
+import './home.css';
 import './sim.css';
 import { PwaClient } from '@/components/PwaClient';
 import { SiteFooter } from '@/components/SiteFooter';

@@ -8,6 +8,7 @@ import { FormulaPanel } from './FormulaPanel';
 import { Lesson } from './Lesson';
 import { LevelSwitch } from './LevelSwitch';
 import { ModulePager } from './ModulePager';
+import { Prerequisites } from './Prerequisites';
 import { SliderControl } from './SliderControl';
 import { Stage } from './Stage';
 import { isLevel } from '@/core/levels';
@@ -179,6 +180,7 @@ export function SimPage({ moduleId }: { moduleId: string }) {
         <div className="sim-heading">
           <h1>{entry?.title}</h1>
           <p className="sim-summary">{entry?.summary}</p>
+          <Prerequisites moduleId={moduleId} />
         </div>
         <LevelSwitch level={level} onChange={onLevelChange} />
       </header>

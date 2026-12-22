@@ -6,6 +6,7 @@
 .sim-heading { flex: 1 1 24rem; }
 .sim-header h1 { margin: 0 0 var(--space-1); line-height: 1.25; font-size: var(--fs-xl); }
 .sim-summary { margin: 0; color: var(--c-muted); }
+.sim-before { margin: var(--space-1) 0 0; color: var(--c-muted); font-size: var(--fs-sm); }
 .sim-back { flex-basis: 100%; color: var(--c-accent); font-size: var(--fs-sm); }
 .sim-grid {
   display: grid; gap: var(--space-4);
