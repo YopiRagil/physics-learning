@@ -34,7 +34,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'panas',
     title: 'Panas',
     blurb: 'Kalor, suhu, dan energi pada gas.',
-    moduleIds: ['temperature-scales', 'thermo', 'thermal-expansion', 'heat-transfer', 'gas', 'carnot'],
+    moduleIds: ['temperature-scales', 'thermo', 'thermal-expansion', 'heat-transfer', 'gas', 'brownian', 'carnot'],
   },
   {
     id: 'listrik-magnet',
@@ -101,6 +101,7 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   cosmology: ['doppler', 'relativity', 'gravity'],
   'solar-system': ['gravity'],
   compton: ['quantum', 'relativity'],
+  brownian: ['gas', 'surface'],
   mach: ['doppler', 'fluid-dynamics'],
   hohmann: ['gravity', 'energy'],
   dispersion: ['optics'],

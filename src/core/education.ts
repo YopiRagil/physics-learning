@@ -65,6 +65,7 @@ export const MODULE_STAGES: Record<string, readonly [Stage, Stage, Stage]> = {
   'thermal-expansion': ['smp7', 'sma10', 'sma10'],
   'heat-transfer': ['smp7', 'sma10', 'sma11'],
   gas: ['sma11', 'sma11', 'univ'],
+  brownian: ['sma11', 'univ', 'univ'],
   carnot: ['sma11', 'sma11', 'univ'],
   // Listrik dan magnet
   electrostatics: ['smp9', 'sma12', 'sma12'],

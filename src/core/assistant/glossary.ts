@@ -42,6 +42,7 @@ export const GLOSSARY: Record<string, string> = {
   'thermal-expansion': 'pemuaian panjang luas volume koefisien muai bimetal rel kereta air anomali 4 derajat celah pemuaian',
   'heat-transfer': 'perpindahan kalor konduksi konveksi radiasi konduktivitas termal isolator termos Stefan-Boltzmann benda hitam',
   gas: 'gas ideal PV=nRT hukum Boyle Charles Gay-Lussac teori kinetik energi kinetik molekul tekanan gas mol suhu mutlak',
+  brownian: 'gerak Brown difusi partikel acak jalan acak simpangan kuadrat rata-rata MSD koefisien difusi Stokes-Einstein Einstein 1905 persamaan difusi profil Gauss menyebar waktu difusi tetesan tinta viskositas suhu',
   carnot: 'mesin kalor siklus Carnot efisiensi mesin kulkas pompa kalor reservoir entropi hukum kedua termodinamika',
   electrostatics: 'listrik statis muatan hukum Coulomb medan listrik garis medan gaya listrik elektron proton konduktor isolator',
   'electric-potential': 'potensial listrik energi potensial listrik beda potensial hukum Gauss fluks listrik permukaan Gauss bola konduktor ekipotensial',

@@ -388,6 +388,12 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Pindahkan satelit dari orbit rendah ke orbit tinggi dengan dua pembakaran, bandingkan dengan transfer bi-elips, lalu rancang perjalanan dari Bumi ke Venus, Mars, Jupiter, atau Saturnus.',
     load: () => import('@/modules/hohmann/manifest'),
   },
+  {
+    id: 'brownian',
+    title: 'Gerak Brown dan Difusi: Partikel Acak yang Menyebar Teratur',
+    summary: 'Lepaskan 60 partikel di air, minyak, atau gliserol, bandingkan satu lintasan acak dengan rata-rata banyak lintasan, dan hitung berapa lama difusi menempuh jarak seukuran sel sampai satu sentimeter.',
+    load: () => import('@/modules/brownian/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
