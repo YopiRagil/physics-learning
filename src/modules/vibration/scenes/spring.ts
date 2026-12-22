@@ -28,7 +28,7 @@ export function createScene(host: HTMLElement): Scene<SpringValues> {
   const graph = createGraph(svg, { x: 52, y: 150, width: 326, height: 100, yLabel: 'x (m): posisi dari titik seimbang' });
   const curve = graph.addCurve(COLORS.position);
   const periodLine = svgEl('line', { stroke: '#f8fafc', 'stroke-width': 1.5 });
-  const periodLabel = svgEl('text', { class: 'vb-strong vb-halo', 'text-anchor': 'middle' });
+  const periodLabel = svgEl('text', { class: 'vb-strong vb-halo' });
   const timeLabel = svgEl('text', { class: 'vb-strong', x: 390, y: 18, 'text-anchor': 'end' });
   graph.append(periodLine);
   graph.append(periodLabel);
@@ -95,8 +95,9 @@ export function createScene(host: HTMLElement): Scene<SpringValues> {
     periodLine.setAttribute('x2', graph.px(calc.period).toFixed(1));
     periodLine.setAttribute('y1', y.toFixed(1));
     periodLine.setAttribute('y2', y.toFixed(1));
-    periodLabel.setAttribute('x', ((graph.px(0) + graph.px(calc.period)) / 2).toFixed(1));
-    periodLabel.setAttribute('y', (y - 4).toFixed(1));
+    // Beside the end of the bracket: above it, the label would touch the graph title.
+    periodLabel.setAttribute('x', Math.min(316, graph.px(calc.period) + 6).toFixed(1));
+    periodLabel.setAttribute('y', (y + 4).toFixed(1));
     periodLabel.textContent = `T = ${formatFixed(calc.period, 2)} s`;
   }
 

@@ -55,7 +55,7 @@ button { font: inherit; cursor: pointer; }
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); font-weight: 600; }
 .fab svg { width: 22px; height: 22px; flex: none; }
 .panel { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px);
-  display: flex; flex-direction: column; width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100vh - 110px));
+  display: flex; flex-direction: column; width: min(380px, calc(100vw - 32px)); height: min(560px, calc(100vh - 110px)); height: min(560px, calc(100dvh - 110px));
   color: var(--c-text, #0f172a); background: var(--c-surface, #fff); border: 1px solid var(--c-border, #d3dae6);
   border-radius: var(--radius-md, 12px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); overflow: hidden; }
 .panel[hidden] { display: none; }
@@ -95,8 +95,10 @@ ul { margin: 0 0 10px; padding-left: 1.2rem; font-size: 0.9rem; line-height: 1.5
 @media (max-width: 719px) {
   .fab-label { display: none; }
   .fab { width: 52px; padding: 0; justify-content: center; }
-  .panel { left: 8px; right: 8px; bottom: 8px; width: auto; height: min(78vh, 600px); }
+  .panel { left: 8px; right: 8px; bottom: 8px; width: auto; height: min(78vh, 600px); height: min(78dvh, 600px); }
 }
+/* iOS zooms the page when a field with text smaller than 16px gets focus. */
+@media (pointer: coarse) { input[type="text"] { font-size: 1rem; } }
 `;
 
 const CHAT_ICON =

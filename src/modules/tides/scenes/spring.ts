@@ -23,7 +23,7 @@ export function createScene(host: HTMLElement): Scene<{ angle: number }> {
     const sx = 115 + 104 * Math.cos(sun);
     const sy = 140 - 104 * Math.sin(sun);
     kit.circle(sx, sy, 9, '#facc15');
-    kit.text(sx, sy - 14, 'Matahari', 'k-muted', 'middle');
+    kit.text(Math.max(28, sx), sy - 14, 'Matahari', 'k-muted', 'middle');
     kit.line(230, 150, 390, 150, 'var(--c-stage-muted)', 0.6, '3 3');
     kit.path(values.map((h, i) => `${i ? 'L' : 'M'} ${x(i).toFixed(1)} ${y(h).toFixed(1)}`).join(' '), '#38bdf8', 2);
     const deg = (((turn * 180) / Math.PI) % 360 + 360) % 360;

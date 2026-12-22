@@ -190,7 +190,7 @@ export function createScene(host: HTMLElement): Scene<SensorValues> {
         'he-small',
         200,
         286,
-        m.id === 'copper' ? COPPER_STAGE_LINES[0].replace(/;$/, '. Model satu pembawa, nilai ilustratif.') : 'Model satu pembawa; nilai dibulatkan dan ilustratif. Keping nyata memanas pada daya besar.',
+        m.id === 'copper' ? COPPER_STAGE_LINES[0].replace(/;$/, '. Model satu pembawa, nilai ilustratif.') : 'Model satu pembawa; nilai ilustratif. Keping nyata memanas pada daya besar.',
         'middle',
       );
 

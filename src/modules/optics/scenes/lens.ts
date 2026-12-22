@@ -163,7 +163,13 @@ export function createScene(host: HTMLElement): Scene<LensValues> {
       imageArrow.setAttribute('fill-opacity', calc.real ? '1' : '0.35');
       imageArrow.setAttribute('stroke-dasharray', calc.real ? '' : '3 2');
       imageLabel.setAttribute('x', Math.min(370, Math.max(30, image.x)).toFixed(1));
-      imageLabel.setAttribute('y', (image.y < AY ? Math.max(48, image.y - 8) : Math.min(276, image.y + 14)).toFixed(1));
+      const objectLabelY = Math.max(48, tip.y - 8);
+      let imageLabelY = image.y < AY ? Math.max(48, image.y - 8) : Math.min(276, image.y + 14);
+      // A virtual image can stand right next to the object: put its label on the line above so both stay readable.
+      if (Math.abs(image.x - tip.x) < 46 && Math.abs(imageLabelY - objectLabelY) < 11) {
+        imageLabelY = objectLabelY >= 59 ? objectLabelY - 11 : objectLabelY + 11;
+      }
+      imageLabel.setAttribute('y', imageLabelY.toFixed(1));
       imageLabel.setAttribute('visibility', 'visible');
     } else {
       imageArrow.setAttribute('points', '');

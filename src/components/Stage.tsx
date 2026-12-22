@@ -15,7 +15,7 @@ interface Props {
   controls: boolean;
   /** true shows the time scrubber and the playback speed choices. */
   timeline: boolean;
-  /** true shows the "Putar cerita" button (only meaningful with a timeline). */
+  /** true shows the "Putar cerita" button (only meaningful with a timeline and controls). */
   story: boolean;
   running: boolean;
   /** 0..1, moves the scrubber to follow playback. */
@@ -57,6 +57,11 @@ export function Stage({ controls, timeline, story, running, progress, speed, onR
           <button type="button" onClick={onReset}>
             Ulang
           </button>
+          {story && (
+            <button type="button" onClick={onStory}>
+              Putar cerita
+            </button>
+          )}
         </div>
       )}
       {timeline && (
@@ -89,11 +94,6 @@ export function Stage({ controls, timeline, story, running, progress, speed, onR
               </button>
             ))}
           </div>
-          {story && (
-            <button type="button" className="stage-story" onClick={onStory}>
-              Putar cerita
-            </button>
-          )}
         </div>
       )}
     </div>

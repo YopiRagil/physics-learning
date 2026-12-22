@@ -1,4 +1,6 @@
 // SVG drawing helpers shared by scenes (no DOM access beyond creating elements).
+import { splitSubscripts } from './subscript';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export function svgEl<K extends keyof SVGElementTagNameMap>(
@@ -8,8 +10,28 @@ export function svgEl<K extends keyof SVGElementTagNameMap>(
 ): SVGElementTagNameMap[K] {
   const el = document.createElementNS(SVG_NS, tag);
   for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, String(value));
-  if (text !== undefined) el.textContent = text;
+  if (text !== undefined) setSvgText(el, text);
   return el;
+}
+
+/** Sets the text of an SVG <text>; V_d and V_{in} are drawn with a real subscript. */
+export function setSvgText(el: SVGElement, text: string): void {
+  if (!text.includes('_')) {
+    el.textContent = text;
+    return;
+  }
+  let lowered = false;
+  el.replaceChildren(
+    ...splitSubscripts(text).map(({ text: part, sub }) => {
+      const tspan = document.createElementNS(SVG_NS, 'tspan');
+      // A leading space after a subscript would be collapsed by some renderers: keep it as a no-break space.
+      tspan.textContent = lowered ? part.replace(/^ /, '\u00a0') : part;
+      if (sub) tspan.setAttribute('font-size', '75%');
+      if (sub !== lowered) tspan.setAttribute('dy', sub ? '3' : '-3');
+      lowered = sub;
+      return tspan;
+    }),
+  );
 }
 
 /**

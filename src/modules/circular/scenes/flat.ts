@@ -70,7 +70,7 @@ export function createScene(host: HTMLElement): Scene<FlatValues> {
   const speedBand = svgEl('rect', { x: PANEL_X, y: 158, height: 10, fill: COLORS.friction, opacity: 0.55 });
   const speedMarker = svgEl('polygon', { fill: '#f8fafc' });
   const speedText = svgEl('text', { class: 'ci-strong', x: PANEL_X, y: 202 });
-  const maxText = svgEl('text', { class: 'ci-strong', x: PANEL_X, y: 212 });
+  const maxText = svgEl('text', { class: 'ci-strong', x: PANEL_X, y: 216 });
   const px = (speed: number): number => PANEL_X + (clamp(speed, 0, AXIS_MAX) / AXIS_MAX) * PANEL_W;
   svg.append(
     svgEl('text', { class: 'ci-muted', x: 10, y: 18 }, 'Tikungan datar, dilihat dari atas'),

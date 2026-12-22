@@ -5,7 +5,7 @@
 import { ELECTRON_MASS, ELEMENTARY_CHARGE, PROTON_MASS, SPEED_OF_LIGHT } from '../../../core/physics/constants';
 import { beamDeflection, energyGain, joulesToElectronvolts, type BeamResult } from '../../../core/physics/electric';
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
-import { svgEl } from '../../../core/svg';
+import { setSvgText, svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { COLORS, mountSvg } from './view';
 
@@ -171,7 +171,7 @@ export function createScene(host: HTMLElement): Scene<BeamValues> {
     plateTopSign.style.fill = polarityColor(topSign); // inline style: the es-strong class would override a fill attribute
     plateBottomSign.style.fill = polarityColor(-topSign); // inline style: the es-strong class would override a fill attribute
     accelLabel.textContent = `V = ${formatNumber(values.accelVoltage, 0)} V`;
-    deflectLabel.textContent = `V_d = ${values.deflectVoltage > 0 ? '+' : ''}${formatNumber(values.deflectVoltage, 0)} V`;
+    setSvgText(deflectLabel, `V_d = ${values.deflectVoltage > 0 ? '+' : ''}${formatNumber(values.deflectVoltage, 0)} V`);
     slowLabel.textContent = `τ = waktu sebenarnya, gerak diperlambat ≈ ${formatSci(calc.slowdown, 1)} kali`;
 
     const impactY = pxY(calc.screenDeflection);

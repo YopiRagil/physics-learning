@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FormulaPanel } from './FormulaPanel';
 import { Lesson } from './Lesson';
 import { LevelSwitch } from './LevelSwitch';
+import { ModulePager } from './ModulePager';
 import { SliderControl } from './SliderControl';
 import { Stage } from './Stage';
 import { isLevel } from '@/core/levels';
@@ -174,8 +175,11 @@ export function SimPage({ moduleId }: { moduleId: string }) {
         <Link className="sim-back" href="/">
           ← Semua modul
         </Link>
-        <h1>{manifest?.title ?? entry?.title}</h1>
-        <p className="sim-summary">{manifest?.summary ?? entry?.summary}</p>
+        {/* Same words as on the home card, and known before the manifest loads, so the heading never changes under the reader. */}
+        <div className="sim-heading">
+          <h1>{entry?.title}</h1>
+          <p className="sim-summary">{entry?.summary}</p>
+        </div>
         <LevelSwitch level={level} onChange={onLevelChange} />
       </header>
       <div className="sim-grid">
@@ -224,12 +228,13 @@ export function SimPage({ moduleId }: { moduleId: string }) {
           </div>
         </aside>
         <section className="sim-formula" aria-label="Rumus">
-          <FormulaPanel store={store} />
+          <FormulaPanel store={store} running={running} />
         </section>
         <section className="panel sim-learn" aria-label="Penjelasan">
-          {config ? <Lesson config={config} /> : null}
+          {config ? <Lesson config={config} /> : !error && <p className="sim-loading">Memuat penjelasan…</p>}
         </section>
       </div>
+      <ModulePager moduleId={moduleId} />
     </main>
   );
 }

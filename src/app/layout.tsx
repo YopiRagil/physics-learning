@@ -18,7 +18,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#2563eb',
+  // Same values as --c-bg in tokens.css, so the browser bar blends with the page.
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f4f6fb' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b1020' },
+  ],
   width: 'device-width',
   initialScale: 1,
 };
