@@ -11,6 +11,7 @@ import { ModulePager } from './ModulePager';
 import { Prerequisites } from './Prerequisites';
 import { SliderControl } from './SliderControl';
 import { Stage } from './Stage';
+import { ThemeSwitch } from './ThemeSwitch';
 import { isLevel } from '@/core/levels';
 import { validateManifest } from '@/core/manifest';
 import { createReadoutStore } from '@/core/readout-store';
@@ -177,9 +178,12 @@ export function SimPage({ moduleId }: { moduleId: string }) {
         </div>
       )}
       <header className="sim-header">
-        <Link className="sim-back" href="/">
-          ← Semua modul
-        </Link>
+        <div className="top-row">
+          <Link className="sim-back" href="/">
+            ← Semua modul
+          </Link>
+          <ThemeSwitch />
+        </div>
         {/* Same words as on the home card, and known before the manifest loads, so the heading never changes under the reader. */}
         <div className="sim-heading">
           <h1>{entry?.title}</h1>
