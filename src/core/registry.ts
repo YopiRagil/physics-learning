@@ -430,6 +430,24 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Bandingkan gelombang P dan S, hitung jarak gempa dari seismogram, dan temukan episentrum dengan tiga stasiun.',
     load: () => import('@/modules/seismic/manifest'),
   },
+  {
+    id: 'rocket',
+    title: 'Roket dan Gaya Dorong',
+    summary: 'Lihat roket terangkat oleh semburan gas, luncurkan sampai bahan bakar habis, dan pahami mengapa roket dibuat bertingkat.',
+    load: () => import('@/modules/rocket/manifest'),
+  },
+  {
+    id: 'sonar',
+    title: 'Gema, Sonar, dan USG',
+    summary: 'Ukur jarak dari pantulan bunyi: gema di tebing, sonar kapal, dan pantulan ultrasonik di dalam tubuh.',
+    load: () => import('@/modules/sonar/manifest'),
+  },
+  {
+    id: 'lightning',
+    title: 'Petir: Muatan, Guntur, dan Penangkal',
+    summary: 'Ikuti pemisahan muatan di awan, hitung jarak petir dari guntur, dan lihat kerja penangkal petir.',
+    load: () => import('@/modules/lightning/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

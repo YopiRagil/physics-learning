@@ -1583,3 +1583,16 @@ Reference values (a physics reviewer confirms them; see the three `docs/specs/20
 | Seismic, Menengah | 150 km | P 25,0 s, S 42,9 s, lag 17,9 s |
 
 - [ ] Physics reviewer checked the three modules (`reviewed` is still false).
+
+## Rocket, echo/sonar, lightning (2026-12-22)
+
+| Module, level | Settings | Expected |
+|---|---|---|
+| Rocket, Dasar | 100 kg/s, 3000 m/s, 20 t | 300 kN, 5,19 m/s² |
+| Rocket, Menengah | 5 t + 15 t, 100 kg/s, 3000 m/s | 150 s, about 2688 m/s and 132 km |
+| Sonar, Dasar | 100 m | 0,59 s |
+| Sonar, Lanjut | fat to muscle | 1,1% reflected |
+| Lightning, Menengah | 2 km | 5,9 s |
+| Lightning, Lanjut | 15 C, 100 MV, 200 µs | 7,5 × 10⁸ J, 75 kA |
+
+- [ ] Physics reviewer checked the three modules (`reviewed` is still false).

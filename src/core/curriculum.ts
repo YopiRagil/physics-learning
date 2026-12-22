@@ -16,7 +16,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'solar-system', 'tides', 'hohmann', 'energy', 'simple-machines', 'elasticity', 'momentum', 'rotation', 'coriolis', 'statics'],
+    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'solar-system', 'tides', 'hohmann', 'energy', 'simple-machines', 'elasticity', 'momentum', 'rocket', 'rotation', 'coriolis', 'statics'],
   },
   {
     id: 'fluida',
@@ -28,7 +28,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'gelombang',
     title: 'Getaran, gelombang, bunyi, dan cahaya',
     blurb: 'Getaran, lalu getaran yang merambat, dari tali dan udara sampai sinar cahaya.',
-    moduleIds: ['vibration', 'pendulum', 'waves', 'seismic', 'sound', 'doppler', 'mach', 'optics', 'dispersion', 'optical-instruments', 'eye', 'diffraction', 'polarization'],
+    moduleIds: ['vibration', 'pendulum', 'waves', 'seismic', 'sound', 'sonar', 'doppler', 'mach', 'optics', 'dispersion', 'optical-instruments', 'eye', 'diffraction', 'polarization'],
   },
   {
     id: 'panas',
@@ -40,7 +40,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'listrik-magnet',
     title: 'Listrik dan magnet',
     blurb: 'Muatan, medan, dan induksi.',
-    moduleIds: ['electrostatics', 'electric-potential', 'circuits', 'capacitor', 'magnetism', 'magnetic-field', 'charged-particle', 'hall-effect', 'inductor', 'ac', 'transformer', 'household-electricity', 'energy-sources', 'em'],
+    moduleIds: ['electrostatics', 'lightning', 'electric-potential', 'circuits', 'capacitor', 'magnetism', 'magnetic-field', 'charged-particle', 'hall-effect', 'inductor', 'ac', 'transformer', 'household-electricity', 'energy-sources', 'em'],
   },
   {
     id: 'modern',
@@ -108,6 +108,9 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   'states-of-matter': ['temperature-scales'],
   tides: ['gravity', 'solar-system'],
   seismic: ['waves'],
+  rocket: ['newton', 'momentum'],
+  sonar: ['sound'],
+  lightning: ['electrostatics'],
   mach: ['doppler', 'fluid-dynamics'],
   hohmann: ['gravity', 'energy'],
   dispersion: ['optics'],
