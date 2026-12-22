@@ -1596,3 +1596,15 @@ Reference values (a physics reviewer confirms them; see the three `docs/specs/20
 | Lightning, Lanjut | 15 C, 100 MV, 200 µs | 7,5 × 10⁸ J, 75 kA |
 
 - [ ] Physics reviewer checked the three modules (`reviewed` is still false).
+
+## Colour, four-stroke engine, refrigerator, radio, digital signals (2026-12-22)
+
+| Module, level | Settings | Expected |
+|---|---|---|
+| Colour, Lanjut | 550 nm | 545 THz, 2,25 eV |
+| Engine, Menengah / Lanjut | r = 8 / 1000 J, 3000 rpm, 4 cyl | 56,5% / 56,5 kW |
+| Refrigerator, Lanjut | 4 °C inside, 35 °C room | COP 8,94 |
+| Radio, Lanjut | FM 100 MHz | 3,00 m, antenna 0,75 m |
+| Digital, Lanjut | f 9 Hz, fs 12 Hz | reads 3 Hz |
+
+- [ ] Physics reviewer checked the five modules (`reviewed` is still false).

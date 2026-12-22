@@ -448,6 +448,36 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Ikuti pemisahan muatan di awan, hitung jarak petir dari guntur, dan lihat kerja penangkal petir.',
     load: () => import('@/modules/lightning/manifest'),
   },
+  {
+    id: 'color-light',
+    title: 'Warna dan Cahaya',
+    summary: 'Campur cahaya merah, hijau, dan biru, lihat mengapa benda tampak berwarna, dan hubungkan warna dengan panjang gelombang.',
+    load: () => import('@/modules/color-light/manifest'),
+  },
+  {
+    id: 'four-stroke',
+    title: 'Mesin Bensin Empat Langkah',
+    summary: 'Ikuti gerak piston dan katup, lihat siklus Otto, dan hitung daya mesin.',
+    load: () => import('@/modules/four-stroke/manifest'),
+  },
+  {
+    id: 'refrigerator',
+    title: 'Kulkas dan Pompa Kalor',
+    summary: 'Ikuti zat pendingin mengelilingi kulkas, hitung aliran energinya, dan temukan batas efisiensinya.',
+    load: () => import('@/modules/refrigerator/manifest'),
+  },
+  {
+    id: 'modulation',
+    title: 'Radio AM dan FM',
+    summary: 'Lihat bagaimana suara dititipkan pada gelombang radio, dan hitung panjang gelombang siaran.',
+    load: () => import('@/modules/modulation/manifest'),
+  },
+  {
+    id: 'digital-signal',
+    title: 'Sinyal Analog dan Digital',
+    summary: 'Cuplik gelombang, bulatkan ke bit, dan lihat apa yang terjadi bila pencuplikan terlalu lambat.',
+    load: () => import('@/modules/digital-signal/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
