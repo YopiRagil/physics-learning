@@ -1,5 +1,6 @@
 // Small drawing kit for static and simple animated SVG scenes (viewBox 0 0 400 300): text, boxes, lines and a render helper.
 import { mountSvgRoot, svgEl } from './svg';
+import type { Readout, Scene } from './types';
 
 const STYLE = `
 .k-text { fill: var(--c-stage-text); font: 11px var(--font-body); }
@@ -43,5 +44,30 @@ export function createKit(host: HTMLElement, ariaLabel: string) {
     path(d: string, stroke: string, width = 2, fill = 'none') {
       layer.append(svgEl('path', { d, stroke, 'stroke-width': width, fill }));
     },
+  };
+}
+
+/** Wraps a draw(values, time) function in the Scene contract for scenes that only animate with elapsed time. */
+export function animatedScene<V>(
+  kit: ReturnType<typeof createKit>,
+  initial: V,
+  draw: (values: V, time: number) => Readout,
+): Scene<V> {
+  let values = initial;
+  let time = 0;
+  return {
+    update(next) {
+      values = next;
+      return draw(values, time);
+    },
+    tick(dt) {
+      time += dt;
+      return draw(values, time);
+    },
+    reset() {
+      time = 0;
+      draw(values, time);
+    },
+    destroy: kit.destroy,
   };
 }
