@@ -394,6 +394,24 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Lepaskan 60 partikel di air, minyak, atau gliserol, bandingkan satu lintasan acak dengan rata-rata banyak lintasan, dan hitung berapa lama difusi menempuh jarak seukuran sel sampai satu sentimeter.',
     load: () => import('@/modules/brownian/manifest'),
   },
+  {
+    id: 'household-electricity',
+    title: 'Listrik Rumah Tangga: kWh, Biaya, dan MCB',
+    summary: 'Hitung biaya listrik alat di rumah, lihat mengapa MCB putus, dan berapa daya yang hilang menjadi panas di kabel.',
+    load: () => import('@/modules/household-electricity/manifest'),
+  },
+  {
+    id: 'energy-sources',
+    title: 'Sumber Energi dan Energi Terbarukan',
+    summary: 'Lihat bagaimana listrik dibuat, hitung daya surya, angin, dan air, lalu bandingkan emisi tiap sumber.',
+    load: () => import('@/modules/energy-sources/manifest'),
+  },
+  {
+    id: 'greenhouse',
+    title: 'Efek Rumah Kaca dan Pemanasan Global',
+    summary: 'Atur gas rumah kaca dan pantulan Bumi, lihat keseimbangan energi, dan hitung kenaikan suhu akibat CO₂.',
+    load: () => import('@/modules/greenhouse/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

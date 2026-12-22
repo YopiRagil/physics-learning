@@ -1556,3 +1556,19 @@ Nilai acuan dari `src/core/physics/brownian.ts` (Stokes–Einstein D = k_B T/(6�
 | **Lanjut:** molekul, 3600 s, L = 1 mm / virus 1 s, 10 µm / bakteri 1 s, 1 cm | σ 1,758 mm, 0,5696, 19,41 menit / σ 2,931 µm, 0,0006444, 11,64 detik / σ 0,6553 µm, "kurang dari 0,000001", 7,379 tahun |
 
 Catatan untuk pemeriksa: lintasan adalah contoh acak berbenih tetap, bukan hasil pengukuran; Stokes–Einstein untuk ukuran nanometer hanya perkiraan; difusi di sel yang padat lebih lambat daripada di air; pernyataan sejarah (Brown 1827, Einstein 1905, Perrin) dari pengetahuan umum dan perlu dikonfirmasi.
+
+## Household electricity, energy sources, greenhouse (2026-12-22)
+
+Reference values (a physics reviewer confirms them; see the three `docs/specs/2026-12-22-*-design.md` specs).
+
+| Module, level | Settings | Expected |
+|---|---|---|
+| Household, Dasar | LED 10 W, 6 h, Rp1.500 | 1,8 kWh, Rp2.700 |
+| Household, Menengah | LED + iron, MCB 2 A | 1,64 A, stays on; add pump: 2,77 A, trips |
+| Household, Lanjut | 1000 W, 20 m, 1,5 mm² | 0,448 ohm, 4,50 A, 2,02 V, 9,09 W |
+| Energy, Menengah | wind, r 40 m, 6 m/s | 266 kW, about 591 houses |
+| Energy, Lanjut | default mix | 596,2 g CO2-eq/kWh, 20% renewable |
+| Greenhouse, Dasar and Menengah | ε 0,78, albedo 0,30 | 14,9 °C (−18,6 °C without gas); 238 W/m² in and out |
+| Greenhouse, Lanjut | 420 ppm, S 3 °C | 2,17 W/m², 1,75 °C |
+
+- [ ] Physics reviewer checked the three modules (`reviewed` is still false).
