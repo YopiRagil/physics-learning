@@ -376,6 +376,18 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Kurung elektron dalam sumur untuk melihat tingkat energinya, lalu atur penghalang dan lihat gelombang elektron menembusnya.',
     load: () => import('@/modules/tunneling/manifest'),
   },
+  {
+    id: 'mach',
+    title: 'Kerucut Mach dan Gelombang Kejut: Lebih Cepat dari Bunyi',
+    summary: 'Percepat sumber bunyi sampai melewati laju bunyi, lihat muka gelombang membentuk kerucut Mach, hitung dentuman sonik di tanah, dan bandingkan sisi depan dan belakang gelombang kejut.',
+    load: () => import('@/modules/mach/manifest'),
+  },
+  {
+    id: 'hohmann',
+    title: 'Transfer Orbit Hohmann: Pindah Orbit dengan Dua Pembakaran',
+    summary: 'Pindahkan satelit dari orbit rendah ke orbit tinggi dengan dua pembakaran, bandingkan dengan transfer bi-elips, lalu rancang perjalanan dari Bumi ke Venus, Mars, Jupiter, atau Saturnus.',
+    load: () => import('@/modules/hohmann/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

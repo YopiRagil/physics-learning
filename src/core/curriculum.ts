@@ -16,7 +16,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'solar-system', 'energy', 'simple-machines', 'elasticity', 'momentum', 'rotation', 'coriolis', 'statics'],
+    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'solar-system', 'hohmann', 'energy', 'simple-machines', 'elasticity', 'momentum', 'rotation', 'coriolis', 'statics'],
   },
   {
     id: 'fluida',
@@ -28,7 +28,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'gelombang',
     title: 'Getaran, gelombang, bunyi, dan cahaya',
     blurb: 'Getaran, lalu getaran yang merambat, dari tali dan udara sampai sinar cahaya.',
-    moduleIds: ['vibration', 'pendulum', 'waves', 'sound', 'doppler', 'optics', 'dispersion', 'optical-instruments', 'eye', 'diffraction', 'polarization'],
+    moduleIds: ['vibration', 'pendulum', 'waves', 'sound', 'doppler', 'mach', 'optics', 'dispersion', 'optical-instruments', 'eye', 'diffraction', 'polarization'],
   },
   {
     id: 'panas',
@@ -101,6 +101,8 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   cosmology: ['doppler', 'relativity', 'gravity'],
   'solar-system': ['gravity'],
   compton: ['quantum', 'relativity'],
+  mach: ['doppler', 'fluid-dynamics'],
+  hohmann: ['gravity', 'energy'],
   dispersion: ['optics'],
   tunneling: ['quantum', 'waves'],
   'op-amp': ['circuits', 'transistor'],

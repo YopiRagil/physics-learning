@@ -28,6 +28,8 @@ export const GLOSSARY: Record<string, string> = {
   waves: 'gelombang transversal longitudinal panjang gelombang cepat rambat frekuensi amplitudo superposisi interferensi pemantulan pembiasan tali',
   sound: 'bunyi gelombang bunyi gelombang berdiri resonansi pipa organa senar dawai nada harmonik cepat rambat bunyi gema',
   doppler: 'efek Doppler sirine ambulans pendengar sumber bergerak intensitas bunyi desibel taraf intensitas layangan pelayangan',
+  mach: 'bilangan Mach kerucut Mach gelombang kejut dentuman sonik supersonik subsonik transonik dinding bunyi pesawat tempur sudut Mach kejut tegak rasio tekanan rasio kerapatan rasio suhu Rankine Hugoniot',
+  hohmann: 'transfer Hohmann transfer orbit pindah orbit satelit orbit geostasioner GEO LEO wahana ke Mars sudut fase periode sinodis jendela peluncuran bi-elips perubahan kecepatan delta v pembakaran mesin roket vis-viva orbit rendah orbit tinggi',
   optics: 'optik geometri cermin datar cekung cembung lensa cembung cekung pembentukan bayangan pembiasan Snell sudut kritis pemantulan sempurna fokus',
   dispersion: 'dispersi cahaya prisma pelangi spektrum warna indeks bias tiap warna sudut deviasi deviasi minimum tetes air pelangi utama pelangi kedua pita Alexander merah ungu bilangan Abbe aberasi kromatik cahaya putih terurai',
   'optical-instruments': 'alat optik lup kaca pembesar mikroskop teleskop kamera perbesaran bayangan okuler objektif',
