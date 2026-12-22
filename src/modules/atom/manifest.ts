@@ -4,7 +4,7 @@ import type { LevelConfig, ModuleManifest } from '@/core/types';
 // Bohr atom and energy bands module manifest. Learner-facing text is a DRAFT: `reviewed` stays false per level until a
 // physics reviewer has checked the physics and the wording. Numbers in the lessons come from core/physics/atom.ts
 // (hydrogen ionisation energy 13.5984 eV from constants.ts, a0 and h c from CODATA 2018, band gaps are rounded textbook
-// values near 300 K). All levels are static scenes.
+// values near 300 K). Menengah is animated; Dasar and Lanjut are static scenes.
 const dasar: LevelConfig = {
   reviewed: false,
   animated: false,
@@ -73,7 +73,7 @@ const dasar: LevelConfig = {
 
 const menengah: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/spectrum'),
   sliders: [
     { id: 'from', label: 'Tingkat awal (n awal)', kind: 'range', unit: '', min: 1, max: 6, step: 1, default: 3 },
@@ -114,6 +114,7 @@ const menengah: LevelConfig = {
         'Semua loncatan yang berakhir di tingkat yang sama membentuk satu deret. Yang berakhir di n = 1 disebut deret Lyman (semuanya ultraungu), di n = 2 deret Balmer, dan di n = 3 deret Paschen (inframerah). Deret yang berakhir di n = 4 dan seterusnya juga ada, tetapi tidak dibahas di sini.',
         'Di deret Balmer, empat garis pertama dalam simulasi ini tampak: 656,5 nm (merah, dari n = 3), 486,3 nm (biru, dari n = 4), 434,2 nm (ungu, dari n = 5), dan 410,3 nm (ungu, dari n = 6). Makin tinggi n awal, makin rapat garisnya.',
         'Strip di bawah gambar memakai sumbu panjang gelombang logaritmik dari 80 nm sampai 10.000 nm, supaya garis ultraungu dan inframerah muat bersama. Strip menampilkan semua loncatan ke tingkat yang lebih rendah dari dua tingkat terpilih, dari tingkat di atasnya sampai n = 6. Daerah berwarna menandai cahaya tampak.',
+        'Tekan Mulai untuk mengulang loncatan itu. Garis putih pada strip makin jelas setiap kali ada satu foton lagi: garis spektrum terbentuk dari sangat banyak foton yang panjang gelombangnya sama.',
       ],
     },
     {

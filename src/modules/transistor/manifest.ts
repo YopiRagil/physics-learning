@@ -160,6 +160,7 @@ const lanjut: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/amplifier'),
   animated: false,
+  play: 'signal',
   sliders: [
     { id: 'current', label: 'Arus kolektor bias (I_c)', kind: 'range', unit: 'mA', min: 0.5, max: 5, step: 0.5, default: 2 },
     { id: 'resistor', label: 'Resistor kolektor (R_c)', kind: 'range', unit: 'kΩ', min: 0.5, max: 2, step: 0.5, default: 1 },

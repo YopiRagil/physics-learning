@@ -1,14 +1,19 @@
 // Lanjut level: a point source of power P radiating equally in all directions in vacuum. At distance r the same power is spread
 // over a sphere of area 4 pi r^2, so I = P / (4 pi r^2); E0 and B0 follow from I. The sketch shows why doubling r quarters I
-// (areas 1 : 4, drawn to scale), and the graph shows I against r with markers at r and 2r. Static scene (redraws when a slider
-// changes). All values come from core/physics/em.ts.
+// (areas 1 : 4, drawn to scale) in 3D, and the graph shows I against r with markers at r and 2r. Played, light flows out
+// of the source; a white square rides along with it, growing with the distance while its point on the graph sinks. All values come from core/physics/em.ts.
 import { formatNumber } from '../../../core/format';
 import { fieldFromIntensity, magneticAmplitude, pointSourceIntensity, travelTime } from '../../../core/physics/em';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import { attachOrbit, createView3d, type Camera, type Vec3 } from '../../../core/view3d';
 import { COLORS, formatSig, formatTime, joined, mountSvg } from './view';
 
-const SKETCH = { sourceX: 28, sourceY: 76, nearX: 78, farX: 128, nearHalf: 11 }; // x of the two screens at r and 2r (ratio 1 : 2), half-height of the near one
+/** 3D sketch: the light passes square A at x = near and four such squares at 2 * near, px. */
+const SKETCH = { near: 64, half: 12 };
+const REACH = 2.4; // the flow is drawn up to this many times r
+const SPECKS = 70;
+const FLOW_PERIOD = 5; // s from the source to REACH, illustrative
 const GRAPH = { x: 44, y: 178, width: 340, height: 76 };
 const X_MIN_FACTOR = 0.6; // the graph spans r * 0.6 to r * 2.4
 const X_MAX_FACTOR = 2.4;
@@ -41,22 +46,11 @@ function compute({ power, distance }: SourceValues): SourceCalc {
 export function createScene(host: HTMLElement): Scene<SourceValues> {
   const { root, svg } = mountSvg(host, 'Sumber titik memancar ke segala arah, luas yang disinari pada jarak r dan 2r, dan grafik intensitas terhadap jarak');
 
-  const { sourceX, sourceY, nearX, farX, nearHalf } = SKETCH;
-  const farHalf = 2 * nearHalf;
   const sketch = svgEl('g');
-  sketch.append(
-    svgEl('polygon', { points: `${sourceX},${sourceY} ${farX},${sourceY - farHalf} ${farX},${sourceY + farHalf}`, fill: COLORS.yellow, 'fill-opacity': 0.12, stroke: COLORS.yellow, 'stroke-width': 1, 'stroke-opacity': 0.6 }),
-    svgEl('line', { stroke: COLORS.orange, 'stroke-width': 3, 'stroke-linecap': 'round', x1: nearX, y1: sourceY - nearHalf, x2: nearX, y2: sourceY + nearHalf }),
-    svgEl('line', { stroke: COLORS.grey, 'stroke-width': 3, 'stroke-linecap': 'round', x1: farX, y1: sourceY - farHalf, x2: farX, y2: sourceY + farHalf }),
-    svgEl('circle', { cx: sourceX, cy: sourceY, r: 5, fill: COLORS.yellow }),
-    svgEl('text', { class: 'em-strong', x: sourceX - 6, y: sourceY - 10 }, 'P'),
-    svgEl('text', { class: 'em-text', x: nearX, y: sourceY - nearHalf - 6, 'text-anchor': 'middle' }, 'A'),
-    svgEl('text', { class: 'em-text', x: farX, y: sourceY - farHalf - 6, 'text-anchor': 'middle' }, '4A'),
-    svgEl('line', { class: 'em-axis', x1: sourceX, y1: 112, x2: nearX, y2: 112 }),
-    svgEl('text', { class: 'em-text', x: nearX + 6, y: 116 }, 'r'),
-    svgEl('line', { class: 'em-axis', x1: sourceX, y1: 124, x2: farX, y2: 124 }),
-    svgEl('text', { class: 'em-text', x: farX + 6, y: 128 }, '2r'),
-  );
+  const camera: Camera = { cx: 28, cy: 84, scale: 1, yaw: 0.5, pitch: 0.3 };
+  const view = createView3d(camera, (layer, cls, x, y, content, anchor = 'start', fill) =>
+    layer.append(svgEl('text', { class: cls, x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': anchor, ...(fill ? { style: `fill: ${fill}` } : {}) }, content)));
+  const orbit = attachOrbit(svg, camera, () => drawSketch());
 
   const lines = [36, 54, 72, 90, 108, 126].map((y) => svgEl('text', { class: y === 36 ? 'em-big' : 'em-text', x: 196, y }));
   const graphTitle = svgEl('text', { class: 'em-strong', x: GRAPH.x, y: 168 }, 'Intensitas I (W/m²) terhadap jarak r');
@@ -67,10 +61,11 @@ export function createScene(host: HTMLElement): Scene<SourceValues> {
   const farDot = svgEl('circle', { r: 4.5, fill: COLORS.grey, stroke: '#0f172a', 'stroke-width': 1.5 });
   const nearLegend = svgEl('text', { class: 'em-text', x: GRAPH.x + GRAPH.width - 4, y: GRAPH.y + 12, 'text-anchor': 'end', style: `fill: ${COLORS.orange}` });
   const farLegend = svgEl('text', { class: 'em-text', x: GRAPH.x + GRAPH.width - 4, y: GRAPH.y + 27, 'text-anchor': 'end', style: `fill: ${COLORS.grey}` });
+  const rider = svgEl('circle', { r: 3.5, fill: '#ffffff', stroke: '#0f172a', 'stroke-width': 1.2 });
   const tickLabels = [0, 1, 2, 3].map(() => svgEl('text', { class: 'em-muted', y: GRAPH.y + GRAPH.height + 13, 'text-anchor': 'middle' }));
 
   svg.append(
-    svgEl('text', { class: 'em-strong', x: 12, y: 14 }, 'Sumber titik memancar ke segala arah (skema)'),
+    svgEl('text', { class: 'em-strong', x: 12, y: 14 }, 'Sebagian cahaya sumber titik (geser untuk memutar)'),
     sketch,
     svgEl('text', { class: 'em-muted', x: 12, y: 148 }, 'Daya yang sama tersebar pada luas 4 kali lebih besar di 2r.'),
     ...lines,
@@ -86,10 +81,48 @@ export function createScene(host: HTMLElement): Scene<SourceValues> {
     farDot,
     nearLegend,
     farLegend,
+    rider,
   );
 
   let values!: SourceValues;
   let calc!: SourceCalc;
+  let time = 0; // s since Mulai
+
+  function drawSketch(): void {
+    const { near, half } = SKETCH;
+    /** Square across the beam at `distance` times r. */
+    const square = (distance: number): Vec3[] => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([y, z]): Vec3 => [near * distance, y * half * distance, z * half * distance]);
+    sketch.replaceChildren();
+    for (const corner of square(REACH)) view.line([[0, 0, 0], corner], COLORS.yellow, 1, { opacity: 0.5 });
+    view.face(square(1), COLORS.orange, { opacity: 0.55, stroke: '#ffffff' });
+    view.face(square(2), COLORS.grey, { opacity: 0.45, stroke: '#ffffff' });
+    const edge = 2 * half;
+    view.line([[2 * near, -edge, 0], [2 * near, edge, 0]], '#ffffff', 1, { bias: 0.1 });
+    view.line([[2 * near, 0, -edge], [2 * near, 0, edge]], '#ffffff', 1, { bias: 0.1 });
+    // specks of light: spread evenly over the beam directions and over the distance, so the flow is steady
+    for (let i = 0; i < SPECKS; i += 1) {
+      const x = near * REACH * ((i * 0.618034 + time / FLOW_PERIOD) % 1);
+      const spread = (half * x) / near;
+      view.ball([x, spread * (((i * 0.754878) % 1) * 2 - 1), spread * (((i * 0.569840) % 1) * 2 - 1)], 1.6, COLORS.yellow);
+    }
+    const front = REACH * ((time / FLOW_PERIOD) % 1);
+    if (time > 0) view.line([...square(front), square(front)[0]], '#ffffff', 2, { bias: 1 });
+    view.ball([0, 0, 0], 6, COLORS.yellow, { bias: 5 });
+    view.label([0, 0, 0], 'em-strong', 'P', { dx: -8, dy: -11 });
+    view.label([near, half, 0], 'em-text', 'A', { dy: -9 });
+    view.label([2 * near, edge, 0], 'em-text', '4A', { dy: -12 });
+    view.label([near, -half, 0], 'em-text', 'r', { dy: 17 });
+    view.label([2 * near, -edge, 0], 'em-text', '2r', { dy: 20 });
+    view.paint(sketch);
+
+    // the riding square on the graph
+    const shown = time > 0 && front >= X_MIN_FACTOR;
+    rider.setAttribute('visibility', shown ? 'visible' : 'hidden');
+    if (shown) {
+      rider.setAttribute('cx', (GRAPH.x + ((front - X_MIN_FACTOR) / (X_MAX_FACTOR - X_MIN_FACTOR)) * GRAPH.width).toFixed(1));
+      rider.setAttribute('cy', (GRAPH.y + GRAPH.height - (X_MIN_FACTOR / front) ** 2 * GRAPH.height).toFixed(1));
+    }
+  }
 
   function draw(): void {
     const { power, distance } = values;
@@ -152,7 +185,7 @@ export function createScene(host: HTMLElement): Scene<SourceValues> {
         { label: 'Waktu tempuh cahaya (r / c)', value: time.value, unit: time.unit },
       ],
       note:
-        'Jarak dua kali berarti intensitas seperempat, bukan setengah: daya yang sama tersebar pada bola yang luasnya 4 kali lebih besar. Karena I sebanding dengan E₀², amplitudo E₀ dan B₀ turun menjadi setengah. Model ini: sumber titik di ruang hampa yang memancar sama ke segala arah; antena sungguhan memancar tidak merata ke segala arah. Gambar sketsa memakai perbandingan jarak 1 : 2 yang benar, tetapi bukan skala meter.',
+        'Jarak dua kali berarti intensitas seperempat, bukan setengah: daya yang sama tersebar pada bola yang luasnya 4 kali lebih besar. Karena I sebanding dengan E₀², amplitudo E₀ dan B₀ turun menjadi setengah. Model ini: sumber titik di ruang hampa yang memancar sama ke segala arah; antena sungguhan memancar tidak merata ke segala arah. Gambar sketsa memakai perbandingan jarak 1 : 2 yang benar, tetapi bukan skala meter; laju aliran cahayanya hanya ilustrasi.',
     };
   }
 
@@ -160,13 +193,21 @@ export function createScene(host: HTMLElement): Scene<SourceValues> {
     update(next: SourceValues): Readout {
       values = next;
       calc = compute(values);
+      time = 0;
       draw();
+      drawSketch();
       return readout();
     },
-    tick(): Readout {
+    tick(dt): Readout {
+      time += dt;
+      drawSketch();
       return readout();
     },
-    reset(): void {},
+    reset(): void {
+      time = 0;
+      orbit.reset();
+      if (values) drawSketch();
+    },
     destroy(): void {
       root.remove();
     },

@@ -29,7 +29,7 @@ const DENSITY_SLIDER: RangeSlider = {
 
 const dasar: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/float'),
   sliders: [LIQUID_SLIDER, DENSITY_SLIDER],
   lesson: [
@@ -65,6 +65,7 @@ const dasar: LevelConfig = {
       heading: 'Gaya berat dan gaya apung',
       body: [
         'Pada benda di dalam cairan bekerja dua gaya. Gaya berat W menarik benda ke bawah. Gaya apung F<sub>A</sub> adalah dorongan cairan ke atas. Pada gambar, panah W berwarna merah muda dan panah gaya apung berwarna kuning.',
+        'Tekan Mulai untuk menjatuhkan kubus dari atas permukaan. Panah gaya apung berubah panjang mengikuti bagian kubus yang tercelup, sampai kubus berhenti. Geser gambar untuk melihatnya dari arah lain.',
         'Benda terapung ketika kedua gaya seimbang dan benda hanya tercelup sebagian. Bagian yang tercelup tepat sebesar yang dibutuhkan agar gaya apung sama dengan berat. Benda yang tenggelam punya gaya apung yang lebih kecil dari beratnya, sehingga dasar bak harus menopangnya dengan gaya dorong N.',
         'Bagian berikutnya (Menengah dan Lanjut) menjelaskan dari mana gaya apung berasal dan bagaimana menghitungnya.',
       ],
@@ -160,6 +161,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'topDepth',
   scene: () => import('./scenes/cube-forces'),
   sliders: [
     LIQUID_SLIDER,

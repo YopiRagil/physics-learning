@@ -1,12 +1,14 @@
 // Lanjut level: rain seen from the ground and from inside a moving car (side view, the car drives to the right). The rain
 // falls at a steady speed and is blown along the road by the wind; relative to the car its velocity is
-// (wind - car, -rain) (core/physics/relative-motion.ts). Static scene: it redraws when a slider changes. The streaks point
-// along the true velocity in each frame; in the vector diagram the arrows are proportional (4 px per m/s).
+// (wind - car, -rain) (core/physics/relative-motion.ts). Animated: the streaks move along their
+// velocity in each frame (3.3 px per m/s, three times slower than reality); on the left the car drives through the picture, on
+// the right the car stands still and the road passes under it; in the vector diagram the arrows are proportional (4 px per m/s).
 import { formatFixed } from '../../../core/format';
 import { rainSeenFromCar } from '../../../core/physics/relative-motion';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, carShape, createArrow, mountSvg, placeLabel, placeSubLabel, setLine, show, sig3, signedInt } from './view';
+import { addCar, createView3d } from '../../../core/view3d';
+import { COLORS, createArrow, mountSvg, placeLabel, placeSubLabel, setLine, show, sig3, signedInt } from './view';
 
 const PANELS = [
   { x0: 10, x1: 195 },
@@ -15,6 +17,13 @@ const PANELS = [
 const PANEL_TOP = 24;
 const GROUND_Y = 168;
 const STREAK_LEN = 16;
+const PACE = 3.3; // px per m, for every m/s
+const ROWS = 5;
+const ROW_GAP = 20;
+const COLS = 7;
+const COL_GAP = 23;
+const RAIN_TOP = 52;
+const DASH_GAP = 37;
 const ORIGIN = { x: 330, y: 204 };
 const DIAGRAM = 4; // px per m/s
 
@@ -46,28 +55,26 @@ export function createScene(host: HTMLElement): Scene<RainValues> {
   svg.append(svgEl('text', { class: 'rm-muted', x: 10, y: 14 }, 'Tampak samping. Mobil melaju ke kanan; angin + berarti searah mobil.'));
 
   const streakSets: SVGLineElement[][] = [];
-  const panelCars: SVGGElement[] = [];
+  const panelStages: SVGSVGElement[] = [];
   PANELS.forEach((p, i) => {
     svg.append(
       svgEl('rect', { class: 'rm-frame', x: p.x0, y: PANEL_TOP, width: p.x1 - p.x0, height: GROUND_Y + 10 - PANEL_TOP, rx: 4 }),
-      svgEl('rect', { class: 'rm-road', x: p.x0 + 1, y: GROUND_Y, width: p.x1 - p.x0 - 2, height: 8 }),
       svgEl('text', { class: 'rm-strong', x: p.x0 + 8, y: PANEL_TOP + 14 }, i === 0 ? 'Dilihat dari tanah' : 'Dilihat dari dalam mobil'),
     );
     const streaks: SVGLineElement[] = [];
-    for (let row = 0; row < 4; row += 1) {
-      for (let col = 0; col < 7; col += 1) {
+    for (let row = 0; row < ROWS; row += 1) {
+      for (let col = 0; col < COLS; col += 1) {
         const line = svgEl('line', { class: 'rm-streak' });
-        line.dataset.cx = String(p.x0 + 22 + col * 24 + (row % 2) * 12);
-        line.dataset.cy = String(58 + row * 20);
+        line.dataset.cx = String(col * COL_GAP + (row % 2) * (COL_GAP / 2));
+        line.dataset.cy = String(row * ROW_GAP);
         streaks.push(line);
       }
     }
-    svg.append(...streaks);
+    // a nested viewport clips the road and the car at the edges of the panel
+    const stage = svgEl('svg', { x: p.x0 + 1, y: PANEL_TOP, width: p.x1 - p.x0 - 2, height: GROUND_Y + 9 - PANEL_TOP, viewBox: `${p.x0 + 1} ${PANEL_TOP} ${p.x1 - p.x0 - 2} ${GROUND_Y + 9 - PANEL_TOP}` });
+    svg.append(stage, ...streaks);
     streakSets.push(streaks);
-    const carEl = carShape(COLORS.b, '#7c2d12');
-    carEl.setAttribute('transform', `translate(${(p.x0 + p.x1) / 2} ${GROUND_Y})`);
-    svg.append(carEl);
-    panelCars.push(carEl);
+    panelStages.push(stage);
   });
 
   // ground panel: car velocity arrow and caption
@@ -99,28 +106,60 @@ export function createScene(host: HTMLElement): Scene<RainValues> {
 
   let readout: Readout;
 
-  function drawStreaks(streaks: SVGLineElement[], vx: number, vy: number) {
+  let current: RainValues;
+  let time = 0;
+
+  function drawStreaks(panel: number, vx: number, vy: number) {
     const speed = Math.hypot(vx, vy);
     const ux = vx / speed;
     const uy = -vy / speed; // screen y points down
-    for (const line of streaks) {
-      const cx = Number(line.dataset.cx);
-      const cy = Number(line.dataset.cy);
+    const width = COLS * COL_GAP;
+    const height = ROWS * ROW_GAP;
+    const wrap = (value: number, size: number) => ((value % size) + size) % size;
+    for (const line of streakSets[panel]) {
+      const cx = PANELS[panel].x0 + 12 + wrap(Number(line.dataset.cx) + vx * PACE * time, width);
+      const cy = RAIN_TOP + wrap(Number(line.dataset.cy) - vy * PACE * time, height);
       setLine(line, cx - (ux * STREAK_LEN) / 2, cy - (uy * STREAK_LEN) / 2, cx + (ux * STREAK_LEN) / 2, cy + (uy * STREAK_LEN) / 2);
     }
+  }
+
+  /** Road, lane dashes and car of one panel; the ground is shifted by `shift` px and the car stands at `carX`. */
+  function drawRoad(panel: number, shift: number, carX: number): void {
+    const { x0, x1 } = PANELS[panel];
+    const view = createView3d({ cx: 0, cy: GROUND_Y - 1, scale: 1, yaw: 0, pitch: 0.4 }, () => undefined);
+    view.face([[x0, 0, -20], [x1, 0, -20], [x1, 0, 22], [x0, 0, 22]], '#334155', { bias: -500 });
+    const first = x0 - DASH_GAP + (((shift % DASH_GAP) + DASH_GAP) % DASH_GAP);
+    for (let x = first; x < x1; x += DASH_GAP) view.line([[x, 0.2, 17], [x + DASH_GAP / 2, 0.2, 17]], '#94a3b8', 1.4, { bias: -400 });
+    addCar(view, carX, 0, COLORS.b);
+    panelStages[panel].replaceChildren();
+    view.paint(panelStages[panel]);
+  }
+
+  function drawMotion(): void {
+    const { ground, relative } = computeRain(current);
+    drawStreaks(0, ground.relativeVelocity.x, ground.relativeVelocity.y);
+    drawStreaks(1, relative.relativeVelocity.x, relative.relativeVelocity.y);
+    // the car starts in the middle of the left panel and comes back on the left after leaving on the right
+    const { x0, x1 } = PANELS[0];
+    const lap = x1 - x0 + 60;
+    const travelled = current.car * PACE * time;
+    const carX = x0 - 30 + (((x1 - x0) / 2 + 30 + travelled) % lap);
+    drawRoad(0, 0, carX);
+    drawRoad(1, -travelled, (PANELS[1].x0 + PANELS[1].x1) / 2);
+    const from = Math.max(x0 + 2, carX - 8);
+    carArrow.set(from, 136, Math.max(from, Math.min(x1 - 2, carX - 8 + current.car * 2)), 136);
   }
 
   function update(values: RainValues): Readout {
     const { car, rain, wind } = values;
     const { ground, relative } = computeRain(values);
     const rel = relative.relativeVelocity;
-    drawStreaks(streakSets[0], ground.relativeVelocity.x, ground.relativeVelocity.y);
-    drawStreaks(streakSets[1], rel.x, rel.y);
+    current = values;
+    drawMotion();
 
     // ground panel: the car moves
     const gx = (PANELS[0].x0 + PANELS[0].x1) / 2;
-    const drawn = carArrow.set(gx - 8, 136, gx - 8 + car * 2, 136);
-    placeSubLabel(carLabel, 'v', 'mobil', drawn ? ` = ${signedInt(car)} m/s` : ' = 0 (diam)', gx, 128, PANELS[0].x0 + 2, PANELS[0].x1 - 2);
+    placeSubLabel(carLabel, 'v', 'mobil', car > 0 ? ` = ${signedInt(car)} m/s` : ' = 0 (diam)', gx, 128, PANELS[0].x0 + 2, PANELS[0].x1 - 2);
 
     // car panel: one highlighted streak through the reference line, ending at its foot
     const speed = relative.relativeSpeed;
@@ -176,15 +215,21 @@ export function createScene(host: HTMLElement): Scene<RainValues> {
         { label: 'Sudut dilihat dari tanah', value: `${tiltText(ground.tiltDeg)}° ${directionText(ground.tiltDeg)}` },
       ],
       note:
-        'Kecepatan hujan terhadap mobil adalah kecepatan hujan terhadap tanah dikurangi kecepatan mobil. Bila kecepatan mobil lebih besar daripada kecepatan angin (angin berlawanan bertanda negatif), komponen mendatarnya negatif: hujan tampak miring datang dari depan, padahal di tanah hujan bisa jatuh tegak. Laju jatuhnya tidak berubah, hanya arahnya yang tampak berubah. Garis hujan di kedua panel menunjuk arah kecepatan yang sebenarnya pada kerangka itu. Hujan dianggap jatuh dengan laju tetap; penjumlahan kecepatan Galileo ini berlaku untuk laju jauh di bawah laju cahaya.',
+        'Kecepatan hujan terhadap mobil adalah kecepatan hujan terhadap tanah dikurangi kecepatan mobil. Bila kecepatan mobil lebih besar daripada kecepatan angin (angin berlawanan bertanda negatif), komponen mendatarnya negatif: hujan tampak miring datang dari depan, padahal di tanah hujan bisa jatuh tegak. Laju jatuhnya tidak berubah, hanya arahnya yang tampak berubah. Garis hujan di kedua panel menunjuk arah kecepatan yang sebenarnya pada kerangka itu; geraknya diperlambat. Hujan dianggap jatuh dengan laju tetap; penjumlahan kecepatan Galileo ini berlaku untuk laju jauh di bawah laju cahaya.',
     };
     return readout;
   }
 
   return {
     update,
-    tick: () => readout,
-    reset() {},
+    tick(dt) {
+      time += dt;
+      drawMotion();
+      return readout;
+    },
+    reset() {
+      time = 0;
+    },
     destroy() {
       root.remove();
     },

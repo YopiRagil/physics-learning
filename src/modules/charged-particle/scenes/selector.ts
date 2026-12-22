@@ -2,12 +2,14 @@
 // B = 0.50 T (fixed) points into the page. A proton moving to the right feels an electric force qE down and a magnetic force
 // qvB up. The net force per unit charge vB - E (core/physics/charged-particle.ts) decides the path: straight through the exit
 // slit when v = E/B, bent up when the magnetic force wins, bent down when the electric force wins. Force arrows are drawn to
-// scale (2.5 px per kN/C); the bend of the path is only a sketch whose size grows with |vB - E|.
+// scale; the bend of the path is only a sketch whose size grows with |vB - E|. Animated 3D view: x along the motion, y up, B
+// along -z (away from the viewer). The protons cross at a pace proportional to v; the learner can turn the picture.
 import { formatNumber } from '../../../core/format';
 import { selectorNetForcePerCharge, selectorSpeed } from '../../../core/physics/charged-particle';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, addArrow, addFieldGrid, addText, isZero, mountSvg, sig3, signed3 } from './view';
+import { attachOrbit, createView3d, type Camera, type Vec3 } from '../../../core/view3d';
+import { COLORS, addText, isZero, mountSvg, sig3, signed3 } from './view';
 
 export interface SelectorValues {
   electric: number; // kV/m
@@ -17,85 +19,102 @@ export interface SelectorValues {
 /** Fixed magnetic field of the selector, T. */
 export const SELECTOR_FIELD = 0.5;
 
-const PLATE_TOP = 70;
-const PLATE_BOTTOM = 210;
-const LINE_Y = 140;
-const X_IN = 40;
-const X_OUT = 360;
-const PARTICLE_X = 200;
-/** Force arrow length, px per kN/C (20 kN/C -> 50 px). */
+/** World layout (drawing units): plates at y = +-GAP_HALF, walls with slits at x = +-X_WALL. */
+const GAP_HALF = 62;
+const DEPTH = 72;
+const X_WALL = 130;
+const X_IN = -160;
+const X_OUT = 165;
+/** Force arrow length, units per kN/C (20 kN/C -> 50 units). */
 const PX_PER_KN = 2.5;
+/** Pace of the protons on screen, units per second for every km/s (not to scale). */
+const PACE = 5;
+/** Protons in flight: they follow each other at equal distances over one lap. */
+const PROTONS = 5;
+const LAP = X_OUT - X_IN;
 /** Largest net force per charge on the sliders, kN/C, and the sketched exit offsets. */
 const NET_MAX = 18;
 const BEND_MIN = 10;
 const BEND_MAX = 55;
 
+/** Height of the sketched path: straight before the plates, then bent by `bend` at the exit wall. */
 function pathY(x: number, bend: number): number {
-  const t = (x - X_IN) / (X_OUT - X_IN);
-  return LINE_Y - bend * t * t;
+  const t = Math.max(0, (x + X_WALL) / (2 * X_WALL));
+  return bend * t * t;
+}
+
+/** Pure physics for this scene; forces per unit charge in kN/C. */
+function compute(values: SelectorValues): { passSpeedKm: number; netKn: number; magneticKn: number } {
+  const electric = values.electric * 1e3; // V/m
+  const speed = values.speed * 1e3; // m/s
+  const netKn = selectorNetForcePerCharge(speed, electric, SELECTOR_FIELD) / 1e3;
+  return { passSpeedKm: selectorSpeed(electric, SELECTOR_FIELD) / 1e3, netKn, magneticKn: netKn + values.electric };
 }
 
 export function createScene(host: HTMLElement): Scene<SelectorValues> {
   const { root, svg } = mountSvg(host, 'Penyaring kecepatan: pelat bermuatan, medan magnet masuk bidang, gaya listrik dan gaya magnet pada proton, dan lintasannya');
   const layer = svgEl('g');
   svg.append(layer);
+  const camera: Camera = { cx: 200, cy: 138, scale: 0.92, yaw: -0.45, pitch: 0.3 };
+  const view = createView3d(camera, addText);
+  let current: SelectorValues;
   let readout: Readout;
+  let time = 0;
+  const orbit = attachOrbit(svg, camera, () => draw());
 
-  function draw(values: SelectorValues, passSpeedKm: number, netKn: number, magneticKn: number): void {
+  function draw(): void {
+    const values = current;
+    const { passSpeedKm, netKn, magneticKn } = compute(values);
     layer.replaceChildren();
-    const electricKn = values.electric; // 1 kV/m = 1 kN/C
+    const straight = isZero(netKn);
+    const bend = straight ? 0 : Math.sign(netKn) * (BEND_MIN + ((BEND_MAX - BEND_MIN) * (Math.abs(netKn) - 1)) / (NET_MAX - 1));
 
     // plates: + on top, - at the bottom; E points down from + to -
-    layer.append(
-      svgEl('rect', { x: X_IN, y: PLATE_TOP - 8, width: X_OUT - X_IN, height: 8, rx: 2, fill: COLORS.plus, 'fill-opacity': 0.85 }),
-      svgEl('rect', { x: X_IN, y: PLATE_BOTTOM, width: X_OUT - X_IN, height: 8, rx: 2, fill: COLORS.minus, 'fill-opacity': 0.85 }),
-    );
-    for (let x = 60; x <= 340; x += 40) {
-      addText(layer, 'cp-strong', x, PLATE_TOP - 1, '+', 'middle', '#fff');
-      addText(layer, 'cp-strong', x, PLATE_BOTTOM + 8, '−', 'middle', '#fff');
+    view.box([0, -GAP_HALF - 4, 0], [2 * X_WALL - 14, 8, DEPTH], COLORS.minus, { bias: -300 });
+    view.box([0, GAP_HALF + 4, 0], [2 * X_WALL - 14, 8, DEPTH], COLORS.plus, { bias: 300, opacity: 0.8 });
+    for (let x = -100; x <= 100; x += 40) {
+      view.label([x, GAP_HALF + 4, DEPTH / 2], 'cp-strong', '+', { dy: 4, fill: '#fff' });
+      view.label([x, -GAP_HALF - 4, DEPTH / 2], 'cp-strong', '−', { dy: 4, fill: '#fff' });
     }
-    addFieldGrid(layer, 60, 90, 340, 190, 40, false);
-    addArrow(layer, 80, 76, 80, 100, COLORS.electric, 2.5);
-    addText(layer, 'cp-strong', 87, 98, 'E', 'start', COLORS.electric);
-    addText(layer, 'cp-strong', 113, 84, 'B ⊗', 'start', COLORS.field);
+    for (const x of [-95, -35, 85]) view.arrow([x, 54, -22], [x, -54, -22], COLORS.electric, 1.5, { opacity: 0.55 });
+    view.label([-95, -30, -22], 'cp-strong', 'E', { dx: -9, dy: 4, fill: COLORS.electric });
+    for (const x of [-65, 25, 95]) for (const y of [-38, 38]) view.arrow([x, y, 34], [x, y, -34], COLORS.field, 1.5, { opacity: 0.7 });
+    view.label([95, 38, -34], 'cp-strong', 'B', { dx: 9, dy: 2, fill: COLORS.field });
 
-    // entrance and exit walls with slits on the centre line
-    for (const x of [X_IN - 10, X_OUT + 10]) {
-      layer.append(
-        svgEl('line', { x1: x, y1: PLATE_TOP - 8, x2: x, y2: LINE_Y - 6, stroke: '#94a3b8', 'stroke-width': 3 }),
-        svgEl('line', { x1: x, y1: LINE_Y + 6, x2: x, y2: PLATE_BOTTOM + 8, stroke: '#94a3b8', 'stroke-width': 3 }),
-      );
+    // entrance and exit walls with a slit at mid height
+    for (const x of [-X_WALL, X_WALL]) {
+      for (const side of [-1, 1]) view.box([x, side * 38, 0], [4, 62, DEPTH], '#94a3b8', { opacity: 0.35, bias: x < 0 ? -200 : 200 });
     }
 
     // path: straight when the forces cancel, otherwise bent toward the stronger force (sketch)
-    const straight = isZero(netKn);
-    const bend = straight ? 0 : Math.sign(netKn) * (BEND_MIN + ((BEND_MAX - BEND_MIN) * (Math.abs(netKn) - 1)) / (NET_MAX - 1));
-    const points: string[] = [`${X_IN - 30},${LINE_Y}`];
-    for (let x = X_IN; x <= X_OUT; x += 10) points.push(`${x},${pathY(x, bend).toFixed(1)}`);
-    if (straight) points.push(`${X_OUT + 30},${LINE_Y}`);
-    layer.append(svgEl('polyline', { class: 'cp-path', points: points.join(' ') }));
-    if (!straight) {
-      const yEnd = pathY(X_OUT, bend);
-      layer.append(svgEl('circle', { cx: X_OUT, cy: yEnd, r: 3, fill: 'none', stroke: COLORS.path, 'stroke-width': 1.5 }));
+    const end = straight ? X_OUT : X_WALL - 2;
+    const path: Vec3[] = [];
+    for (let x = X_IN; x < end; x += 5) path.push([x, pathY(x, bend), 0]);
+    path.push([end, pathY(end, bend), 0]);
+    view.line(path, COLORS.path, 1.6, { opacity: 0.6, dash: '4 4' });
+
+    // protons in flight; the first one carries its velocity and the two force arrows (to scale)
+    const shift = -X_IN + time * PACE * values.speed;
+    for (let i = 0; i < PROTONS; i += 1) {
+      const x = X_IN + ((shift + (i * LAP) / PROTONS) % LAP);
+      if (x > end) continue;
+      const y = pathY(x, bend);
+      view.ball([x, y, 0], i === 0 ? 7 : 5, COLORS.plus, { bias: 20 });
+      if (i > 0) continue;
+      const lenB = magneticKn * PX_PER_KN;
+      const lenE = values.electric * PX_PER_KN;
+      if (Math.abs(x) < X_WALL - 4) {
+        view.arrow([x, y, 0], [x, y + lenB, 0], COLORS.magnetic, 4, { bias: 15 });
+        view.arrow([x, y, 0], [x, y - lenE, 0], COLORS.electric, 4, { bias: 15 });
+        view.label([x, Math.min(50, y + Math.max(lenB, 14)), 0], 'cp-strong', 'F magnet', { dx: -8, dy: 4, anchor: 'end', fill: COLORS.magnetic });
+        view.label([x, Math.max(-50, y - Math.max(lenE, 14)), 0], 'cp-strong', 'F listrik', { dx: -8, dy: 4, anchor: 'end', fill: COLORS.electric });
+      }
+      view.arrow([x, y, 0], [x + 38, y, 0], COLORS.path, 3, { bias: 16 });
+      view.label([x + 38, y, 0], 'cp-strong', 'v', { dx: 8, dy: 4, fill: COLORS.path });
     }
+    view.paint(layer);
 
-    // proton with its velocity and the two force arrows (to scale)
-    const py = pathY(PARTICLE_X, bend);
-    const lenB = magneticKn * PX_PER_KN;
-    const lenE = electricKn * PX_PER_KN;
-    addArrow(layer, PARTICLE_X, py, PARTICLE_X, py - lenB, COLORS.magnetic, 4);
-    addArrow(layer, PARTICLE_X, py, PARTICLE_X, py + lenE, COLORS.electric, 4);
-    addArrow(layer, PARTICLE_X + 7, py, PARTICLE_X + 36, py, COLORS.path, 3);
-    layer.append(svgEl('circle', { cx: PARTICLE_X, cy: py, r: 6, fill: COLORS.plus, stroke: '#fff', 'stroke-width': 1 }));
-    addText(layer, 'cp-strong', PARTICLE_X, py + 3.5, '+', 'middle', '#fff');
-    addText(layer, 'cp-strong', PARTICLE_X + 40, py + 4, 'v', 'start', COLORS.path);
-    // each force label goes on the side of the arrow that the bent path does not cross
-    const magRight = bend < 0;
-    const elecRight = bend > 0;
-    addText(layer, 'cp-strong', PARTICLE_X + (magRight ? 8 : -8), Math.min(py - lenB, py - 15) + 4, 'F magnet', magRight ? 'start' : 'end', COLORS.magnetic);
-    addText(layer, 'cp-strong', PARTICLE_X + (elecRight ? 8 : -8), Math.max(py + lenE, py + 16) + 4, 'F listrik', elecRight ? 'start' : 'end', COLORS.electric);
-
-    addText(layer, 'cp-text', 200, 18, 'Penyaring kecepatan: E ke bawah, B masuk bidang (⊗)', 'middle');
+    addText(layer, 'cp-text', 200, 18, 'Penyaring kecepatan: E ke bawah, B menjauhi kita', 'middle');
     addText(layer, 'cp-muted', 200, 34, `Proton, E = ${formatNumber(values.electric, 0)} kV/m, B = 0,50 T (tetap), v = ${formatNumber(values.speed, 0)} km/s`, 'middle');
     const verdict = straight
       ? 'Lurus dan lolos celah: v = E/B'
@@ -105,17 +124,14 @@ export function createScene(host: HTMLElement): Scene<SelectorValues> {
     addText(layer, 'cp-big', 200, 238, verdict, 'middle', straight ? COLORS.path : netKn > 0 ? COLORS.magnetic : COLORS.electric);
     addText(layer, 'cp-text', 200, 256, `Gaya bersih per muatan: vB − E = ${signed3(netKn)} kN/C`, 'middle');
     addText(layer, 'cp-text', 200, 272, `Laju yang lolos: v = E/B = ${sig3(passSpeedKm)} km/s`, 'middle');
-    addText(layer, 'cp-muted', 200, 290, 'Panjang panah gaya berskala; lengkungan lintasan hanya skema.', 'middle');
+    addText(layer, 'cp-muted', 200, 290, 'Panah gaya berskala, lengkungan hanya skema. Geser gambar untuk memutar.', 'middle');
   }
 
   return {
     update(values: SelectorValues) {
-      const electric = values.electric * 1e3; // V/m
-      const speed = values.speed * 1e3; // m/s
-      const passSpeedKm = selectorSpeed(electric, SELECTOR_FIELD) / 1e3;
-      const netKn = selectorNetForcePerCharge(speed, electric, SELECTOR_FIELD) / 1e3;
-      const magneticKn = netKn + values.electric; // vB in kN/C
-      draw(values, passSpeedKm, netKn, magneticKn);
+      current = values;
+      const { passSpeedKm, netKn, magneticKn } = compute(values);
+      draw();
       const straight = isZero(netKn);
       readout = {
         formulaHtml: `v<sub>lolos</sub> = E / B = ${formatNumber(values.electric, 0)} kV/m / 0,50 T = <b>${sig3(passSpeedKm)} km/s</b>; vB − E = ${sig3(magneticKn)} − ${formatNumber(values.electric, 0)} = <b>${signed3(netKn)} kN/C</b>`,
@@ -130,14 +146,19 @@ export function createScene(host: HTMLElement): Scene<SelectorValues> {
           { label: 'Lintasan', value: straight ? 'lurus, lolos celah' : netKn > 0 ? 'membelok ke atas, tertahan dinding' : 'membelok ke bawah, tertahan dinding' },
         ],
         note:
-          'Medan listrik dan medan magnet dianggap seragam di antara pelat. Tanda + pada gaya bersih berarti gaya magnet (ke atas) lebih besar, tanda − berarti gaya listrik (ke bawah) lebih besar. Panah gaya digambar dengan skala yang sama (1 kN/C = 1 kV/m); lengkungan lintasan hanya skema. Laju yang lolos tidak bergantung pada massa dan muatan partikel.',
+          'Medan listrik dan medan magnet dianggap seragam di antara pelat. Tanda + pada gaya bersih berarti gaya magnet (ke atas) lebih besar, tanda − berarti gaya listrik (ke bawah) lebih besar. Panah gaya digambar dengan skala yang sama (1 kN/C = 1 kV/m); lengkungan lintasan dan tempo gerak hanya skema (tempo sebanding dengan v). Laju yang lolos tidak bergantung pada massa dan muatan partikel.',
       };
       return readout;
     },
-    tick() {
+    tick(dt) {
+      time += dt;
+      draw();
       return readout;
     },
-    reset() {},
+    reset() {
+      time = 0;
+      orbit.reset();
+    },
     destroy() {
       root.remove();
     },

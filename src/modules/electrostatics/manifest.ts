@@ -6,6 +6,7 @@ import type { LevelConfig, ModuleManifest } from '@/core/types';
 const dasar: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'r',
   scene: () => import('./scenes/coulomb'),
   sliders: [
     { id: 'q1', label: 'Muatan 1 (q₁)', kind: 'range', unit: 'µC', min: -10, max: 10, step: 1, default: 5 },
@@ -64,6 +65,7 @@ const dasar: LevelConfig = {
 const menengah: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'x',
   scene: () => import('./scenes/field'),
   sliders: [
     { id: 'q1', label: 'Muatan 1 (q₁) di x = −1 m', kind: 'range', unit: 'µC', min: -10, max: 10, step: 1, default: 4 },

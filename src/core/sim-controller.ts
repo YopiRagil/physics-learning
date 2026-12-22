@@ -8,11 +8,13 @@
 //   seek(fraction): Readout   optional: jump to a fraction (0..1) of the scene's timeline
 //   startStory(): Readout     optional: start the guided story from the beginning
 // A readout with done === true pauses the clock. `progress` (0..1) moves the time scrubber.
+// For a level with `animated: false` the clock does not tick the scene: it moves one slider (core/sweep.ts) and calls update().
 // A readout from startStory() with autoplay === false leaves the clock stopped.
 import { isLevel } from './levels';
 import { normalizeValue } from './normalize-value';
 import type { Clock } from './sim-clock';
-import type { Level, ModuleManifest, Readout, Scene, Slider, SliderValues } from './types';
+import { createSweep, playedSlider, type Sweep } from './sweep';
+import type { Level, ModuleManifest, Readout, Scene, Slider, SliderValue, SliderValues } from './types';
 
 export interface ControllerOptions {
   manifest: ModuleManifest;
@@ -20,6 +22,8 @@ export interface ControllerOptions {
   mountScene: (level: Level) => Promise<Scene>;
   clock: Clock;
   onReadout?: (readout: Readout) => void;
+  /** Called when the playback itself moved a slider. */
+  onValues?: (values: SliderValues) => void;
   onLevelChange?: (level: Level, sliders: Slider[], values: SliderValues) => void;
 }
 
@@ -40,17 +44,20 @@ export interface Controller {
   readonly level: Level | null;
 }
 
-export function createController({ manifest, mountScene, clock, onReadout, onLevelChange }: ControllerOptions): Controller {
+export function createController({ manifest, mountScene, clock, onReadout, onValues, onLevelChange }: ControllerOptions): Controller {
   let level: Level | null = null;
   let scene: Scene | null = null;
   let sliders: Slider[] = [];
   let values: SliderValues = {};
   let token = 0;
   let finished = false; // the scene's last readout said done
+  let played: Slider | undefined; // the slider Mulai moves, for a level without a motion of its own
+  let sweep: Sweep | null = null; // running or paused
   let speed = 1; // playback speed multiplier applied to every dt passed to the scene
 
   function emit(readout: Readout | undefined): void {
     if (!readout) return;
+    if (played) readout = { ...readout, done: false }; // only the end of the sweep stops the clock
     finished = Boolean(readout.done);
     // Pause first so listeners already see the clock stopped when a scene finishes.
     if (readout.done) clock.pause();
@@ -67,6 +74,8 @@ export function createController({ manifest, mountScene, clock, onReadout, onLev
     const config = manifest.levels[next];
     level = next;
     speed = 1;
+    played = playedSlider(config);
+    sweep = null;
     sliders = config.sliders;
     values = Object.fromEntries(sliders.map((s) => [s.id, s.default]));
     if (onLevelChange) onLevelChange(next, sliders, { ...values });
@@ -90,10 +99,34 @@ export function createController({ manifest, mountScene, clock, onReadout, onLev
     } else {
       values[id] = normalizeValue(raw, slider, values[id] as number);
     }
+    if (values[id] !== previous && sweep?.id === id) {
+      // The learner takes over the slider that was moving.
+      clock.pause();
+      sweep = null;
+    }
     if (scene && values[id] !== previous) emit(scene.update({ ...values }));
   }
 
+  function showValue(id: string, value: SliderValue): void {
+    if (!scene || values[id] === value) return;
+    values = { ...values, [id]: value };
+    onValues?.({ ...values });
+    emit(scene.update({ ...values }));
+  }
+
   function tick(dt: number): void {
+    if (sweep) {
+      const { id } = sweep;
+      const { value, done } = sweep.step(dt * speed);
+      if (done) {
+        clock.pause();
+        sweep = null;
+      }
+      showValue(id, value);
+      // Tell the page that the clock stopped even when the last step did not change the value.
+      if (done && scene) emit(scene.update({ ...values }));
+      return;
+    }
     if (scene) emit(scene.tick(dt * speed));
   }
 
@@ -122,6 +155,11 @@ export function createController({ manifest, mountScene, clock, onReadout, onLev
 
   function run(): void {
     if (!scene) return;
+    if (played) {
+      sweep ??= createSweep(played, values[played.id]);
+      clock.start();
+      return;
+    }
     // After a run has ended, Mulai plays it again from the start instead of doing nothing.
     if (finished) {
       scene.reset();
@@ -137,6 +175,11 @@ export function createController({ manifest, mountScene, clock, onReadout, onLev
   function reset(): void {
     clock.pause();
     if (!scene) return;
+    if (sweep) {
+      const { id, start } = sweep;
+      sweep = null;
+      showValue(id, start);
+    }
     scene.reset();
     emit(scene.update({ ...values }));
   }

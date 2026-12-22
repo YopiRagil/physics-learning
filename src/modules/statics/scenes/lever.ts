@@ -1,22 +1,24 @@
 // Dasar level: a seesaw with mass m1 at distance d1 left of the pivot and mass m2 at d2 right of it. Each weight gives a
-// torque m g d about the pivot. Static scene: the plank is drawn tilted by a fixed small angle toward the side with the larger
-// torque (or level when the torques are equal); the tilt only shows the turning direction and the torques are those of the
-// level plank. The balance distance m1 d1 / m2 for the right mass is marked on the plank when it lies within the slider range.
+// torque m g d about the pivot. Animated in 3D: held level, released, and the net torque turns the plank with
+// alpha = net / (m1 d1^2 + m2 d2^2) until its end meets the floor; before it is played the picture shows the outcome. The
+// torques are those of the level plank. The balance distance m1 d1 / m2 for the right mass is marked on the plank when it lies
+// within the slider range. The picture comes from core/seesaw3d.ts.
 import { formatFixed } from '../../../core/format';
 import { STANDARD_GRAVITY } from '../../../core/physics/constants';
 import { balanceDistance, seesawNetTorque, weightTorque } from '../../../core/physics/statics';
+import { drawSeesaw, tipping, type Tipping } from '../../../core/seesaw3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, createArrow, mountSvg, one, place, px } from './view';
+import { attachOrbit, createView3d, type Camera } from '../../../core/view3d';
+import { COLORS, mountSvg, one } from './view';
 
-const PIVOT_X = 200;
-const PIVOT_Y = 180; // bottom of the plank at the pivot (rotation centre)
-const PLANK_TOP = 172;
-const PX_PER_M = 45;
+const PX_PER_M = 48;
 const HALF_LENGTH_M = 3.4; // drawn half length of the plank
 const MAX_D = 3; // largest distance on the sliders, m
-const TILT_DEG = 6;
-const ARROW_PX_PER_KG = 4.5;
+const PIVOT_HEIGHT = 36; // px
+const ARROW_PX_PER_KG = 3.2;
+/** Tilt at which the end of the plank meets the floor, rad. */
+const LIMIT = Math.asin(PIVOT_HEIGHT / (HALF_LENGTH_M * PX_PER_M));
 
 export interface LeverValues {
   /** kg */
@@ -46,76 +48,69 @@ export function createScene(host: HTMLElement): Scene<LeverValues> {
   svg.append(svgEl('text', { class: 'st-muted', x: 10, y: 14 }, 'Jungkat-jungkit: torsi tiap beban τ = m g d'));
   const leftTorque = svgEl('text', { class: 'st-strong', x: 10, y: 34, style: `fill:${COLORS.first}` });
   const rightTorque = svgEl('text', { class: 'st-strong', x: 390, y: 34, 'text-anchor': 'end', style: `fill:${COLORS.second}` });
-  const status = svgEl('text', { class: 'st-strong', x: PIVOT_X, y: 56, 'text-anchor': 'middle' });
+  const status = svgEl('text', { class: 'st-strong', x: 200, y: 56, 'text-anchor': 'middle' });
   svg.append(leftTorque, rightTorque, status);
 
-  // ground and pivot (fixed)
-  svg.append(svgEl('line', { class: 'st-ground', x1: 20, x2: 380, y1: 222, y2: 222 }));
-  for (let x = 28; x <= 380; x += 10) svg.append(svgEl('line', { class: 'st-hatch', x1: x, y1: 222, x2: x - 7, y2: 229 }));
-  svg.append(svgEl('polygon', { class: 'st-pivot', points: `${PIVOT_X},${PIVOT_Y} ${PIVOT_X - 14},222 ${PIVOT_X + 14},222` }));
-
-  // plank group, rotated about the pivot
-  const plankGroup = svgEl('g');
-  const halfPx = HALF_LENGTH_M * PX_PER_M;
-  plankGroup.append(svgEl('rect', { class: 'st-plank', x: PIVOT_X - halfPx, y: PLANK_TOP, width: 2 * halfPx, height: PIVOT_Y - PLANK_TOP, rx: 2 }));
-  for (let d = 0.5; d <= HALF_LENGTH_M + 1e-9; d += 0.5) {
-    for (const side of [-1, 1]) {
-      const x = PIVOT_X + side * d * PX_PER_M;
-      plankGroup.append(svgEl('line', { class: 'st-tick', x1: x, x2: x, y1: PLANK_TOP + 1, y2: PIVOT_Y - 1 }));
-    }
-  }
-  const balanceMark = svgEl('line', { class: 'st-balance', y1: 132, y2: PIVOT_Y });
-  const box1 = svgEl('rect', { fill: COLORS.first, stroke: '#0c4a6e', 'stroke-width': 1.5, rx: 2 });
-  const box2 = svgEl('rect', { fill: COLORS.second, stroke: '#7c2d12', 'stroke-width': 1.5, rx: 2 });
-  const label1 = svgEl('text', { class: 'st-strong st-halo', 'text-anchor': 'middle' });
-  const label2 = svgEl('text', { class: 'st-strong st-halo', 'text-anchor': 'middle' });
-  plankGroup.append(balanceMark, box1, box2, label1, label2);
-  svg.append(plankGroup);
-  const weight1 = createArrow(svg, COLORS.weight, 4);
-  const weight2 = createArrow(svg, COLORS.weight, 4);
-
-  const dist1 = svgEl('text', { class: 'st-strong', x: 110, y: 244, 'text-anchor': 'middle', style: `fill:${COLORS.first}` });
-  const dist2 = svgEl('text', { class: 'st-strong', x: 290, y: 244, 'text-anchor': 'middle', style: `fill:${COLORS.second}` });
-  const balanceText = svgEl('text', { class: 'st-text', x: PIVOT_X, y: 262, 'text-anchor': 'middle' });
+  const paceLabel = svgEl('text', { class: 'st-muted', x: 200, y: 71, 'text-anchor': 'middle' });
+  const picture = svgEl('g');
+  const balanceText = svgEl('text', { class: 'st-text', x: 200, y: 258, 'text-anchor': 'middle' });
   svg.append(
-    dist1,
-    dist2,
+    paceLabel,
+    picture,
     balanceText,
-    svgEl('text', { class: 'st-muted', x: PIVOT_X, y: 278, 'text-anchor': 'middle' }, 'Panah kuning: gaya berat. Garis hijau putus-putus: posisi seimbang m₂.'),
-    svgEl('text', { class: 'st-muted', x: PIVOT_X, y: 293, 'text-anchor': 'middle' }, 'Garis tipis tiap 0,5 m. Kemiringan hanya menunjukkan arah putar.'),
+    svgEl('text', { class: 'st-muted', x: 200, y: 275, 'text-anchor': 'middle' }, 'Panah kuning: gaya berat. Kotak hijau putus-putus: posisi seimbang m₂.'),
+    svgEl('text', { class: 'st-muted', x: 200, y: 290, 'text-anchor': 'middle' }, 'Garis tipis di papan tiap 0,5 m.'),
   );
+  const camera: Camera = { cx: 200, cy: 166, scale: 1, yaw: 0, pitch: 0.34 };
+  const view = createView3d(camera, (layer, cls, x, y, content, anchor = 'start', fill) =>
+    layer.append(svgEl('text', { class: `${cls} st-halo`, x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': anchor, ...(fill ? { style: `fill:${fill}` } : {}) }, content)),
+  );
+  let values: LeverValues;
+  let result: ReturnType<typeof computeLever>;
+  let motion: Tipping;
+  /** Seconds since the start; null before the run: the picture shows the outcome. */
+  let time: number | null = null;
+  const orbit = attachOrbit(svg, camera, () => drawPicture());
+
+  function drawPicture(): void {
+    const { m1, d1, m2, d2 } = values;
+    const load = (mass: number, distance: number, color: string, name: string) => ({
+      distance: distance * PX_PER_M,
+      size: boxSize(mass),
+      weight: ARROW_PX_PER_KG * mass,
+      color,
+      weightColor: COLORS.weight,
+      massText: `${formatFixed(mass, 0)} kg`,
+      distanceText: `${name} = ${formatFixed(distance, 1)} m`,
+    });
+    picture.replaceChildren();
+    drawSeesaw(view, {
+      halfPlank: HALF_LENGTH_M * PX_PER_M,
+      mark: 0.5 * PX_PER_M,
+      pivotHeight: PIVOT_HEIGHT,
+      tilt: motion.tilt(time ?? motion.end),
+      left: load(m1, d1, COLORS.first, 'd₁'),
+      right: load(m2, d2, COLORS.second, 'd₂'),
+      balance: !result.balanced && result.balance <= MAX_D + 1e-9 ? result.balance * PX_PER_M : null,
+      balanceColor: '#4ade80',
+      textClass: 'st-strong',
+      smallClass: 'st-strong',
+    });
+    view.paint(picture);
+    paceLabel.textContent = time === null ? '' : motion.pace;
+  }
 
   let readout: Readout;
 
-  function update(values: LeverValues): Readout {
+  function update(next: LeverValues): Readout {
+    values = next;
     const { m1, d1, m2, d2 } = values;
     const r = computeLever(values);
-    const angle = r.balanced ? 0 : r.net > 0 ? TILT_DEG : -TILT_DEG;
-    plankGroup.setAttribute('transform', `rotate(${angle} ${PIVOT_X} ${PIVOT_Y})`);
-    const rad = (angle * Math.PI) / 180;
-    const toWorld = (x: number, y: number) => ({
-      x: PIVOT_X + (x - PIVOT_X) * Math.cos(rad) - (y - PIVOT_Y) * Math.sin(rad),
-      y: PIVOT_Y + (x - PIVOT_X) * Math.sin(rad) + (y - PIVOT_Y) * Math.cos(rad),
-    });
-
-    const placeBox = (box: SVGRectElement, label: SVGTextElement, arrow: ReturnType<typeof createArrow>, mass: number, x: number) => {
-      const s = boxSize(mass);
-      box.setAttribute('x', px(x - s / 2));
-      box.setAttribute('y', px(PLANK_TOP - s));
-      box.setAttribute('width', px(s));
-      box.setAttribute('height', px(s));
-      place(label, x, PLANK_TOP - s - 5, `${formatFixed(mass, 0)} kg`);
-      const c = toWorld(x, PLANK_TOP - s / 2);
-      arrow.set(c.x, c.y, c.x, c.y + ARROW_PX_PER_KG * mass);
-    };
-    placeBox(box1, label1, weight1, m1, PIVOT_X - d1 * PX_PER_M);
-    placeBox(box2, label2, weight2, m2, PIVOT_X + d2 * PX_PER_M);
-
+    result = r;
+    motion = tipping(r.net, m1 * d1 ** 2 + m2 * d2 ** 2, LIMIT);
+    time = null;
+    drawPicture();
     const markVisible = r.balance <= MAX_D + 1e-9;
-    balanceMark.setAttribute('visibility', markVisible ? 'visible' : 'hidden');
-    const markX = PIVOT_X + Math.min(r.balance, MAX_D) * PX_PER_M;
-    balanceMark.setAttribute('x1', px(markX));
-    balanceMark.setAttribute('x2', px(markX));
 
     leftTorque.textContent = `τ kiri = ${one(r.left)} N·m`;
     rightTorque.textContent = `τ kanan = ${one(r.right)} N·m`;
@@ -125,8 +120,6 @@ export function createScene(host: HTMLElement): Scene<LeverValues> {
       : r.net < 0
         ? 'Torsi kiri lebih besar: papan berputar turun ke kiri'
         : 'Torsi kanan lebih besar: papan berputar turun ke kanan';
-    dist1.textContent = `d₁ = ${formatFixed(d1, 1)} m`;
-    dist2.textContent = `d₂ = ${formatFixed(d2, 1)} m`;
     balanceText.textContent = `Jarak seimbang m₂ = m₁ d₁ / m₂ = ${formatFixed(r.balance, 2)} m${markVisible ? '' : ' (lebih dari 3,0 m)'}`;
 
     const g = formatFixed(STANDARD_GRAVITY, 3);
@@ -146,15 +139,23 @@ export function createScene(host: HTMLElement): Scene<LeverValues> {
       ],
       note: r.balanced
         ? 'Torsi kiri sama dengan torsi kanan, jadi torsi neto nol dan papan tidak berputar. Massa yang lebih ringan bisa mengimbangi massa yang lebih berat asal jaraknya ke titik tumpu lebih jauh.'
-        : 'Torsi neto tidak nol, jadi papan berputar ke sisi dengan torsi lebih besar. Torsi dihitung untuk papan datar; kemiringan gambar hanya menunjukkan arah putar. Geser m₂ ke garis hijau (bila ada) agar seimbang.',
+        : 'Torsi neto tidak nol, jadi papan berputar ke sisi dengan torsi lebih besar. Torsi dihitung untuk papan datar; Mulai melepas papan dari keadaan datar sampai ujungnya menyentuh lantai. Geser m₂ ke kotak hijau (bila ada) agar seimbang.',
     };
     return readout;
   }
 
   return {
     update,
-    tick: () => readout,
-    reset() {},
+    tick(dt) {
+      time = (time ?? 0) + dt;
+      drawPicture();
+      return { ...readout, done: time >= motion.end };
+    },
+    reset() {
+      time = null;
+      orbit.reset();
+      if (values) drawPicture();
+    },
     destroy() {
       root.remove();
     },

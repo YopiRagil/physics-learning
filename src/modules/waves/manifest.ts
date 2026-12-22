@@ -136,7 +136,7 @@ const menengah: LevelConfig = {
 
 const lanjut: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/double-slit'),
   sliders: [
     { id: 'wavelength', label: 'Panjang gelombang cahaya (λ)', kind: 'range', unit: 'nm', min: 400, max: 700, step: 10, default: 550 },
@@ -149,6 +149,7 @@ const lanjut: LevelConfig = {
       heading: 'Dua sumber, selisih lintasan',
       body: [
         'Cahaya dari dua celah sempit sampai ke satu titik di layar lewat dua lintasan yang panjangnya berbeda. Selisih lintasan Δ menentukan beda fase kedua gelombang di titik itu, dan beda fase menentukan terang atau gelap menurut bagian Menengah.',
+        'Tekan Mulai untuk melihat muka gelombang keluar dari kedua celah dan sebuah titik ukur menyusuri layar. Dua garis putih adalah kedua lintasannya. Bila selisihnya kelipatan bulat λ, titik itu terang; bila berlebih setengah λ, titik itu gelap.',
       ],
       steps: [
         { text: 'Untuk layar yang jauh, selisih lintasan dari dua celah berjarak d ke arah sudut θ:', formula: 'Δ = d sin θ' },

@@ -3,7 +3,7 @@ import type { LevelConfig, ModuleManifest, Slider } from '@/core/types';
 // Mach module manifest: wave fronts of a moving source and the Mach cone, the sonic boom of an aircraft in level flight, and the
 // normal shock in an ideal gas. Learner-facing text is a DRAFT: `reviewed` stays false per level until a physics reviewer has checked
 // the physics and the wording. Formulas come from core/physics/mach.ts; see docs/specs/2026-12-23-mach-design.md. Numbers in the
-// lessons match the screen. Dasar loops without an end; Menengah and Lanjut are static. The gamma choice passes a string that the
+// lessons match the screen. Dasar and Lanjut loop without an end; Menengah is a 3D run with an end. The gamma choice passes a string that the
 // scene converts with Number().
 
 const machAny: Slider = { id: 'mach', label: 'Bilangan Mach sumber (M)', kind: 'range', unit: '', min: 0.2, max: 3, step: 0.1, default: 2 };
@@ -102,7 +102,7 @@ const dasar: LevelConfig = {
 
 const menengah: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/boom'),
   sliders: [machSupersonic, altitude, temperature],
   lesson: [
@@ -117,7 +117,8 @@ const menengah: LevelConfig = {
       heading: 'Bukan hanya saat menembus laju bunyi',
       body: [
         'Sering dikira dentuman hanya terjadi sekali, tepat ketika pesawat melewati laju bunyi. Sebenarnya kerucut ada selama pesawat terbang supersonik dan ikut bergerak bersamanya. Dentuman menyapu tanah seperti karpet panjang di sepanjang lintasan. Dalam model ini, setiap pendengar di bawah lintasan mendengarnya, tetapi pada waktu yang berbeda.',
-        'Di layar, bagian tanah yang kuning sudah dilewati dentuman. Gambar pesawat bergaris putus-putus menunjukkan letak pesawat ketika tepat di atas pendengar.',
+        'Di layar, bagian tanah yang kuning sudah dilewati dentuman. Gambar pesawat yang pudar menunjukkan letak pesawat ketika tepat di atas pendengar.',
+        'Tekan Mulai untuk melihat pesawat lewat di atas pendengar. Pendengar tetap tidak mendengar apa-apa sampai kerucut menyentuhnya. Garis kuning tempat kerucut memotong tanah berbentuk hiperbola. Geser gambar untuk melihatnya dari arah lain.',
       ],
     },
     {
@@ -172,7 +173,7 @@ const menengah: LevelConfig = {
 
 const lanjut: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/shock'),
   sliders: [machUpstream, gamma],
   lesson: [
@@ -181,6 +182,7 @@ const lanjut: LevelConfig = {
       body: [
         'Gelombang kejut adalah lapisan sangat tipis tempat tekanan, massa jenis, dan suhu gas melompat naik. Kejut disebut tegak bila mukanya tegak lurus arah aliran.',
         'Kita melihatnya dari kerangka yang ikut bergerak bersama kejut. Muka kejut diam, gas datang dari kiri dengan laju supersonik (keadaan 1), lalu keluar di kanan dengan laju subsonik (keadaan 2). Bilangan Mach M₁ dan M₂ masing-masing memakai laju bunyi setempat, dan laju bunyi di keadaan 2 lebih besar karena gasnya lebih panas.',
+        'Tekan Mulai untuk melihat gas mengalir melewati kejut. Banyaknya titik yang lewat tiap detik sama di kedua sisi: di kanan titiknya lebih rapat, tetapi lebih lambat. Goyangan titik yang lebih besar menggambarkan suhu yang lebih tinggi (hanya ilustrasi).',
       ],
     },
     {

@@ -1,10 +1,13 @@
 // Menengah level: a load pushed up an inclined plane at constant speed. The plane has the chosen angle and is scaled to fit the
 // stage (a scale bar shows the scale); the effort, weight, normal force and kinetic friction are drawn with lengths proportional
-// to force relative to the weight. Every number comes from core/physics/simple-machines.ts. Static scene.
+// to force relative to the weight. Every number comes from core/physics/simple-machines.ts. Animated in 3D: the load slides from
+// the foot to the top once while the work done so far is counted; the box is not to scale, so its centre covers the slope minus
+// one box length while the text counts the full length s.
 import { incline } from '../../../core/physics/simple-machines';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, ROUNDING_NOTE, arrow, compareToOne, fixed, line, mountSvg, percent, px, rich, sig } from './view';
+import { attachOrbit, createView3d, type Camera, type Vec3 } from '../../../core/view3d';
+import { COLORS, ROUNDING_NOTE, compareToOne, fixed, line, mountSvg, percent, px, rich, sig } from './view';
 
 export interface InclineValues {
   /** Load mass, kg. */
@@ -17,10 +20,13 @@ export interface InclineValues {
   height: number;
 }
 
-const AREA = { x0: 14, width: 180, ground: 200, height: 120 };
+const AREA = { x0: 14, width: 176, height: 92 };
 /** Length of the weight arrow, px. */
-const WEIGHT_PX = 52;
-const BOX = { w: 26, h: 20 };
+const WEIGHT_PX = 44;
+const BOX = { w: 26, h: 20, z: 22 };
+/** Thickness of the wedge, px, and the time of the climb, s. */
+const WEDGE_Z = 40;
+const CLIMB = 6;
 
 export function createScene(host: HTMLElement): Scene<InclineValues> {
   const { root, svg } = mountSvg(
@@ -30,17 +36,22 @@ export function createScene(host: HTMLElement): Scene<InclineValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let time = 0;
+  let values: InclineValues;
+  // world origin: the middle of the drawing area on the floor
+  const camera: Camera = { cx: AREA.x0 + AREA.width / 2, cy: 196, scale: 1, yaw: 0, pitch: 0.3 };
+  const view = createView3d(camera, rich);
+  const orbit = attachOrbit(svg, camera, () => draw());
 
-  return {
-    update(values: InclineValues) {
+  function draw(): Readout {
       const mu = Math.round(values.friction * 100) / 100;
       const h = Math.round(values.height * 10) / 10;
       const r = incline(values.load, values.angle, mu, h);
       // F = W sin + mu W cos: the frictionless effort is the weight component along the plane, and the extra effort for mu = 1 is
       // the normal force, so both come from the same physics function.
-      const along = incline(values.load, values.angle, 0, h).effort;
-      const normal = incline(values.load, values.angle, 1, h).effort - along;
-      const friction = mu === 0 ? 0 : r.effort - along;
+      const component = incline(values.load, values.angle, 0, h).effort;
+      const normal = incline(values.load, values.angle, 1, h).effort - component;
+      const friction = mu === 0 ? 0 : r.effort - component;
       const lost = mu === 0 ? 0 : r.workIn - r.usefulWork;
       const cmp = compareToOne(r.advantage);
       const th = (values.angle * Math.PI) / 180;
@@ -56,48 +67,52 @@ export function createScene(host: HTMLElement): Scene<InclineValues> {
       const scale = Math.min(AREA.width / base, AREA.height / h);
       const w = base * scale;
       const tall = h * scale;
-      const x0 = AREA.x0 + (AREA.width - w) / 2;
-      const g = AREA.ground;
-      line(layer, 'sm-ground', AREA.x0 - 6, g, AREA.x0 + AREA.width + 6, g);
-      layer.append(svgEl('polygon', { points: `${px(x0)},${g} ${px(x0 + w)},${g} ${px(x0 + w)},${px(g - tall)}`, fill: COLORS.body, 'fill-opacity': 0.3, stroke: COLORS.body, 'stroke-width': 1.5, 'stroke-linejoin': 'round' }));
-      rich(layer, 'sm-text', x0 + w + 5, g - tall / 2 + 4, `h = ${fixed(h, 1)} m`);
-      rich(layer, 'sm-muted', x0 - 4, g + 13, `θ = ${values.angle}°`);
+      view.face([[-AREA.width / 2 - 8, 0, -34], [AREA.width / 2 + 8, 0, -34], [AREA.width / 2 + 8, 0, 44], [-AREA.width / 2 - 8, 0, 44]], '#1e293b', { bias: -2000, stroke: '#475569' });
+      view.prism([[-w / 2, 0], [w / 2, 0], [w / 2, tall]], 0, WEDGE_Z, '#64748b', { bias: -300 });
+      view.label([w / 2, tall / 2, 0], 'sm-text', `h = ${fixed(h, 1)} m`, { dx: 5, dy: 4, anchor: 'start' });
+      view.label([-w / 2, 0, WEDGE_Z / 2], 'sm-muted', `θ = ${values.angle}°`, { dx: 40, dy: 16, anchor: 'start' });
 
-      // load box in the middle of the slope
-      const mx = x0 + w / 2;
-      const my = g - tall / 2;
-      const cx = mx - (s * BOX.h) / 2;
-      const cy = my - (c * BOX.h) / 2;
-      layer.append(svgEl('rect', { x: px(-BOX.w / 2), y: px(-BOX.h / 2), width: BOX.w, height: BOX.h, rx: 2, fill: COLORS.load, transform: `translate(${px(cx)} ${px(cy)}) rotate(${-values.angle})` }));
-      rich(layer, 'sm-strong', x0 + 0.68 * w + 9 * s, g - 0.68 * tall + 9 * c + 4, 's', 'middle');
+      // load box on its way up; the box has a size, so its middle runs from half a box after the foot to half a box before the top
+      const part = Math.min(1, time / CLIMB);
+      const slope = r.length * scale;
+      const along = BOX.w / 2 + part * Math.max(0, slope - BOX.w);
+      const start: Vec3 = [-w / 2 + (BOX.w / 2) * c, (BOX.w / 2) * s, WEDGE_Z / 2 + 1];
+      const contact: Vec3 = [-w / 2 + along * c, along * s, WEDGE_Z / 2 + 1];
+      const cx = contact[0] - (s * BOX.h) / 2;
+      const cy = contact[1] + (c * BOX.h) / 2;
+      const front = BOX.z / 2 + 1;
+      if (part > 0) view.line([start, contact], COLORS.effort, 3, { bias: 100 });
+      view.box([cx, cy, 0], [BOX.w, BOX.h, BOX.z], COLORS.load, { turn: th, bias: 200 });
 
       // forces: length relative to the weight arrow
       const len = (force: number) => (WEIGHT_PX * force) / r.loadWeight;
-      arrow(layer, cx, cy, cx, cy + WEIGHT_PX, COLORS.weight);
-      rich(layer, 'sm-strong', cx + 7, cy + WEIGHT_PX + 2, 'W', 'start', COLORS.weight);
+      const force = (from: Vec3, to: Vec3, color: string, name: string, dx: number, dy: number, thickness = 3) => {
+        view.arrow(from, to, color, thickness, { bias: 600 });
+        view.label(to, 'sm-strong', name, { dx, dy: 4 + dy, fill: color });
+      };
+      const middle: Vec3 = [cx, cy, front];
+      force(middle, [cx, cy - WEIGHT_PX, front], COLORS.weight, 'W', 11, -2);
       const ln = len(normal);
-      arrow(layer, cx, cy, cx - s * ln, cy - c * ln, COLORS.normal);
-      rich(layer, 'sm-strong', cx - s * (ln + 9), cy - c * (ln + 9) + 4, 'N', 'middle', COLORS.normal);
+      force(middle, [cx - s * ln, cy + c * ln, front], COLORS.normal, 'N', -s * 9, -c * 9);
       const half = BOX.w / 2;
       const lf = half + len(r.effort);
-      arrow(layer, cx + c * half, cy - s * half, cx + c * lf, cy - s * lf, COLORS.effort, 4);
-      rich(layer, 'sm-strong', cx + c * (lf + 9), cy - s * (lf + 9) + 4 - 5 * c, 'F', 'middle', COLORS.effort);
+      force([cx + c * half, cy + s * half, front], [cx + c * lf, cy + s * lf, front], COLORS.effort, 'F', c * 9, -s * 9 - 5 * c, 4);
       if (friction > 0) {
         const lg = half + len(friction);
         // drawn on the outer side of the box, clear of the weight arrow
         const fx = cx - s * 6;
-        const fy = cy - c * 6;
-        arrow(layer, fx - c * half, fy + s * half, fx - c * lg, fy + s * lg, COLORS.friction);
-        rich(layer, 'sm-strong', fx - c * (lg + 8), fy + s * (lg + 8) + 4, 'f', 'middle', COLORS.friction);
+        const fy = cy + c * 6;
+        force([fx - c * half, fy - s * half, front], [fx - c * lg, fy - s * lg, front], COLORS.friction, 'f', -c * 8, s * 8);
       }
+      view.paint(layer);
 
       // scale bar
       const barM = scale <= 100 ? 1 : 0.2;
       const bar = barM * scale;
-      line(layer, 'sm-dim', 14, 246, 14 + bar, 246);
-      line(layer, 'sm-dim', 14, 243, 14, 249);
-      line(layer, 'sm-dim', 14 + bar, 243, 14 + bar, 249);
-      rich(layer, 'sm-small', 18 + bar, 249, `${barM === 1 ? '1' : '0,2'} m`);
+      line(layer, 'sm-dim', 14, 250, 14 + bar, 250);
+      line(layer, 'sm-dim', 14, 247, 14, 253);
+      line(layer, 'sm-dim', 14 + bar, 247, 14 + bar, 253);
+      rich(layer, 'sm-small', 18 + bar, 253, `${barM === 1 ? '1' : '0,2'} m`);
 
       // numbers
       const rows: [string, string?][] = [
@@ -123,9 +138,9 @@ export function createScene(host: HTMLElement): Scene<InclineValues> {
       const work = mu === 0 ? 'Tanpa gesekan, usaha kuasa sama dengan usaha berguna W h.' : 'Karena gesekan, usaha kuasa lebih besar dari usaha berguna W h.';
       rich(layer, 'sm-muted', 200, 268, status, 'middle');
       rich(layer, 'sm-muted', 200, 281, work, 'middle');
-      rich(layer, 'sm-small', 200, 294, 'Gambar bidang diperbesar atau diperkecil supaya muat; kotak beban tidak berskala.', 'middle');
+      rich(layer, 'sm-text', 200, 294, `Didorong ${sig(r.length * part)} dari ${sig(r.length)} m: naik ${sig(h * part)} m, usaha kuasa ${sig(r.workIn * part)} J`, 'middle');
 
-      readout = {
+      return {
         formulaHtml:
           `F = W (sin θ + μ cos θ) = ${sig(r.loadWeight)} N × (sin ${values.angle}° + ${fixed(mu, 2)} × cos ${values.angle}°) = <b>${sig(r.effort)} N</b>` +
           `<br>s = h / sin θ = ${fixed(h, 1)} m / sin ${values.angle}° = <b>${sig(r.length)} m</b>` +
@@ -146,14 +161,27 @@ export function createScene(host: HTMLElement): Scene<InclineValues> {
         ],
         note:
           'Makin landai bidangnya, makin kecil gaya untuk melawan berat, tetapi makin panjang jalannya; usaha berguna tetap W h. ' +
-          `${work} Panjang panah gaya dibandingkan dengan panah berat W yang panjangnya selalu sama. Panah yang sangat pendek berarti gayanya kecil. ${ROUNDING_NOTE}`,
+          `${work} Panjang panah gaya dibandingkan dengan panah berat W yang panjangnya selalu sama. Panah yang sangat pendek berarti gayanya kecil. Bidang diperbesar atau diperkecil supaya muat, sedangkan kotak beban tidak berskala. ${ROUNDING_NOTE}`,
       };
+  }
+
+  return {
+    update(next: InclineValues) {
+      values = next;
+      time = 0;
+      readout = draw();
       return readout;
     },
-    tick() {
-      return readout;
+    tick(dt) {
+      time += dt;
+      draw();
+      return { ...readout, done: time >= CLIMB };
     },
-    reset() {},
+    reset() {
+      time = 0;
+      orbit.reset();
+      if (values) draw();
+    },
     destroy() {
       root.remove();
     },

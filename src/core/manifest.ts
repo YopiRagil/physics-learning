@@ -12,7 +12,7 @@
 //       lesson?: { heading: string, body?: string[], formulas?: string[], steps?: { text: string, formula?: string }[] }[],
 //                                   // detailed lesson sections; body, then formulas, then steps (text followed by its formula)
 //       tryThis: string[],
-//       animated?: boolean,         // false hides the Mulai/Ulang buttons (static scene)
+//       animated?: boolean,         // false: no motion of its own, Mulai moves the `play` slider
 //       timeline?: boolean,         // true shows the time scrubber, speed choices and story button
 //     }
 //   }
@@ -95,7 +95,7 @@ function validateLevel(config: any, path: string): void {
   if (typeof config.reviewed !== 'boolean') fail(`${path}.reviewed`, 'must be a boolean');
   if (typeof config.scene !== 'function') fail(`${path}.scene`, 'must be a function that loads the scene module');
   if (config.animated !== undefined && typeof config.animated !== 'boolean') {
-    fail(`${path}.animated`, 'must be a boolean when present (false hides the Mulai/Ulang buttons)');
+    fail(`${path}.animated`, 'must be a boolean when present (false: Mulai moves a slider)');
   }
   if (config.timeline !== undefined && typeof config.timeline !== 'boolean') {
     fail(`${path}.timeline`, 'must be a boolean when present (true shows the time scrubber, speeds and story button)');
@@ -111,6 +111,7 @@ function validateLevel(config: any, path: string): void {
     if (seen.has(slider.id)) fail(`${path}.sliders[${i}].id`, `duplicate slider id "${slider.id}"`);
     seen.add(slider.id);
   });
+  if (config.play !== undefined && !seen.has(config.play)) fail(`${path}.play`, 'must be the id of a slider of this level');
 }
 
 /** Returns the manifest unchanged, or throws an Error naming the offending field. */

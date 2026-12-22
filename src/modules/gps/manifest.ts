@@ -3,11 +3,11 @@ import type { LevelConfig, ModuleManifest } from '@/core/types';
 // GPS module manifest: position from signal travel times on a flat model map, the effect of a receiver clock error, and the two
 // relativistic clock offsets of a satellite. Learner-facing text is a DRAFT: `reviewed` stays false per level until a physics
 // reviewer has checked the physics and the wording. Formulas come from core/physics/gps.ts (see
-// docs/specs/2026-12-22-gps-design.md). Numbers in the lessons match the screen. All levels are static scenes.
+// docs/specs/2026-12-22-gps-design.md). Numbers in the lessons match the screen. Dasar and Lanjut (3D) are animated; Menengah is a static scene.
 
 const dasar: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/circles'),
   sliders: [
     { id: 'x', label: 'Posisi mendatar penerima (x)', kind: 'range', unit: 'ribu km', min: 2, max: 8, step: 0.5, default: 5 },
@@ -57,6 +57,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Catatan model',
       body: [
+        'Tekan Mulai untuk melihat sinyal menyebar dari satelit, diperlambat 200 kali. Sinyal dari satelit yang lebih jauh tiba lebih lambat.',
         'Peta di layar adalah bidang datar dengan satelit yang diam, bukan geometri GPS sebenarnya. Di ruang tiga dimensi, jarak yang sama dari satu satelit membentuk bola, bukan lingkaran.',
         'Di tingkat ini semua jam dianggap tepat. Pengaruh galat jam dibahas di tingkat Menengah.',
       ],
@@ -127,7 +128,7 @@ const menengah: LevelConfig = {
 
 const lanjut: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/relativity'),
   sliders: [{ id: 'altitude', label: 'Ketinggian orbit (h)', kind: 'range', unit: 'km', min: 200, max: 36000, step: 100, default: 20200 }],
   lesson: [
@@ -136,6 +137,7 @@ const lanjut: LevelConfig = {
       body: [
         'Pada orbit lingkaran, gaya gravitasi Bumi berperan sebagai gaya sentripetal. Dari situ diperoleh laju dan periode satelit, yang hanya bergantung pada jari-jari orbit r = R + h, dengan R = 6.371 km sebagai jari-jari Bumi. Pada rumus di bawah, G tetapan gravitasi 6,674 × 10⁻¹¹ N m²/kg², M massa Bumi.',
         'Makin tinggi orbitnya, makin kecil lajunya dan makin panjang periodenya. Satelit GPS mengorbit pada ketinggian sekitar 20.200 km dengan periode hampir 12 jam.',
+        'Tekan Mulai untuk mempercepat satu hari menjadi 16 detik. Satelit mengorbit pada bidang yang miring 55° seperti satelit GPS, dan batang di kanan menunjukkan selisih jam yang sudah terkumpul. Geser gambar untuk melihatnya dari arah lain.',
       ],
       formulas: ['v = √(GM/r)', 'T = 2π √(r<sup>3</sup>/GM)'],
     },

@@ -83,6 +83,7 @@ const dasar: LevelConfig = {
 const menengah: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'fraction',
   scene: () => import('./scenes/engine'),
   sliders: [
     { id: 'hot', label: 'Suhu reservoir panas (Th)', kind: 'range', unit: 'K', min: 500, max: 1000, step: 50, default: 600 },
@@ -145,7 +146,7 @@ const menengah: LevelConfig = {
 
 const lanjut: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/cycle'),
   sliders: [
     { id: 'hot', label: 'Suhu reservoir panas (Th)', kind: 'range', unit: 'K', min: 500, max: 1000, step: 50, default: 600 },

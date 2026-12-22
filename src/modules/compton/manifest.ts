@@ -2,8 +2,8 @@ import type { LevelConfig, ModuleManifest, Slider } from '@/core/types';
 
 // Compton effect module manifest: wavelength shift, sharing of energy and momentum, and the relativistic limits. Learner-facing text
 // is a DRAFT: `reviewed` stays false per level until a physics reviewer has checked the physics and the wording. Formulas come from
-// core/physics/compton.ts (see docs/specs/2026-12-22-compton-design.md). Numbers in the lessons match the screen. All levels are
-// static scenes. Free electron at rest; no Klein-Nishina, no bound electrons, no detectors, no safety content (spec non-goals).
+// core/physics/compton.ts (see docs/specs/2026-12-22-compton-design.md). Numbers in the lessons match the screen. Dasar and Menengah
+// are animated; Lanjut is a static scene. Free electron at rest; no Klein-Nishina, no bound electrons, no detectors, no safety content (spec non-goals).
 
 const source: Slider = {
   id: 'source',
@@ -24,7 +24,7 @@ const ROUNDING = 'Hasil dihitung dari angka sebelum dibulatkan, jadi digit terak
 
 const dasar: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/shift'),
   sliders: [source, angle],
   lesson: [
@@ -34,6 +34,7 @@ const dasar: LevelConfig = {
         'Cahaya, sinar-X, dan sinar gamma terdiri dari paket energi yang disebut foton. Foton tidak bermassa, tetapi membawa energi dan momentum.',
         'Karena membawa momentum, foton bisa menumbuk elektron seperti bola menumbuk bola lain. Setelah tumbukan, foton berbelok dan elektron terpental. Peristiwa ini disebut hamburan Compton.',
         'Sudut antara arah foton datang dan arah foton hambur disebut sudut hamburan θ (dibaca "teta").',
+        'Tekan Mulai untuk melihat tumbukannya. Perhatikan bahwa gelombang foton baru memanjang setelah mengenai elektron. Laju elektron di gambar hanya ilustrasi.',
       ],
       formulas: ['E = h c / λ', 'p = h / λ = E / c'],
     },
@@ -102,7 +103,7 @@ const dasar: LevelConfig = {
 
 const menengah: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/energy'),
   sliders: [energyMid, angle],
   lesson: [
@@ -141,6 +142,7 @@ const menengah: LevelConfig = {
       body: [
         "Panah p' dan pₑ yang disambung menghasilkan panah p. Ketiganya membentuk segitiga tertutup, tanda bahwa momentum kekal.",
         'Momentum elektron dihitung dari energi kinetiknya dengan rumus relativistik.',
+        'Tekan Mulai: sebelum tumbukan seluruh energi dan momentum ada pada foton datang, dan baru terbagi dua saat tumbukan.',
       ],
       formulas: ['p<sub>e</sub> c = √(K² + 2 K m<sub>e</sub>c²)'],
       steps: [
@@ -181,6 +183,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'angle',
   scene: () => import('./scenes/limits'),
   sliders: [energyHigh, angle],
   lesson: [

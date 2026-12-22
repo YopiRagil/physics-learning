@@ -1,8 +1,10 @@
 // Lanjut level: pick an isotope, a sample mass and a time in half-lives. The scene shows lambda, the starting number of atoms
 // N0, the starting activity A0 = lambda N0, what remains at time t, and the plot of A / A0 = 2^(-t / T) against t / T.
-// The molar mass is approximated by the mass number (core/physics/nuclear.ts). Static scene: it redraws when a slider changes.
+// The molar mass is approximated by the mass number (core/physics/nuclear.ts). Played, the time runs from 0 to the
+// chosen t while 64 sample nuclei decay at random; the numbers follow the running time.
 // This is arithmetic only; the scene makes no claim about radiation safety.
 import { formatNumber, formatSci } from '../../../core/format';
+import { seededRandom } from '../../../core/physics/brownian';
 import { ISOTOPES, SECONDS_PER_YEAR, activity, atomCount, decayConstant, remainingFraction, timeToFraction, type Isotope } from '../../../core/physics/nuclear';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
@@ -10,6 +12,15 @@ import { COLORS, bottomTick, frame, leftTick, mountSvg, quantity, type Box } fro
 
 const PLOT: Box = { x: 50, y: 36, width: 336, height: 136 };
 const X_MAX = 6; // half-lives on the time axis
+/** Half-lives per s while played. */
+const PACE = 0.5;
+/** Sample nuclei in the empty corner of the plot; each gets a random lifetime in half-lives. */
+const SAMPLE = { x: 296, y: 46, columns: 8, count: 64, step: 11 };
+const FRESH = 0.25; // half-lives during which a decay is shown in white
+const LIFETIMES = (() => {
+  const random = seededRandom(20);
+  return Array.from({ length: SAMPLE.count }, () => -Math.log2(1 - random()));
+})();
 const FRACTION_LABELS = ['1', '½', '¼', '⅛', '1/16', '1/32', '1/64'];
 
 /** The natural time unit of each isotope (shown next to the half-life), with its length in s. */
@@ -110,48 +121,82 @@ export function createScene(host: HTMLElement): Scene<ActivityValues> {
     );
   }
 
-  let readoutNow: Readout;
+  function drawSample(halfLives: number) {
+    let left = 0;
+    LIFETIMES.forEach((life, i) => {
+      const intact = life > halfLives;
+      if (intact) left += 1;
+      const fresh = !intact && halfLives > 0 && halfLives - life < FRESH;
+      layer.append(svgEl('circle', {
+        cx: SAMPLE.x + (i % SAMPLE.columns) * SAMPLE.step,
+        cy: SAMPLE.y + Math.floor(i / SAMPLE.columns) * SAMPLE.step,
+        r: fresh ? 5 : 3.8,
+        fill: fresh ? '#ffffff' : intact ? COLORS.theory : 'none',
+        stroke: intact ? 'none' : 'var(--c-stage-muted)',
+        'stroke-opacity': 0.5,
+      }));
+    });
+    layer.append(
+      svgEl('text', { class: 'nu-muted', x: SAMPLE.x - 10, y: SAMPLE.y + 5, 'text-anchor': 'end' }, `contoh ${SAMPLE.count} inti:`),
+      svgEl('text', { class: 'nu-muted', x: SAMPLE.x - 10, y: SAMPLE.y + 19, 'text-anchor': 'end' }, `tersisa ${left}`),
+    );
+  }
+
+  let chosen: ActivityValues;
+  let time: number | null = null; // s since Mulai; null shows the chosen time
+
+  function render(): Readout {
+    const end = chosen.halfLives || X_MAX; // at t = 0 there is nothing to run to: show the whole axis
+    const now = time === null ? chosen.halfLives : Math.min(end, time * PACE);
+    const calc = computeActivity({ ...chosen, halfLives: now });
+    const { isotope, unit } = calc;
+    title.textContent = `${isotope.name} (${isotope.symbol}): aktivitas terhadap waktu`;
+    drawPlot(calc);
+    drawSample(now);
+    lines[0].textContent = `${isotope.symbol} · T½ = ${isotope.halfLifeText} · massa ${formatNumber(calc.mass, 0)} mg`;
+    lines[1].textContent = `λ = ${formatSci(calc.lambda, 2)} 1/s,  N₀ = ${formatSci(calc.atoms, 2)} atom`;
+    lines[2].textContent = `A₀ = λN₀ = ${quantity(calc.startActivity)} Bq`;
+    lines[3].textContent = `t = ${formatNumber(calc.halfLives, 1)} T½ = ${quantity(calc.time)} ${unit.name}: tersisa ${percentValue(calc.fraction)} %`;
+    lines[4].textContent = `N(t) = ${quantity(calc.atomsNow)} atom,  A(t) = ${quantity(calc.activityNow)} Bq`;
+    return {
+      formulaHtml:
+        'λ = ln 2 / T<sub>½</sub>,  N<sub>0</sub> = (m / M) N<sub>A</sub> (M ≈ A),  A = λN = A<sub>0</sub> · 2<sup>−t/T<sub>½</sub></sup><br>' +
+        `${isotope.symbol}: λ = <b>${formatSci(calc.lambda, 2)}</b> 1/s,  A<sub>0</sub> = <b>${quantity(calc.startActivity)}</b> Bq,  A(t) = <b>${quantity(calc.activityNow)}</b> Bq`,
+      items: [
+        { label: 'Isotop', value: `${isotope.name} (${isotope.symbol})` },
+        { label: 'Waktu paruh (T½)', value: isotope.halfLifeText },
+        { label: 'Konstanta peluruhan (λ)', value: formatSci(calc.lambda, 3), unit: '1/s' },
+        { label: 'Massa sampel (m)', value: formatNumber(calc.mass, 0), unit: 'mg' },
+        { label: 'Jumlah atom awal (N₀)', value: formatSci(calc.atoms, 2), unit: 'atom' },
+        { label: 'Aktivitas awal (A₀)', value: quantity(calc.startActivity), unit: 'Bq' },
+        { label: 'Waktu (t)', value: formatNumber(calc.halfLives, 1), unit: 'waktu paruh' },
+        { label: `Waktu (t) dalam ${unit.name}`, value: quantity(calc.time), unit: unit.name },
+        { label: 'Bagian yang tersisa (N / N₀ = A / A₀)', value: percentValue(calc.fraction), unit: '%' },
+        { label: 'Sisa atom N(t)', value: quantity(calc.atomsNow), unit: 'atom' },
+        { label: 'Aktivitas A(t)', value: quantity(calc.activityNow), unit: 'Bq' },
+        { label: 'Waktu sampai tersisa 1 %', value: quantity(calc.timeToOnePercent), unit: unit.name },
+      ],
+      note:
+        'Aktivitas A = λN adalah banyaknya peluruhan per detik (1 Bq = 1 peluruhan per detik). Karena λ tetap, A mengecil dengan cara yang sama seperti N, yaitu separuh tiap waktu paruh. Waktu paruh yang lebih pendek berarti λ lebih besar, jadi tiap atom lebih sering meluruh dan aktivitas per atom lebih tinggi. ' +
+        'Massa molar didekati dengan nomor massa, dan hanya peluruhan isotop ini yang dihitung (hasil peluruhannya tidak ikut dihitung). Ini hitungan aritmetika; modul ini tidak membahas keselamatan atau dosis radiasi.',
+      done: time !== null && now >= end,
+    };
+  }
 
   return {
     update(values: ActivityValues): Readout {
-      const calc = computeActivity(values);
-      const { isotope, unit } = calc;
-      title.textContent = `${isotope.name} (${isotope.symbol}): aktivitas terhadap waktu`;
-      drawPlot(calc);
-      lines[0].textContent = `${isotope.symbol} · T½ = ${isotope.halfLifeText} · massa ${formatNumber(calc.mass, 0)} mg`;
-      lines[1].textContent = `λ = ${formatSci(calc.lambda, 2)} 1/s,  N₀ = ${formatSci(calc.atoms, 2)} atom`;
-      lines[2].textContent = `A₀ = λN₀ = ${quantity(calc.startActivity)} Bq`;
-      lines[3].textContent = `t = ${formatNumber(calc.halfLives, 1)} T½ = ${quantity(calc.time)} ${unit.name}: tersisa ${percentValue(calc.fraction)} %`;
-      lines[4].textContent = `N(t) = ${quantity(calc.atomsNow)} atom,  A(t) = ${quantity(calc.activityNow)} Bq`;
-      readoutNow = {
-        formulaHtml:
-          'λ = ln 2 / T<sub>½</sub>,  N<sub>0</sub> = (m / M) N<sub>A</sub> (M ≈ A),  A = λN = A<sub>0</sub> · 2<sup>−t/T<sub>½</sub></sup><br>' +
-          `${isotope.symbol}: λ = <b>${formatSci(calc.lambda, 2)}</b> 1/s,  A<sub>0</sub> = <b>${quantity(calc.startActivity)}</b> Bq,  A(t) = <b>${quantity(calc.activityNow)}</b> Bq`,
-        items: [
-          { label: 'Isotop', value: `${isotope.name} (${isotope.symbol})` },
-          { label: 'Waktu paruh (T½)', value: isotope.halfLifeText },
-          { label: 'Konstanta peluruhan (λ)', value: formatSci(calc.lambda, 3), unit: '1/s' },
-          { label: 'Massa sampel (m)', value: formatNumber(calc.mass, 0), unit: 'mg' },
-          { label: 'Jumlah atom awal (N₀)', value: formatSci(calc.atoms, 2), unit: 'atom' },
-          { label: 'Aktivitas awal (A₀)', value: quantity(calc.startActivity), unit: 'Bq' },
-          { label: 'Waktu (t)', value: formatNumber(calc.halfLives, 1), unit: 'waktu paruh' },
-          { label: `Waktu (t) dalam ${unit.name}`, value: quantity(calc.time), unit: unit.name },
-          { label: 'Bagian yang tersisa (N / N₀ = A / A₀)', value: percentValue(calc.fraction), unit: '%' },
-          { label: 'Sisa atom N(t)', value: quantity(calc.atomsNow), unit: 'atom' },
-          { label: 'Aktivitas A(t)', value: quantity(calc.activityNow), unit: 'Bq' },
-          { label: 'Waktu sampai tersisa 1 %', value: quantity(calc.timeToOnePercent), unit: unit.name },
-        ],
-        note:
-          'Aktivitas A = λN adalah banyaknya peluruhan per detik (1 Bq = 1 peluruhan per detik). Karena λ tetap, A mengecil dengan cara yang sama seperti N, yaitu separuh tiap waktu paruh. Waktu paruh yang lebih pendek berarti λ lebih besar, jadi tiap atom lebih sering meluruh dan aktivitas per atom lebih tinggi. ' +
-          'Massa molar didekati dengan nomor massa, dan hanya peluruhan isotop ini yang dihitung (hasil peluruhannya tidak ikut dihitung). Ini hitungan aritmetika; modul ini tidak membahas keselamatan atau dosis radiasi.',
-        done: true,
-      };
-      return readoutNow;
+      chosen = values;
+      time = null;
+      return render();
     },
-    tick(): Readout {
-      return readoutNow;
+    tick(dt): Readout {
+      time = (time ?? 0) + dt;
+      return render();
     },
-    reset(): void {},
+    reset(): void {
+      time = null;
+      if (chosen) render();
+    },
     destroy(): void {
       root.remove();
     },

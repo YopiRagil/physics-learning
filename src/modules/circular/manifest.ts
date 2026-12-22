@@ -178,6 +178,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'speed',
   scene: () => import('./scenes/banked'),
   sliders: [
     { id: 'radius', label: 'Jari-jari tikungan (r)', kind: 'range', unit: 'm', min: 20, max: 100, step: 5, default: 50 },

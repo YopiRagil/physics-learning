@@ -117,3 +117,4 @@ div.slider-label { margin-bottom: var(--space-2); }
   /* iOS zooms the page when a field with text smaller than 16px gets focus. */
   .slider-num input[type="text"] { font-size: 1rem; }
 }
+.stage-hint { align-self: center; color: var(--c-muted); font-size: var(--fs-sm); }

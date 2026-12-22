@@ -6,6 +6,7 @@ import type { LevelConfig, ModuleManifest } from '@/core/types';
 const dasar: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'ns',
   scene: () => import('./scenes/ideal'),
   sliders: [
     { id: 'vp', label: 'Tegangan primer (Vₚ)', kind: 'range', unit: 'V', min: 50, max: 240, step: 10, default: 220 },
@@ -171,6 +172,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'voltage',
   scene: () => import('./scenes/grid'),
   sliders: [
     {

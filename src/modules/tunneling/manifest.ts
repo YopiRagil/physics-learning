@@ -94,6 +94,7 @@ const dasar: LevelConfig = {
 const menengah: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'width',
   scene: () => import('./scenes/well'),
   sliders: [depth, wellWidth, state],
   lesson: [

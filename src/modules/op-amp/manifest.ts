@@ -10,6 +10,7 @@ const dasar: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/inverting'),
   animated: false,
+  play: 'voltage',
   sliders: [
     { id: 'feedback', label: 'Resistor umpan balik (R_f)', kind: 'range', unit: 'kΩ', min: 1, max: 100, step: 1, default: 20 },
     { id: 'input', label: 'Resistor masukan (R_in)', kind: 'range', unit: 'kΩ', min: 1, max: 20, step: 1, default: 10 },
@@ -97,6 +98,7 @@ const menengah: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/noninverting'),
   animated: false,
+  play: 'input',
   sliders: [
     { id: 'feedback', label: 'Resistor umpan balik (R_f), R_g = 10 kΩ tetap', kind: 'range', unit: 'kΩ', min: 0, max: 90, step: 10, default: 20 },
     { id: 'input', label: 'Tegangan masukan (V_in)', kind: 'range', unit: 'V', min: -5, max: 5, step: 0.1, default: 1 },
@@ -166,6 +168,7 @@ const lanjut: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/bandwidth'),
   animated: false,
+  play: 'frequency',
   sliders: [
     { id: 'feedback', label: 'Resistor umpan balik (R_f), R_g = 1 kΩ tetap', kind: 'range', unit: 'kΩ', min: 1, max: 100, step: 1, default: 9 },
     { id: 'frequency', label: 'Frekuensi sinyal (f)', kind: 'range', unit: 'kHz', min: 1, max: 1000, step: 1, default: 50 },

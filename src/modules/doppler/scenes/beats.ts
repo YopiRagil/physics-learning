@@ -1,11 +1,14 @@
 // Lanjut level: two sine tones of close frequencies f1 and f2 (amplitudes a1 = 1 and a2 = ratio, both starting at phase 0) are
-// added. The sum swells and fades |f1 - f2| times per second (beats) between a1 + a2 and |a1 - a2|. Static scene: it redraws
-// when a slider changes. The ratio arrives as a string from a choice slider. Two small panels show a 3 ms window where the
+// added. The sum swells and fades |f1 - f2| times per second (beats) between a1 + a2 and |a1 - a2|. The ratio
+// arrives as a string from a choice slider. Two small panels show a 3 ms window where the
 // tones are in phase (t = 0) and where they are in opposite phase (t = 1 / (2 |f1 - f2|)); the large plot shows the sum over
 // 1 s as a band: for each pixel column, the largest and smallest value of the sum sampled inside that column's time slice.
+// Played, a cursor runs along the 1 s plot in slow motion. The left panel then shows the 3 ms window at the cursor, always starting at
+// the same phase of tone 1 so that tone 1 stands still and tone 2 slides past it; the right panel shows the same as two arrows in the
+// frame that turns with tone 1. The slow motion keeps the swelling at most MAX_PACE per second on screen.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { beatEnvelope, beatFrequency, twoToneSum } from '../../../core/physics/doppler';
-import { subLabel, svgEl } from '../../../core/svg';
+import { arrowPoints, subLabel, svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { COLORS, fmt, mountSvg } from './view';
 
@@ -22,6 +25,12 @@ const PANEL_MID = (PANEL_TOP + PANEL_BOTTOM) / 2;
 const PANEL_PX_PER_UNIT = 16; // amplitude 2 -> 32 px
 const PLOT = { x0: 36, x1: 388, mid: 196, pxPerUnit: 26 }; // amplitude 2 -> 52 px
 const SAMPLES_PER_COLUMN = 24;
+/** Playback: s of sound per s on screen, the most beats per s on screen and the most beats in one run. */
+const PACE = 0.1;
+const MAX_PACE = 1.2;
+const MAX_BEATS = 12;
+/** Arrow picture in the right panel, px. */
+const ARROWS = { x: 262, y: PANEL_MID, unit: 30 };
 
 export interface BeatsValues {
   /** Hz */
@@ -106,7 +115,13 @@ export function createScene(host: HTMLElement): Scene<BeatsValues> {
   const averageLine = svgEl('text', { class: 'dp-muted', x: 10, y: 296 });
   svg.append(band, ...envelopeLines, maxLabel, minLabel, markerA, markerB, beatLine, averageLine);
 
+  const cursor = svgEl('line', { x1: 0, x2: 0, y1: 144, y2: 250, stroke: '#ffffff', 'stroke-width': 1.5 });
+  const arrows = svgEl('g');
+  svg.append(cursor, arrows);
+
   let readout: Readout;
+  let calc: ReturnType<typeof computeBeats>;
+  let time: number | null = null; // s of sound since Mulai; null shows moments A and B
 
   function panelPoints(sample: (t: number) => number, start: number, px0: number, px1: number): string {
     const points: string[] = [];
@@ -122,22 +137,62 @@ export function createScene(host: HTMLElement): Scene<BeatsValues> {
     line.setAttribute('y2', fmt(y));
   }
 
-  function update(values: BeatsValues): Readout {
-    const { f1, f2, a2, beat, beatPeriod, opposite, average, envelope } = computeBeats(values);
-    const hasBeats = beat > 0;
+  function setPanel(i: number, start: number): void {
+    const { f1, f2, a2 } = calc;
+    const { x0: px0, x1: px1 } = PANELS[i];
+    const curves = panelCurves[i];
+    curves.first.setAttribute('points', panelPoints((t) => twoToneSum(A1, f1, 0, f2, t), start, px0, px1));
+    curves.second.setAttribute('points', panelPoints((t) => twoToneSum(0, f1, a2, f2, t), start, px0, px1));
+    curves.sum.setAttribute('points', panelPoints((t) => twoToneSum(A1, f1, a2, f2, t), start, px0, px1));
+  }
 
-    // zoom panels: A at t = 0, B centred on the first opposite-phase moment
-    const starts = [0, hasBeats ? opposite - PANEL_WINDOW_S / 2 : 0];
-    panelCurves.forEach((curves, i) => {
-      const { x0: px0, x1: px1 } = PANELS[i];
-      curves.first.setAttribute('points', panelPoints((t) => twoToneSum(A1, f1, 0, f2, t), starts[i], px0, px1));
-      curves.second.setAttribute('points', panelPoints((t) => twoToneSum(0, f1, a2, f2, t), starts[i], px0, px1));
-      curves.sum.setAttribute('points', panelPoints((t) => twoToneSum(A1, f1, a2, f2, t), starts[i], px0, px1));
-    });
-    panelCurves[1].group.setAttribute('visibility', hasBeats ? 'visible' : 'hidden');
-    noBeatText.setAttribute('visibility', hasBeats ? 'hidden' : 'visible');
-    panelTitles[0].textContent = 'A: t ≈ 0 s, sefase';
-    panelTitles[1].textContent = hasBeats ? `B: t ≈ ${formatNumber(opposite, 3)} s, berlawanan fase` : 'B: tidak ada';
+  /** The part of the picture that depends on the playback: both panels, the cursor and the arrows. */
+  function drawMoment(): void {
+    const { f1, f2, a2, beat, opposite } = calc;
+    const hasBeats = beat > 0;
+    const still = time === null;
+    arrows.replaceChildren();
+    cursor.setAttribute('visibility', still ? 'hidden' : 'visible');
+    panelCurves[1].group.setAttribute('visibility', still && hasBeats ? 'visible' : 'hidden');
+    noBeatText.setAttribute('visibility', still && !hasBeats ? 'visible' : 'hidden');
+    if (time === null) {
+      // A at t = 0, B centred on the first opposite-phase moment
+      setPanel(0, 0);
+      if (hasBeats) setPanel(1, opposite - PANEL_WINDOW_S / 2);
+      panelTitles[0].textContent = 'A: t ≈ 0 s, sefase';
+      panelTitles[1].textContent = hasBeats ? `B: t ≈ ${formatNumber(opposite, 3)} s, berlawanan fase` : 'B: tidak ada';
+      return;
+    }
+    const start = Math.round(time * f1) / f1;
+    setPanel(0, start);
+    panelTitles[0].textContent = `Jendela 3 ms di t = ${formatFixed(time, 3)} s`;
+    panelTitles[1].textContent = 'Panah kedua nada dan jumlahnya';
+    cursor.setAttribute('x1', fmt(tx(time)));
+    cursor.setAttribute('x2', fmt(tx(time)));
+    const phase = 2 * Math.PI * (f2 - f1) * time;
+    const { x, y, unit } = ARROWS;
+    const joint = x + A1 * unit;
+    const tip = [joint + a2 * unit * Math.cos(phase), y - a2 * unit * Math.sin(phase)];
+    const amplitude = Math.hypot(tip[0] - x, tip[1] - y) / unit;
+    const add = (x0: number, y0: number, to: number[], color: string, thickness: number) => {
+      const points = arrowPoints(x0, y0, to[0], to[1], thickness);
+      if (points) arrows.append(svgEl('polygon', { points, fill: color }));
+    };
+    add(x, y, tip, COLORS.sum, 4);
+    add(x, y, [joint, y], COLORS.first, 2.5);
+    add(joint, y, tip, COLORS.second, 2.5);
+    arrows.append(
+      svgEl('circle', { cx: 366, cy: 60, r: fmt(3 + 8 * amplitude), fill: COLORS.sum, 'fill-opacity': 0.35, stroke: COLORS.sum }),
+      svgEl('text', { class: 'dp-muted dp-halo', x: 386, y: 100, 'text-anchor': 'end' }, `keras: ${formatFixed(amplitude, 2)} × a₁`),
+    );
+  }
+
+  function update(values: BeatsValues): Readout {
+    calc = computeBeats(values);
+    time = null;
+    const { f1, f2, a2, beat, beatPeriod, opposite, average, envelope } = calc;
+    const hasBeats = beat > 0;
+    drawMoment();
 
     // band of the sum over 1 s
     const columns = Math.round(x1 - x0);
@@ -209,8 +264,18 @@ export function createScene(host: HTMLElement): Scene<BeatsValues> {
 
   return {
     update,
-    tick: () => readout,
-    reset() {},
+    tick(dt) {
+      const { beat } = calc;
+      const end = beat > 0 ? Math.min(1, MAX_BEATS / beat) : 1;
+      const pace = beat > 0 ? Math.min(PACE, MAX_PACE / beat) : PACE;
+      time = Math.min(end, (time ?? 0) + dt * pace);
+      drawMoment();
+      return { ...readout, done: time >= end };
+    },
+    reset() {
+      time = null;
+      if (calc) drawMoment();
+    },
     destroy() {
       root.remove();
     },

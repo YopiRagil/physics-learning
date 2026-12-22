@@ -1,6 +1,8 @@
 // Dasar level: a flat model map with three fixed satellites. Each signal travel time gives a distance, so the receiver lies on a
 // circle around that satellite. One circle leaves every point on it, two circles leave two mirrored points (S1 and S2 have the same
-// height), and three circles give one position, found with trilaterate() in core/physics/gps.ts. Static scene.
+// height), and three circles give one position, found with trilaterate() in core/physics/gps.ts. Animated: all satellites send at t = 0
+// and the signals spread at c (slowed down); a ring that reaches the receiver stays as its circle. Before it is played the
+// picture shows the finished circles.
 import { trilaterate, type Point } from '../../../core/physics/gps';
 import { svgEl } from '../../../core/svg';
 import type { Readout, ReadoutItem, Scene } from '../../../core/types';
@@ -31,6 +33,8 @@ export interface CirclesValues {
 const PANEL = { x: 8, y: 24, width: 384, height: 242 };
 /** Pixels per thousand km. */
 const SCALE = 21.5;
+/** Screen seconds per millisecond of signal travel. */
+const SECONDS_PER_MS = 0.2;
 const project = mapProjection(PANEL, SCALE, -3);
 
 const pointText = (p: Point) => `(${fixed(p.x, 1)}; ${fixed(p.y, 1)})`;
@@ -42,9 +46,12 @@ export function createScene(host: HTMLElement): Scene<CirclesValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let values: CirclesValues;
+  /** Seconds on screen since the signals left; null before the run: the picture shows the result. */
+  let time: number | null = null;
+  let end = 0; // s, when the last signal arrives
 
-  return {
-    update(values: CirclesValues) {
+  function draw(): Readout {
       const count = Math.min(3, Math.max(1, Number(values.satellites) || 3));
       const receiver: Point = { x: values.x, y: values.y };
       const [s1, s2, s3] = SATELLITES;
@@ -54,9 +61,26 @@ export function createScene(host: HTMLElement): Scene<CirclesValues> {
       layer.replaceChildren();
 
       const map = clippedPanel(layer, PANEL);
+      const elapsedMs = time === null ? Infinity : time / SECONDS_PER_MS;
+      end = Math.max(...used.map((s) => travelTime(s.metres) * 1000)) * SECONDS_PER_MS + 0.6;
+      const running = elapsedMs * SECONDS_PER_MS < end - 0.6;
       for (const s of used) {
         const c = project(s);
-        rangeCircle(map, c, toUnits(s.metres) * SCALE, s.color);
+        const arrival = travelTime(s.metres) * 1000;
+        const radius = toUnits(s.metres) * SCALE;
+        if (elapsedMs >= arrival) {
+          rangeCircle(map, c, radius, s.color);
+          continue;
+        }
+        // signal on its way: the front with two fainter rings behind it, and the straight path to the receiver
+        const front = (radius * elapsedMs) / arrival;
+        const target = project(receiver);
+        line(map, c.x, c.y, target.x, target.y, s.color, 1, '2 4');
+        [0, 7, 14].forEach((behind, i) => {
+          if (front > behind) rangeCircle(map, c, front - behind, s.color, 2.5 - 0.8 * i);
+        });
+        const share = elapsedMs / arrival;
+        dot(map, c.x + (target.x - c.x) * share, c.y + (target.y - c.y) * share, 3.5, s.color);
       }
       for (const s of used) {
         const c = project(s);
@@ -68,7 +92,12 @@ export function createScene(host: HTMLElement): Scene<CirclesValues> {
       let result: string;
       let formula: string;
       const position: ReadoutItem[] = [];
-      if (count === 1) {
+      if (running) {
+        dot(map, r.x, r.y, 5, COLORS.receiver);
+        rich(map, 'gp-text', r.x, r.y + 18, 'penerima', 'middle', COLORS.receiver);
+        result = `Sinyal merambat: t = ${fixed(elapsedMs, 1)} ms`;
+        formula = '';
+      } else if (count === 1) {
         dot(map, r.x, r.y, 5, 'none', COLORS.receiver);
         rich(map, 'gp-text', r.x, r.y + 18, 'letak sebenarnya', 'middle', COLORS.receiver);
         result = '1 lingkaran: penerima bisa di titik mana pun pada lingkaran';
@@ -105,7 +134,7 @@ export function createScene(host: HTMLElement): Scene<CirclesValues> {
       rich(layer, 'gp-muted', bar.right, bar.y - 6, '3 ribu km', 'end');
       rich(layer, 'gp-strong', 200, 286, result, 'middle');
 
-      readout = {
+      return {
         formulaHtml:
           `r = c t; ${used.map((s, i) => `r<sub>${i + 1}</sub> = c × ${ms(s.metres)} ms = ${km(s.metres)} km`).join('; ')}` + `<br>${formula}`,
         items: [
@@ -115,12 +144,26 @@ export function createScene(host: HTMLElement): Scene<CirclesValues> {
           ]),
           ...position,
         ],
-        note: 'Peta ini model datar dengan satelit yang diam, bukan geometri GPS sebenarnya. Jam satelit dan jam penerima dianggap tepat; pengaruh atmosfer dan pantulan sinyal diabaikan.',
+        note: 'Peta ini model datar dengan satelit yang diam, bukan geometri GPS sebenarnya. Jam satelit dan jam penerima dianggap tepat; pengaruh atmosfer dan pantulan sinyal diabaikan. Saat Mulai ditekan, semua satelit mengirim sinyal bersamaan; gerak sinyalnya diperlambat 200 kali.',
       };
+  }
+
+  return {
+    update(next: CirclesValues) {
+      values = next;
+      time = null;
+      readout = draw();
       return readout;
     },
-    tick: () => readout,
-    reset() {},
+    tick(dt) {
+      time = (time ?? 0) + dt;
+      draw();
+      return { ...readout, done: time >= end };
+    },
+    reset() {
+      time = null;
+      if (values) draw();
+    },
     destroy: () => root.remove(),
   };
 }

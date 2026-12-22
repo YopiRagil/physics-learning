@@ -1,23 +1,25 @@
 // Dasar level: a seesaw (weightless plank on a central pivot) with two masses. Each side turns the plank with the torque
-// tau = m g d; the larger torque wins. Static scene: it only redraws when a slider changes. Values come from
-// core/physics/rotation.ts.
+// tau = m g d; the larger torque wins. Animated in 3D: held level, released, and the net torque turns the plank with
+// alpha = net / (m1 d1^2 + m2 d2^2) until its end meets the floor; before it is played the picture shows the outcome. Values
+// come from core/physics/rotation.ts; the picture from core/seesaw3d.ts.
 import { formatFixed } from '../../../core/format';
 import { STANDARD_GRAVITY } from '../../../core/physics/constants';
 import { seesaw } from '../../../core/physics/rotation';
 import type { Balance } from '../../../core/physics/rotation';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { drawSeesaw, tipping, type Tipping } from '../../../core/seesaw3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import { attachOrbit, createView3d, type Camera } from '../../../core/view3d';
 import { COLORS, mountSvg } from './view';
 
 // Slider limits. Keep in sync with the manifest (distance in m from 0.5 to 2.5).
 const HALF_PLANK = 2.5;
 
 // Drawing geometry (viewBox 0 0 400 300).
-const PIVOT = { x: 200, y: 165 };
-const PX_PER_M = 70; // 2.5 m -> 175 px, so the plank spans x = 25 .. 375
-const PLANK_THICKNESS = 8;
-const TILT = 8; // degrees: fixed tilt toward the side that goes down, not proportional to the torque difference
-const DIM_Y = 70;
+const PX_PER_M = 66; // 2.5 m -> 165 px
+const PIVOT_HEIGHT = 36; // px, 0.55 m
+/** Tilt at which the end of the plank meets the floor, rad (about 12.6 degrees). */
+const LIMIT = Math.asin(PIVOT_HEIGHT / (HALF_PLANK * PX_PER_M));
 
 export interface SeesawValues {
   m1: number;
@@ -34,18 +36,15 @@ export interface SeesawCalc {
   balancingDistance: number;
   weight1: number;
   weight2: number;
-  /** Tilt of the plank in degrees, positive when the right end goes down. */
-  tilt: number;
 }
 
 /** Pure physics for this scene: m in kg, d in m. */
 export function computeSeesaw({ m1, d1, m2, d2 }: SeesawValues): SeesawCalc {
   const s = seesaw(m1, d1, m2, d2);
-  const tilt = s.state === 'seimbang' ? 0 : s.state === 'kanan-turun' ? TILT : -TILT;
-  return { left: s.left, right: s.right, net: s.net, state: s.state, balancingDistance: s.balancingDistance, weight1: m1 * STANDARD_GRAVITY, weight2: m2 * STANDARD_GRAVITY, tilt };
+  return { left: s.left, right: s.right, net: s.net, state: s.state, balancingDistance: s.balancingDistance, weight1: m1 * STANDARD_GRAVITY, weight2: m2 * STANDARD_GRAVITY };
 }
 
-const blockSize = (mass: number): number => 14 + 3.2 * mass; // 1 kg -> 17 px, 10 kg -> 46 px
+const blockSize = (mass: number): number => 14 + 2.4 * mass; // 1 kg -> 16 px, 10 kg -> 38 px
 const arrowLength = (mass: number): number => 10 + 1.8 * mass;
 
 const STATE_TEXT: Record<Balance, string> = {
@@ -57,16 +56,8 @@ const STATE_TEXT: Record<Balance, string> = {
 export function createScene(host: HTMLElement): Scene<SeesawValues> {
   const { root, svg } = mountSvg(host, 'Jungkat-jungkit dengan dua beban: papan miring ke sisi yang torsinya lebih besar');
   const stateLabel = svgEl('text', { class: 'ro-strong', x: 200, y: 42, 'text-anchor': 'middle' });
-  const plank = svgEl('g');
-  const ghostBlock = svgEl('rect', { fill: 'none', stroke: COLORS.right, 'stroke-width': 1.5, 'stroke-dasharray': '4 3' });
-  const blockLeft = svgEl('rect', { class: 'ro-outline', fill: COLORS.left, rx: 2 });
-  const blockRight = svgEl('rect', { class: 'ro-outline', fill: COLORS.right, rx: 2 });
-  const arrowLeft = svgEl('polygon', { fill: COLORS.left });
-  const arrowRight = svgEl('polygon', { fill: COLORS.right });
-  const massLeft = svgEl('text', { class: 'ro-strong ro-halo', 'text-anchor': 'middle' });
-  const massRight = svgEl('text', { class: 'ro-strong ro-halo', 'text-anchor': 'middle' });
-  const dimLeft = svgEl('g');
-  const dimRight = svgEl('g');
+  const paceLabel = svgEl('text', { class: 'ro-muted', x: 200, y: 57, 'text-anchor': 'middle' });
+  const picture = svgEl('g');
   const columnLeft = [
     svgEl('text', { class: 'ro-strong', x: 12, y: 236, style: `fill:${COLORS.left}` }),
     svgEl('text', { class: 'ro-text', x: 12, y: 252 }),
@@ -79,92 +70,59 @@ export function createScene(host: HTMLElement): Scene<SeesawValues> {
   ];
   const legend = svgEl('text', { class: 'ro-muted', x: 200, y: 290, 'text-anchor': 'middle' });
 
-  // plank, ticks every 0.5 m and the blocks all turn together about the pivot
-  plank.append(svgEl('rect', { class: 'ro-plank', x: PIVOT.x - HALF_PLANK * PX_PER_M, y: PIVOT.y - PLANK_THICKNESS / 2, width: 2 * HALF_PLANK * PX_PER_M, height: PLANK_THICKNESS, rx: 2 }));
-  for (let i = -5; i <= 5; i += 1) {
-    if (i === 0) continue;
-    plank.append(svgEl('line', { class: 'ro-tick', x1: PIVOT.x + i * 0.5 * PX_PER_M, y1: PIVOT.y - 2, x2: PIVOT.x + i * 0.5 * PX_PER_M, y2: PIVOT.y + 2 }));
-  }
-  plank.append(ghostBlock, blockLeft, blockRight);
   svg.append(
     svgEl('text', { class: 'ro-muted', x: 10, y: 18 }, 'Jungkat-jungkit: papan 5 m dengan tumpuan di tengah (tanda tiap 0,5 m)'),
     stateLabel,
-    svgEl('polygon', { points: `${PIVOT.x},${PIVOT.y + PLANK_THICKNESS / 2} ${PIVOT.x - 16},212 ${PIVOT.x + 16},212`, fill: 'var(--c-ground)', stroke: 'var(--c-stage-muted)', 'stroke-width': 1 }),
-    svgEl('line', { class: 'ro-ground', x1: PIVOT.x - 46, y1: 213.5, x2: PIVOT.x + 46, y2: 213.5 }),
-    plank,
-    arrowLeft,
-    arrowRight,
-    dimLeft,
-    dimRight,
-    massLeft,
-    massRight,
+    paceLabel,
+    picture,
     ...columnLeft,
     ...columnRight,
     legend,
   );
 
+  const camera: Camera = { cx: 200, cy: 152, scale: 1, yaw: 0, pitch: 0.34 };
+  const view = createView3d(camera, (layer, cls, x, y, content, anchor = 'start', fill) =>
+    layer.append(svgEl('text', { class: `${cls} ro-halo`, x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': anchor, ...(fill ? { style: `fill:${fill}` } : {}) }, content)),
+  );
   let values: SeesawValues;
   let calc: SeesawCalc;
+  let motion: Tipping;
+  /** Seconds since the start; null before the run: the picture shows the outcome. */
+  let time: number | null = null;
+  const orbit = attachOrbit(svg, camera, () => drawPicture());
 
-  /** Point at distance `dist` m from the pivot along the plank (negative: left) and `lift` px above its center line, after the tilt. */
-  function world(signedDist: number, lift: number): { x: number; y: number } {
-    const phi = (calc.tilt * Math.PI) / 180;
-    const lx = signedDist * PX_PER_M;
-    const ly = -lift;
-    return { x: PIVOT.x + lx * Math.cos(phi) - ly * Math.sin(phi), y: PIVOT.y + lx * Math.sin(phi) + ly * Math.cos(phi) };
-  }
-
-  function placeBlock(block: SVGRectElement, signedDist: number, mass: number): void {
-    const size = blockSize(mass);
-    block.setAttribute('x', (PIVOT.x + signedDist * PX_PER_M - size / 2).toFixed(1));
-    block.setAttribute('y', (PIVOT.y - PLANK_THICKNESS / 2 - size).toFixed(1));
-    block.setAttribute('width', size.toFixed(1));
-    block.setAttribute('height', size.toFixed(1));
-  }
-
-  /** Horizontal dimension line from the pivot to the block, with the distance written above it (kept clear of the other label). */
-  function drawDimension(group: SVGGElement, side: 1 | -1, distance: number, x: number): void {
-    const label = `${formatFixed(distance, 2)} m`;
-    const centerRaw = (PIVOT.x + x) / 2;
-    const center = side < 0 ? Math.min(centerRaw, PIVOT.x - 22) : Math.max(centerRaw, PIVOT.x + 22);
-    group.replaceChildren(
-      svgEl('line', { class: 'ro-guide', x1: PIVOT.x, y1: DIM_Y, x2: x, y2: DIM_Y }),
-      svgEl('line', { class: 'ro-tick', x1: PIVOT.x, y1: DIM_Y - 3, x2: PIVOT.x, y2: DIM_Y + 3 }),
-      svgEl('line', { class: 'ro-tick', x1: x, y1: DIM_Y - 3, x2: x, y2: DIM_Y + 3 }),
-      svgEl('text', { class: 'ro-muted', x: center, y: DIM_Y - 5, 'text-anchor': 'middle' }, label),
-    );
+  function drawPicture(): void {
+    const { m1, d1, m2, d2 } = values;
+    const load = (mass: number, distance: number, color: string) => ({
+      distance: distance * PX_PER_M,
+      size: blockSize(mass),
+      weight: arrowLength(mass),
+      color,
+      weightColor: '#facc15',
+      massText: `${formatFixed(mass, 0)} kg`,
+      distanceText: `${formatFixed(distance, 2)} m`,
+    });
+    picture.replaceChildren();
+    drawSeesaw(view, {
+      halfPlank: HALF_PLANK * PX_PER_M,
+      mark: 0.5 * PX_PER_M,
+      pivotHeight: PIVOT_HEIGHT,
+      tilt: motion.tilt(time ?? motion.end),
+      left: load(m1, d1, COLORS.left),
+      right: load(m2, d2, COLORS.right),
+      balance: calc.state !== 'seimbang' && calc.balancingDistance <= HALF_PLANK ? calc.balancingDistance * PX_PER_M : null,
+      balanceColor: COLORS.right,
+      textClass: 'ro-strong',
+      smallClass: 'ro-muted',
+    });
+    view.paint(picture);
+    paceLabel.textContent = time === null ? '' : motion.pace;
   }
 
   function draw() {
     const { m1, d1, m2, d2 } = values;
-    plank.setAttribute('transform', `rotate(${calc.tilt} ${PIVOT.x} ${PIVOT.y})`);
-    placeBlock(blockLeft, -d1, m1);
-    placeBlock(blockRight, d2, m2);
-    // dashed copy of the right block where it would balance the left one (only if that spot is on the plank)
     const onPlank = calc.balancingDistance <= HALF_PLANK;
-    ghostBlock.setAttribute('visibility', onPlank ? 'visible' : 'hidden');
-    if (onPlank) {
-      const size = blockSize(m2);
-      ghostBlock.setAttribute('x', (PIVOT.x + calc.balancingDistance * PX_PER_M - size / 2).toFixed(1));
-      ghostBlock.setAttribute('y', (PIVOT.y - PLANK_THICKNESS / 2 - size).toFixed(1));
-      ghostBlock.setAttribute('width', size.toFixed(1));
-      ghostBlock.setAttribute('height', size.toFixed(1));
-    }
-    // weights: straight down from the plank under each block (the arrow length grows with the mass)
-    const underLeft = world(-d1, -PLANK_THICKNESS / 2);
-    const underRight = world(d2, -PLANK_THICKNESS / 2);
-    arrowLeft.setAttribute('points', arrowPoints(underLeft.x, underLeft.y, underLeft.x, underLeft.y + arrowLength(m1), 4));
-    arrowRight.setAttribute('points', arrowPoints(underRight.x, underRight.y, underRight.x, underRight.y + arrowLength(m2), 4));
-    const topLeft = world(-d1, PLANK_THICKNESS / 2 + blockSize(m1));
-    const topRight = world(d2, PLANK_THICKNESS / 2 + blockSize(m2));
-    massLeft.setAttribute('x', topLeft.x.toFixed(1));
-    massLeft.setAttribute('y', (topLeft.y - 5).toFixed(1));
-    massLeft.textContent = `${formatFixed(m1, 0)} kg`;
-    massRight.setAttribute('x', topRight.x.toFixed(1));
-    massRight.setAttribute('y', (topRight.y - 5).toFixed(1));
-    massRight.textContent = `${formatFixed(m2, 0)} kg`;
-    drawDimension(dimLeft, -1, d1, PIVOT.x - d1 * PX_PER_M * Math.cos((calc.tilt * Math.PI) / 180));
-    drawDimension(dimRight, 1, d2, PIVOT.x + d2 * PX_PER_M * Math.cos((calc.tilt * Math.PI) / 180));
+    drawPicture();
     stateLabel.textContent = STATE_TEXT[calc.state];
     columnLeft[0].textContent = `Kiri: ${formatFixed(m1, 0)} kg di ${formatFixed(d1, 2)} m`;
     columnLeft[1].textContent = `w₁ = ${formatFixed(calc.weight1, 2)} N`;
@@ -172,8 +130,10 @@ export function createScene(host: HTMLElement): Scene<SeesawValues> {
     columnRight[0].textContent = `Kanan: ${formatFixed(m2, 0)} kg di ${formatFixed(d2, 2)} m`;
     columnRight[1].textContent = `w₂ = ${formatFixed(calc.weight2, 2)} N`;
     columnRight[2].textContent = `τ₂ = ${formatFixed(calc.right, 2)} N·m`;
-    legend.textContent = onPlank
-      ? `Kotak putus-putus: beban kanan seimbang di d₂ = ${formatFixed(calc.balancingDistance, 2)} m${calc.balancingDistance < 0.5 ? ' (lebih dekat dari batas penggeser 0,5 m)' : ''}`
+    legend.textContent = calc.state === 'seimbang'
+      ? 'Kedua torsi sama besar: d₂ sudah tepat di jarak seimbang.'
+      : onPlank
+      ? `Kotak putus-putus: seimbang di d₂ = ${formatFixed(calc.balancingDistance, 2)} m${calc.balancingDistance < 0.5 ? ' (di bawah batas penggeser 0,5 m)' : ''}`
       : `Seimbang butuh d₂ = ${formatFixed(calc.balancingDistance, 2)} m: di luar papan (maks 2,5 m)`;
   }
 
@@ -182,7 +142,7 @@ export function createScene(host: HTMLElement): Scene<SeesawValues> {
     const onPlank = calc.balancingDistance <= HALF_PLANK;
     const stateName = calc.state === 'seimbang' ? 'Seimbang' : calc.state === 'kiri-turun' ? 'Sisi kiri turun' : 'Sisi kanan turun';
     let note =
-      'Yang menentukan adalah torsi (gaya × jarak ke tumpuan), bukan berat saja: beban ringan yang jauh dari tumpuan bisa mengalahkan beban berat yang dekat. Percepatan gravitasi sama untuk kedua beban sehingga saling meniadakan: seimbang bila m₁ d₁ = m₂ d₂. Miringnya papan pada gambar hanya penanda sisi yang turun (selalu 8°), bukan ukuran selisih torsi.';
+      'Yang menentukan adalah torsi (gaya × jarak ke tumpuan), bukan berat saja: beban ringan yang jauh dari tumpuan bisa mengalahkan beban berat yang dekat. Percepatan gravitasi sama untuk kedua beban sehingga saling meniadakan: seimbang bila m₁ d₁ = m₂ d₂. Saat Mulai ditekan, papan dilepas dari keadaan datar dan torsi neto memutarnya sampai ujungnya menyentuh lantai; lajunya dihitung dari α = (τ₂ − τ₁) / (m₁ d₁² + m₂ d₂²) dengan torsi papan datar. Papan yang seimbang tidak berputar sendiri; ia hanya bergoyang karena disentuh pelan.';
     if (calc.state === 'seimbang') note = `Papan seimbang. ${note}`;
     else if (!onPlank) note = `Agar seimbang, beban kanan harus berada ${formatFixed(calc.balancingDistance, 2)} m dari tumpuan, di luar papan (setiap sisi hanya 2,5 m). Coba tambah massa beban kanan atau kurangi torsi sisi kiri. ${note}`;
     return {
@@ -211,15 +171,23 @@ export function createScene(host: HTMLElement): Scene<SeesawValues> {
   function apply(next: SeesawValues): Readout {
     values = next;
     calc = computeSeesaw(values);
+    motion = tipping(calc.state === 'seimbang' ? 0 : calc.net, values.m1 * values.d1 ** 2 + values.m2 * values.d2 ** 2, LIMIT);
+    time = null;
     draw();
     return readout();
   }
 
   return {
     update: apply,
-    tick: () => readout(),
+    tick(dt) {
+      time = (time ?? 0) + dt;
+      drawPicture();
+      return { ...readout(), done: time >= motion.end };
+    },
     reset() {
-      if (values) apply(values);
+      time = null;
+      orbit.reset();
+      if (values) drawPicture();
     },
     destroy() {
       root.remove();

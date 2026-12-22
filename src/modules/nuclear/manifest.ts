@@ -211,7 +211,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   scene: () => import('./scenes/activity'),
-  animated: false,
+  animated: true,
   sliders: [
     {
       id: 'isotope',
@@ -241,6 +241,7 @@ const lanjut: LevelConfig = {
       heading: 'Aktivitas',
       body: [
         'Aktivitas A adalah banyaknya peluruhan per detik, dengan satuan becquerel (Bq): 1 Bq = 1 peluruhan per detik. Dari dN/dt = −λN, laju peluruhan adalah λN, jadi:',
+        'Tekan Mulai untuk menjalankan waktu dari 0 sampai t yang dipilih. Kisi berisi 64 inti contoh meluruh secara acak (berkedip putih), jadi sisanya tidak persis sama dengan kurva. Pada t = 0, simulasi berjalan sampai 6 waktu paruh.',
       ],
       formulas: ['A = λN,  A(t) = A<sub>0</sub> · 2<sup>−t/T<sub>½</sub></sup>'],
       steps: [

@@ -37,6 +37,7 @@ export const MODULE_CARDS: Record<string, ModuleCard> = {
   rotation: { hook: 'Cincin, silinder, bola: mana yang menggelinding tercepat?', icon: p('M3 8l18 11H3z') + c(10.5, 7.5, 3.5) + dot(10.5, 7.5, 1) },
   coriolis: { hook: 'Mengapa angin berbelok di Bumi yang berputar?', icon: p('M12 12a2 2 0 1 1 2 2c-3 1-6-1-6-4 0-4 4-6 8-5 4 1.5 6 6 4 10M12 12a2 2 0 1 1-2-2') + p('M4 9c-2 5 1 11 7 12') },
   statics: { hook: 'Kapan tangga yang bersandar akan tergelincir?', icon: p('M4 3v18h17M4 5l12 16M4 10l3-2M7.5 15l4-3M11.5 20l3-2.5') },
+  'center-of-mass': { hook: 'Mengapa benda tinggi mudah terguling?', icon: p('M3 21h18M8 20l-3-12 8-2 3 12z') + dot(10.5, 13, 1.8) + dash('M10.5 13v7') },
   'double-pendulum': { hook: 'Beda sedikit di awal, kacau di akhir', icon: p('M7 3h10M12 3L7 11l8 5') + dot(7, 11, 1.8) + dot(15, 16, 2.4) + dash('M18 12c3 4 0 8-5 9') },
   // Fluida
   'fluid-statics': { hook: 'Mengapa kapal besi terapung, batu tenggelam?', icon: p('M3 5v15h18V5M3 11h5M16 11h5M8 8h8v6H8z') },
@@ -93,7 +94,9 @@ export const MODULE_CARDS: Record<string, ModuleCard> = {
   'digital-signal': { hook: 'Mengubah gelombang menjadi angka 0 dan 1', icon: p('M2 17h4V7h4v10h4V7h4v10h4') },
   // Fisika modern
   quantum: { hook: 'Cahaya yang bisa melepas elektron dari logam', icon: p('M3 17h18v4H3zM3 3l2 1 0 2 2 1 0 2 2 1 1 3M14 13l5-7M16 5.5L19 6l-.5 3') + dot(13, 14, 1.6) },
+  blackbody: { hook: 'Mengapa besi panas membara merah, lalu putih?', icon: p('M3 3v18h18M4 20c3 0 3-14 6-14s4 12 11 13') + dash('M4 20c5 0 5-7 8-7s4 5 9 6') },
   compton: { hook: 'Saat foton menabrak elektron', icon: p('M2 12h2l1-2 2 4 2-4 1 2h1M14 11l5-6M16 4.5l3 .5v3M14 13.5l5 5') + dot(12.5, 12, 2) + dot(20, 19.5, 1.5) },
+  xray: { hook: 'Mengapa tulang tampak putih di foto rontgen?', icon: p('M4 3h16v18H4zM9 8.5a1.6 1.6 0 1 1 2-2l4.5 7a1.6 1.6 0 1 1-1 2.5 1.6 1.6 0 1 1-2.5-.5z') },
   tunneling: { hook: 'Elektron yang menembus dinding', icon: p('M10 3h4v18h-4zM2 12c1.5-6 3-6 4 0s2.5 5 4 0M14 12c1-2.5 2-2.5 3 0s2 2.5 3 0 1-1.5 2-1') },
   atom: { hook: 'Mengapa tiap unsur punya warna cahaya sendiri?', icon: dot(12, 12, 2) + e(10, 4) + e(10, 4, 60) + e(10, 4, 120) },
   laser: { hook: 'Bagaimana cahaya bisa berbaris rapi?', icon: p('M2 8h9v8H2zM11 12h7M20.5 12H22M19 9l1-1.5M19 15l1 1.5M5 8v8') + dot(18.5, 12, 1.4) },

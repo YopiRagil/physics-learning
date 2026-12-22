@@ -1,5 +1,6 @@
 // Lanjut level: Young's double slit with single-slit diffraction (far field). Intensity on the screen:
-// I / I0 = cos^2(pi d sin(theta) / lambda) * (sin(alpha) / alpha)^2. Static scene: it redraws when a slider changes.
+// I / I0 = cos^2(pi d sin(theta) / lambda) * (sin(alpha) / alpha)^2. Played, wavefronts run
+// through the slits in the sketch and a probe scans the screen: its path difference d sin(theta) decides between bright and dark.
 // The colors are approximations of the wavelength's color.
 import { doubleSlitIntensity, slitGeometry, type SlitGeometry, type SlitParams } from '../../../core/physics/waves';
 import { formatFixed, formatNumber } from '../../../core/format';
@@ -13,6 +14,10 @@ const STRIP = { y: 234, height: 20 };
 const MIN_SAMPLES = 340;
 const SAMPLES_PER_FRINGE = 24; // enough points per fringe that the narrowest fringes are not aliased
 const MAX_SAMPLES = 2400;
+/** Sketch: slit heights, wall and screen, px; the screen shows -30..30 mm over 2 * SKETCH.reach px. */
+const SKETCH = { slits: [68, 84], middle: 76, wall: 106, screen: 330, reach: 28, top: 22, bottom: 108 };
+const WAVE_SPEED = 22; // px/s, illustrative
+const SCAN_PERIOD = 24; // s for the probe to scan the whole screen and return
 
 let gradientCounter = 0;
 
@@ -75,14 +80,22 @@ export function createScene(host: HTMLElement): Scene<DoubleSlitValues> {
 
   // Schematic (not to scale): wavefronts, a wall with two slits, the screen.
   const schematic = svgEl('g');
-  for (const x of [40, 56, 72]) schematic.append(svgEl('line', { x1: x, y1: 28, x2: x, y2: 104, stroke: 'var(--c-stage-muted)', 'stroke-width': 1 }));
+  const clipId = `${gradientId}-clip`;
+  const clip = svgEl('clipPath', { id: clipId });
+  clip.append(svgEl('rect', { x: SKETCH.wall, y: SKETCH.top, width: SKETCH.screen - SKETCH.wall, height: SKETCH.bottom - SKETCH.top }));
+  defs.append(clip);
+  const incoming = svgEl('g');
+  const outgoing = svgEl('g', { 'clip-path': `url(#${clipId})` });
+  const probeLayer = svgEl('g');
+  const probeDot = svgEl('circle', { r: 4.5, fill: '#ffffff', stroke: '#0f172a', 'stroke-width': 1.5 });
+  const probeText = svgEl('text', { class: 'wv-strong', x: 10, y: 131 });
+  const probeState = svgEl('text', { class: 'wv-muted', x: 10, y: 145 });
+  schematic.append(incoming, outgoing);
   schematic.append(
     svgEl('rect', { class: 'wv-wall', x: 100, y: 22, width: 6, height: 44 }),
     svgEl('rect', { class: 'wv-wall', x: 100, y: 70, width: 6, height: 12 }),
     svgEl('rect', { class: 'wv-wall', x: 100, y: 86, width: 6, height: 22 }),
     svgEl('rect', { class: 'wv-wall', x: 330, y: 22, width: 6, height: 86 }),
-    svgEl('line', { x1: 106, y1: 68, x2: 330, y2: 66, stroke: 'var(--c-stage-muted)', 'stroke-width': 1 }),
-    svgEl('line', { x1: 106, y1: 84, x2: 330, y2: 66, stroke: 'var(--c-stage-muted)', 'stroke-width': 1 }),
     svgEl('line', { class: 'wv-dim', x1: 92, y1: 68, x2: 92, y2: 84 }),
     svgEl('text', { class: 'wv-strong', x: 88, y: 79, 'text-anchor': 'end' }, 'd'),
     svgEl('line', { class: 'wv-dim', x1: 106, y1: 118, x2: 330, y2: 118 }),
@@ -104,12 +117,17 @@ export function createScene(host: HTMLElement): Scene<DoubleSlitValues> {
     ticks,
     spacingBracket,
     spacingLabel,
+    probeLayer,
+    probeDot,
+    probeText,
+    probeState,
     svgEl('text', { class: 'wv-muted', x: 200, y: 298, 'text-anchor': 'middle' }, 'Warna perkiraan. Cahaya monokromatik, layar jauh.'),
   );
 
   // Both are set by the first update() call, before any draw or readout runs.
   let values!: DoubleSlitValues;
   let calc!: DoubleSlitCalc;
+  let time = 0; // s since Mulai
 
   const xAt = (mm: number): number => PLOT.x0 + ((mm + WINDOW_MM) / (2 * WINDOW_MM)) * (PLOT.x1 - PLOT.x0);
 
@@ -154,6 +172,38 @@ export function createScene(host: HTMLElement): Scene<DoubleSlitValues> {
     spacingLabel.textContent = `${formatFixed(spacingMm, 1)} mm`;
   }
 
+  function drawMoving(): void {
+    const [r, g, b] = lightRgb(values.wavelength);
+    const color = `rgb(${r},${g},${b})`;
+    const { slits, middle, wall, screen, reach, top, bottom } = SKETCH;
+    const gap = values.wavelength / 40; // px between wavefronts, in the ratio of the wavelengths
+    const shift = (time * WAVE_SPEED) % gap;
+    incoming.replaceChildren();
+    for (let x = 16 + shift; x < wall - 6; x += gap) incoming.append(svgEl('line', { x1: x.toFixed(1), x2: x.toFixed(1), y1: top + 6, y2: bottom - 4, stroke: color, 'stroke-width': 1.2, opacity: 0.7 }));
+    outgoing.replaceChildren();
+    for (const slit of slits) {
+      for (let radius = shift; radius < screen - wall + 10; radius += gap) {
+        if (radius > 0.5) outgoing.append(svgEl('circle', { cx: wall, cy: slit, r: radius.toFixed(1), fill: 'none', stroke: color, 'stroke-width': 1.1, opacity: (0.75 - radius / 420).toFixed(2) }));
+      }
+    }
+
+    // the probe goes 0 -> +30 -> -30 -> 0 mm at constant speed
+    const mm = (2 * WINDOW_MM * Math.asin(Math.sin((2 * Math.PI * time) / SCAN_PERIOD))) / Math.PI;
+    const y = middle - (mm / WINDOW_MM) * reach;
+    const metres = mm * 1e-3;
+    const waves = (calc.slits.separation * Math.abs(metres)) / Math.hypot(metres, calc.slits.distance) / calc.slits.wavelength;
+    const intensity = doubleSlitIntensity(calc.slits, metres);
+    probeLayer.replaceChildren(
+      ...slits.map((slit) => svgEl('line', { x1: wall, y1: slit, x2: screen, y2: y.toFixed(1), stroke: '#ffffff', 'stroke-width': 1.3 })),
+      svgEl('circle', { cx: screen, cy: y.toFixed(1), r: 4, fill: color, 'fill-opacity': (0.1 + 0.9 * intensity).toFixed(2), stroke: '#ffffff', 'stroke-width': 1.3 }),
+    );
+    probeDot.setAttribute('cx', xAt(mm).toFixed(1));
+    probeDot.setAttribute('cy', (PLOT.base - intensity * PLOT.height).toFixed(1));
+    const off = Math.abs(waves - Math.round(waves)); // 0: whole number of wavelengths, 0.5: half
+    probeText.textContent = `beda lintasan = ${formatFixed(waves, 2)} λ`;
+    probeState.textContent = off < 0.15 ? (intensity < 0.05 ? 'sefase, tetapi redup oleh difraksi' : 'sefase: terang') : off > 0.35 ? 'berlawanan fase: gelap' : 'di antara terang dan gelap';
+  }
+
   function readout(): Readout {
     const f1 = (n: number): string => formatFixed(n, 1);
     const missing = missingOrders(calc.ratio, calc.fringeSpacing * 1000);
@@ -171,7 +221,6 @@ export function createScene(host: HTMLElement): Scene<DoubleSlitValues> {
         { label: 'Lebar celah (a)', value: formatFixed(values.width, 2), unit: 'mm' },
       ],
       note: `Pola akhir adalah hasil kali dua hal: interferensi dua celah (pita rapat, jaraknya λ L / d) dan difraksi tiap celah (garis putus, yang menentukan seberapa terang tiap pita).${missing.length ? ` Karena d / a = ${formatFixed(calc.ratio, 2)}, pita terang ke-${missing.slice(0, 3).join(', ke-')}${missing.length > 3 ? ' dan seterusnya' : ''} jatuh tepat di minimum difraksi sehingga hilang.` : ''} Layar hanya menampilkan ±${WINDOW_MM} mm.`,
-      done: true,
     };
   }
 
@@ -179,13 +228,20 @@ export function createScene(host: HTMLElement): Scene<DoubleSlitValues> {
     update(next: DoubleSlitValues): Readout {
       values = next;
       calc = computeDoubleSlit(values);
+      time = 0;
       draw();
+      drawMoving();
       return readout();
     },
-    tick(): Readout {
+    tick(dt): Readout {
+      time += dt;
+      drawMoving();
       return readout();
     },
-    reset(): void {},
+    reset(): void {
+      time = 0;
+      if (values) drawMoving();
+    },
     destroy(): void {
       root.remove();
     },

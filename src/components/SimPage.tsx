@@ -17,6 +17,7 @@ import { createReadoutStore } from '@/core/readout-store';
 import { MODULES } from '@/core/registry';
 import { createClock, type Clock } from '@/core/sim-clock';
 import { createController, type Controller } from '@/core/sim-controller';
+import { playedSlider } from '@/core/sweep';
 import type { Level, ModuleManifest, PhysContext, Slider, SliderValues } from '@/core/types';
 
 /** Reads the level from the URL hash (modules/projectile/#lanjut opens that level); anything else gives null. */
@@ -103,6 +104,7 @@ export function SimPage({ moduleId }: { moduleId: string }) {
         if (typeof readout.progress === 'number') setProgress(readout.progress);
         setRunning(clock.running);
       },
+      onValues: setValues,
       onLevelChange: (next, nextSliders, nextValues) => {
         activeSliders = nextSliders;
         setLevel(next);
@@ -164,6 +166,8 @@ export function SimPage({ moduleId }: { moduleId: string }) {
   };
 
   const config = manifest?.levels[level];
+  // "Suhu benda (T, ...)" is short enough as "Suhu benda".
+  const playHint = config && playedSlider(config)?.label.split(' (')[0];
 
   return (
     <main className="sim-page">
@@ -187,7 +191,7 @@ export function SimPage({ moduleId }: { moduleId: string }) {
       <div className="sim-grid">
         <div className="sim-stage">
           <Stage
-            controls={config?.animated !== false}
+            playHint={playHint}
             timeline={config?.timeline === true}
             story={config?.timeline === true}
             running={running}
@@ -199,6 +203,7 @@ export function SimPage({ moduleId }: { moduleId: string }) {
             }}
             onPause={() => {
               controllerRef.current?.pause();
+              if (manifest && controllerRef.current) announce(manifest, controllerRef.current, sliders);
               syncRunning();
             }}
             onReset={() => {

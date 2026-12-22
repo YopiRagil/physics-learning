@@ -1685,3 +1685,83 @@ Nilai acuan dari `src/core/physics/double-pendulum.ts`.
 
 Catatan untuk pemeriksa: posisi dan sudut di akhir gerak kacau bisa berbeda antar browser, jadi jangan dipakai sebagai acuan.
 
+
+
+### 4br. Titik berat dan kestabilan (diperiksa 2026-12-22)
+
+Nilai acuan dari `src/core/physics/center-of-mass.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** b 10, h 20, θ 20° / 27° | sudut kritis 26,57°; garis berat 1,36 cm di dalam alas, stabil / −0,10 cm, terguling |
+| **Dasar:** b 20, h 20 | sudut kritis 45,00°; pada 45° "Tepat di batas" |
+| **Menengah:** 4 × 20 dan 12 × 4 / 6 × 10 dan 4 × 6 | (5,00; 7,00) cm, di luar bahan / (4,43; 4,43) cm, di dalam |
+| **Lanjut:** n 4 / 10 / 20, 100% | 1,0417 / 1,4645 / 1,7989 L |
+| **Lanjut:** 101% atau lebih | roboh untuk semua n |
+
+
+### 4bs. Radiasi benda hitam (diperiksa 2026-12-22)
+
+Nilai acuan dari `src/core/physics/blackbody.ts`. Luas kurva Planck dicocokkan dengan σT⁴ (rasio 1,0000 pada 600 sampai 10.000 K).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 2.700 / 10.000 K | puncak 1.073 / 290 nm; inframerah 91,6 / 15,2%; tampak 8,4 / 40,5%; ultraungu 0,04 / 44,3% |
+| **Menengah:** 5.800 K dan 4.500 K, λ 500 nm | 84,45 kW/m² per nm; puncak 499,6 dan 644,0 nm; daya 2,76 kali; σT₁⁴ 6,417 × 10⁷ W/m² |
+| **Lanjut:** 5.000 K, 0,5 µm / 10 µm | x 5,755, klasik 54,7 kali / x 0,288, klasik 1,159 kali |
+
+
+### 4bt. Sinar-X (diperiksa 2026-12-22)
+
+Nilai acuan dari `src/core/physics/xray.ts`; data dicocokkan dengan NIST dan LBNL (lihat spec).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 60 keV, 10 cm, tulang 2 cm | 11,41% dan 5,26%; kontras 2,17 kali; tebal paruh 3,19 dan 1,15 cm |
+| **Menengah:** 100 kV / 30 kV | λ_min 12,40 / 41,33 pm |
+| **Menengah:** tungsten 69 / 70 kV | garis K tidak ada / ada (tepi K 69,525 keV) |
+| **Lanjut:** Cu Kα, d 0,282 nm | 15,85°; 33,11°; 55,03° |
+| **Lanjut:** Mo Kα, d 0,282 nm | 7 orde, mulai 7,22° |
+
+- [ ] Pemeriksa fisika memeriksa ketiga modul (`reviewed` masih false).
+
+## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
+
+Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).
+
+| Kelompok | Tingkat |
+|---|---|
+| 3D, bisa diputar | partikel bermuatan (3), medan magnet Lanjut, Coriolis Menengah, Carnot Lanjut, pesawat sederhana (3), rotasi Dasar, statika Dasar, fluida statis Dasar, efek Hall Dasar, Mach Menengah (kerucut dan tanah), gelombang EM Lanjut, sumber energi Menengah, GPS Lanjut (orbit) |
+| Tampilan miring tetap | gerak relatif (3), Doppler Dasar, kuantum Dasar, Coriolis Lanjut, aerodinamika Dasar |
+| 2D | Brown Menengah dan Lanjut, aerodinamika Menengah, GPS Dasar, Mach Lanjut, Doppler Lanjut, serat optik Lanjut, gelombang Lanjut, kuantum Menengah, atom Menengah, Compton Dasar dan Menengah, laser Dasar dan Lanjut, fisika inti Lanjut, sinar-X Lanjut, dioda Lanjut |
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| Mulai, Jeda, Mulai, Ulang | bergerak, diam, lanjut, kembali ke gambar awal |
+| Tingkat yang selesai sendiri, Mulai lagi | mengulang dari awal |
+| Mach Menengah: M = 1,5, H = 10.000 m, −50 °C, sampai selesai | dentuman terdengar 24,89 s setelah pesawat lewat di atas pendengar, d = 11,18 km |
+| GPS Lanjut: h = 20.200 km, sampai selesai (24 jam) | selisih jam terkumpul +38,52 μs |
+| Doppler Lanjut: 440 dan 444 Hz | panah berlawanan (0,00 × a₁) di t = 0,125 s |
+| Fisika inti Lanjut: t = 2 T½, sampai selesai | aktivitas tersisa 25 %; dari 64 inti contoh tersisa 16 |
+| Geser gambar 3D | gambar berputar; Ulang mengembalikan arah pandang |
+| Slider di nilai terkecil dan terbesar | tidak ada tulisan terpotong atau NaN |
+| **Jungkat-jungkit rotasi:** 4 kg 1,5 m dan 3 kg 2 m | bergoyang pelan, lalu kembali datar |
+| **Jungkat-jungkit statika:** 4 kg 2 m dan 2 kg 3 m | turun ke kiri, diperlambat 3,4× |
+| **Katrol:** n = 6, h = 5 m | selesai pada beban 5,0 m dan tali 30,0 m |
+| **Kubus:** air tawar, 600 kg/m³ | naik turun lalu berhenti pada 60% tercelup |
+| **GPS:** (5; 3) | sinyal S1 tiba lebih dulu, lalu S2, lalu S3 (16,68; 19,45; 28,69 ms) |
+
+- [ ] Pemeriksa fisika memeriksa gerak yang hanya ilustrasi: hambatan cairan pada kubus, aliran ideal di sekitar sayap, lama penumpukan muatan Hall, laju foton dan elektron pada Compton, goyangan molekul pada kejut, selisih waktu sinar di dalam serat optik, dan laju putar turbin.
+- [ ] Uji geser gambar 3D di ponsel sungguhan (geser mendatar memutar gambar, geser tegak menggulir halaman).
+
+## Putar otomatis untuk tingkat tanpa gerak sendiri (diperiksa 2026-12-22)
+
+Berlaku untuk 109 tingkat dengan `animated: false` (`src/core/sweep.ts`). Mulai menggeser satu slider: naik sampai maksimum, turun sampai minimum, lalu kembali ke nilai awal (12 detik). Pilihan berganti tiap 1,6 detik.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| Mulai sampai selesai | gambar dan angka ikut berubah, tombol kembali "Mulai", nilai dan gambar kembali ke awal |
+| Jeda lalu Mulai | berhenti di nilai itu, lalu melanjutkan |
+| Ulang di tengah putaran | kembali ke nilai sebelum diputar |
+| Menggeser slider yang sedang bergerak | putaran berhenti, nilai mengikuti pelajar |
+| Menggeser slider lain | putaran terus berjalan |

@@ -1,9 +1,11 @@
 // Menengah level: air drag and the terminal speed of a body dropped from rest at sea level. F = q C_d A with A = pi D^2 / 4;
 // terminal speed v_t = sqrt(2 m g / (rho C_d A)); v(t) = v_t tanh(g t / v_t); time to reach 95 % of v_t; Reynolds number at
 // v_t and the module's rule of thumb for the constant drag coefficient (core/physics/aerodynamics.ts). The body silhouette is
-// drawn to scale (1.5 px per cm) with equal weight and drag arrows (at terminal speed they balance). The v(t) graph rises to the
-// dashed terminal speed, with t95 marked. Static scene.
+// drawn to scale (1.5 px per cm) with its weight and drag arrows. The v(t) graph rises to the dashed terminal speed, with t95
+// marked. Animated: the body falls from rest past marks in the still air while the drag arrow grows as (v / v_t)^2 and a point
+// runs along the graph; before it is played the picture shows the balance at terminal speed.
 import { formatFixed } from '../../../core/format';
+import { STANDARD_GRAVITY } from '../../../core/physics/constants';
 import {
   SEA_LEVEL_DENSITY,
   SHAPES,
@@ -18,7 +20,7 @@ import {
 import { svgEl } from '../../../core/svg';
 import type { Regime } from '../../../core/physics/aerodynamics';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, addArrow, addText, drawAxes, forceItem, forceText, mountSvg, niceStep, px, sci3, sig3 } from './view';
+import { COLORS, addArrow, addText, drawAxes, forceItem, forceText, mountSvg, niceStep, px, sci3, sig3, tickText } from './view';
 
 export interface DragValues {
   /** 'sphere' | 'disc' | 'teardrop' */
@@ -36,6 +38,8 @@ export const SOUND_SPEED = 340;
 
 const BODY = { x: 75, y: 125 };
 const PX_PER_CM = 1.5;
+const RUN = 8; // s on screen for the whole graph
+const AIR = { x0: 6, x1: 168, y0: 22, y1: 212 };
 const GRAPH = { x0: 200, x1: 385, y0: 44, y1: 190 };
 const SHORT: Record<string, string> = { sphere: 'Bola', disc: 'Cakram datar', teardrop: 'Bentuk tetesan' };
 
@@ -93,21 +97,33 @@ export function createScene(host: HTMLElement): Scene<DragValues> {
     'Benda jatuh dengan panah berat dan gaya hambat udara, serta grafik laju terhadap waktu yang naik menuju laju terminal',
   );
   const layer = svgEl('g');
-  svg.append(layer);
+  const ball = svgEl('radialGradient', { id: 'ae-ball', cx: '35%', cy: '30%', r: '75%' });
+  ball.append(svgEl('stop', { offset: '0', 'stop-color': '#cbd5e1' }), svgEl('stop', { offset: '1', 'stop-color': '#475569' }));
+  const defs = svgEl('defs');
+  defs.append(ball);
+  svg.append(defs, layer);
   let readout: Readout;
+  let current: DragValues;
+  /** Seconds on screen since the release; null before the run: the picture shows the terminal state. */
+  let time: number | null = null;
 
   /** Draws the body silhouette to scale and returns its half height in px. */
   function drawBody(shape: string, diameter: number): number {
     const w = diameter * PX_PER_CM;
-    const style = { fill: '#64748b', stroke: COLORS.body, 'stroke-width': 1.2 };
+    const style = { fill: 'url(#ae-ball)', stroke: COLORS.body, 'stroke-width': 1.2 };
     if (shape === 'sphere') {
       layer.append(svgEl('circle', { cx: BODY.x, cy: BODY.y, r: px(w / 2), ...style }));
       return w / 2;
     }
     if (shape === 'disc') {
+      // seen slightly from above: an ellipse with a rim
       const h = Math.max(2, w * 0.08);
-      layer.append(svgEl('rect', { x: px(BODY.x - w / 2), y: px(BODY.y - h / 2), width: px(w), height: px(h), rx: 1, ...style }));
-      return h / 2;
+      const ry = w * 0.14;
+      layer.append(
+        svgEl('path', { d: `M${px(BODY.x - w / 2)} ${px(BODY.y - h / 2)}v${px(h)}A${px(w / 2)} ${px(ry)} 0 0 0 ${px(BODY.x + w / 2)} ${px(BODY.y + h / 2)}v${px(-h)}Z`, fill: '#475569', stroke: COLORS.body, 'stroke-width': 1 }),
+        svgEl('ellipse', { cx: BODY.x, cy: px(BODY.y - h / 2), rx: px(w / 2), ry: px(ry), ...style }),
+      );
+      return h / 2 + ry;
     }
     // teardrop falling nose first: round nose at the bottom, tapered tail at the top; length 1.6 D
     const len = 1.6 * w;
@@ -129,18 +145,35 @@ export function createScene(host: HTMLElement): Scene<DragValues> {
     const { shape, diameter, mass } = values;
     addText(layer, 'ae-muted', 10, 14, `${SHORT[shape]}, D = ${formatFixed(diameter, 0)} cm, m = ${formatFixed(mass, 1)} kg, C_d ≈ ${formatFixed(r.shape.dragCoefficient, 2)}`);
 
-    // body, falling straight down; at terminal speed drag (up) equals weight (down): equal arrows
+    // time axis of the graph and the state at this moment
+    const tStep = niceStep(1.6 * r.t95, 4);
+    const tMax = Math.ceil((1.6 * r.t95) / tStep - 1e-9) * tStep;
+    const now = time === null ? null : (Math.min(time, RUN) / RUN) * tMax;
+    const speed = now === null ? r.vt : speedAfter(r.vt, now);
+    const force = now === null ? r.dragAtVt : drag(r.rho, speed, r.shape.dragCoefficient, r.area);
+    const fallen = now === null ? 0 : ((r.vt * r.vt) / STANDARD_GRAVITY) * Math.log(Math.cosh((STANDARD_GRAVITY * now) / r.vt));
+
+    // height marks in the still air: they pass upward while the body falls
+    const total = ((r.vt * r.vt) / STANDARD_GRAVITY) * Math.log(Math.cosh((STANDARD_GRAVITY * tMax) / r.vt));
+    const mark = niceStep(total, 25);
+    const pxPerM = 30 / mark;
+    const middle = (AIR.y0 + AIR.y1) / 2;
+    for (let k = Math.ceil(fallen / mark - 3.2); k <= fallen / mark + 3.2; k += 1) {
+      const y = middle + (k * mark - fallen) * pxPerM;
+      if (k < 0 || y < AIR.y0 + 4 || y > AIR.y1) continue;
+      layer.append(svgEl('line', { x1: AIR.x0, x2: AIR.x1, y1: px(y), y2: px(y), stroke: COLORS.wind, 'stroke-width': 0.8, opacity: 0.3 }));
+      if (now !== null) addText(layer, 'ae-small', AIR.x1, y - 2, `${tickText(k * mark)} m`, 'end');
+    }
+
+    // body with its forces; at terminal speed drag (up) equals weight (down)
     const half = drawBody(shape, diameter);
     const len = Math.max(45, half + 16);
-    addArrow(layer, BODY.x, BODY.y, BODY.x, BODY.y - len, COLORS.drag, 5);
+    const up = len * (force / r.weight);
+    addArrow(layer, BODY.x, BODY.y, BODY.x, BODY.y - up, COLORS.drag, 5);
     addArrow(layer, BODY.x, BODY.y, BODY.x, BODY.y + len, COLORS.weight, 5);
-    addText(layer, 'ae-strong', BODY.x, BODY.y - len - 5, `F_hambat = ${forceText(r.dragAtVt)}`, 'middle', COLORS.drag);
+    addText(layer, 'ae-strong', BODY.x, BODY.y - Math.max(up, half) - 5, `F_hambat = ${forceText(force)}`, 'middle', COLORS.drag);
     addText(layer, 'ae-strong', BODY.x, BODY.y + len + 13, `W = mg = ${forceText(r.weight)}`, 'middle', COLORS.weight);
-    addText(layer, 'ae-small', 12, BODY.y + 3, 'jatuh');
-    addArrow(layer, 20, BODY.y + 8, 20, BODY.y + 28, COLORS.wind, 2);
-    addText(layer, 'ae-small', 150, BODY.y - 4, 'pada', 'middle');
-    addText(layer, 'ae-small', 150, BODY.y + 7, 'laju', 'middle');
-    addText(layer, 'ae-small', 150, BODY.y + 18, 'terminal', 'middle');
+    addText(layer, 'ae-text', 10, 28, now === null ? 'pada laju terminal' : `t = ${sig3(now)} s; v = ${sig3(speed)} m/s`);
 
     // scale bar (10 cm)
     layer.append(svgEl('line', { x1: 12, x2: 12 + 10 * PX_PER_CM, y1: 220, y2: 220, stroke: COLORS.body, 'stroke-width': 2 }));
@@ -148,8 +181,6 @@ export function createScene(host: HTMLElement): Scene<DragValues> {
 
     // v(t) graph
     addText(layer, 'ae-muted', (GRAPH.x0 + GRAPH.x1) / 2, 26, 'Laju v terhadap waktu t (jatuh dari diam)', 'middle');
-    const tStep = niceStep(1.6 * r.t95, 4);
-    const tMax = Math.ceil((1.6 * r.t95) / tStep - 1e-9) * tStep;
     const vStep = niceStep(1.15 * r.vt, 4);
     const vMax = Math.ceil((1.15 * r.vt) / vStep - 1e-9) * vStep;
     const { sx, sy } = drawAxes(layer, GRAPH, { min: 0, max: tMax, step: tStep, label: 't (s)' }, { max: vMax, step: vStep, label: 'v (m/s)' });
@@ -164,6 +195,7 @@ export function createScene(host: HTMLElement): Scene<DragValues> {
       svgEl('polyline', { class: 'ae-line', points: points.join(' '), stroke: COLORS.curve }),
       svgEl('circle', { cx: px(sx(r.t95)), cy: px(sy(0.95 * r.vt)), r: 3.5, fill: COLORS.curve, stroke: '#0f172a', 'stroke-width': 1 }),
     );
+    if (now !== null) layer.append(svgEl('circle', { cx: px(sx(now)), cy: px(sy(speed)), r: 5, fill: '#ffffff', stroke: '#0f172a', 'stroke-width': 1.5 }));
     addText(layer, 'ae-small', GRAPH.x1, sy(r.vt) - 4, `v_t = ${sig3(r.vt)} m/s`, 'end', COLORS.drag);
     addText(layer, 'ae-small', sx(r.t95) + 4, GRAPH.y1 - 6, `t₉₅ = ${sig3(r.t95)} s`);
 
@@ -183,6 +215,8 @@ export function createScene(host: HTMLElement): Scene<DragValues> {
 
   return {
     update(values: DragValues) {
+      current = values;
+      time = null;
       const r = computeDrag(values);
       draw(values, r);
       const w = forceItem(r.weight);
@@ -212,10 +246,15 @@ export function createScene(host: HTMLElement): Scene<DragValues> {
       };
       return readout;
     },
-    tick() {
-      return readout;
+    tick(dt) {
+      time = (time ?? 0) + dt;
+      draw(current, computeDrag(current));
+      return { ...readout, done: time >= RUN };
     },
-    reset() {},
+    reset() {
+      time = null;
+      if (current) draw(current, computeDrag(current));
+    },
     destroy() {
       root.remove();
     },

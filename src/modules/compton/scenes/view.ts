@@ -127,7 +127,15 @@ export interface CollisionDrawing {
   /** Text under the electron when theta = 0. */
   noRecoil: string;
   showPhi: boolean;
+  /** Moment of the run, 0 (photon far away) to 1; at 1 the whole paths are drawn. The collision is at HIT. */
+  moment: number;
 }
+
+/** Fraction of the run at which the photon meets the electron, and length of the run in s. */
+export const HIT = 0.4;
+export const RUN = 5;
+/** Length of the photon while it moves, px. */
+const PACKET = 34;
 
 /** From this scattering angle (degrees) on, the scattered photon is drawn slightly higher to keep clear of the incident photon. */
 export const LIFT_FROM = 150;
@@ -136,9 +144,12 @@ export function drawCollision(layer: SVGElement, d: CollisionDrawing): void {
   const { cx, cy, theta, phi } = d;
   const gap = 14;
   const reach = gap + d.photonLength;
+  const moving = d.moment < 1;
+  const before = d.moment < HIT;
   if (theta === 0) {
     // the photon passes straight on: one unchanged wave above the electron, which stays where it is
-    photon(layer, cx - reach, cy - 16, 0, 2 * reach, d.periodIn, d.colorIn);
+    if (moving) photon(layer, cx - reach + (2 * reach - PACKET) * d.moment, cy - 16, 0, PACKET, d.periodIn, d.colorIn);
+    else photon(layer, cx - reach, cy - 16, 0, 2 * reach, d.periodIn, d.colorIn);
     layer.append(svgEl('circle', { cx, cy, r: 5, fill: COLORS.electron }));
     rich(layer, 'cp-text', cx - reach, cy - 28, d.labelIn, 'start', d.colorIn);
     rich(layer, 'cp-text', cx, cy + 20, d.noRecoil, 'middle');
@@ -146,14 +157,21 @@ export function drawCollision(layer: SVGElement, d: CollisionDrawing): void {
   }
 
   line(layer, 'cp-guide', cx, cy, cx + reach, cy);
-  photon(layer, cx - reach, cy, 0, d.photonLength, d.periodIn, d.colorIn);
+  if (!moving) photon(layer, cx - reach, cy, 0, d.photonLength, d.periodIn, d.colorIn);
   rich(layer, 'cp-text', cx - reach, cy + 20, d.labelIn, 'start', d.colorIn);
+  if (before) {
+    photon(layer, cx - reach + ((d.photonLength + gap - PACKET) * d.moment) / HIT, cy, 0, PACKET, d.periodIn, d.colorIn);
+    layer.append(svgEl('circle', { cx, cy, r: 5, fill: COLORS.electron }));
+    return;
+  }
+  const way = (d.moment - HIT) / (1 - HIT); // 0 at the collision, 1 at the end
 
   // scattered photon; close to backscatter it is shifted up (same direction) so that it does not cover the incident photon
   const ux = Math.cos(theta * DEG);
   const uy = -Math.sin(theta * DEG);
   const lift = theta >= LIFT_FROM ? 13 : 0;
-  photon(layer, cx + ux * gap, cy + uy * gap - lift, theta, d.photonLength, d.periodOut, d.colorOut);
+  const start = gap + (moving ? way * (d.photonLength - PACKET) : 0);
+  photon(layer, cx + ux * start, cy + uy * start - lift, theta, moving ? PACKET : d.photonLength, d.periodOut, d.colorOut);
   const tipX = cx + ux * reach;
   const tipY = cy + uy * reach - lift;
   if (theta >= 150) rich(layer, 'cp-text', Math.min(tipX, cx - reach), tipY - 11, d.labelOut, 'start', d.colorOut);
@@ -174,10 +192,11 @@ export function drawCollision(layer: SVGElement, d: CollisionDrawing): void {
   const ex = Math.cos(phi * DEG);
   const ey = Math.sin(phi * DEG);
   layer.append(svgEl('circle', { cx, cy, r: 5, fill: 'none', stroke: COLORS.electron, 'stroke-width': 1.2, 'stroke-dasharray': '2 2' }));
-  arrow(layer, cx + ex * 8, cy + ey * 8, cx + ex * d.electronLength, cy + ey * d.electronLength, COLORS.electron, 3);
-  const ballR = d.electronLength + 7;
+  const electronWay = 8 + (d.electronLength - 8) * way;
+  arrow(layer, cx + ex * 8, cy + ey * 8, cx + ex * electronWay, cy + ey * electronWay, COLORS.electron, 3);
+  const ballR = electronWay + 7;
   layer.append(svgEl('circle', { cx: px(cx + ex * ballR), cy: px(cy + ey * ballR), r: 5, fill: COLORS.electron }));
-  rich(layer, 'cp-text', cx + ex * ballR + 9, cy + ey * ballR + 4, d.labelElectron, 'start', COLORS.electron);
+  if (way > 0.5) rich(layer, 'cp-text', cx + ex * ballR + 9, cy + ey * ballR + 4, d.labelElectron, 'start', COLORS.electron);
   if (d.showPhi && phi > 0) {
     arc(layer, cx, cy, 30, -phi, 0);
     // inside the opening when it is wide enough, otherwise just below the electron arrow

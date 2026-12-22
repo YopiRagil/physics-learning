@@ -4,7 +4,7 @@ import type { LevelConfig, ModuleManifest, Slider } from '@/core/types';
 // bead on a rotating rod, and the Coriolis effect on the Earth (f-plane: inertial circle, Foucault pendulum, geostrophic wind).
 // Learner-facing text is a DRAFT: `reviewed` stays false per level until a physics reviewer has checked the physics and the
 // wording. Formulas come from core/physics/coriolis.ts; see docs/specs/2026-12-21-coriolis-design.md. Numbers in the lessons
-// match the screen. Dasar is a finite animated run (Mulai/Ulang); Menengah and Lanjut are static. No weather forecasting claims.
+// match the screen. All three levels are animated (Mulai/Ulang). No weather forecasting claims.
 
 const rpm: Slider = { id: 'rpm', label: 'Putaran meja', kind: 'range', unit: 'rpm', min: 0, max: 30, step: 5, default: 15 };
 const ballSpeed: Slider = { id: 'speed', label: 'Laju bola (v)', kind: 'range', unit: 'm/s', min: 0.5, max: 4, step: 0.5, default: 2 };
@@ -94,7 +94,7 @@ const dasar: LevelConfig = {
 
 const menengah: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/forces'),
   sliders: [omega, beadSpeed, radius, mass],
   lesson: [
@@ -150,7 +150,7 @@ const menengah: LevelConfig = {
     {
       heading: 'Catatan model',
       body: [
-        'Batang licin, laju sudut ω tetap, dan tali menjaga laju u tetap pada saat yang digambar. Tanpa tali, gaya sentrifugal tidak diimbangi dan manik akan meluncur keluar makin cepat. Gaya gravitasi tegak lurus bidang gambar dan tidak digambar. Gaya berat diimbangi dorongan tegak batang; N di layar hanya bagian mendatar. Panjang panah gaya sebanding besarnya, dengan panjang paling kecil supaya gaya kecil tetap terlihat.',
+        'Batang licin, laju sudut ω tetap, dan tali menjaga laju u tetap pada saat yang digambar. Tanpa tali, gaya sentrifugal tidak diimbangi dan manik akan meluncur keluar makin cepat. Gaya gravitasi mengarah ke bawah dan tidak digambar. Gaya berat diimbangi dorongan tegak batang; N di layar hanya bagian mendatar. Panjang panah gaya sebanding besarnya, dengan panjang paling kecil supaya gaya kecil tetap terlihat.',
       ],
     },
   ],
@@ -166,7 +166,7 @@ const menengah: LevelConfig = {
 
 const lanjut: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/earth'),
   sliders: [latitude, windSpeed, duration, gradient],
   lesson: [

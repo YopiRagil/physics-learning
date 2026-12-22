@@ -4,7 +4,7 @@ import type { LevelConfig, ModuleManifest, Slider } from '@/core/types';
 // concentration from the sign and size of V_H, and the slab as a magnetic-field sensor. Learner-facing text is a DRAFT: `reviewed`
 // stays false per level until a physics reviewer has checked the physics and the wording. Formulas come from
 // core/physics/hall-effect.ts; material values are rounded and illustrative (see docs/specs/2026-12-21-hall-effect-design.md).
-// Numbers in the lessons match the screen. All levels are static scenes.
+// Numbers in the lessons match the screen. Dasar is an animated 3D scene; Menengah and Lanjut are static scenes.
 
 const material: Slider = {
   id: 'material',
@@ -23,7 +23,7 @@ const thickness: Slider = { id: 'thickness', label: 'Tebal keping (t)', kind: 'r
 
 const dasar: LevelConfig = {
   reviewed: false,
-  animated: false,
+  animated: true,
   scene: () => import('./scenes/hall'),
   sliders: [material, current, field],
   lesson: [
@@ -37,7 +37,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Ke mana pembawa muatan terdorong',
       body: [
-        'Di layar arus mengalir ke kanan dan medan magnet keluar dari halaman (simbol ⊙). Pada tembaga dan silikon tipe-n, pembawa muatannya elektron (beberapa logam justru memberi V_H bertanda lubang), yang bermuatan negatif dan bergerak ke kiri, berlawanan dengan arah arus. Pada silikon tipe-p, pembawa muatannya lubang, yaitu tempat kosong yang ditinggalkan elektron dan berperilaku seperti muatan positif. Lubang bergerak ke kanan, searah arus.',
+        'Di layar arus mengalir ke kanan dan medan magnet tegak lurus keping, mengarah kepada kita (panah biru). Pada tembaga dan silikon tipe-n, pembawa muatannya elektron (beberapa logam justru memberi V_H bertanda lubang), yang bermuatan negatif dan bergerak ke kiri, berlawanan dengan arah arus. Pada silikon tipe-p, pembawa muatannya lubang, yaitu tempat kosong yang ditinggalkan elektron dan berperilaku seperti muatan positif. Lubang bergerak ke kanan, searah arus.',
         'Gaya magnet F_B = q v × B bergantung pada tanda muatan q dan arah gerak v. Karena tanda muatan dan arah geraknya sama-sama berlawanan, elektron dan lubang terdorong ke tepi yang sama: tepi bawah.',
       ],
       formulas: ['F<sub>B</sub> = q <b>v</b> × <b>B</b>'],
@@ -70,7 +70,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Catatan model',
       body: [
-        'Modul ini memakai model satu jenis pembawa muatan dengan n tetap. Nilai bahan dibulatkan dan ilustratif, bukan data satu sampel; pada silikon nyata n bergantung pada doping dan suhu. Tebal keping di tingkat ini tetap 100 μm dan lebarnya 4 mm. Jumlah tanda muatan di gambar hanya ilustrasi dan tidak ikut berubah dengan besar V_H.',
+        'Modul ini memakai model satu jenis pembawa muatan dengan n tetap. Nilai bahan dibulatkan dan ilustratif, bukan data satu sampel; pada silikon nyata n bergantung pada doping dan suhu. Tebal keping di tingkat ini tetap 100 μm dan lebarnya 4 mm. Tekan Mulai untuk melihat muatan menumpuk sampai gaya listrik menyamai gaya magnet. Kejadian sebenarnya jauh lebih cepat daripada satu detik. Geser gambar untuk melihatnya dari arah lain. Jumlah tanda muatan di gambar hanya ilustrasi dan tidak ikut berubah dengan besar V_H.',
       ],
     },
   ],
@@ -87,6 +87,7 @@ const dasar: LevelConfig = {
 const menengah: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'field',
   scene: () => import('./scenes/carriers'),
   sliders: [material, current, field, thickness],
   lesson: [
@@ -148,6 +149,7 @@ const menengah: LevelConfig = {
 const lanjut: LevelConfig = {
   reviewed: false,
   animated: false,
+  play: 'field',
   scene: () => import('./scenes/sensor'),
   sliders: [material, current, field, thickness],
   lesson: [
