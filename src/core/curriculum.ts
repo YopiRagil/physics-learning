@@ -16,7 +16,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'solar-system', 'tides', 'hohmann', 'energy', 'simple-machines', 'elasticity', 'momentum', 'rocket', 'rotation', 'coriolis', 'statics'],
+    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'solar-system', 'tides', 'hohmann', 'gps', 'energy', 'simple-machines', 'elasticity', 'momentum', 'rocket', 'rotation', 'coriolis', 'statics', 'double-pendulum'],
   },
   {
     id: 'fluida',
@@ -28,7 +28,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'gelombang',
     title: 'Getaran, gelombang, bunyi, dan cahaya',
     blurb: 'Getaran, lalu getaran yang merambat, dari tali dan udara sampai sinar cahaya.',
-    moduleIds: ['vibration', 'pendulum', 'waves', 'seismic', 'sound', 'sonar', 'doppler', 'mach', 'optics', 'dispersion', 'color-light', 'optical-instruments', 'eye', 'diffraction', 'polarization'],
+    moduleIds: ['vibration', 'pendulum', 'waves', 'seismic', 'sound', 'sonar', 'doppler', 'mach', 'optics', 'fiber', 'dispersion', 'color-light', 'optical-instruments', 'eye', 'diffraction', 'polarization'],
   },
   {
     id: 'panas',
@@ -46,7 +46,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['quantum', 'compton', 'tunneling', 'atom', 'laser', 'diode', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'cosmology', 'nuclear'],
+    moduleIds: ['quantum', 'compton', 'tunneling', 'atom', 'laser', 'diode', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'cosmology', 'stars', 'black-hole', 'nuclear'],
   },
 ];
 
@@ -119,6 +119,11 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   mach: ['doppler', 'fluid-dynamics'],
   hohmann: ['gravity', 'energy'],
   dispersion: ['optics'],
+  fiber: ['optics'],
+  gps: ['gravity', 'relativity'],
+  stars: ['quantum', 'heat-transfer'],
+  'black-hole': ['gravity', 'relativity'],
+  'double-pendulum': ['pendulum', 'energy'],
   tunneling: ['quantum', 'waves'],
   'op-amp': ['circuits', 'transistor'],
   'digital-logic': ['transistor'],
