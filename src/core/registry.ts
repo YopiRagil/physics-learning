@@ -412,6 +412,24 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Atur gas rumah kaca dan pantulan Bumi, lihat keseimbangan energi, dan hitung kenaikan suhu akibat CO₂.',
     load: () => import('@/modules/greenhouse/manifest'),
   },
+  {
+    id: 'states-of-matter',
+    title: 'Wujud Zat dan Model Partikel',
+    summary: 'Lihat partikel air saat padat, cair, dan gas, ikuti kurva pemanasan, dan ubah titik didih dengan tekanan.',
+    load: () => import('@/modules/states-of-matter/manifest'),
+  },
+  {
+    id: 'tides',
+    title: 'Pasang Surut Air Laut',
+    summary: 'Lihat dua tonjolan air karena Bulan, gabungkan dengan Matahari, dan pahami mengapa jarak sangat menentukan.',
+    load: () => import('@/modules/tides/manifest'),
+  },
+  {
+    id: 'seismic',
+    title: 'Gempa Bumi dan Gelombang Seismik',
+    summary: 'Bandingkan gelombang P dan S, hitung jarak gempa dari seismogram, dan temukan episentrum dengan tiga stasiun.',
+    load: () => import('@/modules/seismic/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

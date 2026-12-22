@@ -1572,3 +1572,14 @@ Reference values (a physics reviewer confirms them; see the three `docs/specs/20
 | Greenhouse, Lanjut | 420 ppm, S 3 °C | 2,17 W/m², 1,75 °C |
 
 - [ ] Physics reviewer checked the three modules (`reviewed` is still false).
+
+## States of matter, tides, seismic waves (2026-12-22)
+
+| Module, level | Settings | Expected |
+|---|---|---|
+| States, Menengah | 1500 kJ/kg | 100 °C, boiling |
+| States, Lanjut | 70 kPa / 200 kPa | 89,8 °C / 120,4 °C |
+| Tides, Menengah | 0° / 90° | range 0,78 m / 0,29 m |
+| Seismic, Menengah | 150 km | P 25,0 s, S 42,9 s, lag 17,9 s |
+
+- [ ] Physics reviewer checked the three modules (`reviewed` is still false).
