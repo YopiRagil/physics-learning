@@ -118,7 +118,7 @@ export function createScene(host: HTMLElement): Scene<MotorValues> {
     }
     for (const deg of [0, 90, 180, 270, 360]) {
       layer.append(svgEl('line', { class: 'mf-tick', x1: px(deg), y1: g.y + g.height, x2: px(deg), y2: g.y + g.height + 4 }));
-      addText(layer, 'mf-muted', px(deg), g.y + g.height + 15, `${deg}°`, 'middle');
+      addText(layer, 'mf-muted', px(deg), g.y + g.height + 15, `${deg}°`, deg === 360 ? 'end' : 'middle');
     }
     // the curve: |sin| with a commutator; sin (negative after 180 degrees) without one
     const solid: string[] = [];

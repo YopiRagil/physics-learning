@@ -180,7 +180,7 @@ export function createScene(host: HTMLElement): Scene<SpectrumValues> {
       { label: 'Frekuensi (f), notasi ilmiah', value: formatSci(calc.frequency, 2), unit: 'Hz' },
       { label: 'Panjang gelombang (λ = c / f)', ...formatLength(calc.lambda) },
       { label: 'Energi foton (E = h f)', value: formatSig(calc.energyEv), unit: 'eV' },
-      { label: 'Energi foton (E = h f)', value: formatSig(calc.energyJ), unit: 'J' },
+      { label: 'Energi foton dalam joule', value: formatSig(calc.energyJ), unit: 'J' },
       { label: 'Pita', value: calc.bandName },
     ];
     if (calc.color) items.push({ label: 'Warna cahaya', value: calc.color });

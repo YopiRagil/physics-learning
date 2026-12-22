@@ -25,6 +25,7 @@
   --c-text: #0f172a;
   --c-muted: #475569;
   --c-border: #d3dae6;
+  --c-control: #7c8798; /* outline of inputs and buttons: at least 3:1 on surface and page */
   --c-accent: #2563eb;
   --c-accent-text: #ffffff;
   --c-warn: #b45309;
@@ -48,6 +49,7 @@
     --c-text: #e8edf7;
     --c-muted: #a3b0c7;
     --c-border: #2a3550;
+    --c-control: #64728f;
     --c-accent: #60a5fa;
     --c-accent-text: #0b1020;
     --c-warn: #fbbf24;

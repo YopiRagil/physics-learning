@@ -30,7 +30,11 @@ export function createScene(host: HTMLElement): Scene<{ east: number; south: num
     }
     if (grow >= 1) {
       kit.circle(values.east, values.south, 4 + values.magnitude, '#f87171', '#fef2f2');
-      kit.text(values.east, values.south + 24, 'episentrum', 'k-strong', 'middle');
+      // Keep the label inside the map, and above the point where a station or the bottom text line is right below it.
+      const labelX = Math.min(362, Math.max(38, values.east));
+      const below = values.south + 24;
+      const blocked = below > 272 || STATIONS.some((s) => Math.abs(s.x - labelX) < 60 && below > s.y - 22 && below < s.y + 18);
+      kit.text(labelX, blocked ? Math.max(14, values.south - 14) : below, 'episentrum', 'k-strong', 'middle');
     }
     kit.text(8, 288, found.map((s) => `${s.name}: ${formatFixed(s.lag, 1)} s = ${formatFixed(s.km, 0)} km`).join('   '), 'k-text');
     return {

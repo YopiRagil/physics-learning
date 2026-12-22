@@ -26,7 +26,7 @@ const PATH_SAMPLES = 160;
 const STYLE = `
 .kv-text { fill: var(--c-stage-text); font: 11px var(--font-body); paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; }
 .kv-muted { fill: var(--c-stage-muted); font: 10px var(--font-body); paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; }
-.kv-title { fill: var(--c-stage-muted); font: 700 10px var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; }
+.kv-title { fill: var(--c-stage-muted); font: 700 10px var(--font-body); letter-spacing: 0.04em; }
 .kv-timer { fill: var(--c-stage-text); font: 700 13px var(--font-body); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; }
 .kv-caption { fill: var(--c-stage-text); font: 600 11px var(--font-body); paint-order: stroke; stroke: var(--c-stage); stroke-width: 4px; }
 .kv-pulse { fill: none; stroke: var(--c-force); stroke-width: 2; }

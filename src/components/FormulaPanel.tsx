@@ -2,24 +2,37 @@
 
 // Live formula with the current values. The formula text comes from our own scene code (never from user input).
 import { useSyncExternalStore } from 'react';
+import { RichText } from './RichText';
 import type { ReadoutStore } from '@/core/readout-store';
+import { subscriptHtml } from '@/core/subscript';
 
-export function FormulaPanel({ store }: { store: ReadoutStore }) {
+/** An angle is written without a space before its unit (40°); every other unit gets one. */
+const withUnit = (value: string | number, unit?: string): string => (unit ? `${value}${unit === '°' ? '' : ' '}${unit}` : String(value));
+
+export function FormulaPanel({ store, running }: { store: ReadoutStore; running: boolean }) {
   const readout = useSyncExternalStore(store.subscribe, store.get, () => null);
-  const html = readout?.formulaHtml ?? '';
+  const html = subscriptHtml(readout?.formulaHtml ?? '');
   return (
     <div>
-      {/* React only writes the live region again when the HTML text changed, so screen readers are not flooded every frame. */}
-      <div className="formula-line" aria-live="polite" dangerouslySetInnerHTML={{ __html: html }} />
+      {/* The numbers change every frame while the simulation runs, so they are only announced when it stands still. */}
+      <div className="formula-line" aria-live={running ? 'off' : 'polite'} dangerouslySetInnerHTML={{ __html: html }} />
       <dl className="formula-items">
         {(readout?.items ?? []).map((item) => (
           <div key={item.label}>
-            <dt>{item.label}</dt>
-            <dd>{item.unit ? `${item.value} ${item.unit}` : String(item.value)}</dd>
+            <dt>
+              <RichText text={item.label} />
+            </dt>
+            <dd>
+              <RichText text={withUnit(item.value, item.unit)} />
+            </dd>
           </div>
         ))}
       </dl>
-      {readout?.note ? <p className="formula-note">{readout.note}</p> : null}
+      {readout?.note ? (
+        <p className="formula-note">
+          <RichText text={readout.note} />
+        </p>
+      ) : null}
     </div>
   );
 }

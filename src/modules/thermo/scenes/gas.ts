@@ -133,18 +133,23 @@ export function createScene(host: HTMLElement): Scene<GasValues> {
     }
     isotherm.setAttribute('points', kind === 'isothermal' ? '' : iso.join(' '));
     ticks.replaceChildren();
-    const mark = (st: GasState): void => {
+    const mark = (st: GasState, other?: GasState): void => {
       const x = xOf(st.V);
       const y = yOf(st.P);
       ticks.append(
         svgEl('line', { class: 'th-dim', x1: GRAPH.x0, y1: y.toFixed(1), x2: x.toFixed(1), y2: y.toFixed(1) }),
         svgEl('line', { class: 'th-dim', x1: x.toFixed(1), y1: y.toFixed(1), x2: x.toFixed(1), y2: GRAPH.bottom }),
-        svgEl('text', { class: 'th-muted', x: GRAPH.x0 - 4, y: (y + 4).toFixed(1), 'text-anchor': 'end' }, formatNumber(st.P / 1000, 0)),
-        svgEl('text', { class: 'th-muted', x: x.toFixed(1), y: GRAPH.bottom + 12, 'text-anchor': 'middle' }, formatNumber(st.V * 1000, 0)),
       );
+      // At constant pressure or volume both states share a tick: write its number once.
+      if (!other || Math.abs(yOf(other.P) - y) > 0.5) {
+        ticks.append(svgEl('text', { class: 'th-muted', x: GRAPH.x0 - 4, y: (y + 4).toFixed(1), 'text-anchor': 'end' }, formatNumber(st.P / 1000, 0)));
+      }
+      if (!other || Math.abs(xOf(other.V) - x) > 0.5) {
+        ticks.append(svgEl('text', { class: 'th-muted', x: x.toFixed(1), y: GRAPH.bottom + 12, 'text-anchor': 'middle' }, formatNumber(st.V * 1000, 0)));
+      }
     };
     mark(s0);
-    if (Math.abs(s1.V - s0.V) > 1e-12 || Math.abs(s1.P - s0.P) > 1e-6) mark(s1);
+    if (Math.abs(s1.V - s0.V) > 1e-12 || Math.abs(s1.P - s0.P) > 1e-6) mark(s1, s0);
     const maxAbs = Math.max(Math.abs(s1.work), Math.abs(s1.deltaU), Math.abs(s1.heat));
     barScale = maxAbs > 0 ? BARS.max / maxAbs : 0;
     titleLabel.textContent = `Gas ${GAS_NAMES[values.gas as GasKind]}: proses ${PROCESS_NAMES[kind]}`;

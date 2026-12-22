@@ -60,7 +60,7 @@ export function createScene(host: HTMLElement): Scene<ComponentsValues> {
   });
   const axis = createTimeAxis(svg, rows[2].plot);
   const slowText = addText(svg, 'ca-muted', 8, 275, '');
-  addLegend(svg, 8, 289, [{ text: 'v', color: COLORS.voltage }, { text: 'biru,' }, { text: 'i', color: COLORS.current }, { text: 'oranye. Tinggi kurva disamakan: bandingkan fasenya, bukan tingginya' }]);
+  addLegend(svg, 8, 289, [{ text: 'v', color: COLORS.voltage }, { text: 'biru,' }, { text: 'i', color: COLORS.current }, { text: 'oranye. Tinggi kurva disamakan, jadi bandingkan fasenya' }]);
 
   let values!: ComponentsValues;
   let xl = 0;

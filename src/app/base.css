@@ -1,4 +1,4 @@
-/* Document-level styles. Components bring their own styles inside their shadow roots. */
+/* Document-level styles, the home page and the footer. */
 *,
 *::before,
 *::after {
@@ -113,6 +113,52 @@ a {
   color: var(--c-accent);
 }
 
+@media (pointer: coarse) {
+  .topic-chip {
+    padding-block: var(--space-2);
+  }
+}
+
+.module-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-4);
+}
+
+.module-search label {
+  font-weight: 600;
+}
+
+.module-search input {
+  flex: 1 1 16rem;
+  max-width: 28rem;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  color: var(--c-text);
+  background: var(--c-surface);
+  border: 1px solid var(--c-control);
+  border-radius: var(--radius-sm);
+}
+
+.module-count {
+  margin: 0;
+  color: var(--c-muted);
+  font-size: var(--fs-sm);
+}
+
+.link-button {
+  padding: 0;
+  font: inherit;
+  color: var(--c-accent);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
 .topic {
   margin-bottom: var(--space-6);
   scroll-margin-top: var(--space-4);
@@ -121,6 +167,10 @@ a {
 .topic-title {
   margin: 0 0 var(--space-1);
   font-size: var(--fs-lg);
+}
+
+.topic-title + .cards {
+  margin-top: var(--space-3);
 }
 
 .topic-blurb {
@@ -156,7 +206,8 @@ a {
 .site-footer {
   max-width: 72rem;
   margin: var(--space-6) auto 0;
-  padding: var(--space-4) var(--space-4) var(--space-6);
+  /* The bottom space keeps the links clear of the floating assistant button. */
+  padding: var(--space-4) var(--space-4) calc(var(--space-6) + 3.5rem);
   border-top: 1px solid var(--c-border);
   color: var(--c-muted);
   font-size: var(--fs-sm);

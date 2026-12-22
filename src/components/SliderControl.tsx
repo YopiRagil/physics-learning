@@ -3,6 +3,7 @@
 // One control for a manifest Slider: a range slider with a typed value box, or a group of choice buttons.
 // onChange receives the raw user input; the page writes the normalized value back through `value`.
 import { memo, useId, useRef, useState } from 'react';
+import { RichText } from './RichText';
 import type { Slider, SliderValue } from '@/core/types';
 
 interface Props {
@@ -28,7 +29,9 @@ function RangeControl({ slider, value, onChange }: Props & { slider: Extract<Sli
   return (
     <div className="slider">
       <div className="slider-row">
-        <label htmlFor={rangeId}>{slider.label}</label>
+        <label htmlFor={rangeId}>
+          <RichText text={slider.label} />
+        </label>
         <span className="slider-num">
           <input
             type="text"
@@ -41,7 +44,9 @@ function RangeControl({ slider, value, onChange }: Props & { slider: Extract<Sli
               if (event.key === 'Enter') commit();
             }}
           />
-          <span>{slider.unit}</span>
+          <span>
+            <RichText text={slider.unit} />
+          </span>
         </span>
       </div>
       <input
@@ -51,7 +56,7 @@ function RangeControl({ slider, value, onChange }: Props & { slider: Extract<Sli
         max={slider.max}
         step={slider.step}
         value={Number(value)}
-        aria-valuetext={`${value} ${slider.unit}`}
+        aria-valuetext={`${String(value).replace('.', ',')} ${slider.unit}`}
         onChange={(event) => onChange(slider.id, event.target.value)}
       />
     </div>
@@ -75,7 +80,7 @@ function ChoiceControl({ slider, value, onChange }: Props & { slider: Extract<Sl
   return (
     <div className="slider">
       <div className="slider-label" id={labelId}>
-        {slider.label}
+        <RichText text={slider.label} />
       </div>
       <div className="slider-choices" role="radiogroup" aria-labelledby={labelId}>
         {slider.options.map((option, index) => {
@@ -93,7 +98,7 @@ function ChoiceControl({ slider, value, onChange }: Props & { slider: Extract<Sl
               onClick={() => onChange(slider.id, option.value)}
               onKeyDown={(event) => onKeyDown(event, option.value)}
             >
-              {option.label}
+              <RichText text={option.label} />
             </button>
           );
         })}
