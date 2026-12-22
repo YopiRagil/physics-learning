@@ -322,6 +322,12 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Atur putaran meja, laju benda, lintang, dan gradien tekanan untuk melihat gaya sentrifugal dan gaya Coriolis, lintasan melengkung di kerangka berputar, lingkaran inersia, pendulum Foucault, dan angin geostrofik.',
     load: () => import('@/modules/coriolis/manifest'),
   },
+  {
+    id: 'cosmology',
+    title: 'Hukum Hubble dan Kosmologi Dasar: Pemuaian Alam Semesta, Usia, dan Jarak',
+    summary: 'Atur laju pemuaian, jarak galaksi, kerapatan materi, dan pergeseran merah untuk melihat hukum Hubble, usia alam semesta, faktor skala, dan jarak komoving, luminositas, serta diameter sudut.',
+    load: () => import('@/modules/cosmology/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
