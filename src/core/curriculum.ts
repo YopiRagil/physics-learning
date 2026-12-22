@@ -16,7 +16,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'energy', 'simple-machines', 'elasticity', 'momentum', 'rotation', 'coriolis', 'statics'],
+    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'circular', 'gravity', 'solar-system', 'energy', 'simple-machines', 'elasticity', 'momentum', 'rotation', 'coriolis', 'statics'],
   },
   {
     id: 'fluida',
@@ -46,7 +46,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['quantum', 'atom', 'laser', 'diode', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'cosmology', 'nuclear'],
+    moduleIds: ['quantum', 'compton', 'atom', 'laser', 'diode', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'cosmology', 'nuclear'],
   },
 ];
 
@@ -99,6 +99,8 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   'charged-particle': ['magnetism', 'electric-potential'],
   'hall-effect': ['magnetic-field', 'charged-particle'],
   cosmology: ['doppler', 'relativity', 'gravity'],
+  'solar-system': ['gravity'],
+  compton: ['quantum', 'relativity'],
   'op-amp': ['circuits', 'transistor'],
   'digital-logic': ['transistor'],
   transistor: ['diode', 'circuits'],

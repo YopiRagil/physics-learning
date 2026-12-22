@@ -7,7 +7,7 @@ Tidak ada unit test otomatis (keputusan Yopi, 2026-11-25). Dokumen ini mengganti
 ## 1. Blokir rilis (harus beres sebelum dipublikasikan)
 
 - [ ] **Pemeriksa fisika dinamai:** ______________________ (Yopi, atau guru fisika). Belum ditentukan.
-- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, `src/modules/relativity/manifest.ts`, `src/modules/em/manifest.ts`, `src/modules/nuclear/manifest.ts`, `src/modules/capacitor/manifest.ts`, dan `src/modules/elasticity/manifest.ts`, `src/modules/statics/manifest.ts`, `src/modules/surface/manifest.ts`, `src/modules/measurement/manifest.ts`, `src/modules/atom/manifest.ts`, `src/modules/doppler/manifest.ts`, `src/modules/transformer/manifest.ts`, `src/modules/diffraction/manifest.ts`, `src/modules/carnot/manifest.ts`, `src/modules/heat-transfer/manifest.ts`, `src/modules/polarization/manifest.ts`, `src/modules/diode/manifest.ts`, `src/modules/inductor/manifest.ts`, `src/modules/optical-instruments/manifest.ts`, `src/modules/electric-potential/manifest.ts`, `src/modules/magnetic-field/manifest.ts`, `src/modules/transistor/manifest.ts`, `src/modules/relative-motion/manifest.ts`, `src/modules/op-amp/manifest.ts`, `src/modules/eye/manifest.ts`, `src/modules/charged-particle/manifest.ts`, `src/modules/aerodynamics/manifest.ts`, `src/modules/digital-logic/manifest.ts`, `src/modules/hall-effect/manifest.ts`, `src/modules/laser/manifest.ts`, `src/modules/coriolis/manifest.ts`, `src/modules/cosmology/manifest.ts`, `src/modules/thermal-expansion/manifest.ts`, `src/modules/simple-machines/manifest.ts`, `src/modules/temperature-scales/manifest.ts`, dan `src/modules/air-pressure/manifest.ts`:
+- [ ] Pemeriksa sudah memeriksa fisika dan teks pelajaran tiap tingkat, lalu `reviewed` diubah menjadi `true` di `src/modules/gravity/manifest.ts`, `src/modules/projectile/manifest.ts`, `src/modules/fluid-statics/manifest.ts`, `src/modules/fluid-dynamics/manifest.ts`, `src/modules/newton/manifest.ts`, `src/modules/energy/manifest.ts`, `src/modules/waves/manifest.ts`, `src/modules/electrostatics/manifest.ts`, `src/modules/quantum/manifest.ts`, `src/modules/magnetism/manifest.ts`, `src/modules/sound/manifest.ts`, `src/modules/vibration/manifest.ts`, `src/modules/momentum/manifest.ts`, `src/modules/thermo/manifest.ts`, `src/modules/optics/manifest.ts`, `src/modules/linear-motion/manifest.ts`, `src/modules/circular/manifest.ts`, `src/modules/circuits/manifest.ts`, `src/modules/rotation/manifest.ts`, `src/modules/ac/manifest.ts`, `src/modules/gas/manifest.ts`, `src/modules/pendulum/manifest.ts`, `src/modules/relativity/manifest.ts`, `src/modules/em/manifest.ts`, `src/modules/nuclear/manifest.ts`, `src/modules/capacitor/manifest.ts`, dan `src/modules/elasticity/manifest.ts`, `src/modules/statics/manifest.ts`, `src/modules/surface/manifest.ts`, `src/modules/measurement/manifest.ts`, `src/modules/atom/manifest.ts`, `src/modules/doppler/manifest.ts`, `src/modules/transformer/manifest.ts`, `src/modules/diffraction/manifest.ts`, `src/modules/carnot/manifest.ts`, `src/modules/heat-transfer/manifest.ts`, `src/modules/polarization/manifest.ts`, `src/modules/diode/manifest.ts`, `src/modules/inductor/manifest.ts`, `src/modules/optical-instruments/manifest.ts`, `src/modules/electric-potential/manifest.ts`, `src/modules/magnetic-field/manifest.ts`, `src/modules/transistor/manifest.ts`, `src/modules/relative-motion/manifest.ts`, `src/modules/op-amp/manifest.ts`, `src/modules/eye/manifest.ts`, `src/modules/charged-particle/manifest.ts`, `src/modules/aerodynamics/manifest.ts`, `src/modules/digital-logic/manifest.ts`, `src/modules/hall-effect/manifest.ts`, `src/modules/laser/manifest.ts`, `src/modules/coriolis/manifest.ts`, `src/modules/cosmology/manifest.ts`, `src/modules/thermal-expansion/manifest.ts`, `src/modules/simple-machines/manifest.ts`, `src/modules/temperature-scales/manifest.ts`, `src/modules/air-pressure/manifest.ts`, `src/modules/solar-system/manifest.ts`, dan `src/modules/compton/manifest.ts`:
   - [ ] Gravitasi: Dasar, Menengah, Lanjut
   - [ ] Gerak parabola: Dasar, Menengah, Lanjut (termasuk bagian `lesson` yang rinci dan penurunan θopt)
   - [ ] Fluida statis: Dasar, Menengah, Lanjut (termasuk penurunan ρ g h dan gaya apung sebagai selisih tekanan)
@@ -98,7 +98,7 @@ Panel browser bawaan tempat saya bekerja menolak mengambil skrip service worker,
 
 1. Jalankan `npm run build`, lalu `npm start`, dan buka `http://localhost:8080/`. Service worker hanya didaftarkan pada build produksi; `npm run dev` tidak bisa dipakai untuk uji ini.
 2. Buka DevTools → Application → Service Workers: status harus **activated and running**.
-3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 609, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
+3. Application → Cache Storage → `physic-<hash>` (nama berubah tiap build): harus berisi sebanyak URL pada `PRECACHE` di `out/sw.js` (saat ini 629, termasuk `/vendor/gsap/gsap.min.js`, `/assistant/engine.worker.js`, dan berkas `/_next/static/*`). Cache versi lama harus hilang. `vendor/web-llm/index.js` sengaja tidak ada di sini; berkas itu masuk ke cache `assistant-web-llm-0.2.89` saat asisten pertama kali diaktifkan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, optik geometri, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, dan medan magnet dan induksi, bunyi dan gelombang berdiri, kalor dan termodinamika, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
 4. Muat ulang sekali, lalu centang **Offline** (DevTools → Network atau Application → Service Workers), muat ulang lagi. Halaman daftar modul, halaman gravitasi, gerak parabola, fluida statis, fluida dinamis, Hukum Newton, kerja-energi, gelombang, listrik statis, fisika kuantum awal, medan magnet dan induksi, bunyi dan gelombang berdiri, momentum dan tumbukan, ketiga tingkat masing-masing, dan semua simulasi (termasuk geser waktu dan "Putar cerita" di gerak parabola) harus tetap jalan.
@@ -1366,6 +1366,50 @@ Nilai acuan dari `src/core/physics/air-pressure.ts`, g = 9,80665 m/s². Massa je
 | Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
 
 Catatan untuk pemeriksa: atmosfer standar ICAO (eksponen 5,255876; berlaku di bawah 11 km) adalah model rata-rata; barometer air mengabaikan tekanan uap air; selisih massa jenis raksa dengan `fluid-statics` (sekitar 0,4 %) dijelaskan di layar; pernyataan sejarah Torricelli (abad ke-17, kolom sekitar 76 cm) perlu dikonfirmasi; satuan mmHg dan cmHg.
+
+### 4bf. Bumi, Bulan, dan Matahari: musim, fase Bulan, dan gerhana (diperiksa 2026-12-22)
+
+Nilai acuan dari `src/core/physics/solar-system.ts` (model sederhana; deklinasi deret Spencer).
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** hari 172 (21 Juni), lintang −6 | δ +23,45°; tinggi tengah hari 60,55°; siang 11,65 jam (11 jam 39 menit) |
+| **Dasar:** hari 355 (21 Desember), lintang −6 | δ −23,42°; 72,58°; 12,35 jam (12 jam 21 menit) |
+| **Dasar:** hari 172, lintang 50 / hari 355, lintang 50 | 63,45°; 16,15 jam / 16,58°; 7,86 jam |
+| **Dasar:** hari 80 (21 Maret), lintang −6 | δ −0,07°; 84,07°; 12,00 jam |
+| **Dasar:** hari 172, lintang 75 / −75 | 24 jam (siang polar) / 0 jam (malam polar); hari 172 siang polar mulai di lintang 67° |
+| **Menengah:** umur 0 / 7 / 14,5 | 0,0°, 0,0 %, Bulan baru, terbit 06:00 / 85,3°, 45,9 %, Kuartal awal, 11:41 / 176,8°, 99,9 %, Purnama, 17:47 |
+| **Menengah:** umur 22 / 25 / 29,5 | 268,2°, 51,6 %, Kuartal akhir, 23:53 / 304,8°, 21,5 %, Sabit akhir, 02:19 / 359,6°, 0,0 %, Bulan baru, 05:59 |
+| **Lanjut:** terdekat (perigee), u 0° / 12° | total, 100,0 % (Bulan 16,44′, paralaks 60,36′) / sebagian 87,7 % (offset 64,10′, jarak tampak 3,74′) |
+| **Lanjut:** rata-rata, u 0° / 12° / 20° | cincin 94,5 % (Bulan 15,54′, paralaks 57,04′) / sebagian 69,7 % (jarak tampak 7,06′) / tidak ada (offset 105,46′) |
+| **Lanjut:** terjauh (apogee), u 0° / 12° / 16° | cincin 84,9 % (Bulan 14,73′, paralaks 54,07′) / sebagian 54,5 % / tidak ada; jari-jari sudut Matahari 15,99′ |
+| **Lanjut:** terdekat, u 17,5° | sebagian, "kurang dari 0,1 %" tertutup; batas sebagian: 15,96° (terjauh), 16,69° (rata-rata), 17,51° (terdekat) |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px |
+
+Catatan untuk pemeriksa: jarak Bulan 363.300 / 384.400 / 405.500 km adalah nilai khas (ekstrem sebenarnya sekitar 356.400 dan 406.700 km); "tempat terbaik" adalah pendekatan paralaks, bukan lintasan bayangan; orbit Bulan dianggap lingkaran; deklinasi Spencer sedikit melewati 23,44° sekitar 21–23 Juni; fakta di luar file fisika (bulan sideris 27,32 hari, Bumi terdekat dari Matahari awal Januari, Matahari dekat titik simpul dua kali setahun, refraksi) perlu dikonfirmasi; tidak ada nama empat musim untuk lintang tropis.
+
+### 4bg. Efek Compton (diperiksa 2026-12-22)
+
+Nilai acuan dari `src/core/physics/compton.ts` (CODATA 2018). λ_C = 2,4263 pm; m c² = 510,999 keV; elektron bebas dan diam.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** sinar-X 71,1 pm (E 17,438 keV), 90° | Δλ 2,4263 pm; λ' 73,5263 pm; Δλ/λ 3,413 × 10⁻²; E' 16,8626 keV |
+| **Dasar:** sinar-X, 45° / 180° | λ' 71,8106 pm, 9,995 × 10⁻³ / λ' 75,9526 pm, 6,825 × 10⁻²; E' 16,3239 keV |
+| **Dasar:** cahaya hijau 550 nm, 90° / 180° | Δλ 2,4263 pm, Δλ/λ 4,411 × 10⁻⁶ / 4,852 pm, 8,823 × 10⁻⁶ (terlalu kecil untuk digambar) |
+| **Dasar:** gamma 662 keV (1,8729 pm), 90° / 180° | λ' 4,2992 pm; E' 288,390 keV; Δλ/λ 1,296 / 6,7255 pm; 184,350 keV; 2,591 |
+| **Dasar:** θ = 0 | Δλ 0; "tidak ada hamburan" |
+| **Menengah:** 100 keV, 90° | E' 83,633 keV; K 16,367 keV; K/E 0,1637; φ 39,91°; p_e 130,363 keV/c |
+| **Menengah:** 100 keV, 180° / 30° | E' 71,871; K 28,129; K/E 0,2813; φ 0,00° / E' 97,445; K 2,555; φ 72,24° |
+| **Menengah:** 1.000 keV, 90° / 10 keV, 90° | E' 338,186; K 661,814; 0,6618; φ 18,68°; p_e 1.055,637 keV/c / E' 9,8081; K 0,1919; φ 44,44° |
+| **Menengah:** θ = 0 | K 0, p_e 0, "tidak ada pental" |
+| **Lanjut:** 660 keV, 90° | K 371,990 keV; β 0,8155; K_maks 475,806 keV; E'(180°) 184,194 keV; K_maks/E 0,7209 |
+| **Lanjut:** 660 keV, 180° / 100 keV, 180° | β 0,8555 / K_maks 28,129 keV; E'(180°) 71,871 keV; β 0,3188 |
+| **Lanjut:** 3.000 keV, 180° / 10 keV, 180° | K 2.764,553; E' 235,447; K/E 0,9215; β 0,9878 / K 0,3766; E' 9,6234; β 0,0384 |
+| **Lanjut:** tryThis | 45° dan 3.000 keV: K/E 0,6323 (10 keV: 0,0057); K/E terdekat 0,5 pada θ 90°: 510 keV (0,4995) |
+| Semua tingkat | tidak ada elemen di luar panggung pada 375 px; "pₑ" tampil dengan spasi benar |
+
+Catatan untuk pemeriksa: elektron dianggap bebas dan diam (elektron terikat memberi puncak tak bergeser); distribusi sudut (Klein–Nishina) tidak dimodelkan; konvensi sudut pental φ diukur dari arah datang di sisi berlawanan dengan foton hambur; penjelasan kegagalan teori gelombang klasik dan pernyataan sejarah (Compton 1923, sinar-X sekitar 71 pm) perlu dikonfirmasi; rumus p_e relativistik dipakai di `view.ts`.
 
 ## 5. Perintah verifikasi
 
