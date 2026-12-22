@@ -352,6 +352,18 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Atur zat cair, ketinggian, dan tekanan gas untuk melihat bejana berhubungan, tinggi kolom barometer, tekanan udara di ketinggian, dan selisih tinggi pada manometer.',
     load: () => import('@/modules/air-pressure/manifest'),
   },
+  {
+    id: 'solar-system',
+    title: 'Bumi, Bulan, dan Matahari: Musim, Fase Bulan, dan Gerhana',
+    summary: 'Pilih hari, lintang, umur Bulan, dan jarak Bulan untuk melihat musim dan panjang siang, fase Bulan, dan kapan terjadi gerhana Matahari.',
+    load: () => import('@/modules/solar-system/manifest'),
+  },
+  {
+    id: 'compton',
+    title: 'Efek Compton: Hamburan Foton oleh Elektron',
+    summary: 'Atur sumber foton, energi, dan sudut hamburan untuk melihat pergeseran panjang gelombang, energi foton hambur, pental elektron, dan batasnya.',
+    load: () => import('@/modules/compton/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
