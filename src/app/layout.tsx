@@ -7,6 +7,7 @@ import './sim.css';
 import { PwaClient } from '@/components/PwaClient';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SupportGate } from '@/components/SupportGate';
+import { THEME_INIT_SCRIPT } from '@/core/theme';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://fisika.online'),
@@ -19,18 +20,17 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // Same values as --c-bg in tokens.css, so the browser bar blends with the page.
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f4f6fb' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b1020' },
-  ],
   width: 'device-width',
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id">
+    // The script below sets data-theme before React starts, so the attribute differs from the exported HTML on purpose.
+    <html lang="id" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
         <SupportGate>
           {children}

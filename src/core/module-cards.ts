@@ -37,6 +37,7 @@ export const MODULE_CARDS: Record<string, ModuleCard> = {
   rotation: { hook: 'Cincin, silinder, bola: mana yang menggelinding tercepat?', icon: p('M3 8l18 11H3z') + c(10.5, 7.5, 3.5) + dot(10.5, 7.5, 1) },
   coriolis: { hook: 'Mengapa angin berbelok di Bumi yang berputar?', icon: p('M12 12a2 2 0 1 1 2 2c-3 1-6-1-6-4 0-4 4-6 8-5 4 1.5 6 6 4 10M12 12a2 2 0 1 1-2-2') + p('M4 9c-2 5 1 11 7 12') },
   statics: { hook: 'Kapan tangga yang bersandar akan tergelincir?', icon: p('M4 3v18h17M4 5l12 16M4 10l3-2M7.5 15l4-3M11.5 20l3-2.5') },
+  gyroscope: { hook: 'Mengapa gasing yang berputar tidak jatuh?', icon: p('M12 21L5 11h14zM12 11V4M9 4h6') + dash('M4 7.5a8.5 2.6 0 0 1 16 0') },
   'center-of-mass': { hook: 'Mengapa benda tinggi mudah terguling?', icon: p('M3 21h18M8 20l-3-12 8-2 3 12z') + dot(10.5, 13, 1.8) + dash('M10.5 13v7') },
   'double-pendulum': { hook: 'Beda sedikit di awal, kacau di akhir', icon: p('M7 3h10M12 3L7 11l8 5') + dot(7, 11, 1.8) + dot(15, 16, 2.4) + dash('M18 12c3 4 0 8-5 9') },
   // Fluida
@@ -64,6 +65,7 @@ export const MODULE_CARDS: Record<string, ModuleCard> = {
   polarization: { hook: 'Rahasia kacamata hitam antisilau', icon: c(12, 12, 8.5) + p('M8 5v14M12 3.5v17M16 5v14') },
   // Panas
   'temperature-scales': { hook: 'Celsius, Fahrenheit, Kelvin: apa bedanya?', icon: p('M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM17 6h3M17 9h2M17 12h3') + dot(12, 17, 1.8) },
+  humidity: { hook: 'Dari mana air di luar gelas dingin?', icon: p('M7 4h10l-1.4 16H8.4zM7.6 9h8.8') + dot(4, 11, 1.2) + dot(4.6, 16, 1.2) + dot(20, 10, 1.2) + dot(19.4, 15, 1.2) },
   'states-of-matter': { hook: 'Apa yang dilakukan partikel saat es mencair?', icon: [5, 9].flatMap((x) => [5, 9, 13].map((y) => dot(x, y, 1.5))).join('') + dot(15, 11) + dot(18.5, 14) + dot(14, 16) + dot(20, 4) + dot(16, 6) + p('M3 20h18') },
   thermo: { hook: 'Ke mana kalor pergi saat air mendidih?', icon: p('M5 10h12v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM17 12h2a2 2 0 0 1 0 5h-2M8 7c-1.5-1.5 1.5-2.5 0-4M12 7c-1.5-1.5 1.5-2.5 0-4') },
   'thermal-expansion': { hook: 'Mengapa rel kereta diberi celah?', icon: p('M2 9h8v6H2zM14 9h8v6h-8zM10.5 5L7 5M8.5 3.5L7 5l1.5 1.5M13.5 5H17M15.5 3.5L17 5l-1.5 1.5M2 19h20') },

@@ -24,6 +24,45 @@ a {
   padding: var(--space-5) var(--space-4);
 }
 
+/* First row of every page: brand or back link on the left, theme switch on the right */
+.top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.theme-switch {
+  margin-left: auto;
+}
+
+.level-group.theme-switch button {
+  display: grid;
+  place-items: center;
+  min-width: 2.5rem;
+  min-height: 2rem;
+  padding: 0;
+}
+
+.theme-switch svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (pointer: coarse) {
+  .level-group.theme-switch button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
 .page h1 {
   font-size: var(--fs-xl);
   margin: 0 0 var(--space-2);

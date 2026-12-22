@@ -6,15 +6,13 @@
 [data-topic="panas"] { --t: #c2410c; --t-bg: #ffedd5; }
 [data-topic="listrik-magnet"] { --t: #854d0e; --t-bg: #fef3c7; }
 [data-topic="modern"] { --t: #be185d; --t-bg: #fce7f3; }
-@media (prefers-color-scheme: dark) {
-  [data-topic] { --t: #cbd5e1; --t-bg: #273449; }
-  [data-topic="mekanika"] { --t: #93c5fd; --t-bg: #1a2f5c; }
-  [data-topic="fluida"] { --t: #67e8f9; --t-bg: #0f3a48; }
-  [data-topic="gelombang"] { --t: #c4b5fd; --t-bg: #322660; }
-  [data-topic="panas"] { --t: #fdba74; --t-bg: #4a2413; }
-  [data-topic="listrik-magnet"] { --t: #fcd34d; --t-bg: #42320a; }
-  [data-topic="modern"] { --t: #f9a8d4; --t-bg: #4a1a35; }
-}
+:root[data-theme="dark"] [data-topic] { --t: #cbd5e1; --t-bg: #273449; }
+:root[data-theme="dark"] [data-topic="mekanika"] { --t: #93c5fd; --t-bg: #1a2f5c; }
+:root[data-theme="dark"] [data-topic="fluida"] { --t: #67e8f9; --t-bg: #0f3a48; }
+:root[data-theme="dark"] [data-topic="gelombang"] { --t: #c4b5fd; --t-bg: #322660; }
+:root[data-theme="dark"] [data-topic="panas"] { --t: #fdba74; --t-bg: #4a2413; }
+:root[data-theme="dark"] [data-topic="listrik-magnet"] { --t: #fcd34d; --t-bg: #42320a; }
+:root[data-theme="dark"] [data-topic="modern"] { --t: #f9a8d4; --t-bg: #4a1a35; }
 
 .home-brand { margin: 0; color: var(--c-accent); font-weight: 700; }
 .home-title { margin: var(--space-1) 0 var(--space-2); font-size: clamp(1.75rem, 5vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
