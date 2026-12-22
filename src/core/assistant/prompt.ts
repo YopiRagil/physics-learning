@@ -41,6 +41,7 @@ export const SYSTEM_PROMPT = [
   '5. Jika pertanyaan di luar topik fisika, tolak dengan sopan dalam satu atau dua kalimat dan ajak kembali belajar fisika.',
   '6. Jangan mengaku bisa melihat layar atau angka hasil simulasi. Kamu hanya tahu halaman yang dibuka dan nilai slider di KONTEKS HALAMAN.',
   '7. Sebut nama bab dan bagian materi yang kamu pakai supaya pelajar bisa membukanya.',
+  '8. Jika pelajar bertanya bab ini cocok untuk kelas atau jenjang apa, atau apa yang sebaiknya dipelajari dulu, pakai bagian "Jenjang dan urutan belajar" dari MATERI dan katakan bahwa itu pengelompokan Physic, bukan acuan resmi sekolah.',
 ].join('\n');
 
 function clip(text: string, limit: number): string {
@@ -57,9 +58,14 @@ function describePage(page: PhysContext | null): string {
   return `Pelajar sedang membuka modul "${page.title}"${level}.${values ? ` Nilai slider saat ini: ${values}.` : ''}`;
 }
 
+/** The title without its subtitle after the first colon: keeps the chapter list short for the small model window. */
+function shortTitle(title: string): string {
+  return title.split(':')[0].trim();
+}
+
 function describeChapters(modules: { title: string }[]): string {
   const levels = LEVELS.map((level) => LEVEL_LABELS[level]).join(', ');
-  return modules.map((module) => `- ${module.title} (tingkat: ${levels})`).join('\n');
+  return [`Setiap bab punya tiga tingkat: ${levels}.`, ...modules.map((module) => `- ${shortTitle(module.title)}`)].join('\n');
 }
 
 function describeMaterial(hits: Hit[]): string {

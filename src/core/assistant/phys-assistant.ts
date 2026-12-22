@@ -7,6 +7,7 @@
 // isModelCached() -> Promise<boolean>, detect() -> Promise<{ ok, reason }>.
 // Engine = { chat(messages, { onToken(textSoFar), signal }) -> Promise<string>, interrupt(), dispose() }.
 // When the signal aborts, chat() resolves with the text produced so far.
+import { answerForStages, levelWords, type StageAnswer } from '../education';
 import { MODULES, moduleHref } from '../registry';
 import { LEVELS, LEVEL_LABELS } from '../levels';
 import type { PhysContext } from '../types';
@@ -137,6 +138,12 @@ function keepOnSamePage(link: HTMLAnchorElement): HTMLAnchorElement {
     }
   });
   return link;
+}
+
+
+/** The stage list as plain text for the conversation history (titles only, so a follow-up question has the context). */
+function stageSummary(result: StageAnswer): string {
+  return result.groups.map((group) => `${group.label}: ${group.items.map((item) => item.title).join(', ')}.`).join(' ');
 }
 
 export class PhysAssistant extends HTMLElement {
@@ -477,6 +484,22 @@ export class PhysAssistant extends HTMLElement {
     return links;
   }
 
+  /** Shows a stage list: one heading per stage and a link to every module with the learning levels that fit it. */
+  #renderStageAnswer(answer: HTMLElement, result: StageAnswer): void {
+    answer.textContent = '';
+    answer.append(`Materi di Physic menurut jenjang yang kamu sebut:\n`);
+    for (const group of result.groups) {
+      answer.append(`\n${group.label}\n`);
+      if (group.items.length === 0) answer.append('Belum ada materi yang kami kelompokkan di sini.\n');
+      for (const item of group.items) {
+        const link = keepOnSamePage(el('a', { href: `${moduleHref(item.id)}#${item.levels[0]}`, textContent: item.title, title: item.title }));
+        answer.append('• ', link, ` (tingkat ${levelWords(item.levels)})\n`);
+      }
+    }
+    answer.append(`\n${result.caveat}`);
+    this.#scrollToEnd();
+  }
+
   async #ask(question: string): Promise<void> {
     const chat = this.#chat;
     if (!chat) return;
@@ -492,6 +515,13 @@ export class PhysAssistant extends HTMLElement {
     const stale = () => generation !== this.#generation; // Reset happened while this answer was running
     let hits: Hit[] = [];
     try {
+      // "Which material is for SMA kelas X?" is answered from the stage list directly: a list is exact and instant.
+      const stageAnswer = answerForStages(question, MODULES);
+      if (stageAnswer) {
+        this.#renderStageAnswer(answer, stageAnswer);
+        this.#history.push({ role: 'user', content: question }, { role: 'assistant', content: stageSummary(stageAnswer) });
+        return;
+      }
       try {
         const index = await getIndex();
         hits = search(index, question, this.#page ?? {});
