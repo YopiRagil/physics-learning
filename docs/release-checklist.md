@@ -2241,6 +2241,71 @@ Nilai acuan dari `src/core/physics/electromagnet.ts`.
 
 - [ ] Pemeriksa fisika memeriksa hukum Kepler, hidrolik, dan elektromagnet (`reviewed` masih false), termasuk nilai contoh yang tercatat di spec masing-masing.
 
+### 4dn. Keselamatan kendaraan (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/vehicle-safety.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 50 km/jam, sabuk dipakai / tidak | 12 g / 119 g; dasbor pada 46 km/jam; jatuh 9,8 m |
+| **Menengah:** 50 km/jam, 60 + 20 cm, 70 kg | 8,4 kN; 115 ms; 12,3 g |
+| **Lanjut:** 8 m/s, 8 kN/m, 30 cm | HIC 88; 34 g; 19 cm |
+| **Lanjut:** 8 m/s, 8 kN/m, 5 cm | HIC sekitar 2.100; membentur setir |
+
+### 4do. Berat semu (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/apparent-weight.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 60 kg, 1,5 m/s², naik | 69,2 kg saat mulai; 60 kg; 50,8 kg saat melambat |
+| **Menengah:** 225 m/s, 45°, 1,8 g | 23,7 s tanpa bobot dari 66 s; naik 1.891 m |
+| **Lanjut:** 56 m, 4 rpm | 1,00 g; ±3 m/s: 1,27 / 0,76 g; bola meleset 24 cm |
+
+### 4dp. Planet dan asteroid (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/planets.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** Mars, 50 kg | 186 N; lompat 1,06 m; 1,5 s |
+| **Menengah:** jari-jari 1, 5,5 g/cm³, 287 K | 11,2 km/s; hanya H₂ lepas |
+| **Lanjut:** celah 3:1 / 2:1 | 2,502 / 3,278 au; 2 / 1 arah |
+
+- [ ] Pemeriksa fisika memeriksa keselamatan kendaraan, berat semu, serta planet dan asteroid (`reviewed` masih false), termasuk nilai contoh dan patokan yang tercatat di spec masing-masing.
+
+### 4dq. Lempeng tektonik dan gunung api (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/tectonics.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 60 mm/tahun, 10 juta tahun | 600 km; 4,2 m dalam 70 tahun |
+| **Menengah:** 5°, 1 m, basal / andesit | 27,7 / 0,73 km/jam |
+| **Lanjut:** riolit, air 4% | gelembung 4,19 km; pecah 458 m; mengembang 454 kali |
+
+### 4dr. Kalender (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/calendar.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 100 tahun tanpa kabisat | bergeser 24 hari |
+| **Menengah:** 1 Ramadan 1447 H | sekitar 18 Feb 2026 (tabular) |
+| **Lanjut:** 19 tahun | 235 bulan; meleset 0,09 hari; 7 bulan sisipan |
+
+### 4ds. Termos dan isolasi panas (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/insulation.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 1 liter, 95 °C, ruang 28 °C, 12 jam | termos hampa 70 °C; botol 28 °C |
+| **Menengah:** udara 12 mm, kaca biasa, luar 34 °C | U 3,15; 31 W/m² |
+| **Lanjut:** pipa 2 mm, lapisan 5 mm, k 0,2, h 10 | 15,3 W/m; jari-jari kritis 20 mm |
+
+- [ ] Pemeriksa fisika memeriksa lempeng tektonik, kalender, dan isolasi panas (`reviewed` masih false), termasuk nilai contoh yang tercatat di spec masing-masing.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).
