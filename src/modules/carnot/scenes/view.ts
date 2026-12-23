@@ -1,7 +1,7 @@
 // Shared drawing and formatting helpers for the carnot scenes (SVG, viewBox 0 0 400 300). Colors: hot reservoir and heat in
 // red, cold reservoir and heat out blue, work green, adiabats purple.
 import { formatFixed } from '../../../core/format';
-import { arrowPoints, mountSvgRoot, svgEl } from '../../../core/svg';
+import { mountSvgRoot } from '../../../core/svg';
 
 export const COLORS = {
   hot: '#f87171',
@@ -18,7 +18,6 @@ const STYLE = `
 .cn-axis { stroke: var(--c-stage-muted); stroke-width: 1.2; fill: none; }
 .cn-grid { stroke: var(--c-stage-muted); stroke-width: 0.5; opacity: 0.3; }
 .cn-frame { fill: none; stroke: var(--c-stage-muted); stroke-width: 1.2; }
-.cn-engine { fill: #334155; stroke: var(--c-stage-text); stroke-width: 1.5; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string) {
@@ -41,18 +40,6 @@ export const celsius = (kelvin: number): string => formatFixed(kelvin - 273.15, 
 export function sig4(value: number): string {
   const digits = Math.max(0, 3 - Math.floor(Math.log10(Math.abs(value))));
   return formatFixed(value, digits);
-}
-
-/** Sets the polygon to an arrow from (x0, y0) to (x1, y1), hidden when it has no length. */
-export function setArrow(el: SVGPolygonElement, x0: number, y0: number, x1: number, y1: number, thickness: number): void {
-  const points = arrowPoints(x0, y0, x1, y1, thickness);
-  el.setAttribute('points', points);
-  el.setAttribute('visibility', points ? 'visible' : 'hidden');
-}
-
-/** A filled arrow polygon with a thin outline. */
-export function arrowEl(color: string): SVGPolygonElement {
-  return svgEl('polygon', { fill: color, stroke: '#0f172a', 'stroke-width': 0.6, 'stroke-linejoin': 'round' });
 }
 
 /** A "nice" tick step (1, 2 or 5 times a power of ten) so that `span` holds about `count` steps. */

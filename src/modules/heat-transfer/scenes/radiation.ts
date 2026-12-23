@@ -1,18 +1,25 @@
 // Lanjut level: thermal radiation of a grey body of area 1 m² in surroundings at 300 K (Stefan-Boltzmann and Wien). Static
-// scene: emitted and absorbed power as bars on a log scale (stated on screen, power spans many powers of ten), and a
-// wavelength strip on a log scale (approximate colors in the visible part) with a marker at the Wien peak.
+// scene in 3D: the body with its outgoing and incoming radiation, emitted and absorbed power as solid bars on a log scale (stated on
+// screen, power spans many powers of ten), and a wavelength bar on a log scale (approximate colors in the visible part) with a marker
+// at the Wien peak.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { visibleColor } from '../../../core/physics/em';
 import { STEFAN_BOLTZMANN, WIEN_CONSTANT, netRadiatedPower, radiatedPower, wienPeak } from '../../../core/physics/heat-transfer';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, lightCss, mountSvg, px, sig4, superscript, wavelengthText } from './view';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
+import { COLORS, lightHex, mountSvg, sig4, superscript, toHex, wavelengthText } from './view';
 
 const AREA = 1; // m², fixed
 const SURROUNDINGS = 300; // K, fixed
-const POWER_AXIS = { x0: 104, x1: 370, minExp: 1, maxExp: 8 };
-const BARS = { emit: 42, absorb: 66, h: 15 };
-const STRIP = { x0: 30, x1: 370, y: 162, h: 22, minExp: -7, maxExp: -4 }; // wavelength 100 nm to 100 µm
+// Picture in px around the middle of the stage; y = 0 is at screen height 150.
+const POWER_AXIS = { x0: -78, x1: 172, minExp: 1, maxExp: 8 };
+const BARS = { emit: 90, absorb: 57, height: 13, depth: 12 };
+const STRIP = { x0: -170, x1: 170, y: -30, height: 20, depth: 26, minExp: -7, maxExp: -4 }; // wavelength 100 nm to 100 µm
+const VISIBLE = { from: 380, to: 750, step: 10 }; // nm
+const BODY = { at: [-140, 72, 0] as Vec3, radius: 19 };
+const DIRECTIONS: Vec3[] = [[0.75, 0.55, 0.36], [-0.7, 0.62, 0.36], [0, -1, 0], [0, 1, 0], [-0.95, -0.3, 0], [0.8, -0.55, 0.25]];
 
 export interface RadiationValues {
   /** Body temperature, K. */
@@ -50,88 +57,94 @@ export function createScene(host: HTMLElement): Scene<RadiationValues> {
     return STRIP.x0 + ((e - STRIP.minExp) / (STRIP.maxExp - STRIP.minExp)) * (STRIP.x1 - STRIP.x0);
   };
 
-  svg.append(
-    svgEl('text', { class: 'ht-muted', x: 10, y: 14 }, `Benda abu-abu ${AREA} m² di lingkungan ${SURROUNDINGS} K`),
-    svgEl('text', { class: 'ht-muted', x: 10, y: 30 }, 'Daya radiasi dalam watt, skala log: tiap garis 10 kali lipat'),
-    svgEl('text', { class: 'ht-text', x: 8, y: BARS.emit + 11 }, 'Dipancarkan'),
-    svgEl('text', { class: 'ht-text', x: 8, y: BARS.absorb + 11 }, 'Diserap (300 K)'),
-  );
-  for (let e = POWER_AXIS.minExp; e <= POWER_AXIS.maxExp; e++) {
-    const x = powerX(10 ** e);
-    svg.append(
-      svgEl('line', { class: 'ht-grid', x1: x, x2: x, y1: BARS.emit - 4, y2: BARS.absorb + BARS.h + 4 }),
-      svgEl('text', { class: 'ht-muted', x, y: BARS.absorb + BARS.h + 15, 'text-anchor': 'middle' }, `10${superscript(e)}`),
-    );
-  }
-  const emitBar = svgEl('rect', { x: POWER_AXIS.x0, y: BARS.emit, height: BARS.h, fill: COLORS.hot });
-  const absorbBar = svgEl('rect', { x: POWER_AXIS.x0, y: BARS.absorb, height: BARS.h, fill: COLORS.cold });
-  const emitLabel = svgEl('text', { class: 'ht-strong ht-halo', y: BARS.emit + 11.5 });
-  const absorbLabel = svgEl('text', { class: 'ht-strong ht-halo', y: BARS.absorb + 11.5 });
-  const netLabel = svgEl('text', { class: 'ht-text', x: 10, y: 124 });
-  svg.append(emitBar, absorbBar, emitLabel, absorbLabel, netLabel);
-
-  // Wavelength strip: ultraviolet and infrared shaded, visible part with approximate colors.
-  svg.append(
-    svgEl('text', { class: 'ht-muted', x: 10, y: 138 }, 'Panjang gelombang puncak (hukum Wien), skala log'),
-    svgEl('rect', { x: STRIP.x0, y: STRIP.y, width: lambdaX(380e-9) - STRIP.x0, height: STRIP.h, fill: '#7c3aed', opacity: 0.35 }),
-    svgEl('rect', { x: px(lambdaX(750e-9)), y: STRIP.y, width: px(STRIP.x1 - lambdaX(750e-9)), height: STRIP.h, fill: '#991b1b', opacity: 0.45 }),
-  );
-  for (let nm = 380; nm < 750; nm += 5) {
-    const x0 = lambdaX(nm * 1e-9);
-    const x1 = lambdaX((nm + 5) * 1e-9);
-    svg.append(svgEl('rect', { x: px(x0), y: STRIP.y, width: px(x1 - x0 + 0.4), height: STRIP.h, fill: lightCss(nm + 2.5) }));
-  }
-  svg.append(
-    svgEl('rect', { class: 'ht-frame', x: STRIP.x0, y: STRIP.y, width: STRIP.x1 - STRIP.x0, height: STRIP.h }),
-    svgEl('text', { class: 'ht-muted', x: px((STRIP.x0 + lambdaX(380e-9)) / 2), y: STRIP.y + STRIP.h + 12, 'text-anchor': 'middle' }, 'ultraungu'),
-    svgEl('text', { class: 'ht-muted', x: px((lambdaX(380e-9) + lambdaX(750e-9)) / 2), y: STRIP.y + STRIP.h + 24, 'text-anchor': 'middle' }, 'tampak'),
-    svgEl('text', { class: 'ht-muted', x: px((lambdaX(750e-9) + STRIP.x1) / 2 + 50), y: STRIP.y + STRIP.h + 12, 'text-anchor': 'middle' }, 'inframerah'),
-  );
-  for (const [meters, text] of [[1e-7, '100 nm'], [1e-6, '1 µm'], [1e-5, '10 µm'], [1e-4, '100 µm']] as const) {
-    const x = lambdaX(meters);
-    svg.append(
-      svgEl('line', { class: 'ht-axis', x1: x, x2: x, y1: STRIP.y + STRIP.h, y2: STRIP.y + STRIP.h + 4 }),
-      svgEl('text', { class: 'ht-muted', x, y: STRIP.y + STRIP.h + 36, 'text-anchor': x <= STRIP.x0 ? 'start' : x >= STRIP.x1 ? 'end' : 'middle' }, text),
-    );
-  }
-  const marker = svgEl('line', { y1: STRIP.y - 6, y2: STRIP.y + STRIP.h + 2, stroke: '#f8fafc', 'stroke-width': 2 });
-  const markerHead = svgEl('polygon', { fill: '#f8fafc', stroke: '#0f172a', 'stroke-width': 0.6 });
-  const markerLabel = svgEl('text', { class: 'ht-strong ht-halo', y: STRIP.y - 9, 'text-anchor': 'middle' });
+  const netLabel = svgEl('text', { class: 'ht-text', x: 10, y: 128 });
   const regionLabel = svgEl('text', { class: 'ht-text', x: 10, y: 240 });
   const formula = svgEl('text', { class: 'ht-text', x: 200, y: 290, 'text-anchor': 'middle' });
   svg.append(
-    marker, markerHead, markerLabel, regionLabel,
+    svgEl('text', { class: 'ht-muted', x: 10, y: 14 }, `Benda abu-abu ${AREA} m² di lingkungan ${SURROUNDINGS} K`),
+    svgEl('text', { class: 'ht-muted', x: 10, y: 28 }, 'Daya radiasi dalam watt, skala log: tiap garis 10 kali lipat'),
+    netLabel,
+    svgEl('text', { class: 'ht-muted', x: 10, y: 141 }, 'Panjang gelombang puncak (hukum Wien), skala log'),
+    regionLabel,
     svgEl('text', { class: 'ht-muted', x: 10, y: 256 }, 'Warna pita hanya perkiraan. Benda memancar di banyak panjang'),
     svgEl('text', { class: 'ht-muted', x: 10, y: 269 }, 'gelombang sekaligus; garis putih hanya menandai puncaknya.'),
     formula,
   );
 
+  /** The body with arrows for the emitted (red) and the absorbed (blue) radiation; a darker body has a higher emissivity. */
+  function drawBody(view: View3d, emissivity: number): void {
+    const grey = 215 - 165 * emissivity;
+    view.ball(BODY.at, BODY.radius, toHex([grey, grey, grey]));
+    DIRECTIONS.forEach((direction, i) => {
+      const along = (r: number): Vec3 => [BODY.at[0] + direction[0] * r, BODY.at[1] + direction[1] * r, BODY.at[2] + direction[2] * r];
+      const [near, far] = [along(BODY.radius + 2), along(BODY.radius + 17)];
+      if (i % 2 === 0) view.arrow(near, far, COLORS.hot, 2.5);
+      else view.arrow(far, near, COLORS.cold, 2.5);
+    });
+  }
+
+  function drawPowers(view: View3d, emitted: number, absorbed: number): void {
+    const back = -BARS.depth / 2;
+    const [bottom, top] = [BARS.absorb - BARS.height / 2 - 3, BARS.emit + BARS.height / 2 + 3];
+    for (let e = POWER_AXIS.minExp; e <= POWER_AXIS.maxExp; e += 1) {
+      const x = powerX(10 ** e);
+      view.line([[x, bottom, back], [x, top, back]], '#94a3b8', 0.7, { opacity: 0.5, bias: -100 });
+      view.label([x, bottom, back], 'ht-muted', `10${superscript(e)}`, { dy: 13 });
+    }
+    for (const [y, watt, name, color] of [[BARS.emit, emitted, 'Dipancarkan', COLORS.hot], [BARS.absorb, absorbed, 'Diserap (300 K)', COLORS.cold]] as const) {
+      const width = powerX(watt) - POWER_AXIS.x0;
+      view.box([POWER_AXIS.x0 + width / 2, y, 0], [width, BARS.height, BARS.depth], color);
+      view.label([POWER_AXIS.x0, y + BARS.height / 2, back], 'ht-text', `${name}: ${sig4(watt)} W`, { dy: -3, anchor: 'start' });
+    }
+  }
+
+  /** Wavelength bar: ultraviolet and infrared dark, the visible part with approximate colors, and a marker at the peak. */
+  function drawSpectrum(view: View3d, peak: number): void {
+    const { y, height, depth } = STRIP;
+    const [top, bottom, front] = [y + height / 2, y - height / 2, depth / 2];
+    const [violet, red] = [lambdaX(VISIBLE.from * 1e-9), lambdaX(VISIBLE.to * 1e-9)];
+    view.box([(STRIP.x0 + violet) / 2, y, 0], [violet - STRIP.x0, height, depth], '#3b2170');
+    view.box([(red + STRIP.x1) / 2, y, 0], [STRIP.x1 - red, height, depth], '#641a1e');
+    for (let nm = VISIBLE.from; nm < VISIBLE.to; nm += VISIBLE.step) {
+      const [x0, x1] = [lambdaX(nm * 1e-9), lambdaX((nm + VISIBLE.step) * 1e-9)];
+      const color = lightHex(nm + VISIBLE.step / 2);
+      view.face([[x0, bottom, front], [x1, bottom, front], [x1, top, front], [x0, top, front]], color, { bias: 10 });
+      view.face([[x0, top, -front], [x1, top, -front], [x1, top, front], [x0, top, front]], shade(color, 0.8), { bias: 10 });
+    }
+    const names: [number, number, string][] = [[(STRIP.x0 + violet) / 2, 12, 'ultraungu'], [(violet + red) / 2, 24, 'tampak'], [(red + STRIP.x1) / 2 + 50, 12, 'inframerah']];
+    for (const [x, dy, text] of names) view.label([x, bottom, front], 'ht-muted', text, { dy });
+    for (const [meters, text] of [[1e-7, '100 nm'], [1e-6, '1 µm'], [1e-5, '10 µm'], [1e-4, '100 µm']] as const) {
+      const x = lambdaX(meters);
+      view.line([[x, bottom, front], [x, bottom - 4, front]], '#94a3b8', 1.2, { bias: 20 });
+      view.label([x, bottom, front], 'ht-muted', text, { dy: 32, anchor: x <= STRIP.x0 ? 'start' : x >= STRIP.x1 ? 'end' : 'middle' });
+    }
+    const x = lambdaX(peak);
+    view.line([[x, bottom, front], [x, top, front], [x, top, -front]], '#f8fafc', 2, { bias: 60 });
+    view.prism([[x - 5, top + 9], [x + 5, top + 9], [x, top]], 0, 6, '#f8fafc', { bias: 80 });
+    const { value, unit } = wavelengthText(peak);
+    view.label([x, top + 9, 0], 'ht-strong', `λmaks = ${value} ${unit}`, { dy: -4 });
+  }
+
+  const picture = createPicture3d(svg, { cx: 200, cy: 150, scale: 1, yaw: 0, pitch: 0.3 }, (view) => {
+    const r = computeRadiation(values);
+    drawBody(view, values.emissivity);
+    drawPowers(view, r.emitted, r.absorbed);
+    drawSpectrum(view, r.peak);
+  }, 'ht-halo', { yaw: 0.12, pitch: [0.18, 0.35] });
+
+  let values: RadiationValues;
   let readout: Readout;
 
-  function update(values: RadiationValues): Readout {
+  function update(next: RadiationValues): Readout {
+    values = next;
     const { temperature, emissivity } = values;
     const r = computeRadiation(values);
     const peak = wavelengthText(r.peak);
     const peakNm = r.peak * 1e9;
 
-    const setBar = (bar: SVGRectElement, label: SVGTextElement, watt: number) => {
-      const x = powerX(watt);
-      bar.setAttribute('width', px(x - POWER_AXIS.x0));
-      const inside = x > 290;
-      label.setAttribute('x', px(inside ? x - 4 : x + 4));
-      label.setAttribute('text-anchor', inside ? 'end' : 'start');
-      label.textContent = `${sig4(watt)} W`;
-    };
-    setBar(emitBar, emitLabel, r.emitted);
-    setBar(absorbBar, absorbLabel, r.absorbed);
+    picture.redraw();
     netLabel.textContent = `Daya bersih ke lingkungan: ${sig4(r.net)} W`;
 
-    const x = lambdaX(r.peak);
-    marker.setAttribute('x1', px(x));
-    marker.setAttribute('x2', px(x));
-    markerHead.setAttribute('points', `${px(x - 5)},${STRIP.y - 6} ${px(x + 5)},${STRIP.y - 6} ${px(x)},${STRIP.y + 1}`);
-    markerLabel.setAttribute('x', px(Math.min(320, Math.max(80, x))));
-    markerLabel.textContent = `λmaks = ${peak.value} ${peak.unit}`;
     regionLabel.textContent = `Puncak di ${regionText(r.color, peakNm)}.`;
     formula.textContent = `P = εσAT⁴ = ${formatFixed(emissivity, 1)} × σ × ${AREA} m² × (${formatFixed(temperature, 0)} K)⁴ = ${sig4(r.emitted)} W`;
 
@@ -161,7 +174,10 @@ export function createScene(host: HTMLElement): Scene<RadiationValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (values) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

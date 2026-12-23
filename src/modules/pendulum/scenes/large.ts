@@ -5,12 +5,15 @@
 import { formatFixed } from '../../../core/format';
 import { STANDARD_GRAVITY } from '../../../core/physics/constants';
 import { exactAngle, exactPeriod, smallAngleAngle, smallAnglePeriod } from '../../../core/physics/pendulum';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Scene } from '../../../core/types';
-import { COLORS, REAL_SECONDS, createGraph, createPendulum, mountSvg, rateNote } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, REAL_SECONDS, createGraph, drawPendulum, mountSvg, rateNote } from './view';
 
 const CYCLES = 3;
 const PIVOT_Y = 90;
+const STAND = 74; // px, height of the pivot above the foot of its stand
 const PIVOT_LEFT_X = 100;
 const PIVOT_RIGHT_X = 300;
 const BOB_RADIUS = 9;
@@ -39,8 +42,18 @@ function periodRatio(angle: number): number {
 
 export function createScene(host: HTMLElement): Scene<LargeValues> {
   const { root, svg } = mountSvg(host, 'Dua bandul dilepas bersamaan, satu bergerak sebenarnya dan satu memakai pendekatan sudut kecil, dan kurva periode terhadap sudut awal');
-  const real = createPendulum(svg, PIVOT_LEFT_X, PIVOT_Y, COLORS.motion);
-  const model = createPendulum(svg, PIVOT_RIGHT_X, PIVOT_Y, COLORS.model);
+  const picture = createPicture3d(svg, { cx: 200, cy: PIVOT_Y, scale: 1, yaw: 0.08, pitch: 0.2 }, (view) => {
+    const time = Math.min(t, calc.duration);
+    const amplitude = (values.angle * Math.PI) / 180;
+    for (const [x, angle, color] of [[PIVOT_LEFT_X - 200, realAngle(time), COLORS.motion], [PIVOT_RIGHT_X - 200, modelAngle(time), COLORS.model]] as const) {
+      const pivot: Vec3 = [x, 0, 0];
+      // the stand is behind the pendulum, so the rod can turn past the top
+      view.box([x, -STAND + 2, -14], [60, 4, 40], '#475569', { bias: -300 });
+      view.box([x, -STAND / 2 + 5, -20], [9, STAND, 7], '#64748b', { bias: -200 });
+      view.wheel([x, 0, -8], 5, 16, '#cbd5e1', { turn: angle, bias: -100 });
+      drawPendulum(view, pivot, { angle, distance: distance(), radius: BOB_RADIUS, amplitude, color });
+    }
+  }, 'pn-halo', { yaw: 0.12, pitch: [0.1, 0.32] });
   const graph = createGraph(svg, { x: 52, y: 198, width: 326, height: 66, title: 'T / T₀ terhadap sudut awal θ₀ (°)' });
   const curve = graph.addCurve(COLORS.motion);
   const guideDown = svgEl('line', { class: 'pn-guide' });
@@ -81,8 +94,7 @@ export function createScene(host: HTMLElement): Scene<LargeValues> {
     const time = Math.min(t, calc.duration);
     const theta = realAngle(time);
     const thetaModel = modelAngle(time);
-    real.place(theta, distance(), BOB_RADIUS);
-    model.place(thetaModel, distance(), BOB_RADIUS);
+    picture.redraw();
     realAngleLabel.textContent = `θ = ${formatFixed(theta * RAD_TO_DEG, 1)}°`;
     modelAngleLabel.textContent = `θ = ${formatFixed(thetaModel * RAD_TO_DEG, 1)}°`;
     timeLabel.textContent = `t = ${formatFixed(time, 2)} s`;
@@ -126,9 +138,6 @@ export function createScene(host: HTMLElement): Scene<LargeValues> {
   function layout() {
     calc = computeLarge(values);
     rate = calc.duration / REAL_SECONDS;
-    const amplitude = (values.angle * Math.PI) / 180;
-    real.setLimits(amplitude, distance());
-    model.setLimits(amplitude, distance());
     curve.setDot(values.angle, calc.ratio);
     const x = graph.px(values.angle);
     const y = graph.py(calc.ratio);
@@ -162,6 +171,7 @@ export function createScene(host: HTMLElement): Scene<LargeValues> {
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (values) draw();
     },
     destroy() {

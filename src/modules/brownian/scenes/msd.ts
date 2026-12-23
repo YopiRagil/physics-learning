@@ -1,10 +1,12 @@
-// Menengah level: mean-square displacement; Mulai replays the walk from t = 0 to T. Left: one seeded two-dimensional trajectory (300 steps over T) with its start,
-// its end and the straight displacement. Right: r^2 against t for that trajectory (jagged), for the average of 40 seeded
+// Menengah level: mean-square displacement; Mulai replays the walk from t = 0 to T. Left: one seeded two-dimensional trajectory (300 steps over T) on a
+// 3D dish of liquid with its start, its end and the straight displacement. Right: r^2 against t for that trajectory (jagged), for the average of 40 seeded
 // trajectories, and the theory line 4 D t. The shown trajectory is the first of the 40.
 import { diffusionCoefficient, meanSquareDisplacement, seededRandom, simulateWalk, type Walk } from '../../../core/physics/brownian';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, SEED, diffusionFormula, fixed, fluidById, line, mountSvg, niceBelow, num, pathData, px, rich, scaleBar, sig, stepDigits, toUm2 } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, SEED, diffusionFormula, dish, fixed, fluidById, line, mountSvg, niceBelow, num, pathData, rich, scaleBar, sig, stepDigits, toUm2 } from './view';
 
 export interface MsdValues {
   /** Particle radius, um. */
@@ -16,8 +18,7 @@ export interface MsdValues {
 
 const WALKS = 40;
 const STEPS = 300;
-const BOX = { x: 8, y: 34, size: 172 };
-const PAD = 16;
+const DISH = { x: 96, y: 120, radius: 84 };
 const PLAY_SECONDS = 12;
 const GRAPH = { x: 232, y: 40, w: 156, h: 166 };
 
@@ -28,11 +29,31 @@ export function createScene(host: HTMLElement): Scene<MsdValues> {
   );
   const layer = svgEl('g');
   svg.append(layer);
+  const picture = createPicture3d(svg, { cx: DISH.x, cy: DISH.y, scale: 1, yaw: 0, pitch: 0.85 }, (view) => {
+    const { single } = samples;
+    const last = lastStep();
+    dish(view, DISH.radius);
+    const place = (i: number, height = 0): Vec3 => [(single.x[i] - middle.x) * scale, height, -(single.y[i] - middle.y) * scale];
+    view.line(Array.from({ length: last + 1 }, (_, i) => place(i)), COLORS.particle, 1.2, { bias: -300 });
+    view.line([place(0, 4), place(last, 4)], COLORS.tracked, 1.8, { dash: '5 4', bias: 200 });
+    view.ball(place(0, 4), 5, COLORS.start, { bias: 300 });
+    view.ball(place(last, 4), 5, COLORS.end, { bias: 310 });
+  }, 'bw-halo');
 
   let currentValues: MsdValues;
   let samples: { single: Walk; r2: number[]; mean: number[] };
   /** Steps shown while playing; null shows the whole walk. */
   let played: number | null = null;
+  /** Middle of the trajectory (m) and the scale (px per m) that keeps all of it inside the dish. */
+  let middle = { x: 0, y: 0 };
+  let scale = 1;
+
+  const lastStep = () => Math.min(STEPS, Math.floor(played ?? STEPS));
+
+  function fit({ x, y }: Walk): void {
+    middle = { x: (Math.min(...x) + Math.max(...x)) / 2, y: (Math.min(...y) + Math.max(...y)) / 2 };
+    scale = (DISH.radius - 8) / Math.max(...x.map((value, i) => Math.hypot(value - middle.x, y[i] - middle.y)));
+  }
 
   /** The walks depend only on the slider values, so they are drawn once per change. */
   function simulate(values: MsdValues): typeof samples {
@@ -47,8 +68,8 @@ export function createScene(host: HTMLElement): Scene<MsdValues> {
 
   function render(): Readout {
     const values = currentValues;
-    const { single, r2, mean } = samples;
-    const last = Math.min(STEPS, Math.floor(played ?? STEPS));
+    const { r2, mean } = samples;
+    const last = lastStep();
     const fluid = fluidById(values.fluid);
     const T = values.time;
     const D = diffusionCoefficient(values.radius * 1e-6, fluid.viscosity);
@@ -58,26 +79,9 @@ export function createScene(host: HTMLElement): Scene<MsdValues> {
     const estimate = mean[STEPS] / meanSquareDisplacement(1, T, 2);
 
     layer.replaceChildren();
-    rich(layer, 'bw-strong', BOX.x, 14, 'Jejak satu partikel (contoh)');
-    rich(layer, 'bw-small', BOX.x, 26, `${STEPS} langkah selama ${num(T, 0)} s`);
-    layer.append(svgEl('rect', { class: 'bw-frame', x: BOX.x, y: BOX.y, width: BOX.size, height: BOX.size, rx: 4 }));
-    const minX = Math.min(...single.x);
-    const maxX = Math.max(...single.x);
-    const minY = Math.min(...single.y);
-    const maxY = Math.max(...single.y);
-    const scale = (BOX.size - 2 * PAD) / Math.max(maxX - minX, maxY - minY);
-    const sx = (x: number) => BOX.x + BOX.size / 2 + (x - (minX + maxX) / 2) * scale;
-    const sy = (y: number) => BOX.y + BOX.size / 2 - (y - (minY + maxY) / 2) * scale;
-    const path = svgEl('path', { class: 'bw-curve', d: pathData(single.x.slice(0, last + 1).map((x, i) => ({ x: sx(x), y: sy(single.y[i]) }))), stroke: COLORS.particle });
-    path.style.strokeWidth = '1.1';
-    layer.append(path);
-    const a = { x: sx(0), y: sy(0) };
-    const b = { x: sx(single.x[last]), y: sy(single.y[last]) };
-    line(layer, 'bw-dash', a.x, a.y, b.x, b.y, COLORS.tracked);
-    layer.append(
-      svgEl('circle', { cx: px(a.x), cy: px(a.y), r: 4.5, fill: COLORS.start, stroke: '#0f172a' }),
-      svgEl('circle', { cx: px(b.x), cy: px(b.y), r: 4.5, fill: COLORS.end, stroke: '#0f172a' }),
-    );
+    rich(layer, 'bw-strong', 8, 14, 'Jejak satu partikel (contoh)');
+    rich(layer, 'bw-small', 8, 26, `${STEPS} langkah selama ${num(T, 0)} s`);
+    picture.redraw();
     scaleBar(layer, 12, 218, scale, 80);
     // marker legend under the box
     const legend = [
@@ -157,6 +161,7 @@ export function createScene(host: HTMLElement): Scene<MsdValues> {
     update(next: MsdValues) {
       currentValues = next;
       samples = simulate(next);
+      fit(samples.single);
       played = null;
       return render();
     },
@@ -166,6 +171,8 @@ export function createScene(host: HTMLElement): Scene<MsdValues> {
     },
     reset() {
       played = null;
+      picture.resetView();
+      if (currentValues) render();
     },
     destroy() {
       root.remove();

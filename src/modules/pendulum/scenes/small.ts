@@ -5,12 +5,13 @@
 import { formatFixed } from '../../../core/format';
 import { BODIES } from '../../../core/physics/constants';
 import { smallAngleAngle, smallAnglePeriod, surfaceGravity } from '../../../core/physics/pendulum';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Scene } from '../../../core/types';
-import { COLORS, REAL_SECONDS, createGraph, createPendulum, mountSvg, niceRange, rateNote, sample } from './view';
+import { COLORS, REAL_SECONDS, createGraph, drawPendulum, mountSvg, niceRange, rateNote, sample } from './view';
 
 const CYCLES = 4;
-const PIVOT = { x: 110, y: 34 };
+const PIVOT = { x: 110, y: 42 }; // on the screen
 const RAD_TO_DEG = 180 / Math.PI;
 
 interface SmallValues {
@@ -29,7 +30,11 @@ function computeSmall({ length, body }: SmallValues) {
 
 export function createScene(host: HTMLElement): Scene<SmallValues> {
   const { root, svg } = mountSvg(host, 'Bandul sederhana berayun dengan sudut kecil dan grafik sudutnya terhadap waktu');
-  const rig = createPendulum(svg, PIVOT.x, PIVOT.y, 'var(--c-body-a)');
+  const picture = createPicture3d(svg, { cx: PIVOT.x, cy: PIVOT.y, scale: 1, yaw: 0.2, pitch: 0.24 }, (view) => {
+    view.box([0, 3, 0], [64, 6, 44], '#64748b', { bias: 60 });
+    const angle = angleAt(Math.min(t, calc.duration));
+    drawPendulum(view, [0, 0, 0], { angle, distance: distance(), radius: radius(), amplitude: (values.angle * Math.PI) / 180, color: '#3b82f6' });
+  }, 'pn-halo', { pitch: [0.1, 0.4] });
   const graph = createGraph(svg, { x: 52, y: 198, width: 326, height: 62, title: 'θ (°): sudut dari garis tegak, terhadap t (s)' });
   const curve = graph.addCurve(COLORS.motion);
   const periodLine = svgEl('line', { stroke: '#f8fafc', 'stroke-width': 1.5 });
@@ -55,7 +60,7 @@ export function createScene(host: HTMLElement): Scene<SmallValues> {
   function draw() {
     const time = Math.min(t, calc.duration);
     const theta = angleAt(time);
-    rig.place(theta, distance(), radius());
+    picture.redraw();
     curve.setSolid(sample((s) => angleAt(s) * RAD_TO_DEG, time, Math.max(1, Math.round((160 * time) / calc.duration))));
     curve.setDot(time, theta * RAD_TO_DEG);
     timeLabel.textContent = `t = ${formatFixed(time, 2)} s`;
@@ -94,7 +99,6 @@ export function createScene(host: HTMLElement): Scene<SmallValues> {
   function layout() {
     calc = computeSmall(values);
     rate = calc.duration / REAL_SECONDS;
-    rig.setLimits((values.angle * Math.PI) / 180, distance());
     graph.setXAxis(0, calc.duration, [0, calc.duration / 2, calc.duration], 1);
     const range = niceRange([-values.angle, values.angle * 1.6], 4); // headroom for the period bar
     graph.setYRange(range.lo, range.hi, range.step);
@@ -132,6 +136,7 @@ export function createScene(host: HTMLElement): Scene<SmallValues> {
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (values) draw();
     },
     destroy() {

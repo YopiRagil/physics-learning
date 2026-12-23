@@ -1,8 +1,10 @@
-// Shared drawing helpers for the pendulum scenes (SVG, viewBox 0 0 400 300): a pendulum hanging from a ceiling, a block on
-// a spring attached to a wall, and plain graphs. Everything is positioned from plain numbers so no element can leave the stage.
+// Shared drawing helpers for the pendulum scenes (SVG, viewBox 0 0 400 300): a 3D pendulum, a 3D block on a spring
+// attached to a wall, and plain flat graphs. Everything is positioned from plain numbers so no element can leave the stage.
 // Colors: true motion blue, small-angle model orange, steady-state envelope and peak marker purple, period bar white.
 import { formatNumber } from '../../../core/format';
+import { createPicture3d, floor, spring, type Picture3d } from '../../../core/picture3d';
 import { mountSvgRoot, svgEl } from '../../../core/svg';
+import type { Vec3, View3d } from '../../../core/view3d';
 
 export const COLORS = { motion: '#38bdf8', model: '#fb923c', marker: '#a78bfa' };
 
@@ -12,14 +14,6 @@ const STYLE = `
 .pn-strong { fill: var(--c-stage-text); font: 700 12px var(--font-body); }
 .pn-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
 .pn-ceiling { stroke: var(--c-stage-muted); stroke-width: 3; stroke-linecap: round; }
-.pn-string { stroke: #e2e8f0; stroke-width: 1.5; }
-.pn-bob { stroke: #0f172a; stroke-width: 1.5; }
-.pn-pivot { fill: var(--c-stage-text); }
-.pn-floor { stroke: var(--c-ground); stroke-width: 3; }
-.pn-wall { stroke: var(--c-stage-muted); stroke-width: 3; }
-.pn-spring { fill: none; stroke: #e2e8f0; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.pn-block { fill: var(--c-body-b); stroke: #7c2d12; stroke-width: 1.5; }
-.pn-arrow { fill: #4ade80; stroke: #14532d; stroke-width: 1; stroke-linejoin: round; }
 .pn-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .pn-tick { stroke: var(--c-stage-muted); stroke-width: 1; }
 .pn-curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
@@ -68,95 +62,52 @@ function decimalsFor(step: number): number {
   return Math.min(4, Math.max(0, -Math.floor(Math.log10(step) + 1e-9)));
 }
 
-interface PendulumRig {
-  /** Hangs the bob at `angle` (rad from the vertical, positive to the right); `distance` is the pivot-to-bob-center length in px. */
-  place(angle: number, distance: number, radius: number): void;
-  /** Dashed lines from the pivot at ±`amplitude` (rad), `distance` px long. */
-  setLimits(amplitude: number, distance: number): void;
+export interface PendulumState {
+  /** rad from the vertical, positive to the right. */
+  angle: number;
+  /** Pivot to the center of the bob, px. */
+  distance: number;
+  /** Radius of the bob, px. */
+  radius: number;
+  /** Dashed lines mark the farthest angles ±amplitude, rad. */
+  amplitude: number;
+  color: string;
 }
 
-/** A pendulum hanging from a ceiling bar at (`pivotX`, `pivotY`), with a dashed vertical guide through the pivot. */
-export function createPendulum(svg: SVGSVGElement, pivotX: number, pivotY: number, color: string): PendulumRig {
-  const guide = svgEl('line', { class: 'pn-guide', x1: pivotX, x2: pivotX, y1: pivotY });
-  const limitLeft = svgEl('line', { class: 'pn-guide', x1: pivotX, y1: pivotY });
-  const limitRight = svgEl('line', { class: 'pn-guide', x1: pivotX, y1: pivotY });
-  const string = svgEl('line', { class: 'pn-string', x1: pivotX, y1: pivotY });
-  const bob = svgEl('circle', { class: 'pn-bob', fill: color });
-  svg.append(
-    svgEl('line', { class: 'pn-ceiling', x1: pivotX - 24, y1: pivotY, x2: pivotX + 24, y2: pivotY }),
-    guide,
-    limitLeft,
-    limitRight,
-    string,
-    bob,
-    svgEl('circle', { class: 'pn-pivot', cx: pivotX, cy: pivotY, r: 2.5 }),
-  );
-  return {
-    setLimits(amplitude, distance) {
-      limitLeft.setAttribute('x2', (pivotX - distance * Math.sin(amplitude)).toFixed(1));
-      limitLeft.setAttribute('y2', (pivotY + distance * Math.cos(amplitude)).toFixed(1));
-      limitRight.setAttribute('x2', (pivotX + distance * Math.sin(amplitude)).toFixed(1));
-      limitRight.setAttribute('y2', (pivotY + distance * Math.cos(amplitude)).toFixed(1));
-    },
-    place(angle, distance, radius) {
-      const x = pivotX + distance * Math.sin(angle);
-      const y = pivotY + distance * Math.cos(angle);
-      guide.setAttribute('y2', (pivotY + distance + radius + 6).toFixed(1));
-      string.setAttribute('x2', x.toFixed(1));
-      string.setAttribute('y2', y.toFixed(1));
-      bob.setAttribute('cx', x.toFixed(1));
-      bob.setAttribute('cy', y.toFixed(1));
-      bob.setAttribute('r', radius.toFixed(1));
-    },
-  };
+/** A pendulum swinging in the plane z = 0: a ball on a thin string or rod, with dashed lines for the vertical and the farthest angles. */
+export function drawPendulum(view: View3d, pivot: Vec3, { angle, distance, radius, amplitude, color }: PendulumState): void {
+  const at = (theta: number, length: number): Vec3 => [pivot[0] + length * Math.sin(theta), pivot[1] - length * Math.cos(theta), pivot[2]];
+  const guide = (theta: number, length: number) => view.line([pivot, at(theta, length)], '#94a3b8', 1, { dash: '3 3', bias: -5 });
+  guide(0, distance + radius + 6);
+  guide(amplitude, distance);
+  guide(-amplitude, distance);
+  view.line([pivot, at(angle, distance)], '#e2e8f0', 2, { bias: 10 });
+  view.ball(at(angle, distance), radius, color, { bias: 20 });
 }
 
-const WALL_X = 26;
-const EQUILIBRIUM_X = 210; // px of x = 0
+const WALL_X = -184; // px from x = 0
+const EQUILIBRIUM_X = 210; // screen x of x = 0
 /** Largest block travel from x = 0 that the drawing allows, px. */
 export const MAX_TRAVEL = 90;
-const BLOCK_HEIGHT = 34;
-const BLOCK_WIDTH = 30;
+const BLOCK: Vec3 = [30, 34, 30];
+const FLOOR_DEPTH = 46;
 const COILS = 9;
 
-interface SpringRig {
-  /** Moves the block to `offset` px from x = 0 and returns its center x in px. */
-  place(offset: number): number;
-}
-
-/** A block on a spring attached to a wall, on a floor at lane `laneY`, with a dashed guide and label at x = 0. */
-export function createSpringRig(svg: SVGSVGElement, laneY: number): SpringRig {
-  const top = laneY - BLOCK_HEIGHT / 2;
-  const bottom = laneY + BLOCK_HEIGHT / 2;
-  const spring = svgEl('polyline', { class: 'pn-spring' });
-  const block = svgEl('rect', { class: 'pn-block', y: top, width: BLOCK_WIDTH, height: BLOCK_HEIGHT, rx: 3 });
-  svg.append(
-    svgEl('line', { class: 'pn-floor', x1: WALL_X, y1: bottom, x2: 392, y2: bottom }),
-    svgEl('line', { class: 'pn-wall', x1: WALL_X, y1: top - 10, x2: WALL_X, y2: bottom }),
-    svgEl('line', { class: 'pn-guide', x1: EQUILIBRIUM_X, x2: EQUILIBRIUM_X, y1: top - 6, y2: bottom + 6 }),
-    svgEl('text', { class: 'pn-muted pn-halo', x: EQUILIBRIUM_X, y: bottom + 18, 'text-anchor': 'middle' }, 'x = 0'),
-    spring,
-    block,
-  );
-  return {
-    place(offset) {
-      const center = EQUILIBRIUM_X + offset;
-      const leftEdge = center - BLOCK_WIDTH / 2;
-      block.setAttribute('x', leftEdge.toFixed(1));
-      // zigzag from the wall to the block, with straight ends
-      const lead = 10;
-      const coilSpan = leftEdge - WALL_X - 2 * lead;
-      const points: string[] = [`${WALL_X},${laneY}`, `${WALL_X + lead},${laneY}`];
-      for (let i = 0; i < COILS; i += 1) {
-        const x0 = WALL_X + lead + (coilSpan * (i + 0.25)) / COILS;
-        const x1 = WALL_X + lead + (coilSpan * (i + 0.75)) / COILS;
-        points.push(`${x0.toFixed(1)},${laneY - 9}`, `${x1.toFixed(1)},${laneY + 9}`);
-      }
-      points.push(`${(leftEdge - lead).toFixed(1)},${laneY}`, `${leftEdge.toFixed(1)},${laneY}`);
-      spring.setAttribute('points', points.join(' '));
-      return center;
-    },
-  };
+/** A solid block on a coil spring attached to a wall, pushed by a force; the floor is at screen height `floorY`. `state` gives the
+ *  block's distance from x = 0 and the signed length of the force arrow, both in px. */
+export function createSpringRig(svg: SVGSVGElement, floorY: number, state: () => { offset: number; force: number }): Picture3d {
+  return createPicture3d(svg, { cx: EQUILIBRIUM_X, cy: floorY, scale: 1, yaw: 0.06, pitch: 0.26 }, (view) => {
+    const { offset, force } = state();
+    const [width, height] = BLOCK;
+    const front = FLOOR_DEPTH / 2;
+    floor(view, WALL_X - 8, 182, 0, FLOOR_DEPTH, '#475569', 0, 5);
+    view.box([WALL_X - 4, 20, 0], [8, 40, FLOOR_DEPTH], '#64748b', { bias: -500 });
+    view.line([[0, 0, front], [0, 0, -front], [0, 40, -front]], '#cbd5e1', 1.1, { dash: '3 3', bias: -400 });
+    view.label([0, -5, front], 'pn-muted', 'x = 0', { dy: 11 });
+    spring(view, [WALL_X, height / 2, 0], [offset - width / 2, height / 2, 0], 9, COILS, '#e2e8f0');
+    view.box([offset, height / 2, 0], BLOCK, '#f97316');
+    view.arrow([offset, height + 9, 0], [offset + force, height + 9, 0], '#4ade80', 5, { bias: 100 });
+  }, 'pn-halo', { yaw: 0.12, pitch: [0.12, 0.36] });
 }
 
 interface GraphSpec {
