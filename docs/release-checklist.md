@@ -2208,6 +2208,39 @@ Nilai acuan dari `src/core/physics/entropy.ts`.
 
 - [ ] Pemeriksa fisika memeriksa alat ukur listrik, nada dan warna bunyi, dan entropi (`reviewed` masih false), termasuk nilai contoh yang tercatat di spec masing-masing.
 
+### 4dk. Hukum Kepler (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/kepler.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 1 au, e = 0,5 | 51,6 dan 17,2 km/s; juring 0,227 au² |
+| **Menengah:** Mars / Jupiter / Neptunus | 1,881 / 11,9 / 164,9 tahun |
+| **Lanjut:** 1,2 kali, 0° | −248 MJ/kg; e 0,44; terjauh 2,57 au |
+
+### 4dl. Hidrolik (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/hydraulics.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 1.000 kg, 2 dan 12 cm | 272,5 N; 4,17 mm tiap pompaan; 24 pompaan |
+| **Menengah:** 200 N, 5 cm, tanpa gas | 2,55 MPa; 5,3 m/s²; 26 m |
+| **Menengah:** 200 N, gas 15 cm³ | pedal mentok; 0,11 MPa |
+| **Lanjut:** 8 ton, 10 cm, 40 L/menit, 12 mm | 9,99 + 0,31 MPa; 8,5 cm/s |
+
+### 4dm. Elektromagnet (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/electromagnet.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 200 lilitan, 2 A, besi / tanpa inti | 323 / 5 mT; kompas 62° / 2° pada 15 cm |
+| **Menengah:** 6 V, 200 N/m | sekitar 92 pukulan tiap detik |
+| **Lanjut:** 10 A, celah 2 mm | 1,48 T; 17,4 kN; 1.773 kg |
+
+- [ ] Pemeriksa fisika memeriksa hukum Kepler, hidrolik, dan elektromagnet (`reviewed` masih false), termasuk nilai contoh yang tercatat di spec masing-masing.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).
