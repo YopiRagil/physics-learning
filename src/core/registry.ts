@@ -610,6 +610,72 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Buka pengeras suara, lihat arus menggerakkan corongnya, cari resonansinya, dan dengar mengapa nada tinggi hanya mengarah ke depan.',
     load: () => import('@/modules/loudspeaker/manifest'),
   },
+  {
+    id: 'battery',
+    title: 'Baterai: Dari Reaksi Kimia ke Arus',
+    summary: 'Celupkan dua logam untuk membuat baterai, susun seri dan paralel, lalu kosongkan baterai litium dan lihat ionnya berpindah.',
+    load: () => import('@/modules/battery/manifest'),
+  },
+  {
+    id: 'ferromagnet',
+    title: 'Bahan Magnet dan Histeresis',
+    summary: 'Searahkan domain di dalam besi dan baja, ikuti lingkar histeresisnya, lalu panaskan sampai kemagnetannya hilang.',
+    load: () => import('@/modules/ferromagnet/manifest'),
+  },
+  {
+    id: 'aurora',
+    title: 'Aurora dan Medan Magnet Bumi',
+    summary: 'Jatuhkan elektron ke atmosfer sampai langit menyala, lihat perisai magnet Bumi menahan angin Matahari, dan ikuti partikel yang terperangkap.',
+    load: () => import('@/modules/aurora/manifest'),
+  },
+  {
+    id: 'vortex',
+    title: 'Pusaran: Air, Tornado, dan Siklon',
+    summary: 'Putar air sampai permukaannya cekung, ukur angin dan tekanan tornado, lalu bangun siklon tropis di kedua belahan Bumi.',
+    load: () => import('@/modules/vortex/manifest'),
+  },
+  {
+    id: 'bridge',
+    title: 'Jembatan: Rangka, Kabel, dan Angin',
+    summary: 'Jalankan truk di atas jembatan rangka, rentangkan kabel jembatan gantung, dan cari angin yang membuat jembatan berayun.',
+    load: () => import('@/modules/bridge/manifest'),
+  },
+  {
+    id: 'wind-turbine',
+    title: 'Turbin Angin: Dari Hembusan ke Listrik',
+    summary: 'Jalankan turbin dari angin tenang sampai badai, temukan batas Betz, dan lihat mengapa bilahnya dipuntir.',
+    load: () => import('@/modules/wind-turbine/manifest'),
+  },
+  {
+    id: 'ear',
+    title: 'Telinga: Dari Getaran Udara ke Nada',
+    summary: 'Lihat nada bergetar di tempatnya dalam rumah siput, bandingkan telinga dengan dan tanpa tulang pendengaran, dan tebak arah bunyi.',
+    load: () => import('@/modules/ear/manifest'),
+  },
+  {
+    id: 'thermoelectric',
+    title: 'Termoelektrik: Panas dan Listrik Bertukar',
+    summary: 'Ukur suhu dengan dua kawat, pindahkan kalor dengan modul Peltier, dan buat listrik langsung dari beda suhu.',
+    load: () => import('@/modules/thermoelectric/manifest'),
+  },
+  {
+    id: 'microwave',
+    title: 'Oven Gelombang Mikro',
+    summary: 'Panaskan segelas air dengan gelombang, cari titik panas di piring, dan lihat seberapa dalam gelombang menembus makanan.',
+    load: () => import('@/modules/microwave/manifest'),
+  },
+  {
+    id: 'fission',
+    title: 'Reaktor Fisi dan Reaksi Berantai',
+    summary: 'Atur batang kendali reaktor, perlambat neutron dengan air atau grafit, dan lihat mengapa neutron terlambat membuat reaktor bisa dikendalikan.',
+    load: () => import('@/modules/fission/manifest'),
+  },
+  {
+    id: 'exoplanet',
+    title: 'Eksoplanet: Planet di Bintang Lain',
+    summary: 'Temukan planet dari cahaya bintang yang meredup dan bintang yang bergoyang, lalu cari zona yang memungkinkan air cair.',
+    load: () => import('@/modules/exoplanet/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

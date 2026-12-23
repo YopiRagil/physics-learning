@@ -1890,6 +1890,131 @@ Nilai acuan dari `src/core/physics/loudspeaker.ts`.
 
 - [ ] Pemeriksa fisika memeriksa superkonduktor, fusi, gelombang gravitasi, dan pengeras suara (`reviewed` masih false), termasuk rumus yang tidak ditemukan di halaman sumber (tercatat di spec masing-masing).
 
+### 4ci. Baterai (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/battery.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** seng dan tembaga, 5 Ω | 1,10 V; 0,20 A; seng larut 0,24 g per jam |
+| **Dasar:** magnesium dan perak | 3,17 V |
+| **Menengah:** 4 seri, r 0,3 Ω, 10 Ω | 5,36 V; 0,54 A; daya terbesar 7,5 W |
+| **Lanjut:** 3 Ah, 1C, 50 mΩ | 60 menit; 10,8 Wh; panas 0,45 Wh |
+| **Lanjut:** 3 Ah, 3C, 80 mΩ | berhenti dengan sisa 17% |
+
+### 4cj. Bahan magnet dan histeresis (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/ferromagnet.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 20 kA/m lalu dimatikan, baja / besi lunak | tersisa 76% / 26% |
+| **Menengah:** baja silikon, 3 kali, 50 Hz | 342,6 J/m³; 2,24 W/kg |
+| **Lanjut:** besi 800 K / 1.043 K | 0,75 / 0 |
+
+### 4ck. Aurora (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/aurora.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 0,3 / 1 / 5 / 10 keV | paling terang 225 / 171 / 118 / 108 km |
+| **Menengah:** 400 km/s, 5 per cm³ / 800 km/s, 50 per cm³ | 10,2 / 5,5 jari-jari Bumi |
+| **Lanjut:** L 6, 30°, 10 keV | kerucut hilang 2,9°; berbalik di 33,2°; bolak-balik 2,6 s |
+| **Lanjut:** L 6,6 | ujung garis di lintang 66,9° |
+
+### 4cl. Pusaran (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/vortex.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 0,8 m/s, inti 3 cm, daun 8 cm | 0,30 m/s; cekungan 6,5 cm |
+| **Menengah:** 250 km/jam, 50 m, 150 m | EF3; 55 hPa; 83 km/jam; 308 N/m² |
+| **Lanjut:** 50 hPa, 30 km, −12° | 175 km/jam; searah jarum jam; 63 km/jam sampai 183 km |
+| **Lanjut:** lintang di dalam 5° | muncul peringatan jarang terbentuk |
+
+- [ ] Pemeriksa fisika memeriksa baterai, bahan magnet, aurora, dan pusaran (`reviewed` masih false), termasuk rumus yang tidak ditemukan di halaman sumber (tercatat di spec masing-masing).
+
+### 4cm. Jembatan (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/bridge.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 20 t di tengah, rangka 4 m | tumpuan 98 kN; batang atas 184 kN; batang bawah 153 kN |
+| **Dasar:** rangka 8 m | batang atas 92 kN |
+| **Menengah:** 1.280 m, 11%, 150 kN/m | 218 MN di tengah; 238 MN di menara; kabel 1.320 m |
+| **Lanjut:** 0,2 Hz, 2,4 m, 0,5% | seirama pada 4,4 m/s; 8,3 cm; pada 19 m/s pusaran 0,87 Hz |
+
+### 4cn. Turbin angin (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/wind-turbine.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 60 m, 8 m/s, 4 MW | 3,55 MW menjadi 1,60 MW; penuh mulai 10,9 m/s |
+| **Menengah:** sisa laju 33% | 59,3% |
+| **Menengah:** sisa laju 50% | 56,3% |
+| **Lanjut:** 9 m/s, λ 8, 50% | 9,5°; 36,5 m/s |
+
+### 4co. Telinga (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/ear.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 100 / 1.000 / 8.000 Hz | 32,1 / 21,0 / 6,8 mm dari pintu masuk |
+| **Menengah:** 17 dan 1,3, dengan / tanpa tulang | 42% / 0,11% |
+| **Lanjut:** 40°, 8,75 cm, 500 Hz | 342 µs; 62° |
+| **Lanjut:** 90° | 656 µs |
+
+### 4cp. Termoelektrik (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/thermoelectric.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** tipe K, 200 dan 0 °C | 8,2 mV |
+| **Menengah:** 3 A, 5 dan 30 °C | 20,2 W diangkut; 21,8 W listrik |
+| **Menengah:** 0,5 A | −5,8 W: sisi dingin memanas |
+| **Lanjut:** 300 dan 30 °C, ZT 1 | terbesar 10,0%; Carnot 47,1% |
+
+### 4cq. Oven gelombang mikro (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/microwave.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 250 g, 20 °C, 800 W | 105 s; 83,7 kJ |
+| **Menengah:** 2,45 GHz | 12,2 cm; titik panas 6,1 cm |
+| **Lanjut:** air 6 cm | daya tembus 1,7 cm; tersisa 3,0% |
+| **Lanjut:** es | daya tembus sekitar 12 m |
+
+### 4cr. Reaktor fisi (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/fission.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** batang 40%, 100 neutron, 10 generasi | k 1,06; 179 neutron |
+| **Menengah:** 2 MeV, hidrogen / deuterium / karbon / uranium | 18 / 25 / 115 / 2.172 tumbukan |
+| **Lanjut:** 100 pcm tanpa umpan balik | 1,62 kali pada 10 s; 4,28 kali pada 60 s |
+| **Lanjut:** 200 pcm tanpa / dengan umpan balik 400 | dipadamkan pada 17 s / 1,47 kali |
+
+### 4cs. Eksoplanet (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/exoplanet.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 11,2 kali Bumi di Matahari, 365 hari | 1,05%; 13,0 jam; peluang 0,47% |
+| **Dasar:** 1 kali Bumi di Matahari | 84 per sejuta |
+| **Menengah:** 1 massa Jupiter, 5,2 SA | 12,5 m/s; 11,9 tahun |
+| **Lanjut:** S 1, A 30% | 255 K; zona 0,99–1,67 SA |
+
+- [ ] Pemeriksa fisika memeriksa jembatan, turbin angin, telinga, termoelektrik, oven gelombang mikro, reaktor fisi, dan eksoplanet (`reviewed` masih false), termasuk nilai dan rumus yang tidak ditemukan di halaman sumber (tercatat di spec masing-masing).
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).
