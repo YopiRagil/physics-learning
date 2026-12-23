@@ -17,7 +17,7 @@ export const STAGE_LABELS: Record<Stage, string> = {
   sma10: 'SMA kelas X',
   sma11: 'SMA kelas XI',
   sma12: 'SMA kelas XII',
-  univ: 'Perguruan tinggi (tahun awal)',
+  univ: 'Tingkat lanjut (setelah SMA)',
 };
 
 /** The stage at which each learning level of a module is usually met: [Dasar, Menengah, Lanjut]. */
@@ -47,6 +47,17 @@ export const MODULE_STAGES: Record<string, readonly [Stage, Stage, Stage]> = {
   'roller-coaster': ['smp8', 'sma10', 'univ'],
   'eddy-current': ['smp9', 'sma12', 'univ'],
   'solar-cell': ['smp9', 'sma12', 'univ'],
+  battery: ['smp9', 'sma12', 'univ'],
+  ferromagnet: ['smp9', 'sma12', 'univ'],
+  aurora: ['smp9', 'sma12', 'univ'],
+  vortex: ['sma11', 'sma11', 'univ'],
+  bridge: ['smp8', 'sma11', 'univ'],
+  'wind-turbine': ['smp9', 'sma11', 'univ'],
+  ear: ['smp8', 'sma11', 'univ'],
+  thermoelectric: ['smp9', 'sma12', 'univ'],
+  microwave: ['smp9', 'sma12', 'univ'],
+  fission: ['smp9', 'sma12', 'univ'],
+  exoplanet: ['smp9', 'sma12', 'univ'],
   superconductor: ['sma12', 'univ', 'univ'],
   fusion: ['sma12', 'univ', 'univ'],
   'gravitational-wave': ['sma12', 'univ', 'univ'],
@@ -178,6 +189,8 @@ export function detectStages(question: string): Stage[] {
   const stages = new Set<Stage>();
 
   if (/ (kuliah|mahasiswa|universitas|perguruan tinggi|college|s1) /.test(text)) stages.add('univ');
+  // "tingkat lanjut" is also a level of every module, so it only means the stage when no topic is named ("materi tingkat lanjut")
+  if (/ (materi|topik|modul|pelajaran|daftar)( apa saja)?( untuk| buat| di)? tingkat lanjut /.test(text)) stages.add('univ');
 
   const school = /\b(smp|mts|sltp|sma|smk|slta|man)\b/.exec(text);
   const near = school ? new RegExp(`${school[1]} (?:kelas )?(\\d{1,2}|[ivx]{1,4}) `).exec(text) : null;

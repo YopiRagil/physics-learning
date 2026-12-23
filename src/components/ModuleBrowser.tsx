@@ -20,7 +20,7 @@ const searchModules = createModuleSearch(PATH.map(({ module }) => module));
 const SCHOOLS = [
   { id: 'smp', label: 'SMP', stages: ['smp7', 'smp8', 'smp9'] },
   { id: 'sma', label: 'SMA', stages: ['sma10', 'sma11', 'sma12'] },
-  { id: 'kuliah', label: 'Kuliah', stages: ['univ'] },
+  { id: 'kuliah', label: 'Tingkat lanjut', stages: ['univ'] },
 ] as const satisfies readonly { id: string; label: string; stages: readonly Stage[] }[];
 type School = (typeof SCHOOLS)[number]['id'];
 
