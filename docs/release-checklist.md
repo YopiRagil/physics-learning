@@ -2094,6 +2094,42 @@ Nilai acuan dari `src/core/physics/bicycle.ts`.
 
 - [ ] Pemeriksa fisika memeriksa bayangan, cermin datar, tekanan zat padat, gesekan, kapal, siklus air dan angin, dan sepeda (`reviewed` masih false), termasuk nilai dan rumus yang tidak ditemukan di halaman sumber (tercatat di spec masing-masing).
 
+### 4da. Jam matahari (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/sundial.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 50 cm, Jakarta, 21 Maret pukul 9 | 44,7°; 50,6 cm |
+| **Dasar:** Jakarta pukul 12, 21 Juni / 21 Desember | 28,5 / 15,5 cm |
+| **Menengah:** pukul 9 | −45°; jarum miring sebesar lintang |
+| **Lanjut:** Jakarta, hari ke-42 | E −14,4 menit; selisih 7,0 menit; 12.07 WIB |
+| **Lanjut:** Banda Aceh / Surabaya, hari ke-42 | 12.53 / 11.43 WIB |
+
+### 4db. Besaran dan satuan (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/units.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 2 dm³ | 2.000 cm³; 0,002 m³ |
+| **Menengah:** 72 km/jam, 5 menit | 20 m/s; 6 km |
+| **Lanjut:** a 1, b 0, tali 2 m di Bumi | sebenarnya 2,84 s; tebakan 4,01 s |
+| **Lanjut:** a ½, b 0, tali 1 m di Bulan | sebenarnya 4,94 s; tebakan 2,01 s |
+
+### 4dc. Elektroskop (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/electroscope.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 10 gosokan | 40,6 nC; 253 miliar elektron; terangkat sampai 2,9 cm |
+| **Menengah:** didekatkan / disentuhkan / ke tanah | netral / sejenis / berlawanan dengan batang |
+| **Lanjut:** 1 nC, 4 cm, 10 mg | 13,9°; 24,3 μN; 1,92 cm |
+| **Lanjut:** 20 menit, kering / lembap | 8,9° / 0,2° |
+
+- [ ] Pemeriksa fisika memeriksa jam matahari, besaran dan satuan, dan elektroskop (`reviewed` masih false), termasuk nilai contoh dan rumus yang tidak ditemukan di halaman sumber (tercatat di spec masing-masing).
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).

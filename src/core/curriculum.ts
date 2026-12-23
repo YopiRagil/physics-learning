@@ -16,7 +16,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'friction', 'air-drag', 'circular', 'gravity', 'solar-system', 'tides', 'hohmann', 'gps', 'energy', 'roller-coaster', 'simple-machines', 'bicycle', 'elasticity', 'momentum', 'rocket', 'rotation', 'gyroscope', 'coriolis', 'statics', 'center-of-mass', 'bridge', 'double-pendulum'],
+    moduleIds: ['units', 'measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'friction', 'air-drag', 'circular', 'gravity', 'solar-system', 'sundial', 'tides', 'hohmann', 'gps', 'energy', 'roller-coaster', 'simple-machines', 'bicycle', 'elasticity', 'momentum', 'rocket', 'rotation', 'gyroscope', 'coriolis', 'statics', 'center-of-mass', 'bridge', 'double-pendulum'],
   },
   {
     id: 'fluida',
@@ -40,7 +40,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'listrik-magnet',
     title: 'Listrik dan magnet',
     blurb: 'Muatan, medan, dan induksi.',
-    moduleIds: ['electrostatics', 'lightning', 'electric-potential', 'circuits', 'battery', 'capacitor', 'magnetism', 'magnetic-field', 'ferromagnet', 'eddy-current', 'superconductor', 'charged-particle', 'aurora', 'hall-effect', 'inductor', 'ac', 'transformer', 'electric-motor', 'loudspeaker', 'household-electricity', 'energy-sources', 'em', 'microwave', 'modulation', 'digital-signal'],
+    moduleIds: ['electroscope', 'electrostatics', 'lightning', 'electric-potential', 'circuits', 'battery', 'capacitor', 'magnetism', 'magnetic-field', 'ferromagnet', 'eddy-current', 'superconductor', 'charged-particle', 'aurora', 'hall-effect', 'inductor', 'ac', 'transformer', 'electric-motor', 'loudspeaker', 'household-electricity', 'energy-sources', 'em', 'microwave', 'modulation', 'digital-signal'],
   },
   {
     id: 'modern',
@@ -103,6 +103,9 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   ship: ['fluid-statics'],
   weather: ['states-of-matter', 'humidity'],
   bicycle: ['simple-machines', 'energy'],
+  units: [],
+  sundial: ['shadow', 'solar-system'],
+  electroscope: [],
   superconductor: ['magnetism', 'eddy-current'],
   fusion: ['nuclear', 'charged-particle', 'tunneling'],
   'gravitational-wave': ['gravity', 'relativity', 'black-hole'],

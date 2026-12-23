@@ -718,6 +718,24 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Ganti gir depan dan belakang, taklukkan tanjakan, dan lihat ke mana tenagamu pergi.',
     load: () => import('@/modules/bicycle/manifest'),
   },
+  {
+    id: 'sundial',
+    title: 'Jam Matahari',
+    summary: 'Baca waktu dari bayangan tongkat, miringkan jarum sesuai lintang kotamu, dan cari tahu mengapa hasilnya berbeda dari arloji.',
+    load: () => import('@/modules/sundial/manifest'),
+  },
+  {
+    id: 'units',
+    title: 'Besaran dan Satuan',
+    summary: 'Isi satu meter kubik dengan kubus kecil, ubah km/jam menjadi m/s, dan uji rumus hanya dengan melihat satuannya.',
+    load: () => import('@/modules/units/manifest'),
+  },
+  {
+    id: 'electroscope',
+    title: 'Elektroskop dan Muatan Listrik',
+    summary: 'Gosok batang plastik, angkat serpihan kertas, dan lihat daun emas membuka saat didekati muatan.',
+    load: () => import('@/modules/electroscope/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
