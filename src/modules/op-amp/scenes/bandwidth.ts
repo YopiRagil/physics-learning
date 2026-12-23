@@ -1,10 +1,14 @@
 // Lanjut level: the bandwidth limit of a non-inverting amplifier (Rg = 1 kOhm fixed, A = 1 + Rf / Rg) with a gain-bandwidth
 // product of 1 MHz (illustrative). Single-pole response: fc = GBW / A, |A(f)| = A / sqrt(1 + (f / fc)^2), phase lag
 // atan(f / fc). Formulas come from core/physics/op-amp.ts. The stage shows a Bode-style plot of the gain in dB against log
-// frequency (the -3 dB point and the chosen frequency marked), then a 0.1 V input sine and the smaller, lagging output.
-import { GAIN_BANDWIDTH, bandwidth, decibels, gainAtFrequency, nonInvertingGain, output, phaseLagDeg } from '../../../core/physics/op-amp';
+// frequency (the -3 dB point and the chosen frequency marked), then the amplifier as solid parts on a board beside a 0.1 V input
+// sine and the smaller, lagging output.
+import { GAIN_BANDWIDTH, SUPPLY_VOLTAGE, bandwidth, decibels, gainAtFrequency, nonInvertingGain, output, phaseLagDeg } from '../../../core/physics/op-amp';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { View3d } from '../../../core/view3d';
+import { createBoard, type Spot } from './board';
 import { COLORS, type Box, type Pt, clamp, dot, drawFrame, eng, engText, fixed, linear, mountSvg, pointsAttr, rich, sig3, yTicks } from './view';
 
 export interface BandwidthValues {
@@ -14,13 +18,14 @@ export interface BandwidthValues {
 
 const GROUND_RESISTOR = 1e3; // ohm, fixed
 const INPUT_AMPLITUDE = 0.1; // V, fixed
-const BODE: Box = { x: 52, y: 22, width: 333, height: 96 };
+const BODE: Box = { x: 52, y: 12, width: 333, height: 92 };
+const MIDDLE: Spot = [82, 208]; // the board turns about this point
 const LOG_F0 = 2; // 100 Hz
 const LOG_F1 = 7; // 10 MHz
 const DB_MIN = -20;
 const DB_MAX = 60;
-const IN: Box = { x: 52, y: 163, width: 333, height: 32 };
-const OUT: Box = { x: 52, y: 213, width: 333, height: 48 };
+const IN: Box = { x: 212, y: 162, width: 173, height: 32 };
+const OUT: Box = { x: 212, y: 214, width: 173, height: 48 };
 const SAMPLES = 240;
 const F_LABELS = ['100 Hz', '1 kHz', '10 kHz', '100 kHz', '1 MHz', '10 MHz'];
 
@@ -29,6 +34,31 @@ export function createScene(host: HTMLElement): Scene<BandwidthValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let shown: BandwidthValues;
+  const picture = createPicture3d(svg, { cx: MIDDLE[0], cy: MIDDLE[1], scale: 1, yaw: 0.15, pitch: 0.2 }, (view) => drawCircuit(view), 'oa-halo', { yaw: 0.3, pitch: [0.05, 0.4] });
+
+  function drawCircuit(view: View3d): void {
+    const board = createBoard(view, MIDDLE);
+    board.slab(8, 138, 160, 272);
+    const pins = board.opAmp(74, 184, 236, 118, SUPPLY_VOLTAGE, 92);
+    const [nx, ny] = [46, pins.top[1]];
+    board.wire([[nx, 162], [nx, 256]]);
+    board.wire([[nx, ny], pins.top]);
+    board.resistor([nx, 208], [nx, 246]);
+    board.ground(nx, 256);
+    board.wire([[nx, 162], [134, 162], [134, pins.out[1]]]);
+    board.resistor([60, 162], [116, 162]);
+    board.junction(nx, ny);
+    board.wire([pins.out, [146, pins.out[1]]]);
+    board.junction(134, pins.out[1]);
+    board.terminal(148, pins.out[1]);
+    board.wire([pins.bottom, [66, pins.bottom[1]], [66, 244]]);
+    board.terminal(66, 246);
+    board.label(88, 150, 'oa-text', `R_{f} = ${shown.feedback} kΩ`);
+    board.label(37, 230, 'oa-text', 'R_{g}', 'end');
+    board.label(74, 256, 'oa-text', 'v_{in}', 'start', COLORS.input);
+    board.label(145, 230, 'oa-text', 'v_{out}', 'middle', COLORS.output);
+  }
 
   function wave(box: Box, range: number, value: (phase: number) => number, cls: string, color: string): void {
     const px = linear(0, 1, box.x, box.x + box.width);
@@ -51,6 +81,8 @@ export function createScene(host: HTMLElement): Scene<BandwidthValues> {
       const lagRad = (lag * Math.PI) / 180;
       const amplitude = output(gf, INPUT_AMPLITUDE).actual;
       const lowAmplitude = output(gain, INPUT_AMPLITUDE).actual;
+      shown = values;
+      picture.redraw();
       layer.replaceChildren();
 
       // Bode-style plot
@@ -99,7 +131,7 @@ export function createScene(host: HTMLElement): Scene<BandwidthValues> {
 
       // input sine
       const inRange = INPUT_AMPLITUDE * 1.25;
-      rich(layer, 'oa-text', IN.x, IN.y - 5, `masukan v_{in}: amplitudo ${engText(INPUT_AMPLITUDE, 'V')}`, 'start', COLORS.input);
+      rich(layer, 'oa-text', IN.x, IN.y - 5, `v_{in}: amplitudo ${engText(INPUT_AMPLITUDE, 'V')}`, 'start', COLORS.input);
       drawFrame(layer, IN);
       const inY = linear(-inRange, inRange, IN.y + IN.height, IN.y);
       yTicks(layer, IN, [
@@ -111,7 +143,7 @@ export function createScene(host: HTMLElement): Scene<BandwidthValues> {
 
       // output sine: low-frequency output A v_in (dashed) and the actual smaller, lagging output
       const outRange = lowAmplitude * 1.2;
-      rich(layer, 'oa-text', OUT.x, OUT.y - 5, `keluaran v_{out}: amplitudo ${engText(amplitude, 'V')}, tertinggal ${fixed(lag, 1)}°`, 'start', COLORS.output);
+      rich(layer, 'oa-text', OUT.x + OUT.width, OUT.y - 5, `v_{out}: amplitudo ${engText(amplitude, 'V')}, tertinggal ${fixed(lag, 1)}°`, 'end', COLORS.output);
       drawFrame(layer, OUT);
       const outY = linear(-outRange, outRange, OUT.y + OUT.height, OUT.y);
       yTicks(layer, OUT, [
@@ -158,7 +190,10 @@ export function createScene(host: HTMLElement): Scene<BandwidthValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (shown) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

@@ -1,6 +1,6 @@
 // Shared drawing helpers for the transistor scenes (SVG, viewBox 0 0 400 300): engineering-unit formatting, text with
-// subscripts and a halo, plot frames with ticks, circuit symbols (NPN transistor, resistor, lamp, sources, ground) and the
-// load-line plot (Ic against Vce) with the three regions and the operating point. Everything is positioned from plain numbers
+// subscripts and a halo, plot frames with ticks and the load-line plot (Ic against Vce) with the three regions and the operating
+// point. The solid circuit parts are in board.ts. Everything is positioned from plain numbers
 // and clamped to its box, so nothing can leave the stage.
 // Colors: load line green, collector current orange, base current blue, operating point yellow, warnings red.
 import { formatFixed, formatNumber } from '../../../core/format';
@@ -25,10 +25,6 @@ const STYLE = `
 .tr-curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .tr-dash { fill: none; stroke-width: 1.6; stroke-dasharray: 5 3; }
 .tr-dot { stroke: #0f172a; stroke-width: 1.5; }
-.tr-wire { fill: none; stroke: #94a3b8; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.tr-part { fill: none; stroke: #e2e8f0; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.tr-body { fill: rgba(148, 163, 184, 0.12); stroke: #e2e8f0; stroke-width: 1.8; }
-.tr-resistor { fill: none; stroke: #fb923c; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .tr-region { opacity: 0.16; }
 `;
 
@@ -143,103 +139,10 @@ export function xTicks(layer: SVGElement, box: Box, ticks: { x: number; label: s
   }
 }
 
-export function drawWire(layer: SVGElement, points: Pt[]): void {
-  layer.append(svgEl('polyline', { class: 'tr-wire', points: pointsAttr(points) }));
-}
-
-/** Horizontal resistor zigzag from x0 to x1 at height y. */
-export function drawResistor(layer: SVGElement, x0: number, x1: number, y: number, teeth = 4, amplitude = 5): void {
-  const lead = 5;
-  const span = x1 - x0 - 2 * lead;
-  const points: Pt[] = [[x0, y], [x0 + lead, y]];
-  for (let i = 0; i < teeth; i += 1) {
-    points.push([x0 + lead + (span * (i + 0.25)) / teeth, y + amplitude], [x0 + lead + (span * (i + 0.75)) / teeth, y - amplitude]);
-  }
-  points.push([x1 - lead, y], [x1, y]);
-  layer.append(svgEl('polyline', { class: 'tr-resistor', points: pointsAttr(points) }));
-}
-
-/** Vertical resistor zigzag from y0 (top) to y1 (bottom) at x. */
-export function drawResistorV(layer: SVGElement, x: number, y0: number, y1: number, teeth = 4, amplitude = 5): void {
-  const lead = 4;
-  const span = y1 - y0 - 2 * lead;
-  const points: Pt[] = [[x, y0], [x, y0 + lead]];
-  for (let i = 0; i < teeth; i += 1) {
-    points.push([x + amplitude, y0 + lead + (span * (i + 0.25)) / teeth], [x - amplitude, y0 + lead + (span * (i + 0.75)) / teeth]);
-  }
-  points.push([x, y1 - lead], [x, y1]);
-  layer.append(svgEl('polyline', { class: 'tr-resistor', points: pointsAttr(points) }));
-}
-
-/** Ground symbol hanging below (x, y). */
-export function drawGround(layer: SVGElement, x: number, y: number): void {
-  layer.append(
-    svgEl('line', { class: 'tr-part', x1: x - 9, x2: x + 9, y1: y, y2: y }),
-    svgEl('line', { class: 'tr-part', x1: x - 6, x2: x + 6, y1: y + 4, y2: y + 4 }),
-    svgEl('line', { class: 'tr-part', x1: x - 3, x2: x + 3, y1: y + 8, y2: y + 8 }),
-  );
-}
-
-/**
- * NPN transistor in a circle centered at (cx, cy). The base lead ends at (cx - 26, cy); the collector lead ends at
- * (cx + 8, cy - 26) and the emitter lead at (cx + 8, cy + 26). The emitter arrow points outward (NPN).
- */
-export function drawNpn(layer: SVGElement, cx: number, cy: number): { base: Pt; collector: Pt; emitter: Pt } {
-  const bx = cx - 6;
-  layer.append(
-    svgEl('circle', { class: 'tr-body', cx, cy, r: 17 }),
-    svgEl('line', { class: 'tr-part', x1: bx, x2: bx, y1: cy - 10, y2: cy + 10, 'stroke-width': 3 }),
-    svgEl('line', { class: 'tr-part', x1: cx - 26, x2: bx, y1: cy, y2: cy }),
-    svgEl('line', { class: 'tr-part', x1: bx, y1: cy - 5, x2: cx + 8, y2: cy - 13 }),
-    svgEl('line', { class: 'tr-part', x1: cx + 8, x2: cx + 8, y1: cy - 13, y2: cy - 26 }),
-    svgEl('line', { class: 'tr-part', x1: bx, y1: cy + 5, x2: cx + 8, y2: cy + 13 }),
-    svgEl('line', { class: 'tr-part', x1: cx + 8, x2: cx + 8, y1: cy + 13, y2: cy + 26 }),
-    svgEl('polygon', { fill: '#e2e8f0', points: arrowPoints(bx + 2, cy + 6.1, cx + 8, cy + 13, 1.5) }),
-  );
-  return { base: [cx - 26, cy], collector: [cx + 8, cy - 26], emitter: [cx + 8, cy + 26] };
-}
-
 /** Small current or flow arrow (filled) from (x0, y0) to (x1, y1). */
 export function drawArrow(layer: SVGElement, x0: number, y0: number, x1: number, y1: number, color: string): void {
   const points = arrowPoints(x0, y0, x1, y1, 2);
   if (points) layer.append(svgEl('polygon', { fill: color, points }));
-}
-
-/** Lamp on a vertical wire at x centered at y (radius 11): a circle with a cross; `glow` 0..1 sets the light. */
-export function drawLamp(layer: SVGElement, x: number, y: number, glow: number): void {
-  const r = 11;
-  if (glow > 0) {
-    layer.append(svgEl('circle', { cx: x, cy: y, r: r + 9, fill: '#fde047', opacity: (0.45 * glow).toFixed(3) }));
-  }
-  layer.append(svgEl('circle', { cx: x, cy: y, r, fill: glow > 0 ? '#fde047' : 'none', 'fill-opacity': (0.9 * glow).toFixed(3), stroke: '#e2e8f0', 'stroke-width': 2.2 }));
-  const d = r * 0.7;
-  layer.append(
-    svgEl('line', { class: 'tr-part', x1: x - d, y1: y - d, x2: x + d, y2: y + d, 'stroke-width': 1.6 }),
-    svgEl('line', { class: 'tr-part', x1: x - d, y1: y + d, x2: x + d, y2: y - d, 'stroke-width': 1.6 }),
-  );
-}
-
-/** Battery on a vertical wire at x centered at y (+ plate on top); the wire is open between y - 5 and y + 5. */
-export function drawBattery(layer: SVGElement, x: number, y: number): void {
-  layer.append(
-    svgEl('line', { class: 'tr-part', x1: x - 10, x2: x + 10, y1: y - 5, y2: y - 5 }),
-    svgEl('line', { class: 'tr-part', x1: x - 5, x2: x + 5, y1: y + 5, y2: y + 5, 'stroke-width': 4 }),
-  );
-}
-
-/** AC source: a circle with a sine wave inside, radius r, centered at (x, y). */
-export function drawAcSource(layer: SVGElement, x: number, y: number, r = 11): void {
-  const w = r * 0.6;
-  layer.append(
-    svgEl('circle', { class: 'tr-part', cx: x, cy: y, r, 'stroke-width': 2 }),
-    svgEl('path', { class: 'tr-part', 'stroke-width': 1.5, d: `M ${x - w} ${y} C ${x - w / 2} ${y - 8}, ${x - w / 4} ${y - 8}, ${x} ${y} S ${x + w / 2} ${y + 8}, ${x + w} ${y}` }),
-  );
-}
-
-/** Current source: a circle with an upward arrow, radius r, centered at (x, y). */
-export function drawCurrentSource(layer: SVGElement, x: number, y: number, r = 10): void {
-  layer.append(svgEl('circle', { class: 'tr-part', cx: x, cy: y, r, 'stroke-width': 2 }));
-  drawArrow(layer, x, y + r - 3, x, y - r + 2, '#e2e8f0');
 }
 
 export function dot(layer: SVGElement, x: number, y: number, color: string, r = 4.5): void {

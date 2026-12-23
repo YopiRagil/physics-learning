@@ -1,20 +1,22 @@
-// Menengah level: a travelling electromagnetic wave. E is drawn vertically (blue) and B perpendicular to both E and the travel
-// direction (orange, an oblique projection: it points out of the screen, toward the viewer, when E points up); both follow the same sine, so they are in phase.
+// Menengah level: a travelling electromagnetic wave in 3D. E lies along y (blue), B along z (orange: toward the viewer when E points
+// up) and the wave travels along x, so E, B and the travel direction form a right-handed set; both fields follow the same sine, in phase.
 // The picture is schematic: it always shows 2.5 wavelengths and a fixed height, whatever the source or E0 is. Real periods
 // (femtoseconds to nanoseconds) cannot be watched, so one oscillation is drawn in ANIMATION_PERIOD seconds; the printed numbers are
 // the real ones (core/physics/em.ts). Perpetual loop: the scene never reports done.
 import { formatNumber, formatSci } from '../../../core/format';
 import { bandAt, intensityFromField, magneticAmplitude, speedFromConstants, visibleColor, wavelength } from '../../../core/physics/em';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3, View3d } from '../../../core/view3d';
 import { COLORS, formatFrequency, formatLength, formatSig, formatTime, joined, mountSvg } from './view';
 
 const ANIMATION_PERIOD = 3; // s of animation per oscillation
-const WAVE = { x: 80, length: 305, cycles: 2.5, y: 120, amplitude: 50 };
+const WAVE = { x: -130, length: 300, cycles: 2.5, amplitude: 44 }; // px, x from the middle of the picture
 const LAMBDA_PX = WAVE.length / WAVE.cycles;
-const B_DIRECTION = { dx: -18, dy: 24 }; // screen displacement of B for a unit sine (out of the screen)
-const STEMS = 29;
-const CURVE_STEP = 3; // px between curve samples
+const AXES_X = -166; // where the E and B arrows start
+const STEMS = 26;
+const HALF_SAMPLES = 10; // curve samples per half wave
 
 interface Source {
   name: string;
@@ -60,84 +62,67 @@ function compute({ source, e0 }: WaveValues): WaveCalc {
 export function createScene(host: HTMLElement): Scene<WaveValues> {
   const { root, svg } = mountSvg(host, 'Gelombang elektromagnetik menjalar ke kanan: medan listrik tegak dan medan magnet tegak lurus padanya, keduanya sefase');
 
-  const polygon = (points: string, color: string): SVGPolygonElement => svgEl('polygon', { points, fill: color });
-  const yTop = WAVE.y - WAVE.amplitude - 12;
-  const stems = svgEl('g');
-  const eStems: SVGLineElement[] = [];
-  const bStems: SVGLineElement[] = [];
-  for (let i = 0; i < STEMS; i += 1) {
-    eStems.push(svgEl('line', { stroke: COLORS.blue, 'stroke-width': 1, 'stroke-opacity': 0.45 }));
-    bStems.push(svgEl('line', { stroke: COLORS.orange, 'stroke-width': 1, 'stroke-opacity': 0.45 }));
-  }
-  stems.append(...eStems, ...bStems);
-  const eCurve = svgEl('polyline', { fill: 'none', stroke: COLORS.blue, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
-  const bCurve = svgEl('polyline', { fill: 'none', stroke: COLORS.orange, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
-
   const title = svgEl('text', { class: 'em-strong', x: 20, y: 16 });
   const subtitle = svgEl('text', { class: 'em-muted', x: 20, y: 32 });
-  const lambdaLabel = svgEl('text', { class: 'em-text', x: WAVE.x + LAMBDA_PX / 2, y: 206, 'text-anchor': 'middle' });
   const slowLabel = svgEl('text', { class: 'em-muted', x: 20, y: 284 });
 
-  const bracketY = 190;
   svg.append(
     title,
     subtitle,
-    polygon(arrowPoints(48, WAVE.y, 392, WAVE.y, 2), COLORS.grey),
-    svgEl('text', { class: 'em-muted', x: 392, y: 188, 'text-anchor': 'end' }, 'arah jalar (laju c)'),
-    polygon(arrowPoints(48, WAVE.y, 48, yTop, 2), COLORS.blue),
-    svgEl('text', { class: 'em-strong', x: 54, y: yTop + 4 }, 'E'),
-    polygon(arrowPoints(48, WAVE.y, 48 + B_DIRECTION.dx * 1.2, WAVE.y + B_DIRECTION.dy * 1.2, 2), COLORS.orange),
-    svgEl('text', { class: 'em-strong', x: 14, y: WAVE.y + 40 }, 'B'),
-    stems,
-    eCurve,
-    bCurve,
-    svgEl('line', { class: 'em-axis', x1: WAVE.x, y1: bracketY, x2: WAVE.x + LAMBDA_PX, y2: bracketY }),
-    svgEl('line', { class: 'em-axis', x1: WAVE.x, y1: bracketY - 5, x2: WAVE.x, y2: bracketY + 5 }),
-    svgEl('line', { class: 'em-axis', x1: WAVE.x + LAMBDA_PX, y1: bracketY - 5, x2: WAVE.x + LAMBDA_PX, y2: bracketY + 5 }),
-    lambdaLabel,
     svgEl('rect', { x: 20, y: 217, width: 9, height: 9, fill: COLORS.blue }),
     svgEl('text', { class: 'em-text', x: 36, y: 226 }, 'E: medan listrik (tegak)'),
     svgEl('rect', { x: 20, y: 231, width: 9, height: 9, fill: COLORS.orange }),
     svgEl('text', { class: 'em-text', x: 36, y: 240 }, 'B: medan magnet, tegak lurus E dan arah jalar'),
-    svgEl('text', { class: 'em-text', x: 20, y: 256 }, 'E dan B sefase; B keluar layar (digambar miring ke kiri bawah).'),
+    svgEl('text', { class: 'em-text', x: 20, y: 256 }, 'E dan B sefase: saat E ke atas, B mengarah ke depan.'),
     svgEl('text', { class: 'em-muted', x: 20, y: 270 }, 'Skema: selalu 2,5 panjang gelombang, tinggi gambar tidak berskala.'),
     slowLabel,
   );
+  const picture = createPicture3d(svg, { cx: 212, cy: 122, scale: 1, yaw: -0.3, pitch: 0.38 }, (view) => drawWave(view), 'em-halo', { yaw: 0.18, pitch: [0.1, 0.5] });
 
   let values!: WaveValues;
   let calc!: WaveCalc;
   let t = 0;
 
-  function draw(): void {
-    const phaseOf = (px: number): number => (2 * Math.PI * (px - WAVE.x)) / LAMBDA_PX - (2 * Math.PI * t) / ANIMATION_PERIOD;
-    const ePoints: string[] = [];
-    const bPoints: string[] = [];
-    for (let px = 0; px <= WAVE.length + 0.001; px += CURVE_STEP) {
-      const s = Math.sin(phaseOf(WAVE.x + px));
-      ePoints.push(`${(WAVE.x + px).toFixed(1)},${(WAVE.y - WAVE.amplitude * s).toFixed(1)}`);
-      bPoints.push(`${(WAVE.x + px + B_DIRECTION.dx * s).toFixed(1)},${(WAVE.y + B_DIRECTION.dy * s).toFixed(1)}`);
+  function drawWave(view: View3d): void {
+    const { x: start, length, amplitude } = WAVE;
+    const end = start + length;
+    const sine = (x: number) => Math.sin((2 * Math.PI * (x - start)) / LAMBDA_PX - (2 * Math.PI * t) / ANIMATION_PERIOD);
+    const electric = (x: number): Vec3 => [x, amplitude * sine(x), 0];
+    const magnetic = (x: number): Vec3 => [x, 0, amplitude * sine(x)];
+
+    view.arrow([AXES_X, 0, 0], [end + 12, 0, 0], COLORS.grey, 2);
+    view.label([end + 12, -amplitude, 0], 'em-muted', 'arah jalar (laju c)', { dy: 15, anchor: 'end' });
+    view.arrow([AXES_X, 0, 0], [AXES_X, amplitude + 10, 0], COLORS.blue, 3);
+    view.label([AXES_X, amplitude + 10, 0], 'em-strong', 'E', { dx: 11, dy: 4 });
+    view.arrow([AXES_X, 0, 0], [AXES_X, 0, amplitude + 10], COLORS.orange, 3);
+    view.label([AXES_X, 0, amplitude + 10], 'em-strong', 'B', { dx: 2, dy: 14 });
+
+    // one sheet between the axis and the curve per half wave, cut where the sine is zero
+    const half = LAMBDA_PX / 2;
+    const first = start + (((t / ANIMATION_PERIOD) * LAMBDA_PX) % half);
+    const cuts = [start, ...Array.from({ length: 6 }, (_, i) => first + i * half).filter((x) => x > start && x < end), end];
+    for (let i = 1; i < cuts.length; i += 1) {
+      const xs = Array.from({ length: HALF_SAMPLES + 1 }, (_, k) => cuts[i - 1] + ((cuts[i] - cuts[i - 1]) * k) / HALF_SAMPLES);
+      for (const [field, color] of [[electric, COLORS.blue], [magnetic, COLORS.orange]] as const) {
+        view.face([[cuts[i - 1], 0, 0], ...xs.map(field), [cuts[i], 0, 0]], color, { opacity: 0.2 });
+        view.line(xs.map(field), color, 2.5, { bias: 1 });
+      }
     }
-    eCurve.setAttribute('points', ePoints.join(' '));
-    bCurve.setAttribute('points', bPoints.join(' '));
     for (let i = 0; i < STEMS; i += 1) {
-      const x = WAVE.x + (i * WAVE.length) / (STEMS - 1);
-      const s = Math.sin(phaseOf(x));
-      eStems[i].setAttribute('x1', x.toFixed(1));
-      eStems[i].setAttribute('x2', x.toFixed(1));
-      eStems[i].setAttribute('y1', String(WAVE.y));
-      eStems[i].setAttribute('y2', (WAVE.y - WAVE.amplitude * s).toFixed(1));
-      bStems[i].setAttribute('x1', x.toFixed(1));
-      bStems[i].setAttribute('y1', String(WAVE.y));
-      bStems[i].setAttribute('x2', (x + B_DIRECTION.dx * s).toFixed(1));
-      bStems[i].setAttribute('y2', (WAVE.y + B_DIRECTION.dy * s).toFixed(1));
+      const x = start + (i * length) / (STEMS - 1);
+      view.line([[x, 0, 0], electric(x)], COLORS.blue, 1, { opacity: 0.55 });
+      view.line([[x, 0, 0], magnetic(x)], COLORS.orange, 1, { opacity: 0.55 });
     }
+
+    const [y0, y1] = [-amplitude - 14, -amplitude - 22];
+    view.line([[start, y0, 0], [start, y1, 0], [start + LAMBDA_PX, y1, 0], [start + LAMBDA_PX, y0, 0]], COLORS.grey, 1);
+    view.label([start + LAMBDA_PX, y1, 0], 'em-text', `satu panjang gelombang: λ = ${joined(formatLength(calc.lambda))}`, { dx: 24, dy: 14, anchor: 'end' });
   }
 
   function describe(): void {
     const f = formatFrequency(calc.source.frequency);
     title.textContent = `Gelombang elektromagnetik: ${calc.source.name}`;
     subtitle.textContent = `f = ${joined(f)}, ${calc.bandName.toLowerCase()}${calc.color ? ` (${calc.color})` : ''}, T = ${joined(formatTime(calc.period))}`;
-    lambdaLabel.textContent = `satu panjang gelombang: λ = ${joined(formatLength(calc.lambda))}`;
     slowLabel.textContent = `Waktu diperlambat ${formatSci(ANIMATION_PERIOD * calc.source.frequency, 2)} kali: satu osilasi digambar ${ANIMATION_PERIOD} s.`;
   }
 
@@ -171,17 +156,18 @@ export function createScene(host: HTMLElement): Scene<WaveValues> {
       calc = compute(values);
       t = 0;
       describe();
-      draw();
+      picture.redraw();
       return readout();
     },
     tick(dt: number): Readout {
       t = (t + dt) % ANIMATION_PERIOD;
-      draw();
+      picture.redraw();
       return readout();
     },
     reset(): void {
       t = 0;
-      if (values) draw();
+      picture.resetView();
+      if (values) picture.redraw();
     },
     destroy(): void {
       root.remove();

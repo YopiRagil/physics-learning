@@ -1,17 +1,21 @@
 // Menengah level: a jump of the hydrogen electron from level `from` to level `to`. Down (from > to) emits a photon, up
-// (from < to) absorbs one; the photon energy is |E_from - E_to| and its wavelength h c / E. The bottom strip shows the line
+// (from < to) absorbs one; the photon energy is |E_from - E_to| and its wavelength h c / E. The levels are shelves at heights
+// true to their energies, the electron a ball on them. The bottom strip shows the line
 // spectrum of every jump between the lower of the two levels and the levels above it (up to n = 6) on a logarithmic
 // wavelength axis. Played, the electron jumps again and again, each jump sends out or takes in one photon, and the picked line grows.
 import { lightRgb } from '../../../core/color';
 import { formatFixed, formatNumber } from '../../../core/format';
 import { jumpEnergy, levelEnergy, photonWavelength, seriesName } from '../../../core/physics/atom';
 import { jumpMoment, photonShift } from '../../../core/photon-jump';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { arc, createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, LEVELS, createDiagram, energyText, mountSvg, nmText, photonColor } from './view';
+import type { Vec3, View3d } from '../../../core/view3d';
+import { COLORS, LEVELS, energyHeight, energyText, mountSvg, nmText, photonColor, placeLabels } from './view';
 
 const BOX = { x0: 52, x1: 112, yTop: 34, yBottom: 176 };
-const INFO_X = 220;
+const SHELF_DEPTH = 16;
+const INFO_X = 222;
 const STRIP = { x0: 20, x1: 380, y: 216, height: 22, nmMin: 80, nmMax: 10000 };
 const PHOTON_WAY = 100; // px from the atom to the place where the photon is drawn when the scene is not played
 const MIN_ARROW = 12; // px, shortest jump arrow drawn
@@ -45,23 +49,59 @@ export function computeSpectrum({ from, to }: SpectrumValues) {
   };
 }
 
-function wavePoints(x0: number, x1: number, y: number): string {
-  const points: string[] = [];
-  const step = x1 >= x0 ? 2 : -2;
-  for (let x = x0; step > 0 ? x <= x1 : x >= x1; x += step) points.push(`${x.toFixed(1)},${(y + 4 * Math.sin((Math.abs(x - x0) / 14) * 2 * Math.PI)).toFixed(1)}`);
-  return points.join(' ');
-}
+/** World point for a place on the stage; the picture turns about (112, 105). */
+const at = (x: number, y: number, z = 0): Vec3 => [x - 112, 105 - y, z];
+const yOf = (ev: number): number => energyHeight(ev, BOX.yTop, BOX.yBottom);
 
 export function createScene(host: HTMLElement): Scene<SpectrumValues> {
   const { root, svg } = mountSvg(host, 'Diagram tingkat energi hidrogen dengan loncatan elektron, foton yang dipancarkan atau diserap, dan spektrum garis');
   svg.append(svgEl('text', { class: 'at-muted', x: 10, y: 16 }, 'Tingkat energi hidrogen (model Bohr)'));
-  const diagram = createDiagram(svg, BOX);
-  const jumpArrow = svgEl('polygon');
-  const photonWave = svgEl('polyline', { fill: 'none', 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
-  const photonHead = svgEl('polygon');
-  const electron = svgEl('circle', { cx: BOX.x0 + 46, r: 5, fill: COLORS.electron, stroke: '#0f172a', 'stroke-width': 1.2 });
-  const flash = svgEl('circle', { cx: BOX.x0 + 46, fill: 'none', stroke: COLORS.electron, 'stroke-width': 2 });
-  svg.append(jumpArrow, photonWave, photonHead, flash, electron);
+  let shown: SpectrumValues;
+  let time: number | null = null; // s since Mulai; null shows the jump as a still picture
+  let calc: ReturnType<typeof computeSpectrum>;
+  const picture = createPicture3d(svg, { cx: 112, cy: 107, scale: 1, yaw: 0.2, pitch: 0.16 }, (view) => drawLevels(view), 'at-halo', { yaw: 0.3, pitch: [0.05, 0.3] });
+
+  const momentNow = () => (time === null || calc.kind === 'tidak ada' ? null : jumpMoment(time, calc.kind === 'emisi'));
+
+  function drawLevels(view: View3d): void {
+    const { from, to } = shown;
+    const color = calc.kind === 'tidak ada' ? COLORS.picked : photonColor(calc.nm).css;
+    const picked = (n: number) => n === from || n === to;
+    const [middle, width] = [(BOX.x0 + BOX.x1) / 2, BOX.x1 - BOX.x0];
+    for (const n of LEVELS) view.box(at(middle, yOf(levelEnergy(n))), [width, 1.6, SHELF_DEPTH], picked(n) ? color : '#94a3b8', { bias: -100 });
+    view.line([at(BOX.x0, BOX.yTop), at(BOX.x1, BOX.yTop)], '#94a3b8', 1, { dash: '3 3' });
+    const { heights, crowdsTop } = placeLabels(picked, yOf);
+    const label = (y: number, cls: string, name: string, energy: string) => {
+      view.label(at(BOX.x0, y), cls, name, { dx: -7, dy: 3.5, anchor: 'end' });
+      view.label(at(BOX.x1, y), cls, energy, { dx: 8, dy: 3.5, anchor: 'start' });
+    };
+    if (!crowdsTop) label(BOX.yTop, 'at-muted', 'n = ∞', '0 eV');
+    for (const [n, y] of heights) label(y, picked(n) ? 'at-text' : 'at-muted', `n = ${n}`, `${energyText(levelEnergy(n))} eV`);
+
+    const [yi, yf] = [yOf(calc.fromEv), yOf(calc.toEv)];
+    const midY = (yi + yf) / 2;
+    const moment = momentNow();
+    const electron = at(BOX.x0 + 46, (moment?.jumped ? yf : yi) - 1, SHELF_DEPTH / 2);
+    view.ball(electron, 5, COLORS.electron, { bias: 120 });
+    if (moment && moment.flash > 0) view.line(arc(electron, 5 + 12 * (1 - moment.flash)), COLORS.electron, 2, { opacity: moment.flash, bias: 119 });
+    if (calc.kind === 'tidak ada') return;
+
+    const half = Math.max(Math.abs(yf - yi), MIN_ARROW) / 2;
+    const direction = yf >= yi ? 1 : -1;
+    const ax = BOX.x0 + 22;
+    view.arrow(at(ax, midY - direction * half, 4), at(ax, midY + direction * half, 4), color, 3, { bias: 100 });
+
+    // the photon: a short upright wave with its head, clear of the energy labels
+    const emission = calc.kind === 'emisi';
+    const shift = !moment ? { dx: 0, opacity: 1 } : moment.photon === null ? null : photonShift(moment.photon, emission, PHOTON_WAY);
+    if (!shift || shift.opacity <= 0) return;
+    const [near, far] = [BOX.x1 + 58 + shift.dx, INFO_X - 12 + shift.dx];
+    const [tail, tip, way] = emission ? [near, far, 1] : [far, near, -1];
+    const length = far - near - 9;
+    const wave = Array.from({ length: 21 }, (_, i) => at(tail + (way * length * i) / 20, midY + 4 * Math.sin((((length * i) / 20) / 14) * 2 * Math.PI)));
+    view.line(wave, color, 2.5, { bias: 200, opacity: shift.opacity });
+    view.face([at(tip, midY), at(tip - way * 10, midY - 5), at(tip - way * 10, midY + 5)], color, { bias: 201, opacity: shift.opacity });
+  }
 
   const infoTitle = svgEl('text', { class: 'at-strong', x: INFO_X, y: 40 });
   const infoLines = [0, 1, 2, 3, 4].map((i) => svgEl('text', { class: 'at-text', x: INFO_X, y: 60 + i * 17 }));
@@ -93,23 +133,11 @@ export function createScene(host: HTMLElement): Scene<SpectrumValues> {
   );
 
   let readout: Readout;
-  let calc: ReturnType<typeof computeSpectrum>;
   let pickedMarks: SVGLineElement[] = [];
-  let time: number | null = null; // s since Mulai; null shows the jump as a still picture
 
   function drawMoment(): void {
-    const emission = calc.kind === 'emisi';
-    const moment = time === null || calc.kind === 'tidak ada' ? null : jumpMoment(time, emission);
-    const y = diagram.y(moment?.jumped ? calc.toEv : calc.fromEv).toFixed(1);
-    electron.setAttribute('cy', y);
-    flash.setAttribute('cy', y);
-    flash.setAttribute('r', (5 + 12 * (1 - (moment?.flash ?? 0))).toFixed(1));
-    flash.setAttribute('opacity', (moment?.flash ?? 0).toFixed(2));
-    const shift = !moment ? { dx: 0, opacity: 1 } : moment.photon === null ? { dx: 0, opacity: 0 } : photonShift(moment.photon, emission, PHOTON_WAY);
-    for (const part of [photonWave, photonHead]) {
-      part.setAttribute('transform', `translate(${shift.dx.toFixed(1)} 0)`);
-      part.setAttribute('opacity', shift.opacity.toFixed(2));
-    }
+    picture.redraw();
+    const moment = momentNow();
     const line = moment ? Math.min(1, 0.2 + 0.2 * moment.jumps) : 1;
     for (const mark of pickedMarks) mark.setAttribute('opacity', line.toFixed(2));
   }
@@ -118,33 +146,9 @@ export function createScene(host: HTMLElement): Scene<SpectrumValues> {
     const { from, to } = values;
     const r = computeSpectrum(values);
     calc = r;
+    shown = values;
     time = null;
     const color = r.kind === 'tidak ada' ? null : photonColor(r.nm);
-
-    diagram.highlight(new Map(r.kind === 'tidak ada' ? [[from, COLORS.picked]] : [[from, color!.css], [to, color!.css]]));
-    const yi = diagram.y(r.fromEv);
-    const yf = diagram.y(r.toEv);
-    const midY = (yi + yf) / 2;
-    if (!color) {
-      for (const el of [jumpArrow, photonWave, photonHead]) el.setAttribute('points', '');
-    } else {
-      const half = Math.max(Math.abs(yf - yi), MIN_ARROW) / 2;
-      const direction = yf >= yi ? 1 : -1;
-      const ax = BOX.x0 + 30;
-      jumpArrow.setAttribute('points', arrowPoints(ax, midY - direction * half, ax, midY + direction * half, 3));
-      jumpArrow.setAttribute('fill', color.css);
-      photonWave.setAttribute('stroke', color.css);
-      photonHead.setAttribute('fill', color.css);
-      const near = BOX.x1 + 60; // clear of the energy labels
-      const far = INFO_X - 8;
-      if (r.kind === 'emisi') {
-        photonWave.setAttribute('points', wavePoints(near, far - 10, midY));
-        photonHead.setAttribute('points', arrowPoints(far - 14, midY, far, midY, 2));
-      } else {
-        photonWave.setAttribute('points', wavePoints(far, near + 10, midY));
-        photonHead.setAttribute('points', arrowPoints(near + 14, midY, near, midY, 2));
-      }
-    }
 
     infoTitle.textContent = `n = ${from} → n = ${to}`;
     const seriesText = r.series ? `Deret ${r.series}` : `Deret lain (ke n = ${r.lower})`;
@@ -223,6 +227,7 @@ export function createScene(host: HTMLElement): Scene<SpectrumValues> {
     },
     reset() {
       time = null;
+      picture.resetView();
       if (calc) drawMoment();
     },
     destroy() {

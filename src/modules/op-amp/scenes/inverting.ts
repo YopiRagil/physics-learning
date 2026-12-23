@@ -1,11 +1,15 @@
 // Dasar level: the inverting amplifier in the ideal model (infinite open-loop gain, no input current, virtual short).
 // Gain A = -Rf / Rin, the inverting input sits at a virtual ground (0 V), and the input current Vin / Rin flows on through
 // Rf. The output is limited to +/- 10.5 V (supply rails +/- 12 V, illustrative values). Formulas come from
-// core/physics/op-amp.ts. The stage shows the schematic and a voltage line from -12 V to +12 V with Vin and Vout.
+// core/physics/op-amp.ts. The stage shows the circuit as solid parts on a
+// board and a voltage line from -12 V to +12 V with Vin and Vout.
 import { OUTPUT_LIMIT, SUPPLY_VOLTAGE, invertingClipped, invertingGain, invertingInputCurrent, output } from '../../../core/physics/op-amp';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, clamp, dot, drawArrow, drawDcSource, drawGround, drawJunction, drawOpAmp, drawResistor, drawTerminal, drawWire, eng, engText, fixed, linear, mountSvg, rich, ring, sig3, signedVolts } from './view';
+import type { View3d } from '../../../core/view3d';
+import { createBoard, type Spot } from './board';
+import { COLORS, clamp, dot, drawArrow, eng, engText, fixed, linear, mountSvg, rich, ring, sig3, signedVolts } from './view';
 
 export interface InvertingValues {
   feedback: number; // kOhm
@@ -13,7 +17,8 @@ export interface InvertingValues {
   voltage: number; // V
 }
 
-const LINE_Y = 248;
+const MIDDLE: Spot = [200, 102]; // the board turns about this point
+const LINE_Y = 250;
 const LINE_X0 = 30;
 const LINE_X1 = 370;
 
@@ -22,6 +27,50 @@ export function createScene(host: HTMLElement): Scene<InvertingValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let shown: { values: InvertingValues; out: number; clipped: boolean; current: number; nodeVoltage: number; gain: number };
+  const picture = createPicture3d(svg, { cx: MIDDLE[0], cy: MIDDLE[1], scale: 1, yaw: 0.12, pitch: 0.2 }, (view) => drawCircuit(view), 'oa-halo', { yaw: 0.14, pitch: [0.05, 0.35] });
+
+  function drawCircuit(view: View3d): void {
+    const { values, clipped, current } = shown;
+    const board = createBoard(view, MIDDLE);
+    board.slab(12, 12, 388, 196);
+    const pins = board.opAmp(210, 78, 158, 280, SUPPLY_VOLTAGE, 240);
+    const [nx, ny] = [180, pins.top[1]];
+    board.wire([[50, 138], [50, ny], pins.top]);
+    board.resistor([95, ny], [160, ny]);
+    board.wire([[50, 138], [50, 168]]);
+    board.dcSource(50, 138);
+    board.ground(50, 168);
+    board.wire([pins.bottom, [192, pins.bottom[1]], [192, 160]]);
+    board.ground(192, 160);
+    board.wire([[nx, ny], [nx, 45], [310, 45], [310, pins.out[1]]]);
+    board.resistor([195, 45], [265, 45]);
+    board.wire([pins.out, [350, pins.out[1]]]);
+    board.junction(310, pins.out[1]);
+    board.terminal(353, pins.out[1]);
+    board.junction(nx, ny, clipped ? COLORS.warn : COLORS.ground);
+
+    board.label(127, 84, 'oa-text', `R_{in} = ${values.input} kΩ`);
+    board.label(230, 32, 'oa-text', `R_{f} = ${values.feedback} kΩ`);
+    board.label(50, 190, 'oa-text', `V_{in} = ${signedVolts(values.voltage)}`, 'middle', COLORS.input);
+    board.label(348, 104, 'oa-text', 'V_{out}', 'middle', COLORS.output);
+    board.label(348, 138, 'oa-strong', signedVolts(shown.out), 'middle', COLORS.output);
+    board.label(280, 186, 'oa-text', `A = −R_{f} / R_{in} = ${sig3(shown.gain)}`);
+    if (clipped) {
+      board.label(172, 58, 'oa-warn', 'bumi maya hilang', 'end');
+      board.label(172, 70, 'oa-warn', `V(−) = ${signedVolts(shown.nodeVoltage)}`, 'end');
+    } else {
+      board.label(172, 58, 'oa-text', 'bumi maya', 'end', COLORS.ground);
+      board.label(172, 70, 'oa-text', 'V(−) = 0 V', 'end', COLORS.ground);
+    }
+    board.label(127, 129, 'oa-text', `I = ${engText(current, 'A')}`, 'middle', COLORS.current);
+    // the same current flows on through Rf (no current enters the op-amp): left to right for positive I
+    if (current !== 0) {
+      const s = current > 0 ? 1 : -1;
+      board.arrow([127 - 22 * s, 113], [127 + 22 * s, 113], COLORS.current);
+      board.arrow([230 - 22 * s, 61], [230 + 22 * s, 61], COLORS.current);
+    }
+  }
 
   return {
     update(values: InvertingValues) {
@@ -36,47 +85,8 @@ export function createScene(host: HTMLElement): Scene<InvertingValues> {
       const nodeVoltage = out.clipped ? node.invertingNodeVoltage : 0;
       layer.replaceChildren();
 
-      // circuit
-      const pins = drawOpAmp(layer, 210, 78, 158, 280, '−', SUPPLY_VOLTAGE, 240);
-      const nx = 180;
-      const ny = pins.top[1];
-      drawWire(layer, [[nx, ny], pins.top]);
-      drawWire(layer, [[160, ny], [nx, ny]]);
-      drawResistor(layer, 95, 160, ny);
-      drawDcSource(layer, 50, 138, 12);
-      drawWire(layer, [[50, 126], [50, ny], [95, ny]]);
-      drawWire(layer, [[50, 150], [50, 170]]);
-      drawGround(layer, 50, 170);
-      drawWire(layer, [pins.bottom, [192, pins.bottom[1]], [192, 158]]);
-      drawGround(layer, 192, 158);
-      drawWire(layer, [[nx, ny], [nx, 45], [195, 45]]);
-      drawResistor(layer, 195, 265, 45, 5);
-      drawWire(layer, [[265, 45], [310, 45], [310, pins.out[1]]]);
-      drawWire(layer, [pins.out, [350, pins.out[1]]]);
-      drawJunction(layer, 310, pins.out[1]);
-      drawTerminal(layer, 353, pins.out[1]);
-      drawJunction(layer, nx, ny, out.clipped ? COLORS.warn : COLORS.ground);
-
-      rich(layer, 'oa-text', 127, 86, `R_{in} = ${values.input} kΩ`, 'middle');
-      rich(layer, 'oa-text', 230, 33, `R_{f} = ${values.feedback} kΩ`, 'middle');
-      rich(layer, 'oa-text', 50, 192, `V_{in} = ${signedVolts(vin)}`, 'middle', COLORS.input);
-      rich(layer, 'oa-text', 353, 106, 'V_{out}', 'middle', COLORS.output);
-      rich(layer, 'oa-strong', 353, 136, signedVolts(out.actual), 'middle', COLORS.output);
-      rich(layer, 'oa-text', 245, 190, `A = −R_{f} / R_{in} = ${sig3(gain)}`, 'middle');
-      if (out.clipped) {
-        rich(layer, 'oa-warn', 174, 62, 'bumi maya hilang', 'end');
-        rich(layer, 'oa-warn', 174, 74, `V(−) = ${signedVolts(nodeVoltage)}`, 'end');
-      } else {
-        rich(layer, 'oa-muted', 174, 62, 'bumi maya', 'end', COLORS.ground);
-        rich(layer, 'oa-text', 174, 74, 'V(−) = 0 V', 'end', COLORS.ground);
-      }
-      rich(layer, 'oa-text', 127, 126, `I = ${engText(current, 'A')}`, 'middle', COLORS.current);
-      // the same current flows on through Rf (no current enters the op-amp): left to right for positive I
-      if (current !== 0) {
-        const s = current > 0 ? 1 : -1;
-        drawArrow(layer, 127 - 22 * s, 111, 127 + 22 * s, 111, COLORS.current);
-        drawArrow(layer, 230 - 22 * s, 58, 230 + 22 * s, 58, COLORS.current);
-      }
+      shown = { values, out: out.actual, clipped: out.clipped, current, nodeVoltage, gain };
+      picture.redraw();
 
       // voltage line from -12 V to +12 V: unreachable zones beyond the output limit, Vin and Vout markers
       const px = linear(-SUPPLY_VOLTAGE, SUPPLY_VOLTAGE, LINE_X0, LINE_X1);
@@ -104,12 +114,12 @@ export function createScene(host: HTMLElement): Scene<InvertingValues> {
           const s = out.ideal > 0 ? 1 : -1;
           drawArrow(layer, px(s * 11.2), LINE_Y, px(s * 12) + s * 10, LINE_Y, COLORS.ghost);
         }
-        label('oa-muted', px(clamp(out.ideal, -SUPPLY_VOLTAGE, SUPPLY_VOLTAGE)), 208, `diminta ${signedVolts(out.ideal)}${Math.abs(out.ideal) > SUPPLY_VOLTAGE ? ' (di luar garis)' : ''}`, COLORS.ghost);
+        label('oa-muted', px(clamp(out.ideal, -SUPPLY_VOLTAGE, SUPPLY_VOLTAGE)), 212, `diminta ${signedVolts(out.ideal)}${Math.abs(out.ideal) > SUPPLY_VOLTAGE ? ' (di luar garis)' : ''}`, COLORS.ghost);
       }
       dot(layer, px(out.actual), LINE_Y, COLORS.output, 6);
       dot(layer, px(vin), LINE_Y, COLORS.input, 4);
-      label('oa-text', px(out.actual), 222, `V_{out} = ${signedVolts(out.actual)}${out.clipped ? ' (terpotong)' : ''}`, out.clipped ? COLORS.warn : COLORS.output);
-      label('oa-text', px(vin), 236, `V_{in} = ${signedVolts(vin)}`, COLORS.input);
+      label('oa-text', px(out.actual), 226, `V_{out} = ${signedVolts(out.actual)}${out.clipped ? ' (terpotong)' : ''}`, out.clipped ? COLORS.warn : COLORS.output);
+      label('oa-text', px(vin), 239, `V_{in} = ${signedVolts(vin)}`, COLORS.input);
       rich(layer, 'oa-small', 200, 290, 'Model ideal. Rel ±12 V dan batas keluaran ±10,5 V: nilai ilustratif.', 'middle');
 
       const ratio = `−${values.feedback} kΩ / ${values.input} kΩ`;
@@ -144,7 +154,10 @@ export function createScene(host: HTMLElement): Scene<InvertingValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (shown) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

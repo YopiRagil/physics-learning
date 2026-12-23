@@ -1,11 +1,14 @@
 // Menengah level: a 4-bit ripple-carry adder. A and B are shown as 4-bit rows (most significant bit on the left), four full-adder
-// boxes are chained right to left with the carry wires between them (carry-in enters on the right, carry-out leaves on the
+// blocks on a board are chained right to left with the carry wires between them (carry-in enters on the right, carry-out leaves on the
 // left), and the sum bits sit under the boxes. All bits come from rippleAdd() in core/physics/digital-logic.ts. When the
 // carry-out is 1 the sum no longer fits in 4 bits and an overflow notice shows the 4-bit result = sum - 16. Static scene.
 import { type Bit, rippleAdd } from '../../../core/physics/digital-logic';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, bitString, drawBit, drawWire, mountSvg, rich } from './view';
+import type { View3d } from '../../../core/view3d';
+import { createBoard } from './board';
+import { COLORS, bitString, drawWire, levelColor, mountSvg, rich, type Pt } from './view';
 
 export interface AdderValues {
   a: number;
@@ -23,6 +26,7 @@ const CARRY_Y = 114;
 const ROW_A = 42;
 const ROW_B = 66;
 const SUM_Y = 160;
+const MIDDLE: Pt = [200, 90]; // the board turns about this point
 const SUPERSCRIPT = ['⁰', '¹', '²', '³'];
 
 function clampInt(value: number, max: number): number {
@@ -37,6 +41,57 @@ export function createScene(host: HTMLElement): Scene<AdderValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let shown: { a: number; b: number; cin: Bit; r: ReturnType<typeof rippleAdd> };
+  const picture = createPicture3d(svg, { cx: MIDDLE[0], cy: MIDDLE[1], scale: 1, yaw: 0.1, pitch: 0.24 }, (view) => drawCircuit(view), '', { yaw: 0.12, pitch: [0.05, 0.4] });
+
+  function drawCircuit(view: View3d): void {
+    const { a, b, cin, r } = shown;
+    const board = createBoard(view, MIDDLE);
+    board.slab(3, 6, 397, 174);
+
+    // row labels and weights
+    board.label(10, ROW_A + 4, 'dl-strong', `A = ${a}`, 'start');
+    board.label(10, ROW_B + 4, 'dl-strong', `B = ${b}`, 'start');
+    board.label(10, SUM_Y + 4, 'dl-text', 'Hasil', 'start');
+
+    for (const stage of r.stages) {
+      const cx = COL_X[stage.position];
+      board.label(cx, 22, 'dl-small', `2${SUPERSCRIPT[stage.position]} = ${2 ** stage.position}`);
+      // input bits, A slightly left and B slightly right so each wire runs straight down into the block
+      board.wire([[cx - 11, ROW_A], [cx - 11, BOX_TOP + 4]], levelColor(stage.a));
+      board.wire([[cx + 11, ROW_B], [cx + 11, BOX_TOP + 4]], levelColor(stage.b));
+      board.bit(cx - 11, ROW_A, stage.a);
+      board.bit(cx + 11, ROW_B, stage.b);
+      // sum output
+      board.wire([[cx, BOX_BOTTOM - 4], [cx, SUM_Y]], levelColor(stage.sum));
+      board.bit(cx, SUM_Y, stage.sum);
+      // carry out of this stage: to the next block on the left, or out of the adder
+      const left = cx - BOX_HALF;
+      if (stage.position < WIDTH - 1) {
+        const next = COL_X[stage.position + 1] + BOX_HALF;
+        board.wire([[left + 4, CARRY_Y], [next - 4, CARRY_Y]], levelColor(stage.carryOut));
+        board.bit((left + next) / 2, CARRY_Y - 15, stage.carryOut, 13);
+      }
+    }
+
+    // carry-in on the right
+    board.wire([[COL_X[0] + BOX_HALF - 4, CARRY_Y], [374, CARRY_Y]], levelColor(cin));
+    board.bit(374, CARRY_Y, cin);
+    board.label(374, CARRY_Y - 16, 'dl-text', 'C_{in}');
+    // carry-out on the left (weight 16)
+    board.wire([[COL_X[WIDTH - 1] - BOX_HALF + 4, CARRY_Y], [46, CARRY_Y]], levelColor(r.carryOut));
+    if (r.overflow) board.block(46, CARRY_Y, [22, 22, 8], COLORS.warn, 10);
+    board.bit(46, CARRY_Y, r.carryOut);
+    board.label(46, CARRY_Y - 16, 'dl-text', 'C_{out}', 'middle', r.overflow ? COLORS.warn : undefined);
+    board.label(46, CARRY_Y + 24, 'dl-small', '(16)');
+
+    for (const stage of r.stages) {
+      const cx = COL_X[stage.position];
+      board.block(cx, (BOX_TOP + BOX_BOTTOM) / 2, [2 * BOX_HALF, BOX_BOTTOM - BOX_TOP, 22], '#475569');
+      view.label(board.at(cx, CARRY_Y, 19), 'dl-strong dl-halo', 'PP', { dy: 2 });
+      view.label(board.at(cx, CARRY_Y, 19), 'dl-text dl-halo', `bit ${stage.position}`, { dy: 16 });
+    }
+  }
 
   return {
     update(values: AdderValues) {
@@ -46,59 +101,20 @@ export function createScene(host: HTMLElement): Scene<AdderValues> {
       const r = rippleAdd(a, b, WIDTH, cin);
       layer.replaceChildren();
 
-      // row labels and weights
-      rich(layer, 'dl-strong', 6, ROW_A + 4, `A = ${a}`);
-      rich(layer, 'dl-strong', 6, ROW_B + 4, `B = ${b}`);
-      rich(layer, 'dl-text', 6, SUM_Y + 4, 'Hasil');
-
-      for (const stage of r.stages) {
-        const cx = COL_X[stage.position];
-        rich(layer, 'dl-small', cx, 18, `2${SUPERSCRIPT[stage.position]} = ${2 ** stage.position}`, 'middle');
-        // input bits, A slightly left and B slightly right so each wire runs straight down into the box
-        drawWire(layer, [[cx - 11, ROW_A + 8], [cx - 11, BOX_TOP]], stage.a);
-        drawWire(layer, [[cx + 11, ROW_B + 8], [cx + 11, BOX_TOP]], stage.b);
-        drawBit(layer, cx - 11, ROW_A, stage.a);
-        drawBit(layer, cx + 11, ROW_B, stage.b);
-        // full-adder box
-        layer.append(svgEl('rect', { class: 'dl-box', x: cx - BOX_HALF, y: BOX_TOP, width: 2 * BOX_HALF, height: BOX_BOTTOM - BOX_TOP, rx: 5 }));
-        rich(layer, 'dl-strong', cx, CARRY_Y + 2, 'PP', 'middle');
-        rich(layer, 'dl-small', cx, CARRY_Y + 16, `bit ${stage.position}`, 'middle');
-        // sum output
-        drawWire(layer, [[cx, BOX_BOTTOM], [cx, SUM_Y - 8]], stage.sum);
-        drawBit(layer, cx, SUM_Y, stage.sum);
-        // carry out of this stage: to the next box on the left, or out of the adder
-        const left = cx - BOX_HALF;
-        if (stage.position < WIDTH - 1) {
-          const next = COL_X[stage.position + 1] + BOX_HALF;
-          drawWire(layer, [[left, CARRY_Y], [next, CARRY_Y]], stage.carryOut);
-          drawBit(layer, (left + next) / 2, CARRY_Y - 14, stage.carryOut, 13);
-        }
-      }
-
-      // carry-in on the right
-      const right = COL_X[0] + BOX_HALF;
-      drawWire(layer, [[right, CARRY_Y], [364, CARRY_Y]], cin);
-      drawBit(layer, 372, CARRY_Y, cin);
-      rich(layer, 'dl-text', 372, CARRY_Y - 16, 'C_{in}', 'middle');
-      // carry-out on the left (weight 16)
-      const leftEnd = COL_X[WIDTH - 1] - BOX_HALF;
-      drawWire(layer, [[leftEnd, CARRY_Y], [54, CARRY_Y]], r.carryOut);
-      drawBit(layer, 46, CARRY_Y, r.carryOut);
-      if (r.overflow) layer.append(svgEl('rect', { x: 36, y: CARRY_Y - 10, width: 20, height: 20, rx: 4, fill: 'none', stroke: COLORS.warn, 'stroke-width': 2 }));
-      rich(layer, 'dl-text', 46, CARRY_Y - 16, 'C_{out}', 'middle', r.overflow ? COLORS.warn : undefined);
-      rich(layer, 'dl-small', 46, CARRY_Y + 22, '(16)', 'middle');
+      shown = { a, b, cin, r };
+      picture.redraw();
 
       // decimal values and overflow
       const sumBits = bitString(r.sumBits);
-      rich(layer, 'dl-strong', 200, 190, `A + B + C_{in} = ${a} + ${b} + ${cin} = ${r.total}`, 'middle');
-      rich(layer, 'dl-text', 200, 208, `Hasil 4 bit: ${sumBits} (biner) = ${r.value}, C_{out} = ${r.carryOut}`, 'middle');
+      rich(layer, 'dl-strong', 200, 194, `A + B + C_{in} = ${a} + ${b} + ${cin} = ${r.total}`, 'middle');
+      rich(layer, 'dl-text', 200, 212, `Hasil 4 bit: ${sumBits} (biner) = ${r.value}, C_{out} = ${r.carryOut}`, 'middle');
       if (r.overflow) {
-        rich(layer, 'dl-warn', 200, 226, `Luap: jumlah ${r.total} > 15, hasil 4 bit = jumlah − 16 = ${r.value}`, 'middle');
+        rich(layer, 'dl-warn', 200, 229, `Luap: jumlah ${r.total} > 15, hasil 4 bit = jumlah − 16 = ${r.value}`, 'middle');
       } else {
-        rich(layer, 'dl-text', 200, 226, `Tanpa luap: ${r.total} ≤ 15 muat dalam 4 bit.`, 'middle', COLORS.high);
+        rich(layer, 'dl-text', 200, 229, `Tanpa luap: ${r.total} ≤ 15 muat dalam 4 bit.`, 'middle', COLORS.high);
       }
-      rich(layer, 'dl-muted', 200, 248, 'Carry merambat dari kanan ke kiri: tiap penjumlah penuh menunggu', 'middle');
-      rich(layer, 'dl-muted', 200, 262, 'carry dari tingkat sebelumnya, jadi keempat tingkat bekerja berurutan.', 'middle');
+      rich(layer, 'dl-muted', 200, 250, 'Carry merambat dari kanan ke kiri: tiap penjumlah penuh menunggu', 'middle');
+      rich(layer, 'dl-muted', 200, 264, 'carry dari tingkat sebelumnya, jadi keempat tingkat bekerja berurutan.', 'middle');
 
       // legend
       const ly = 286;
@@ -139,7 +155,10 @@ export function createScene(host: HTMLElement): Scene<AdderValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (shown) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

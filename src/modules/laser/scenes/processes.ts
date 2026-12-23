@@ -1,5 +1,5 @@
 // Dasar level: the three photon processes on two-level atoms (absorption, spontaneous emission, stimulated emission with an
-// identical second photon). Middle: a row of 20 atoms, upper-level ones as many as the chosen fraction f2. Bottom: photons in
+// identical second photon), with the levels as shelves and the atoms as balls. Middle: a row of 20 atoms, upper-level ones as many as the chosen fraction f2. Bottom: photons in
 // against the expected photons out (2 f2 per photon in, expectedPhotonsOut) and whether the atoms damp, pass or amplify light.
 // The photons here are a generic laser transition (yellow), not a specific medium. Every number comes from
 // core/physics/laser.ts. Played, the three panels run in a loop and every round sends the photons to randomly chosen atoms of the
@@ -7,9 +7,11 @@
 import { expectedPhotonsOut } from '../../../core/physics/laser';
 import { seededRandom } from '../../../core/physics/brownian';
 import { formatNumber } from '../../../core/format';
+import { arc, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, arrow, fixed, mountSvg, photon, px, rich } from './view';
+import type { Vec3, View3d } from '../../../core/view3d';
+import { COLORS, fixed, mountSvg, photon, px, rich } from './view';
 
 export interface ProcessesValues {
   /** Atoms in the upper level, percent. */
@@ -21,6 +23,9 @@ export interface ProcessesValues {
 const ATOMS = 20;
 /** Largest number of photons on the slider: the bar scale goes to twice this (every photon doubled). */
 const PHOTONS_MAX = 10;
+const ATOM = 4.8; // px, radius of an atom
+/** World point for a place on the stage, `z` px in front of the middle plane; the picture turns about (200, 88). */
+const at = (x: number, y: number, z = 0): Vec3 => [x - 200, 88 - y, z];
 const BAR = { x: 140, width: 240 };
 /** One round, s: the photon meets the atom at MEET and the photons that leave are gone at GONE. */
 const ROUND = 4;
@@ -38,58 +43,58 @@ function atomsMet(round: number, photons: number): number[] {
   return atoms.slice(0, photons);
 }
 
-/** The same panel while it is played: `t` s into the round. */
-function playPanel(layer: SVGElement, x: number, kind: 'absorb' | 'spont' | 'stim', t: number, round: number): void {
-  const [upY, lowY, midY] = [36, 66, 51];
-  const [lx0, lx1, ax] = [x + 38, x + 78, x + 58];
-  for (const y of [upY, lowY]) layer.append(svgEl('line', { class: 'ls-level', x1: lx0, x2: lx1, y1: y, y2: y }));
-  rich(layer, 'ls-small', lx0 - 3, upY + 3, 'E_{2}', 'end');
-  rich(layer, 'ls-small', lx0 - 3, lowY + 3, 'E_{1}', 'end');
+type Kind = 'absorb' | 'spont' | 'stim';
+const PANEL = { upper: 36, lower: 66, middle: 51 }; // stage heights of the two levels and of the photons
+
+/** Atom resting on the shelf at stage height `shelf`; a faded one shows where it was before. */
+function atom(view: View3d, x: number, shelf: number, upper: boolean, faded = false): void {
+  view.ball(at(x, shelf - ATOM - 1), ATOM, upper ? COLORS.upper : COLORS.lower, { bias: 20, ...(faded ? { opacity: 0.5 } : {}) });
+}
+
+function shelf(view: View3d, x0: number, x1: number, y: number, name: string): void {
+  view.box(at((x0 + x1) / 2, y), [x1 - x0, 2.5, 20], '#94a3b8');
+  view.label(at(x0, y), 'ls-small', name, { dx: -4, dy: 3, anchor: 'end' });
+}
+
+function levels(view: View3d, x: number): number {
+  shelf(view, x + 38, x + 78, PANEL.upper, 'E_{2}');
+  shelf(view, x + 38, x + 78, PANEL.lower, 'E_{1}');
+  return x + 58;
+}
+
+/** One process while it is played: `t` s into the round. */
+function playPanel(view: View3d, x: number, kind: Kind, t: number, round: number): void {
+  const { upper, lower, middle } = PANEL;
+  const ax = levels(view, x);
   const met = t >= MEET;
   const up = kind === 'absorb' ? met : !met;
-  layer.append(svgEl('circle', { cx: ax, cy: up ? upY : lowY, r: 4.5, fill: up ? COLORS.upper : COLORS.lower }));
-  if (met && t < MEET + 0.4) layer.append(svgEl('circle', { cx: ax, cy: up ? upY : lowY, r: px(5 + 20 * (t - MEET)), fill: 'none', stroke: COLORS.photon, 'stroke-width': 1.5 }));
-  if (kind !== 'spont' && !met) photon(layer, x + 2 + (t / MEET) * 26, midY, 26, 0, COLORS.photon);
+  const level = up ? upper : lower;
+  atom(view, ax, level, up);
+  if (met && t < MEET + 0.4) view.line(arc(at(ax, level - ATOM - 1), 5 + 20 * (t - MEET)), COLORS.photon, 1.5, { bias: 100 });
+  if (kind !== 'spont' && !met) photon(view, at(x + 2 + (t / MEET) * 26, middle), 26, 0, COLORS.photon);
   if (kind === 'absorb' || !met || t > GONE) return;
   const way = (t - MEET) / (GONE - MEET);
-  if (kind === 'stim') for (const dy of [-6, 6]) photon(layer, ax + 4 + way * 30, midY + dy, 26, 0, COLORS.photon);
+  if (kind === 'stim') for (const dy of [-6, 6]) photon(view, at(ax + 4 + way * 30, middle + dy), 26, 0, COLORS.photon);
   else {
     // a new direction every round
     const tilt = 0.7 * Math.sin(round * 2.4 + 1);
-    const angle = round % 2 ? Math.PI + tilt : tilt;
-    photon(layer, ax + Math.cos(angle) * (6 + way * 24), midY + Math.sin(angle) * (6 + way * 24), 26, angle, COLORS.photon);
+    const angle = round % 2 ? Math.PI - tilt : -tilt;
+    photon(view, at(ax + Math.cos(angle) * (6 + way * 24), middle - Math.sin(angle) * (6 + way * 24)), 26, angle, COLORS.photon);
   }
 }
 
-/** One process panel: two levels, the atom before (hollow) and after (filled), photons in and out. */
-function panel(layer: SVGElement, x: number, kind: 'absorb' | 'spont' | 'stim'): void {
-  const upY = 36;
-  const lowY = 66;
-  const lx0 = x + 38;
-  const lx1 = x + 78;
-  layer.append(svgEl('line', { class: 'ls-level', x1: lx0, x2: lx1, y1: upY, y2: upY }), svgEl('line', { class: 'ls-level', x1: lx0, x2: lx1, y1: lowY, y2: lowY }));
-  rich(layer, 'ls-small', lx0 - 3, upY + 3, 'E_{2}', 'end');
-  rich(layer, 'ls-small', lx0 - 3, lowY + 3, 'E_{1}', 'end');
-  const ax = (lx0 + lx1) / 2;
-  const midY = (upY + lowY) / 2;
-  if (kind === 'absorb') {
-    photon(layer, x + 2, midY, 30, 0, COLORS.photon);
-    layer.append(svgEl('circle', { cx: ax, cy: lowY, r: 4, fill: COLORS.lower, 'fill-opacity': 0.35, stroke: COLORS.lower }));
-    arrow(layer, ax, lowY - 5, ax, upY + 5, COLORS.decay, 1.5);
-    layer.append(svgEl('circle', { cx: ax, cy: upY, r: 4, fill: COLORS.upper }));
-  } else if (kind === 'spont') {
-    layer.append(svgEl('circle', { cx: ax, cy: upY, r: 4, fill: COLORS.upper, 'fill-opacity': 0.35, stroke: COLORS.upper }));
-    arrow(layer, ax, upY + 5, ax, lowY - 5, COLORS.decay, 1.5);
-    layer.append(svgEl('circle', { cx: ax, cy: lowY, r: 4, fill: COLORS.lower }));
-    photon(layer, lx1 + 4, midY, 30, -0.6, COLORS.photon, 1.3);
-  } else {
-    photon(layer, x + 2, midY, 30, 0, COLORS.photon);
-    layer.append(svgEl('circle', { cx: ax, cy: upY, r: 4, fill: COLORS.upper, 'fill-opacity': 0.35, stroke: COLORS.upper }));
-    arrow(layer, ax, upY + 5, ax, lowY - 5, COLORS.decay, 1.5);
-    layer.append(svgEl('circle', { cx: ax, cy: lowY, r: 4, fill: COLORS.lower }));
-    photon(layer, lx1 + 4, midY - 6, 34, 0, COLORS.photon);
-    photon(layer, lx1 + 4, midY + 6, 34, 0, COLORS.photon);
-  }
+/** One process as a still picture: the two levels, the atom before (faded) and after, photons in and out. */
+function panel(view: View3d, x: number, kind: Kind): void {
+  const { upper, lower, middle } = PANEL;
+  const ax = levels(view, x);
+  const rises = kind === 'absorb';
+  const [from, to] = rises ? [lower, upper] : [upper, lower];
+  atom(view, ax, from, !rises, true);
+  atom(view, ax, to, rises);
+  view.arrow(at(ax, rises ? from - 11 : from + 2), at(ax, rises ? to + 2 : to - 11), COLORS.decay, 2, { bias: 50 });
+  if (kind !== 'spont') photon(view, at(x + 2, middle), 30, 0, COLORS.photon);
+  if (kind === 'spont') photon(view, at(x + 82, middle), 30, 0.6, COLORS.photon);
+  if (kind === 'stim') for (const dy of [-6, 6]) photon(view, at(x + 82, middle + dy), 34, 0, COLORS.photon);
 }
 
 export function createScene(host: HTMLElement): Scene<ProcessesValues> {
@@ -102,6 +107,45 @@ export function createScene(host: HTMLElement): Scene<ProcessesValues> {
   let readout: Readout;
   let values: ProcessesValues;
   let time: number | null = null; // s since Mulai; null shows the finished picture
+  let shown: { nIn: number; upperCount: number; round: number; t: number };
+  const picture = createPicture3d(svg, { cx: 200, cy: 90, scale: 1, yaw: 0.05, pitch: 0.22 }, (view) => drawAtoms(view), 'ls-halo', { yaw: 0.11, pitch: [0.05, 0.3] });
+
+  function drawAtoms(view: View3d): void {
+    const { nIn, upperCount, round, t } = shown;
+    const panels: [Kind, string, string][] = [
+      ['absorb', 'Absorpsi:', 'foton diserap, atom naik'],
+      ['spont', 'Emisi spontan:', 'arah dan fase acak'],
+      ['stim', 'Emisi terstimulasi:', '2 foton identik'],
+    ];
+    panels.forEach(([kind, title, line], i) => {
+      const x = 8 + i * 130;
+      if (time === null) panel(view, x, kind);
+      else playPanel(view, x, kind, t, round);
+      view.label(at(x + 58, 86), 'ls-text', title);
+      view.label(at(x + 58, 98), 'ls-small', line);
+    });
+
+    // ---- row of 20 atoms on two long shelves
+    view.label(at(8, 113), 'ls-muted', `20 atom: ${upperCount} di tingkat atas, ${ATOMS - upperCount} di tingkat bawah (f_{2} = ${values.upper} %)`, { anchor: 'start' });
+    const [upY, lowY] = [136, 158];
+    shelf(view, 30, 384, upY, 'E_{2}');
+    shelf(view, 30, 384, lowY, 'E_{1}');
+    const met = new Set(time === null ? [] : atomsMet(round, nIn));
+    for (let i = 0; i < ATOMS; i++) {
+      const cx = 40 + i * 17.5;
+      const wasUp = i < upperCount;
+      const hit = met.has(i);
+      const up = hit && t >= MEET ? !wasUp : wasUp;
+      const level = up ? upY : lowY;
+      atom(view, cx, level, up);
+      if (hit && t >= MEET / 2) view.line(arc(at(cx, level - ATOM - 1), 7.5), COLORS.photon, 1.5, { bias: 40 });
+      if (hit && wasUp && t >= MEET && t < GONE) {
+        // the photon that came in and its twin leave toward the viewer
+        const way = (t - MEET) / (GONE - MEET);
+        for (const dx of [-3, 3]) view.ball(at(cx + dx, lowY + 3, 11 + 14 * way), 1.8, COLORS.photon, { bias: 60 });
+      }
+    }
+  }
 
   const render = (): Readout => {
     const f2 = Math.round(values.upper) / 100;
@@ -111,47 +155,11 @@ export function createScene(host: HTMLElement): Scene<ProcessesValues> {
     const upperCount = Math.round(f2 * ATOMS);
     const round = time === null ? 0 : Math.floor(time / ROUND);
     const t = time === null ? 0 : time % ROUND;
-    const met = new Set(time === null ? [] : atomsMet(round, nIn));
     layer.replaceChildren();
 
-    // ---- three processes
-    rich(layer, 'ls-muted', 8, 13, time === null ? 'Tiga proses foton (lingkaran pudar: sebelum, penuh: sesudah)' : 'Tiga proses foton');
-    const panels: ['absorb' | 'spont' | 'stim', string, string][] = [
-      ['absorb', 'Absorpsi:', 'foton diserap, atom naik'],
-      ['spont', 'Emisi spontan:', 'arah dan fase acak'],
-      ['stim', 'Emisi terstimulasi:', '2 foton identik'],
-    ];
-    panels.forEach(([kind, title, line], i) => {
-      const x = 8 + i * 130;
-      if (time === null) panel(layer, x, kind);
-      else playPanel(layer, x, kind, t, round);
-      rich(layer, 'ls-text', x + 58, 86, title, 'middle');
-      rich(layer, 'ls-small', x + 58, 98, line, 'middle');
-    });
-
-    // ---- row of 20 atoms
-    rich(layer, 'ls-muted', 8, 117, `20 atom: ${upperCount} di tingkat atas, ${ATOMS - upperCount} di tingkat bawah (f_{2} = ${values.upper} %)`);
-    const upY = 130;
-    const lowY = 152;
-    for (let i = 0; i < ATOMS; i++) {
-      const cx = 40 + i * 17.5;
-      layer.append(
-        svgEl('line', { class: 'ls-tick', x1: px(cx - 6), x2: px(cx + 6), y1: upY, y2: upY, style: 'opacity:0.7' }),
-        svgEl('line', { class: 'ls-tick', x1: px(cx - 6), x2: px(cx + 6), y1: lowY, y2: lowY, style: 'opacity:0.7' }),
-      );
-      const wasUp = i < upperCount;
-      const hit = met.has(i);
-      const up = hit && t >= MEET ? !wasUp : wasUp;
-      if (hit && t >= MEET / 2) layer.append(svgEl('circle', { cx: px(cx), cy: up ? upY : lowY, r: 7.5, fill: 'none', stroke: COLORS.photon, 'stroke-width': 1.5 }));
-      if (hit && wasUp && t >= MEET && t < GONE) {
-        // the photon that came in and its twin
-        const cy = lowY + 8 + (8 * (t - MEET)) / (GONE - MEET);
-        for (const dx of [-3, 3]) layer.append(svgEl('circle', { cx: px(cx + dx), cy: px(cy), r: 1.8, fill: COLORS.photon }));
-      }
-      layer.append(svgEl('circle', { cx: px(cx), cy: up ? upY : lowY, r: 4.5, fill: up ? COLORS.upper : COLORS.lower }));
-    }
-    rich(layer, 'ls-small', 26, upY + 3, 'E_{2}', 'end');
-    rich(layer, 'ls-small', 26, lowY + 3, 'E_{1}', 'end');
+    shown = { nIn, upperCount, round, t };
+    picture.redraw();
+    rich(layer, 'ls-muted', 8, 13, time === null ? 'Tiga proses foton (bola pudar: sebelum, penuh: sesudah)' : 'Tiga proses foton');
 
     // ---- photons in and out
     const scale = BAR.width / (2 * PHOTONS_MAX);
@@ -160,15 +168,15 @@ export function createScene(host: HTMLElement): Scene<ProcessesValues> {
       [`Keluar rata-rata: ${formatNumber(nOut, 1)}`, nOut, perPhoton > 1 ? COLORS.gain : perPhoton < 1 ? COLORS.loss : COLORS.photon],
     ];
     rows.forEach(([label, value, color], i) => {
-      const y = 178 + i * 18;
+      const y = 180 + i * 17;
       rich(layer, 'ls-text', 8, y + 4, label);
       layer.append(svgEl('rect', { x: BAR.x, y: y - 6, width: BAR.width, height: 11, fill: 'none', class: 'ls-frame' }));
       if (value > 0) layer.append(svgEl('rect', { x: BAR.x, y: y - 6, width: px(value * scale), height: 11, fill: color, 'fill-opacity': 0.85 }));
     });
     for (const n of [0, 5, 10, 15, 20]) {
       const tx = BAR.x + n * scale;
-      layer.append(svgEl('line', { class: 'ls-tick', x1: px(tx), x2: px(tx), y1: 202, y2: 206 }));
-      rich(layer, 'ls-small', tx, 215, String(n), 'middle');
+      layer.append(svgEl('line', { class: 'ls-tick', x1: px(tx), x2: px(tx), y1: 203, y2: 207 }));
+      rich(layer, 'ls-small', tx, 216, String(n), 'middle');
     }
 
     let verdict: string;
@@ -230,6 +238,7 @@ export function createScene(host: HTMLElement): Scene<ProcessesValues> {
     },
     reset() {
       time = null;
+      picture.resetView();
       if (values) render();
     },
     destroy() {

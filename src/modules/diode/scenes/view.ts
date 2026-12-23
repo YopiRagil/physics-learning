@@ -1,6 +1,5 @@
 // Shared drawing helpers for the diode scenes (SVG, viewBox 0 0 400 300): engineering-unit formatting, text with a halo,
-// plot frames with ticks, polylines clipped to a plot box, and small circuit symbols (battery, resistor, diode, capacitor,
-// AC source). Everything is positioned from plain numbers and clamped to its box, so nothing can leave the stage.
+// plot frames with ticks, and polylines clipped to a plot box. The solid circuit parts are in board.ts. Everything is positioned from plain numbers and clamped to its box, so nothing can leave the stage.
 // Colors: forward current orange, reverse current blue, load line green, source voltage blue, output voltage orange.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { mountSvgRoot, svgEl } from '../../../core/svg';
@@ -23,10 +22,6 @@ const STYLE = `
 .dd-dash { fill: none; stroke-width: 1.6; stroke-dasharray: 5 3; }
 .dd-ghost { fill: none; stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 0.6; }
 .dd-dot { stroke: #0f172a; stroke-width: 1.5; }
-.dd-wire { fill: none; stroke: #94a3b8; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.dd-part { fill: none; stroke: #e2e8f0; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.dd-diode { fill: #e2e8f0; stroke: #e2e8f0; stroke-width: 2; stroke-linejoin: round; }
-.dd-resistor { fill: none; stroke: #fb923c; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string) {
@@ -143,70 +138,6 @@ function clipToBox(points: Pt[], box: Box): Pt[][] {
 /** Draws a polyline clipped to the box with the given class and stroke color. */
 export function drawClipped(layer: SVGElement, points: Pt[], box: Box, cls: string, color: string): void {
   for (const piece of clipToBox(points, box)) layer.append(svgEl('polyline', { class: cls, stroke: color, points: pointsAttr(piece) }));
-}
-
-export function drawWire(layer: SVGElement, points: Pt[]): void {
-  layer.append(svgEl('polyline', { class: 'dd-wire', points: pointsAttr(points) }));
-}
-
-/** Horizontal resistor zigzag from x0 to x1 at height y. */
-export function drawResistor(layer: SVGElement, x0: number, x1: number, y: number, teeth = 5, amplitude = 6): void {
-  const lead = 6;
-  const span = x1 - x0 - 2 * lead;
-  const points: Pt[] = [[x0, y], [x0 + lead, y]];
-  for (let i = 0; i < teeth; i += 1) {
-    points.push([x0 + lead + (span * (i + 0.25)) / teeth, y + amplitude], [x0 + lead + (span * (i + 0.75)) / teeth, y - amplitude]);
-  }
-  points.push([x1 - lead, y], [x1, y]);
-  layer.append(svgEl('polyline', { class: 'dd-resistor', points: pointsAttr(points) }));
-}
-
-/** Vertical resistor zigzag from y0 (top) to y1 (bottom) at x. */
-export function drawResistorV(layer: SVGElement, x: number, y0: number, y1: number, teeth = 4, amplitude = 6): void {
-  const lead = 5;
-  const span = y1 - y0 - 2 * lead;
-  const points: Pt[] = [[x, y0], [x, y0 + lead]];
-  for (let i = 0; i < teeth; i += 1) {
-    points.push([x + amplitude, y0 + lead + (span * (i + 0.25)) / teeth], [x - amplitude, y0 + lead + (span * (i + 0.75)) / teeth]);
-  }
-  points.push([x, y1 - lead], [x, y1]);
-  layer.append(svgEl('polyline', { class: 'dd-resistor', points: pointsAttr(points) }));
-}
-
-/** Diode symbol pointing right (anode on the left, cathode bar on the right), centered at (cx, cy), with leads to x0 and x1. */
-export function drawDiode(layer: SVGElement, x0: number, x1: number, cy: number, cx = (x0 + x1) / 2): void {
-  const h = 8;
-  drawWire(layer, [[x0, cy], [cx - h, cy]]);
-  drawWire(layer, [[cx + h, cy], [x1, cy]]);
-  layer.append(
-    svgEl('polygon', { class: 'dd-diode', points: `${cx - h},${cy - h} ${cx - h},${cy + h} ${cx + h},${cy}` }),
-    svgEl('line', { class: 'dd-part', x1: cx + h, x2: cx + h, y1: cy - h, y2: cy + h }),
-  );
-}
-
-/** Battery on a vertical wire at x centered at y (+ plate on top); the wire is open between y - 6 and y + 6. */
-export function drawBattery(layer: SVGElement, x: number, y: number): void {
-  layer.append(
-    svgEl('line', { class: 'dd-part', x1: x - 12, x2: x + 12, y1: y - 6, y2: y - 6 }),
-    svgEl('line', { class: 'dd-part', x1: x - 6, x2: x + 6, y1: y + 6, y2: y + 6, 'stroke-width': 4 }),
-  );
-}
-
-/** Capacitor on a vertical wire at x centered at y; the wire is open between y - 4 and y + 4. */
-export function drawCapacitorV(layer: SVGElement, x: number, y: number): void {
-  layer.append(
-    svgEl('line', { class: 'dd-part', x1: x - 11, x2: x + 11, y1: y - 4, y2: y - 4, 'stroke-width': 3 }),
-    svgEl('line', { class: 'dd-part', x1: x - 11, x2: x + 11, y1: y + 4, y2: y + 4, 'stroke-width': 3 }),
-  );
-}
-
-/** AC source: a circle with a sine wave inside, radius r, centered at (x, y). */
-export function drawAcSource(layer: SVGElement, x: number, y: number, r = 12): void {
-  const w = r * 0.6;
-  layer.append(
-    svgEl('circle', { class: 'dd-part', cx: x, cy: y, r }),
-    svgEl('path', { class: 'dd-part', 'stroke-width': 1.6, d: `M ${x - w} ${y} C ${x - w / 2} ${y - 9}, ${x - w / 4} ${y - 9}, ${x} ${y} S ${x + w / 2} ${y + 9}, ${x + w} ${y}` }),
-  );
 }
 
 export function dot(layer: SVGElement, x: number, y: number, color: string, r = 4.5): void {

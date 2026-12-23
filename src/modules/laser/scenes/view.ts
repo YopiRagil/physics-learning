@@ -1,10 +1,11 @@
-// Shared drawing helpers for the laser scenes (SVG, viewBox 0 0 400 300): text with subscripts and a halo, arrows, photons drawn
-// as short wave packets, and number formatting (Indonesian decimals, real minus sign, a chosen number of significant digits,
+// Shared drawing helpers for the laser scenes (SVG, viewBox 0 0 400 300): text with subscripts and a halo, and the 3D
+// parts: arrows, round bars and photons drawn as short wave packets; and number formatting (Indonesian decimals, real minus sign, a chosen number of significant digits,
 // scientific notation). The ruby laser line (694,3 nm) is visible deep red; the Nd:YAG line (1064 nm) is infrared and invisible,
 // so it is drawn as a dashed grey wave and never in red.
 import { formatFixed } from '../../../core/format';
 import { MEDIA, type LaserMedium } from '../../../core/physics/laser';
-import { arrowPoints, mountSvgRoot, svgEl } from '../../../core/svg';
+import { mountSvgRoot, svgEl } from '../../../core/svg';
+import { shade, type PaintOptions, type Vec3, type View3d } from '../../../core/view3d';
 
 export const COLORS = {
   photon: '#facc15',
@@ -32,7 +33,6 @@ const STYLE = `
 .ls-frame { fill: none; stroke: var(--c-border); stroke-opacity: 0.6; }
 .ls-tick { stroke: var(--c-stage-muted); stroke-width: 1; opacity: 0.35; }
 .ls-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
-.ls-level { stroke: var(--c-stage-text); stroke-width: 2; stroke-linecap: round; }
 .ls-curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 `;
 
@@ -97,36 +97,52 @@ export function rich(
   return text;
 }
 
-/** A filled arrow from (x0, y0) to the tip (x1, y1); nothing is drawn for a zero-length arrow. */
-export function arrow(layer: SVGElement, x0: number, y0: number, x1: number, y1: number, color: string, thickness = 3, opacity = 1): void {
-  const points = arrowPoints(x0, y0, x1, y1, thickness);
-  if (points) layer.append(svgEl('polygon', { points, fill: color, opacity }));
+/** Line with an arrow head at its end, dashed for the decays and the invisible infrared line. */
+export function dashedArrow(view: View3d, from: Vec3, to: Vec3, color: string, width = 1.4): void {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const [ux, uy] = [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
+  const neck = (side: number): Vec3 => [to[0] - ux * 8 - uy * side, to[1] - uy * 8 + ux * side, to[2]];
+  view.line([from, neck(0)], color, width, { dash: '4 3', bias: 200 });
+  view.face([to, neck(4.5), neck(-4.5)], color, { bias: 201 });
 }
 
 /**
- * A photon: a short sine wave from (x0, y0) along the angle `angle` (radians, 0 = to the right, positive = down on screen),
- * `length` long, ending in a small arrow head. `phase` shifts the wave (radians). `dashed` draws the invisible infrared photons.
+ * A photon: a short upright sine wave from `start` along the angle `angle` (rad in the picture plane, 0 = to the right, positive = up),
+ * `length` long, ending in a small arrow head. `dashed` draws the invisible infrared photons.
  */
-export function photon(layer: SVGElement, x0: number, y0: number, length: number, angle: number, color: string, phase = 0, dashed = false): void {
-  const ux = Math.cos(angle);
-  const uy = Math.sin(angle);
-  const nx = -uy;
-  const ny = ux;
+export function photon(view: View3d, start: Vec3, length: number, angle: number, color: string, { dashed = false, opacity = 1 } = {}): void {
+  const [ux, uy] = [Math.cos(angle), Math.sin(angle)];
   const body = length - 6;
-  const parts: string[] = [];
-  for (let i = 0; i <= 24; i++) {
-    const s = (body * i) / 24;
-    const a = 3 * Math.sin((2 * Math.PI * s) / 9 + phase);
-    parts.push(`${i === 0 ? 'M' : 'L'}${px(x0 + ux * s + nx * a)} ${px(y0 + uy * s + ny * a)}`);
+  const p = (along: number, across: number): Vec3 => [start[0] + ux * along - uy * across, start[1] + uy * along + ux * across, start[2]];
+  const wave = Array.from({ length: 25 }, (_, i) => p((body * i) / 24, 3 * Math.sin((2 * Math.PI * body * i) / 24 / 9)));
+  view.line(wave, color, 1.8, { bias: 300, opacity, ...(dashed ? { dash: '3 2' } : {}) });
+  view.face([p(length, 0), p(body, 3.5), p(body, -3.5)], color, { bias: 301, opacity });
+}
+
+/** Solid round bar between two points; only the sides and the end facing the camera are drawn. */
+export function bar(view: View3d, from: Vec3, to: Vec3, radius: number, color: string, options: PaintOptions = {}): void {
+  const axis = to.map((value, i) => value - from[i]);
+  const length = Math.hypot(...axis);
+  const [ax, ay, az] = axis.map((value) => value / length);
+  const side: Vec3 = Math.abs(az) > 0.9 ? [1, 0, 0] : [-ay, ax, 0];
+  const other: Vec3 = [ay * side[2] - az * side[1], az * side[0] - ax * side[2], ax * side[1] - ay * side[0]];
+  const parts = 16;
+  const out = (angle: number, size: number): Vec3 => {
+    const [c, s] = [size * Math.cos(angle), size * Math.sin(angle)];
+    return [side[0] * c + other[0] * s, side[1] * c + other[1] * s, side[2] * c + other[2] * s];
+  };
+  const add = (p: Vec3, d: Vec3): Vec3 => [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
+  const seen = (normal: Vec3) => view.at(normal).depth > 0;
+  const rim = (p: Vec3) => Array.from({ length: parts }, (_, i) => add(p, out((2 * Math.PI * i) / parts, radius)));
+  const [start, end] = [rim(from), rim(to)];
+  for (let i = 0; i < parts; i += 1) {
+    const normal = out((2 * Math.PI * (i + 0.5)) / parts, 1);
+    if (!seen(normal)) continue;
+    const next = (i + 1) % parts;
+    view.face([start[i], start[next], end[next], end[i]], shade(color, 0.72 + 0.35 * Math.max(0, normal[1]) + 0.12 * normal[2]), options);
   }
-  const attrs: Record<string, string | number> = { d: parts.join(' '), fill: 'none', stroke: color, 'stroke-width': 1.6, 'stroke-linecap': 'round' };
-  if (dashed) attrs['stroke-dasharray'] = '3 2';
-  layer.append(svgEl('path', attrs));
-  const hx = x0 + ux * length;
-  const hy = y0 + uy * length;
-  const bx = x0 + ux * body;
-  const by = y0 + uy * body;
-  layer.append(svgEl('polygon', { points: `${px(hx)},${px(hy)} ${px(bx + nx * 3.5)},${px(by + ny * 3.5)} ${px(bx - nx * 3.5)},${px(by - ny * 3.5)}`, fill: color }));
+  const forward = seen([ax, ay, az]);
+  view.face(forward ? end : start, shade(color, 0.9), { ...options, stroke: shade(color, 0.6), bias: (options.bias ?? 0) + 1 });
 }
 
 /** Fixed decimals with a real minus sign. */

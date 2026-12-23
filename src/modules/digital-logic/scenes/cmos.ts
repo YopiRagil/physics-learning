@@ -2,13 +2,16 @@
 // modulation, no leakage). Left: the voltage transfer curve Vout(Vin) sampled from inverterOutput() in
 // core/physics/digital-logic.ts, with the vertical step at VDD/2 of the ideal model, the line Vout = Vin, the unity-gain inputs
 // VIL and VIH, the noise margins NM_L and NM_H as brackets under the axis, and the operating point. Right: the inverter circuit
-// with each transistor's region (cutoff, linear, saturation) and the dynamic power P = alpha C VDD^2 f for a fixed 10 fF load
+// as solid parts on a board with each transistor's region (cutoff, linear, saturation) and the dynamic power P = alpha C VDD^2 f for a fixed 10 fF load
 // with activity alpha = 1. A threshold Vt >= VDD/2 is invalid in this model: the scene uses the largest 0.1 V step below VDD/2
 // and says so on screen. Static scene.
 import { formatNumber } from '../../../core/format';
 import { dynamicPower, energyPerCharge, inverterOutput, inverterState, noiseMargins } from '../../../core/physics/digital-logic';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { View3d } from '../../../core/view3d';
+import { createBoard } from './board';
 import { COLORS, REGION_COLOR, REGION_NAME, type Pt, dot, fixed, mountSvg, pointsAttr, px, rich, sig3 } from './view';
 
 export interface CmosValues {
@@ -31,6 +34,7 @@ const LOAD_TEXT = `${formatNumber(LOAD_CAPACITANCE * 1e15, 1)} fF`;
 const ACTIVITY_TEXT = formatNumber(ACTIVITY, 2);
 
 const PLOT = { x: 46, y: 24, width: 170, height: 168 };
+const MIDDLE: Pt = [315, 78]; // the board turns about this point
 const SAMPLES = 240;
 
 /** Largest threshold in 0.1 V steps that is still below VDD/2, and the threshold actually used. */
@@ -75,6 +79,50 @@ export function createScene(host: HTMLElement): Scene<CmosValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let shown: { vdd: number; state: ReturnType<typeof inverterState> };
+  const picture = createPicture3d(svg, { cx: MIDDLE[0], cy: MIDDLE[1], scale: 1, yaw: -0.15, pitch: 0.22 }, (view) => drawCircuit(view), '', { yaw: 0.2, pitch: [0.05, 0.35] });
+
+  function drawCircuit(view: View3d): void {
+    const { vdd, state } = shown;
+    const [CH, LEAD, GATE, BUS, OUT_Y] = [300, 312, 292, 262, 80];
+    const board = createBoard(view, MIDDLE);
+    board.slab(233, 4, 397, 152);
+    const channel = (y: number, region: typeof state.nmos) => board.block(CH, y, [5, 28, 16], region === 'cutoff' ? '#64748b' : REGION_COLOR[region], 10);
+    const gate = (y: number) => board.block(GATE, y, [3, 24, 16], '#e2e8f0');
+    // supply rail
+    board.wire([[288, 26], [336, 26]]);
+    board.label(312, 18, 'dl-text', `V_{DD} = ${fixed(vdd, 1)} V`);
+    // PMOS (top)
+    board.wire([[LEAD, 26], [LEAD, 38], [CH, 38]]);
+    board.wire([[CH, 58], [LEAD, 58], [LEAD, OUT_Y]]);
+    channel(48, state.pmos);
+    gate(48);
+    board.wire([[GATE, 48], [BUS, 48]]);
+    board.ball(GATE - 6, 48, 4, '#e2e8f0');
+    // NMOS (bottom)
+    board.wire([[LEAD, OUT_Y], [LEAD, 102], [CH, 102]]);
+    board.wire([[CH, 122], [LEAD, 122], [LEAD, 136]]);
+    channel(112, state.nmos);
+    gate(112);
+    board.wire([[GATE, 112], [BUS, 112]]);
+    board.ground(LEAD, 136);
+    // input bus and output with the load capacitor
+    board.wire([[BUS, 48], [BUS, 112]]);
+    board.wire([[240, OUT_Y], [BUS, OUT_Y]]);
+    board.ball(BUS, OUT_Y, 3, '#e2e8f0');
+    board.label(239, OUT_Y - 8, 'dl-text', 'V_{in}', 'start');
+    board.wire([[LEAD, OUT_Y], [352, OUT_Y], [352, 92]]);
+    board.ball(LEAD, OUT_Y, 3, '#e2e8f0');
+    for (const y of [92, 98]) board.block(352, y, [20, 2.5, 10], '#cbd5e1');
+    board.wire([[352, 98], [352, 112]]);
+    board.ground(352, 112);
+    board.label(336, OUT_Y - 8, 'dl-text', 'V_{out}');
+    board.label(366, 99, 'dl-small', LOAD_TEXT, 'start');
+    for (const [name, region, y] of [['PMOS:', state.pmos, 52], ['NMOS:', state.nmos, 131]] as const) {
+      board.label(321, y, 'dl-muted', name, 'start');
+      board.label(358, y, 'dl-region', REGION_NAME[region], 'start', REGION_COLOR[region]);
+    }
+  }
 
   return {
     update(values: CmosValues) {
@@ -146,66 +194,15 @@ export function createScene(host: HTMLElement): Scene<CmosValues> {
       bracket(sx(0), xil, `NM_{L} = ${fixed(nm.nml, 3)} V`);
       bracket(xih, sx(vdd), `NM_{H} = ${fixed(nm.nmh, 3)} V`);
 
-      // ---- inverter circuit
-      const CH = 300;
-      const LEAD = 312;
-      const GATE = 293;
-      const BUS = 262;
-      const OUT_Y = 80;
-      const on = (region: string) => region !== 'cutoff';
-      const channel = (y0: number, y1: number, region: typeof state.nmos) =>
-        svgEl('line', { x1: CH, x2: CH, y1: y0, y2: y1, stroke: on(region) ? REGION_COLOR[region] : '#64748b', 'stroke-width': 4, 'stroke-linecap': 'round' });
-      const wire = (points: Pt[]) => layer.append(svgEl('polyline', { class: 'dl-part', points: pointsAttr(points) }));
-      // supply rail
-      wire([[288, 26], [336, 26]]);
-      rich(layer, 'dl-text', 312, 17, `V_{DD} = ${fixed(vdd, 1)} V`, 'middle');
-      // PMOS (top)
-      wire([[LEAD, 26], [LEAD, 38], [CH + 2, 38]]);
-      wire([[CH + 2, 58], [LEAD, 58], [LEAD, OUT_Y]]);
-      layer.append(channel(34, 62, state.pmos), svgEl('line', { class: 'dl-part', x1: GATE, x2: GATE, y1: 36, y2: 60 }));
-      layer.append(svgEl('circle', { class: 'dl-part', cx: GATE - 4, cy: 48, r: 3.5, 'stroke-width': 1.6 }));
-      wire([[GATE - 7.5, 48], [BUS, 48]]);
-      // NMOS (bottom)
-      wire([[LEAD, OUT_Y], [LEAD, 102], [CH + 2, 102]]);
-      wire([[CH + 2, 122], [LEAD, 122], [LEAD, 136]]);
-      layer.append(channel(98, 126, state.nmos), svgEl('line', { class: 'dl-part', x1: GATE, x2: GATE, y1: 100, y2: 124 }));
-      wire([[GATE, 112], [BUS, 112]]);
-      const ground = (x: number, y: number) =>
-        layer.append(
-          svgEl('line', { class: 'dl-part', x1: x - 8, x2: x + 8, y1: y, y2: y }),
-          svgEl('line', { class: 'dl-part', x1: x - 5, x2: x + 5, y1: y + 4, y2: y + 4 }),
-          svgEl('line', { class: 'dl-part', x1: x - 2, x2: x + 2, y1: y + 8, y2: y + 8 }),
-        );
-      ground(LEAD, 136);
-      // input bus and output with the load capacitor
-      wire([[BUS, 48], [BUS, 112]]);
-      wire([[238, OUT_Y], [BUS, OUT_Y]]);
-      dot(layer, BUS, OUT_Y, '#e2e8f0', 2.5);
-      rich(layer, 'dl-text', 238, OUT_Y - 6, 'V_{in}');
-      wire([[LEAD, OUT_Y], [352, OUT_Y], [352, 93]]);
-      dot(layer, LEAD, OUT_Y, '#e2e8f0', 2.5);
-      layer.append(
-        svgEl('line', { class: 'dl-part', x1: 342, x2: 362, y1: 93, y2: 93 }),
-        svgEl('line', { class: 'dl-part', x1: 342, x2: 362, y1: 98, y2: 98 }),
-      );
-      wire([[352, 98], [352, 104]]);
-      ground(352, 104);
-      rich(layer, 'dl-text', 334, OUT_Y - 6, 'V_{out}', 'middle');
-      rich(layer, 'dl-small', 366, 98, LOAD_TEXT);
-      const regionText = (name: string, region: typeof state.nmos, y: number) => {
-        const text = svgEl('text', { class: 'dl-muted dl-halo', x: 320, y });
-        text.append(`${name}: `, svgEl('tspan', { style: `fill:${REGION_COLOR[region]};font-weight:700` }, REGION_NAME[region]));
-        layer.append(text);
-      };
-      regionText('PMOS', state.pmos, 52);
-      regionText('NMOS', state.nmos, 130);
+      shown = { vdd, state };
+      picture.redraw();
 
       // operating point and power
-      rich(layer, 'dl-text', 238, 160, `V_{in} = ${fixed(vin, 3)} V`);
-      rich(layer, 'dl-strong', 238, 176, `V_{out} = ${fixed(state.vout, 3)} V`, 'start', COLORS.curve);
-      rich(layer, 'dl-text', 238, 198, 'P = α C V_{DD}² f');
-      rich(layer, 'dl-small', 238, 212, `C = ${LOAD_TEXT}, α = ${ACTIVITY_TEXT}, f = ${formatNumber(values.freq, 0)} MHz`);
-      rich(layer, 'dl-big', 238, 232, `P = ${sig3(power * 1e6)} μW`);
+      rich(layer, 'dl-text', 238, 168, `V_{in} = ${fixed(vin, 3)} V`);
+      rich(layer, 'dl-strong', 238, 184, `V_{out} = ${fixed(state.vout, 3)} V`, 'start', COLORS.curve);
+      rich(layer, 'dl-text', 238, 204, 'P = α C V_{DD}² f');
+      rich(layer, 'dl-small', 238, 218, `C = ${LOAD_TEXT}, α = ${ACTIVITY_TEXT}, f = ${formatNumber(values.freq, 0)} MHz`);
+      rich(layer, 'dl-big', 238, 237, `P = ${sig3(power * 1e6)} μW`);
 
       // notes
       if (limited) {
@@ -266,7 +263,10 @@ export function createScene(host: HTMLElement): Scene<CmosValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (shown) picture.redraw();
+    },
     destroy() {
       root.remove();
     },
