@@ -2174,6 +2174,40 @@ Nilai acuan dari `src/core/physics/comet.ts`.
 
 - [ ] Pemeriksa fisika memeriksa tekanan pada tubuh dan tumbuhan, bagian dalam Bumi, lapisan atmosfer, dan komet dan meteor (`reviewed` masih false), termasuk nilai contoh dan rumus yang tidak ditemukan di halaman sumber (tercatat di spec masing-masing).
 
+### 4dh. Alat ukur listrik (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/electric-meters.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 6 V, batas 15 V | jarum di 20; 6 V |
+| **Dasar:** amperemeter paralel, 6 V | 10 A; sekring putus |
+| **Menengah:** 50 Ω, 10 kali / voltmeter 100 kali | 5,56 Ω / 4,95 kΩ |
+| **Lanjut:** 5 V, 50 °C, 100 Ω | 78,8 mV; seimbang pada 119,4 Ω |
+
+### 4di. Nada dan warna bunyi (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/timbre.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 220 Hz | A3; 4,55 ms |
+| **Menengah:** kotak, 3 / 15 gelombang | daya 93,3 / 98,6%; puncak 1,19 / 1,18 |
+| **Lanjut:** 80 N, fret 0 / 5 / 12 | 110,2 / 147,1 / 220,3 Hz |
+| **Lanjut:** petik 20% / 50% | hilang ke-5 dan 10 / semua genap |
+
+### 4dj. Entropi (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/entropy.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 20 molekul | 1 dari 1.048.576 |
+| **Menengah:** 80 dan 20 °C, 1 kg, 100% | −34,2 + 37,5 = +3,3 J/K |
+| **Lanjut:** 16 dan 16 osilator, 60 kuanta | 35,4 k (semua di kiri); 53,1 k (terbagi rata) |
+
+- [ ] Pemeriksa fisika memeriksa alat ukur listrik, nada dan warna bunyi, dan entropi (`reviewed` masih false), termasuk nilai contoh yang tercatat di spec masing-masing.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).

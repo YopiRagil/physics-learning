@@ -760,6 +760,24 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Ikuti komet mengelilingi Matahari, lihat dua ekornya berpisah, dan bakar batu kecil di atmosfer.',
     load: () => import('@/modules/comet/manifest'),
   },
+  {
+    id: 'electric-meters',
+    title: 'Alat Ukur Listrik',
+    summary: 'Pasang voltmeter dan amperemeter dengan benar, perbesar batas ukurnya, dan ukur suhu dengan jembatan Wheatstone.',
+    load: () => import('@/modules/electric-meters/manifest'),
+  },
+  {
+    id: 'timbre',
+    title: 'Nada dan Warna Bunyi Alat Musik',
+    summary: 'Bandingkan nada yang sama dari empat alat musik, susun gelombang kotak dari gelombang sinus, dan petik senar gitar di tempat berbeda.',
+    load: () => import('@/modules/timbre/manifest'),
+  },
+  {
+    id: 'entropy',
+    title: 'Entropi dan Arah Waktu',
+    summary: 'Buka sekat dan lihat gas menyebar, sentuhkan balok panas dan dingin, lalu hitung banyaknya susunan energi.',
+    load: () => import('@/modules/entropy/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
