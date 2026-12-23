@@ -3,6 +3,7 @@
 import { STANDARD_GRAVITY } from '../../../core/physics/constants';
 import { potentialEnergy, slideOnRamp } from '../../../core/physics/energy';
 import { formatFixed, formatNumber } from '../../../core/format';
+import { createPicture3d, floor } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Scene } from '../../../core/types';
 import { COLORS, mountSvg } from './view';
@@ -10,8 +11,9 @@ import { COLORS, mountSvg } from './view';
 const ANGLE = 30;
 const MAX_RAMP_PX = 140; // drawn ramp height never exceeds this
 const MAX_SCALE = 40; // px per m for low ramps, so a 1 m ramp is still clearly bigger than the ball
-const GROUND_Y = 270;
-const TOP_X = 40;
+const GROUND_Y = 260; // screen height of the ground
+const TOP_X = -160; // top of the ramp, px from the middle
+const DEPTH = 56; // px, ramp
 const RADIUS = 9;
 const BAR = { x: 40, y: 46, width: 320, height: 16 };
 
@@ -28,15 +30,11 @@ export interface SlideValues {
 export function createScene(host: HTMLElement): Scene<SlideValues> {
   const { root, svg } = mountSvg(host, 'Bola meluncur menuruni bidang miring dengan batang energi potensial dan kinetik');
 
-  const ramp = svgEl('polygon', { class: 'en-surface' });
-  const ball = svgEl('circle', { class: 'en-ball', r: RADIUS });
   const barPotential = svgEl('rect', { x: BAR.x, y: BAR.y, height: BAR.height, fill: COLORS.potential });
   const barKinetic = svgEl('rect', { y: BAR.y, height: BAR.height, fill: COLORS.kinetic });
   const potentialLabel = svgEl('text', { class: 'en-strong', x: BAR.x, y: BAR.y + BAR.height + 16 });
   const kineticLabel = svgEl('text', { class: 'en-strong', x: BAR.x + BAR.width, y: BAR.y + BAR.height + 16, 'text-anchor': 'end' });
   const totalLabel = svgEl('text', { class: 'en-text', x: BAR.x, y: BAR.y - 8 });
-  const heightLine = svgEl('line', { class: 'en-dim', x1: TOP_X + 8, x2: TOP_X + 8 });
-  const heightLabel = svgEl('text', { class: 'en-muted', x: TOP_X + 12 });
   const timeLabel = svgEl('text', { class: 'en-strong', x: 390, y: 18, 'text-anchor': 'end' });
 
   svg.append(
@@ -48,13 +46,20 @@ export function createScene(host: HTMLElement): Scene<SlideValues> {
     barKinetic,
     potentialLabel,
     kineticLabel,
-    svgEl('line', { class: 'en-floor', x1: 20, y1: GROUND_Y, x2: 392, y2: GROUND_Y }),
-    ramp,
-    heightLine,
-    heightLabel,
-    svgEl('text', { class: 'en-muted', x: 392, y: GROUND_Y - 6, 'text-anchor': 'end' }, 'h = 0 (acuan)'),
-    ball,
   );
+  const picture = createPicture3d(svg, { cx: 200, cy: GROUND_Y, scale: 1, yaw: 0.2, pitch: 0.25 }, (view) => {
+    const { s } = stateAt();
+    const theta = (ANGLE * Math.PI) / 180;
+    const scale = Math.min(MAX_SCALE, MAX_RAMP_PX / values.height); // px per m, changes with the chosen height
+    const top = values.height * scale;
+    floor(view, -180, 186, 0, 90, COLORS.ground);
+    view.prism([[TOP_X, 0], [TOP_X + top / Math.tan(theta), 0], [TOP_X, top]], 0, DEPTH, COLORS.solid, { bias: -500 });
+    view.line([[TOP_X + 8, 0, DEPTH / 2], [TOP_X + 8, top - 5, DEPTH / 2]], '#e2e8f0', 1.2, { dash: '3 3' });
+    view.label([TOP_X + 13, top * 0.35, DEPTH / 2], 'en-muted', `h = ${formatFixed(values.height, 1)} m`, { anchor: 'start', dy: 4, fill: '#e2e8f0' });
+    view.label([184, 0, 45], 'en-muted', 'h = 0 (acuan)', { anchor: 'end', dy: -6 });
+    const along = s * scale;
+    view.ball([TOP_X + along * Math.cos(theta) + Math.sin(theta) * RADIUS, top - along * Math.sin(theta) + Math.cos(theta) * RADIUS, 0], RADIUS, COLORS.body, { bias: 100 });
+  }, 'en-halo', { yaw: 0.25, pitch: [0.1, 0.45] });
 
   let values: SlideValues;
   let calc: ReturnType<typeof computeSlide>;
@@ -71,20 +76,8 @@ export function createScene(host: HTMLElement): Scene<SlideValues> {
   }
 
   function draw() {
-    const { time, s, kinetic, potential } = stateAt();
-    const theta = (ANGLE * Math.PI) / 180;
-    const scale = Math.min(MAX_SCALE, MAX_RAMP_PX / values.height); // px per m, changes with the chosen height
-    const topY = GROUND_Y - values.height * scale;
-    const baseX = TOP_X + (values.height / Math.tan(theta)) * scale;
-    ramp.setAttribute('points', `${TOP_X},${topY.toFixed(1)} ${baseX.toFixed(1)},${GROUND_Y} ${TOP_X},${GROUND_Y}`);
-    const surfaceX = TOP_X + s * Math.cos(theta) * scale;
-    const surfaceY = topY + s * Math.sin(theta) * scale;
-    ball.setAttribute('cx', (surfaceX + Math.sin(theta) * RADIUS).toFixed(1));
-    ball.setAttribute('cy', (surfaceY - Math.cos(theta) * RADIUS).toFixed(1));
-    heightLine.setAttribute('y1', String(topY));
-    heightLine.setAttribute('y2', String(GROUND_Y));
-    heightLabel.setAttribute('y', String((topY + GROUND_Y) / 2 + 4));
-    heightLabel.textContent = `h = ${formatFixed(values.height, 1)} m`;
+    const { time, kinetic, potential } = stateAt();
+    picture.redraw();
 
     const widthPotential = BAR.width * (potential / calc.total);
     barPotential.setAttribute('width', String(Math.max(0, widthPotential)));
@@ -138,6 +131,7 @@ export function createScene(host: HTMLElement): Scene<SlideValues> {
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (calc) draw();
     },
     destroy() {

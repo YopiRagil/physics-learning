@@ -36,3 +36,8 @@ Kelompok mengikuti `src/core/curriculum.ts`.
 - Semua tingkat dijalankan tanpa browser pada nilai awal, terkecil, terbesar, dan tengah tiap slider; angka, rumus, dan catatan harus identik dengan sebelum perubahan, tanpa NaN pada gambar, termasuk setelah gambar diputar.
 - `tsc` tanpa galat, `next build` berhasil, dan tiap tingkat dilihat di browser.
 - Uji di ponsel sungguhan dan pemeriksaan fisika tetap oleh manusia.
+
+## Status
+- Selesai: gerak lurus, hukum Newton, gerak melingkar, kerja dan energi, momentum (15 tingkat).
+- Belum: 222 tingkat, termasuk sisa kelompok mekanika.
+- Alat bersama untuk tingkat berikutnya ada di `src/core/picture3d.ts` (lantai, panah gaya, busur, pegas, jalan melingkar, balok berarah).

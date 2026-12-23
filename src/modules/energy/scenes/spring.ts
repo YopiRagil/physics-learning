@@ -3,15 +3,15 @@
 // The lower diagram plots Ep(x) as a parabola with the (flat) total energy line. The clock runs in real time.
 import { springOscillator, springState } from '../../../core/physics/energy';
 import { formatFixed, formatNumber } from '../../../core/format';
+import { createPicture3d, floor, spring } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Scene } from '../../../core/types';
 import { COLORS, mountSvg } from './view';
 
-const CENTER_X = 200; // block center at x = 0
 const PX_PER_M = 240;
-const WALL_X = 30;
+const WALL_X = -170; // px from the middle, where the block is at x = 0
 const BLOCK = { width: 40, height: 40 };
-const FLOOR_Y = 120;
+const FLOOR_Y = 122; // screen height of the floor
 const DIAGRAM = { baseline: 278, top: 192, left: 50, right: 350 }; // energy diagram frame (px)
 const COILS = 10;
 
@@ -29,8 +29,6 @@ export interface SpringValues {
 export function createScene(host: HTMLElement): Scene<SpringValues> {
   const { root, svg } = mountSvg(host, 'Massa pada pegas dengan diagram energi potensial dan energi total');
 
-  const block = svgEl('rect', { class: 'en-block', y: FLOOR_Y - BLOCK.height, width: BLOCK.width, height: BLOCK.height, rx: 3 });
-  const coil = svgEl('polyline', { fill: 'none', stroke: 'var(--c-stage-text)', 'stroke-width': 2, 'stroke-linejoin': 'round' });
   const timeLabel = svgEl('text', { class: 'en-strong', x: 390, y: 18, 'text-anchor': 'end' });
   const info = svgEl('text', { class: 'en-muted', x: 10, y: 18 });
 
@@ -48,12 +46,6 @@ export function createScene(host: HTMLElement): Scene<SpringValues> {
   svg.append(
     info,
     timeLabel,
-    svgEl('rect', { x: 20, y: 40, width: WALL_X - 20, height: FLOOR_Y - 40, fill: '#475569' }),
-    svgEl('line', { class: 'en-floor', x1: 20, y1: FLOOR_Y, x2: 392, y2: FLOOR_Y }),
-    svgEl('line', { class: 'en-dim', x1: CENTER_X, y1: 56, x2: CENTER_X, y2: FLOOR_Y + 20 }),
-    svgEl('text', { class: 'en-muted', x: CENTER_X, y: FLOOR_Y + 32, 'text-anchor': 'middle' }, 'x = 0 (pegas tak teregang)'),
-    coil,
-    block,
     svgEl('path', { class: 'en-axis', d: `M${DIAGRAM.left},${DIAGRAM.top - 14} V${DIAGRAM.baseline} H${DIAGRAM.right + 10}` }),
     svgEl('text', { class: 'en-muted', x: DIAGRAM.left + 4, y: DIAGRAM.top - 16 }, 'Energi (J) terhadap posisi x'),
     ...axisLabels,
@@ -69,6 +61,17 @@ export function createScene(host: HTMLElement): Scene<SpringValues> {
     svgEl('text', { class: 'en-muted', x: 308, y: DIAGRAM.top - 16 }, 'Ek'),
   );
 
+  const picture = createPicture3d(svg, { cx: 200, cy: FLOOR_Y, scale: 1, yaw: 0.1, pitch: 0.3 }, (view) => {
+    const x = springState(values, t).x * PX_PER_M;
+    const middle = BLOCK.height / 2;
+    floor(view, WALL_X - 10, 188, 0, 64, COLORS.ground);
+    view.box([WALL_X - 5, 36, 0], [10, 72, 64], COLORS.solid, { bias: -500 });
+    view.line([[0, 0, -32], [0, 58, -32], [0, 58, 32], [0, 0, 32]], '#cbd5e1', 1.2, { dash: '3 3' });
+    view.label([0, -6, 32], 'en-muted', 'x = 0 (pegas tak teregang)', { dy: 13 });
+    spring(view, [WALL_X, middle, 0], [x - BLOCK.width / 2, middle, 0], 10, COILS, '#e2e8f0');
+    view.box([x, middle, 0], [BLOCK.width, BLOCK.height, 36], COLORS.body);
+  }, 'en-halo', { yaw: 0.15, pitch: [0.12, 0.5] });
+
   let values: SpringValues;
   let calc: ReturnType<typeof computeSpring>;
   let t = 0;
@@ -79,17 +82,7 @@ export function createScene(host: HTMLElement): Scene<SpringValues> {
 
   function draw() {
     const state = springState(values, t);
-    const centerX = CENTER_X + state.x * PX_PER_M;
-    block.setAttribute('x', String(centerX - BLOCK.width / 2));
-    // Spring: zigzag from the wall to the block's left edge.
-    const startX = WALL_X;
-    const endX = centerX - BLOCK.width / 2;
-    const midY = FLOOR_Y - BLOCK.height / 2;
-    const points: [number, number][] = [[startX, midY]];
-    const step = (endX - startX - 12) / COILS;
-    for (let i = 0; i < COILS; i += 1) points.push([startX + 6 + step * (i + 0.5), midY + (i % 2 === 0 ? -9 : 9)]);
-    points.push([endX, midY]);
-    coil.setAttribute('points', points.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '));
+    picture.redraw();
 
     const curve: string[] = [];
     for (let k = -20; k <= 20; k += 1) {
@@ -157,6 +150,7 @@ export function createScene(host: HTMLElement): Scene<SpringValues> {
     },
     reset() {
       t = 0;
+      picture.resetView();
       if (calc) draw();
     },
     destroy() {

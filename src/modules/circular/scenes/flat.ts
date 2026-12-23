@@ -6,9 +6,11 @@
 import { formatFixed, formatNumber } from '../../../core/format';
 import { flatCurve } from '../../../core/physics/circular';
 import { STANDARD_GRAVITY } from '../../../core/physics/constants';
+import { arc, around, BEHIND, createPicture3d, groundRing, headedBox } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, REAL_SECONDS, clamp, createArrow, formatForce, mountSvg, onCircle, placeLabel, rateNote, tangent } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, REAL_SECONDS, clamp, formatForce, mountSvg, rateNote } from './view';
 
 export const LAPS = 2;
 /** Real seconds the skid out of the curve takes on screen. */
@@ -19,7 +21,7 @@ const CX = 120;
 const CY = 150;
 const ROAD_WIDTH = 26;
 const X_STOP = 52; // the skidding car stops here, with room left for its arrow
-const START_ANGLE = Math.PI / 2; // the car starts at the top of the circle, moving left (counter-clockwise)
+const START_ANGLE = Math.PI / 2; // the car starts at the far side of the circle, moving left (counter-clockwise)
 const pxRadius = (r: number): number => 40 + ((r - 20) * 55) / 80; // 20 m -> 40 px, 100 m -> 95 px
 const PANEL_X = 240;
 const PANEL_W = 150;
@@ -42,23 +44,9 @@ export function computeFlat({ mass, radius, mu, speed }: FlatValues) {
 }
 
 export function createScene(host: HTMLElement): Scene<FlatValues> {
-  const { root, svg } = mountSvg(host, 'Mobil di tikungan datar dilihat dari atas, dengan batang gaya yang diperlukan dan gaya gesek maksimum');
-  const road = svgEl('circle', { class: 'ci-road', cx: CX, cy: CY, 'stroke-width': ROAD_WIDTH });
-  const lane = svgEl('circle', { class: 'ci-lane', cx: CX, cy: CY });
-  const skidPath = svgEl('line', { class: 'ci-guide', stroke: COLORS.warning });
-  const car = svgEl('g');
-  car.append(
-    svgEl('rect', { class: 'ci-car', x: -12, y: -6, width: 24, height: 12, rx: 3 }),
-    svgEl('rect', { class: 'ci-car-front', x: 5, y: -4, width: 5, height: 8, rx: 1 }),
-  );
-  svg.append(road, lane, svgEl('circle', { cx: CX, cy: CY, r: 3, fill: '#94a3b8' }), skidPath, car);
-  const velocity = createArrow(svg, COLORS.velocity, 4);
-  const friction = createArrow(svg, COLORS.friction, 4);
-  const velocityLabel = svgEl('text', { class: 'ci-strong ci-halo' });
-  const frictionLabel = svgEl('text', { class: 'ci-strong ci-halo' });
+  const { root, svg } = mountSvg(host, 'Mobil di tikungan datar, dengan batang gaya yang diperlukan dan gaya gesek maksimum');
   const timeLabel = svgEl('text', { class: 'ci-strong', x: 390, y: 18, 'text-anchor': 'end' });
   const statusLabel = svgEl('text', { class: 'ci-ok', x: 200, y: 290, 'text-anchor': 'middle' });
-  svg.append(velocityLabel, frictionLabel);
 
   // Right panel: needed force bar, available force bar, speed bar.
   const needLabel = svgEl('text', { class: 'ci-muted', x: PANEL_X, y: 38 }, 'Diperlukan: m v²/r');
@@ -73,7 +61,7 @@ export function createScene(host: HTMLElement): Scene<FlatValues> {
   const maxText = svgEl('text', { class: 'ci-strong', x: PANEL_X, y: 216 });
   const px = (speed: number): number => PANEL_X + (clamp(speed, 0, AXIS_MAX) / AXIS_MAX) * PANEL_W;
   svg.append(
-    svgEl('text', { class: 'ci-muted', x: 10, y: 18 }, 'Tikungan datar, dilihat dari atas'),
+    svgEl('text', { class: 'ci-muted', x: 10, y: 18 }, 'Tikungan datar'),
     timeLabel,
     needLabel,
     needBar,
@@ -95,6 +83,45 @@ export function createScene(host: HTMLElement): Scene<FlatValues> {
     statusLabel,
   );
 
+  const picture = createPicture3d(svg, { cx: CX, cy: CY, scale: 1, yaw: 0, pitch: 0.8 }, (view) => {
+    const time = Math.min(t, calc.duration);
+    const radiusPx = pxRadius(values.radius);
+    const ground: Vec3 = [0, 0, 0];
+    groundRing(view, ground, radiusPx - ROAD_WIDTH / 2, radiusPx + ROAD_WIDTH / 2, '#475569');
+    view.line(arc(ground, radiusPx, 0, 2 * Math.PI, 'level'), '#e2e8f0', 1, { dash: '5 4', bias: BEHIND / 2 });
+    view.cylinder([0, 0, 0], 4, 14, '#94a3b8');
+    let angle = START_ANGLE; // direction from the centre to the car
+    let at = around([0, 7, 0], radiusPx, angle, 'level');
+    if (calc.safe) {
+      angle += calc.omega * time;
+      at = around([0, 7, 0], radiusPx, angle, 'level');
+    } else {
+      at = [Math.max(X_STOP - CX, -values.speed * calc.pxPerMeter * time), 7, -radiusPx];
+      view.line([[0, 0, -radiusPx], [X_STOP - CX, 0, -radiusPx]], COLORS.warning, 1.6, { dash: '4 3', bias: BEHIND / 3 });
+    }
+    const heading = angle + Math.PI / 2;
+    /** Point at a distance ahead of the car and toward the centre of the curve. */
+    const from = (ahead: number, inward: number): Vec3 => [
+      at[0] + ahead * Math.cos(heading) - inward * Math.cos(angle),
+      at[1],
+      at[2] - ahead * Math.sin(heading) + inward * Math.sin(angle),
+    ];
+    headedBox(view, at, [26, 8, 14], heading, '#3b82f6', 20);
+    headedBox(view, [from(-2, 0)[0], 13, from(-2, 0)[2]], [13, 6, 11], heading, '#cbd5e1', 40);
+    for (const ahead of [-8, 8]) for (const side of [-7, 7]) {
+      const [x, , z] = from(ahead, side);
+      view.ball([x, 3.5, z], 3, '#1e293b', { bias: 18 });
+    }
+    view.arrow(from(13, 0), from(43, 0), COLORS.velocity, 4, { bias: 200 });
+    view.label(from(52, 0), 'ci-strong', 'v', { dy: 4 });
+    if (calc.safe) {
+      // Friction points to the centre; its length shows how much of the available friction is used.
+      const length = Math.min(10 + 24 * Math.min(1, calc.needed / calc.available), radiusPx - 16);
+      view.arrow(from(0, 7), from(0, 7 + length), COLORS.friction, 4, { bias: 200 });
+      view.label(from(-12, 7 + length), 'ci-strong', 'f', { dy: 4 });
+    }
+  }, 'ci-halo', { pitch: [0.3, 1.45] });
+
   let values: FlatValues;
   let calc: ReturnType<typeof computeFlat>;
   let rate = 1;
@@ -104,9 +131,6 @@ export function createScene(host: HTMLElement): Scene<FlatValues> {
   function layout() {
     calc = computeFlat(values);
     rate = calc.safe ? Math.max(1, calc.duration / REAL_SECONDS) : calc.duration / SKID_SECONDS;
-    const radiusPx = pxRadius(values.radius);
-    road.setAttribute('r', radiusPx.toFixed(1));
-    lane.setAttribute('r', radiusPx.toFixed(1));
 
     // Force bars share one scale: the longer of the two fills the track.
     const scale = PANEL_W / Math.max(calc.needed, calc.available);
@@ -126,49 +150,11 @@ export function createScene(host: HTMLElement): Scene<FlatValues> {
 
     statusLabel.setAttribute('class', calc.safe ? 'ci-ok' : 'ci-bad');
     statusLabel.textContent = calc.safe ? 'Aman: gesekan cukup, mobil tetap di lingkaran' : 'Tergelincir keluar, lurus menyinggung lingkaran';
-
-    // Dashed tangent line the skidding car will follow.
-    const startY = CY - radiusPx;
-    skidPath.setAttribute('visibility', calc.safe ? 'hidden' : 'visible');
-    skidPath.setAttribute('x1', String(CX));
-    skidPath.setAttribute('y1', startY.toFixed(1));
-    skidPath.setAttribute('x2', String(X_STOP));
-    skidPath.setAttribute('y2', startY.toFixed(1));
   }
 
   function draw() {
-    const time = Math.min(t, calc.duration);
-    const radiusPx = pxRadius(values.radius);
-    let pos: { x: number; y: number };
-    let heading: { x: number; y: number };
-    if (calc.safe) {
-      const angle = START_ANGLE + calc.omega * time;
-      pos = onCircle(CX, CY, radiusPx, angle);
-      heading = tangent(angle);
-    } else {
-      pos = { x: Math.max(X_STOP, CX - values.speed * calc.pxPerMeter * time), y: CY - radiusPx };
-      heading = { x: -1, y: 0 };
-    }
-    car.setAttribute('transform', `translate(${pos.x.toFixed(1)} ${pos.y.toFixed(1)}) rotate(${((Math.atan2(heading.y, heading.x) * 180) / Math.PI).toFixed(1)})`);
-    timeLabel.textContent = `t = ${formatFixed(time, 2)} s`;
-
-    const startV = { x: pos.x + heading.x * 13, y: pos.y + heading.y * 13 };
-    const tipV = { x: startV.x + heading.x * 30, y: startV.y + heading.y * 30 };
-    velocity.set(startV.x, startV.y, tipV.x, tipV.y);
-    placeLabel(velocityLabel, 'v', tipV.x + heading.x * 9, tipV.y + heading.y * 9 + 4);
-
-    if (calc.safe) {
-      // Friction points to the centre; its length shows how much of the available friction is used.
-      const inward = { x: (CX - pos.x) / radiusPx, y: (CY - pos.y) / radiusPx };
-      const length = Math.min(10 + 24 * Math.min(1, calc.needed / calc.available), radiusPx - 16);
-      const start = { x: pos.x + inward.x * 7, y: pos.y + inward.y * 7 };
-      const tip = { x: start.x + inward.x * length, y: start.y + inward.y * length };
-      friction.set(start.x, start.y, tip.x, tip.y);
-      placeLabel(frictionLabel, 'f', tip.x + inward.y * 11, tip.y - inward.x * 11 + 4);
-    } else {
-      friction.hide();
-      frictionLabel.textContent = '';
-    }
+    picture.redraw();
+    timeLabel.textContent = `t = ${formatFixed(Math.min(t, calc.duration), 2)} s`;
   }
 
   function readout(): Readout {
@@ -223,6 +209,7 @@ export function createScene(host: HTMLElement): Scene<FlatValues> {
     reset(): void {
       t = 0;
       done = false;
+      picture.resetView();
       if (values) draw();
     },
     destroy(): void {

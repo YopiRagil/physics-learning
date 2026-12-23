@@ -3,12 +3,13 @@
 // are computed from s, so the bars always add up.
 import { pullWithFriction } from '../../../core/physics/energy';
 import { formatFixed, formatNumber } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { BEHIND, createPicture3d, floor, forceArrow } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Scene } from '../../../core/types';
 import { COLORS, mountSvg } from './view';
 
-const FLOOR_Y = 170;
-const START_X = 30; // left edge of the block at s = 0
+const FLOOR_Y = 165; // screen height of the floor
+const START_X = -165; // left edge of the block at s = 0, px from the middle
 const PX_PER_M = 32;
 const BLOCK_H = 40;
 const FORCE_PX_PER_N = 0.8;
@@ -36,23 +37,9 @@ export interface WorkValues {
 export function createScene(host: HTMLElement): Scene<WorkValues> {
   const { root, svg } = mountSvg(host, 'Balok ditarik di lantai kasar dengan batang kerja oleh gaya, kerja gesekan, dan energi kinetik');
 
-  const block = svgEl('rect', { class: 'en-block', y: FLOOR_Y - BLOCK_H, height: BLOCK_H, rx: 3 });
-  const forceArrow = svgEl('polygon', { class: 'en-arrow-force' });
-  const forceLabel = svgEl('text', { class: 'en-strong' }, 'F');
-  const frictionArrow = svgEl('polygon', { class: 'en-arrow-friction' });
-  const frictionLabel = svgEl('text', { class: 'en-strong', 'text-anchor': 'end' }, 'f');
-  const finishLine = svgEl('line', { class: 'en-dim', y1: FLOOR_Y - 60, y2: FLOOR_Y + 6 });
-  const finishLabel = svgEl('text', { class: 'en-muted', 'text-anchor': 'middle', y: FLOOR_Y - 64 });
   const info = svgEl('text', { class: 'en-muted', x: 10, y: 18 });
   const timeLabel = svgEl('text', { class: 'en-strong', x: 390, y: 18, 'text-anchor': 'end' });
   const warning = svgEl('text', { class: 'en-warn', x: 200, y: 70, 'text-anchor': 'middle' });
-
-  const ruler = svgEl('g');
-  for (let k = 0; k <= 8; k += 1) {
-    const x = START_X + k * PX_PER_M;
-    ruler.append(svgEl('line', { class: 'en-tick', x1: x, y1: FLOOR_Y + 3, x2: x, y2: FLOOR_Y + 9 }));
-    if (k % 2 === 0) ruler.append(svgEl('text', { class: 'en-muted', x, y: FLOOR_Y + 21, 'text-anchor': 'middle' }, `${k} m`));
-  }
 
   const rows = ROWS.map((row) => {
     const bar = svgEl('rect', { y: row.y - 8, height: 12, fill: row.color });
@@ -65,17 +52,29 @@ export function createScene(host: HTMLElement): Scene<WorkValues> {
     info,
     timeLabel,
     warning,
-    svgEl('line', { class: 'en-floor', x1: 20, y1: FLOOR_Y, x2: 392, y2: FLOOR_Y }),
-    ruler,
-    finishLine,
-    finishLabel,
-    block,
-    forceArrow,
-    forceLabel,
-    frictionArrow,
-    frictionLabel,
     svgEl('line', { class: 'en-axis', x1: CENTER_X, y1: 214, x2: CENTER_X, y2: 282 }),
   );
+
+  const picture = createPicture3d(svg, { cx: 200, cy: FLOOR_Y, scale: 1, yaw: 0.1, pitch: 0.35 }, (view) => {
+    const width = 40 + 1.5 * values.mass;
+    const x = START_X + stateAt().s * PX_PER_M;
+    const middle = x + width / 2;
+    const half = BLOCK_H / 2;
+    floor(view, -182, 188, 0, 64, COLORS.ground);
+    for (let k = 0; k <= 8; k += 1) {
+      const mark = START_X + k * PX_PER_M;
+      view.line([[mark, 0, 25], [mark, 0, 32]], '#e2e8f0', 1.2, { bias: BEHIND / 2 });
+      if (k % 2 === 0) view.label([mark, -6, 32], 'en-muted', `${k} m`, { dy: 12 });
+    }
+    // Finish: a frame across the track.
+    const finish = START_X + values.distance * PX_PER_M;
+    view.line([[finish, 0, -30], [finish, 58, -30], [finish, 58, 30], [finish, 0, 30]], '#cbd5e1', 1.2, { dash: '3 3' });
+    view.label([finish, 58, -30], 'en-muted', `s = ${formatNumber(values.distance, 1)} m`, { dy: -5 });
+    view.box([middle, half, 0], [width, BLOCK_H, 34], COLORS.body);
+    const theta = (values.angle * Math.PI) / 180;
+    if (!calc.liftsOff) forceArrow(view, [middle, half, 0], [Math.cos(theta), Math.sin(theta), 0], values.force * FORCE_PX_PER_N, COLORS.force, 'F', 'en-strong');
+    forceArrow(view, [x, 3, 0], [-1, 0, 0], calc.friction * FORCE_PX_PER_N, COLORS.friction, 'f', 'en-strong');
+  }, 'en-halo', { yaw: 0.12, pitch: [0.15, 0.5] });
 
   let values: WorkValues;
   let calc: ReturnType<typeof computeWork>;
@@ -97,27 +96,7 @@ export function createScene(host: HTMLElement): Scene<WorkValues> {
 
   function draw() {
     const { time, s } = stateAt();
-    const width = 40 + 1.5 * values.mass;
-    const x = START_X + s * PX_PER_M;
-    block.setAttribute('x', String(x));
-    block.setAttribute('width', String(width));
-    const cx = x + width / 2;
-    const cy = FLOOR_Y - BLOCK_H / 2;
-    const theta = (values.angle * Math.PI) / 180;
-    const lenF = values.force * FORCE_PX_PER_N;
-    forceArrow.setAttribute('points', lenF >= 4 && !calc.liftsOff ? arrowPoints(cx, cy, cx + Math.cos(theta) * lenF, cy - Math.sin(theta) * lenF, 5) : '');
-    forceLabel.style.display = lenF >= 4 && !calc.liftsOff ? '' : 'none';
-    forceLabel.setAttribute('x', String(cx + Math.cos(theta) * lenF + 6));
-    forceLabel.setAttribute('y', String(cy - Math.sin(theta) * lenF - 2));
-    const lenFriction = calc.friction * FORCE_PX_PER_N;
-    frictionArrow.setAttribute('points', lenFriction >= 4 ? arrowPoints(cx, FLOOR_Y - 3, cx - lenFriction, FLOOR_Y - 3, 4) : '');
-    frictionLabel.style.display = lenFriction >= 4 ? '' : 'none';
-    frictionLabel.setAttribute('x', String(cx - lenFriction - 4));
-    frictionLabel.setAttribute('y', String(FLOOR_Y - 8));
-    finishLine.setAttribute('x1', String(START_X + values.distance * PX_PER_M));
-    finishLine.setAttribute('x2', String(START_X + values.distance * PX_PER_M));
-    finishLabel.setAttribute('x', String(START_X + values.distance * PX_PER_M));
-    finishLabel.textContent = `s = ${formatNumber(values.distance, 1)} m`;
+    picture.redraw();
     info.textContent = `m = ${formatNumber(values.mass, 0)} kg · θ = ${formatNumber(values.angle, 0)}° · μ = ${formatFixed(values.mu, 2)}`;
     timeLabel.textContent = `t = ${formatFixed(time, 2)} s`;
     warning.textContent = calc.liftsOff ? 'F sin θ ≥ m g: balok terangkat, model tidak berlaku' : '';
@@ -185,6 +164,7 @@ export function createScene(host: HTMLElement): Scene<WorkValues> {
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (calc) draw();
     },
     destroy() {

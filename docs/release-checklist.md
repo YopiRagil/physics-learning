@@ -2055,3 +2055,20 @@ Berlaku untuk 109 tingkat dengan `animated: false` (`src/core/sweep.ts`). Mulai 
 | Ulang di tengah putaran | kembali ke nilai sebelum diputar |
 | Menggeser slider yang sedang bergerak | putaran berhenti, nilai mengikuti pelajar |
 | Menggeser slider lain | putaran terus berjalan |
+
+## Semua tingkat menjadi 3D (mulai 2026-12-23)
+
+Desain: `docs/specs/2026-12-23-modules-3d-design.md`. Hanya gambar yang berubah; 3.876 kombinasi slider di 333 tingkat menghasilkan angka, rumus, dan catatan yang identik dengan sebelumnya (dijalankan tanpa browser, waktu berjalan ikut dibandingkan).
+
+| Kelompok | Modul yang sudah diubah |
+|---|---|
+| Mekanika | gerak lurus, hukum Newton, gerak melingkar, kerja dan energi, momentum (masing-masing 3 tingkat) |
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| Geser gambar ke samping | benda berputar; teks dan grafik tetap di depan dan terbaca |
+| Ulang | arah pandang dan gerak kembali ke awal |
+| Newton Lanjut: 4 kg, 2 kg, μ = 0,20, Mulai | balok dan beban bergerak sama jauh, katrol ikut berputar |
+| Momentum Menengah: nilai awal | bola berpisah 90,0° |
+
+- [ ] Uji lima modul ini di ponsel sungguhan.
