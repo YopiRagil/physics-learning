@@ -718,6 +718,66 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Ganti gir depan dan belakang, taklukkan tanjakan, dan lihat ke mana tenagamu pergi.',
     load: () => import('@/modules/bicycle/manifest'),
   },
+  {
+    id: 'sundial',
+    title: 'Jam Matahari',
+    summary: 'Baca waktu dari bayangan tongkat, miringkan jarum sesuai lintang kotamu, dan cari tahu mengapa hasilnya berbeda dari arloji.',
+    load: () => import('@/modules/sundial/manifest'),
+  },
+  {
+    id: 'units',
+    title: 'Besaran dan Satuan',
+    summary: 'Isi satu meter kubik dengan kubus kecil, ubah km/jam menjadi m/s, dan uji rumus hanya dengan melihat satuannya.',
+    load: () => import('@/modules/units/manifest'),
+  },
+  {
+    id: 'electroscope',
+    title: 'Elektroskop dan Muatan Listrik',
+    summary: 'Gosok batang plastik, angkat serpihan kertas, dan lihat daun emas membuka saat didekati muatan.',
+    load: () => import('@/modules/electroscope/manifest'),
+  },
+  {
+    id: 'body-pressure',
+    title: 'Tekanan pada Tubuh dan Tumbuhan',
+    summary: 'Ukur tekanan darah dari kaki sampai kepala, sempitkan pembuluh darah, dan cari tahu bagaimana air naik ke puncak pohon.',
+    load: () => import('@/modules/body-pressure/manifest'),
+  },
+  {
+    id: 'earth-interior',
+    title: 'Bagian Dalam Bumi',
+    summary: 'Turun menembus kerak, mantel, dan inti, timbang bendamu di perjalanan, lalu ambil panas Bumi lewat sumur.',
+    load: () => import('@/modules/earth-interior/manifest'),
+  },
+  {
+    id: 'atmosphere',
+    title: 'Lapisan Atmosfer',
+    summary: 'Terbang dari troposfer ke termosfer, lepaskan balon cuaca, dan lihat mengapa udara bisa tenang atau bergolak.',
+    load: () => import('@/modules/atmosphere/manifest'),
+  },
+  {
+    id: 'comet',
+    title: 'Komet dan Meteor',
+    summary: 'Ikuti komet mengelilingi Matahari, lihat dua ekornya berpisah, dan bakar batu kecil di atmosfer.',
+    load: () => import('@/modules/comet/manifest'),
+  },
+  {
+    id: 'electric-meters',
+    title: 'Alat Ukur Listrik',
+    summary: 'Pasang voltmeter dan amperemeter dengan benar, perbesar batas ukurnya, dan ukur suhu dengan jembatan Wheatstone.',
+    load: () => import('@/modules/electric-meters/manifest'),
+  },
+  {
+    id: 'timbre',
+    title: 'Nada dan Warna Bunyi Alat Musik',
+    summary: 'Bandingkan nada yang sama dari empat alat musik, susun gelombang kotak dari gelombang sinus, dan petik senar gitar di tempat berbeda.',
+    load: () => import('@/modules/timbre/manifest'),
+  },
+  {
+    id: 'entropy',
+    title: 'Entropi dan Arah Waktu',
+    summary: 'Buka sekat dan lihat gas menyebar, sentuhkan balok panas dan dingin, lalu hitung banyaknya susunan energi.',
+    load: () => import('@/modules/entropy/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

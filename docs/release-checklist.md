@@ -2094,6 +2094,120 @@ Nilai acuan dari `src/core/physics/bicycle.ts`.
 
 - [ ] Pemeriksa fisika memeriksa bayangan, cermin datar, tekanan zat padat, gesekan, kapal, siklus air dan angin, dan sepeda (`reviewed` masih false), termasuk nilai dan rumus yang tidak ditemukan di halaman sumber (tercatat di spec masing-masing).
 
+### 4da. Jam matahari (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/sundial.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 50 cm, Jakarta, 21 Maret pukul 9 | 44,7°; 50,6 cm |
+| **Dasar:** Jakarta pukul 12, 21 Juni / 21 Desember | 28,5 / 15,5 cm |
+| **Menengah:** pukul 9 | −45°; jarum miring sebesar lintang |
+| **Lanjut:** Jakarta, hari ke-42 | E −14,4 menit; selisih 7,0 menit; 12.07 WIB |
+| **Lanjut:** Banda Aceh / Surabaya, hari ke-42 | 12.53 / 11.43 WIB |
+
+### 4db. Besaran dan satuan (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/units.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 2 dm³ | 2.000 cm³; 0,002 m³ |
+| **Menengah:** 72 km/jam, 5 menit | 20 m/s; 6 km |
+| **Lanjut:** a 1, b 0, tali 2 m di Bumi | sebenarnya 2,84 s; tebakan 4,01 s |
+| **Lanjut:** a ½, b 0, tali 1 m di Bulan | sebenarnya 4,94 s; tebakan 2,01 s |
+
+### 4dc. Elektroskop (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/electroscope.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 10 gosokan | 40,6 nC; 253 miliar elektron; terangkat sampai 2,9 cm |
+| **Menengah:** didekatkan / disentuhkan / ke tanah | netral / sejenis / berlawanan dengan batang |
+| **Lanjut:** 1 nC, 4 cm, 10 mg | 13,9°; 24,3 μN; 1,92 cm |
+| **Lanjut:** 20 menit, kering / lembap | 8,9° / 0,2° |
+
+- [ ] Pemeriksa fisika memeriksa jam matahari, besaran dan satuan, dan elektroskop (`reviewed` masih false), termasuk nilai contoh dan rumus yang tidak ditemukan di halaman sumber (tercatat di spec masing-masing).
+
+### 4dd. Tekanan pada tubuh dan tumbuhan (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/body-pressure.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 170 cm berdiri, kaki / jantung / kepala | 189 / 93 / 56 mmHg |
+| **Menengah:** 1 mmHg, jari-jari 1 / 0,7 mm | 18,0 / 4,3 mL/menit |
+| **Lanjut:** 30 m, 50 μm, 5 m/jam | 294 + 133 = 428 kPa; pori 341 nm; kapiler 0,30 m |
+
+### 4de. Bagian dalam Bumi (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/earth-interior.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** batas lapisan | 35, 2.890, 5.150, 6.371 km |
+| **Menengah:** g di 0 / 2.890 / 6.371 km | 9,83 / 10,8 / 0 m/s² |
+| **Menengah:** tekanan di pusat | 344 GPa (perkiraan ahli sekitar 360) |
+| **Lanjut:** 30 °C/km, 2 km, 20 kg/s, granit | 85 °C; 90 mW/m²; 5,0 MW |
+
+### 4df. Lapisan atmosfer (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/atmosphere.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 11 / 20 / 50 / 86 km | −56 / −57 / −3 / −86 °C |
+| **Menengah:** 2 m, pecah 8 m | 2,9 m pada 10 km; pecah pada 29,7 km |
+| **Lanjut:** 6,5 °C/km, kering | stabil; 9,9 menit tiap ayunan |
+| **Lanjut:** 6,5 °C/km, jenuh | tidak stabil |
+
+### 4dg. Komet dan meteor (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/comet.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 0,59 dan 35,1 au | 75,4 tahun; 54,4 dan 0,9 km/s |
+| **Menengah:** 0,6 au, titik terdekat | 54,4 km/s |
+| **Lanjut:** 10 mm, 20 km/s, 45° | 314 kJ; paling terang 68 km; habis 59 km |
+
+- [ ] Pemeriksa fisika memeriksa tekanan pada tubuh dan tumbuhan, bagian dalam Bumi, lapisan atmosfer, dan komet dan meteor (`reviewed` masih false), termasuk nilai contoh dan rumus yang tidak ditemukan di halaman sumber (tercatat di spec masing-masing).
+
+### 4dh. Alat ukur listrik (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/electric-meters.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 6 V, batas 15 V | jarum di 20; 6 V |
+| **Dasar:** amperemeter paralel, 6 V | 10 A; sekring putus |
+| **Menengah:** 50 Ω, 10 kali / voltmeter 100 kali | 5,56 Ω / 4,95 kΩ |
+| **Lanjut:** 5 V, 50 °C, 100 Ω | 78,8 mV; seimbang pada 119,4 Ω |
+
+### 4di. Nada dan warna bunyi (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/timbre.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 220 Hz | A3; 4,55 ms |
+| **Menengah:** kotak, 3 / 15 gelombang | daya 93,3 / 98,6%; puncak 1,19 / 1,18 |
+| **Lanjut:** 80 N, fret 0 / 5 / 12 | 110,2 / 147,1 / 220,3 Hz |
+| **Lanjut:** petik 20% / 50% | hilang ke-5 dan 10 / semua genap |
+
+### 4dj. Entropi (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/entropy.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 20 molekul | 1 dari 1.048.576 |
+| **Menengah:** 80 dan 20 °C, 1 kg, 100% | −34,2 + 37,5 = +3,3 J/K |
+| **Lanjut:** 16 dan 16 osilator, 60 kuanta | 35,4 k (semua di kiri); 53,1 k (terbagi rata) |
+
+- [ ] Pemeriksa fisika memeriksa alat ukur listrik, nada dan warna bunyi, dan entropi (`reviewed` masih false), termasuk nilai contoh yang tercatat di spec masing-masing.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).
