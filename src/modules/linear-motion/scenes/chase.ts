@@ -8,8 +8,7 @@ import { svgEl } from '../../../core/svg';
 import type { Scene } from '../../../core/types';
 import { COLORS, createGraph, createRoad, mountSvg, niceRange, sample } from './view';
 
-const LANE_B = 54;
-const LANE_A = 88;
+const ROAD_Y = 74;
 const NO_MEETING_DURATION = 20; // s
 const MAX_REAL_SECONDS = 20; // a longer run is played faster so the learner never waits more than this
 
@@ -50,14 +49,13 @@ function explain(values: ChaseValues, times: number[], tangent: boolean): string
 
 export function createScene(host: HTMLElement): Scene<ChaseValues> {
   const { root, svg } = mountSvg(host, 'Dua mobil berkejaran: mobil A berkecepatan tetap dan mobil B dipercepat, dengan grafik posisi keduanya');
-  const road = createRoad(svg, [LANE_B, LANE_A]);
+  const road = createRoad(svg, 2, ROAD_Y);
   const carB = road.addCar(COLORS.b, 'B', 0);
   const carA = road.addCar(COLORS.a, 'A', 1);
   const graph = createGraph(svg, { x: 48, y: 150, width: 326, height: 100, xMax: 10, xLabel: 't (s)', yLabel: 'x (m): garis A lurus, kurva B melengkung', color: COLORS.a });
   const ghostB = svgEl('polyline', { class: 'lm-ghost', stroke: COLORS.b });
   const solidB = svgEl('polyline', { class: 'lm-curve', stroke: COLORS.b });
   const dotB = svgEl('circle', { r: 4.5, fill: COLORS.b, stroke: '#0f172a', 'stroke-width': 1.5 });
-  const meetLines = [0, 1].map(() => svgEl('line', { y1: LANE_B - 30, y2: LANE_A + 6, stroke: '#f8fafc', 'stroke-dasharray': '3 3', visibility: 'hidden' }));
   const meetDots = [0, 1].map(() => svgEl('circle', { r: 5, fill: '#f8fafc', stroke: '#0f172a', 'stroke-width': 1.5, visibility: 'hidden' }));
   const meetLabels = [0, 1].map((i) => svgEl('text', { class: 'lm-strong lm-halo', 'text-anchor': 'middle', visibility: 'hidden' }, String(i + 1)));
   const timeLabel = svgEl('text', { class: 'lm-strong', x: 390, y: 18, 'text-anchor': 'end' });
@@ -67,11 +65,8 @@ export function createScene(host: HTMLElement): Scene<ChaseValues> {
     ghostB,
     solidB,
     dotB,
-    ...meetLines,
     ...meetDots,
     ...meetLabels,
-    carB.group,
-    carA.group,
   );
 
   let values: ChaseValues;
@@ -85,6 +80,8 @@ export function createScene(host: HTMLElement): Scene<ChaseValues> {
     const time = Math.min(t, duration);
     road.moveCar(carA, model.positionA(time));
     road.moveCar(carB, model.positionB(time));
+    road.setMarks(model.times.filter((meet) => time >= meet).map((meet, i) => ({ x: model.positionA(meet), color: '#f8fafc', label: String(i + 1) })));
+    road.redraw();
     const count = Math.max(1, Math.round(time * 4));
     graph.setSolid(sample(model.positionA, time, count));
     graph.setDot(time, model.positionA(time));
@@ -94,15 +91,13 @@ export function createScene(host: HTMLElement): Scene<ChaseValues> {
     model.times.forEach((meet, i) => {
       const shown = time >= meet;
       const x = model.positionA(meet);
-      meetLines[i].setAttribute('x1', road.toPx(x).toFixed(1));
-      meetLines[i].setAttribute('x2', road.toPx(x).toFixed(1));
       meetDots[i].setAttribute('cx', graph.px(meet).toFixed(1));
       meetDots[i].setAttribute('cy', graph.py(x).toFixed(1));
       meetLabels[i].setAttribute('x', graph.px(meet).toFixed(1));
       meetLabels[i].setAttribute('y', Math.max(graph.py(x) - 9, 164).toFixed(1));
-      for (const el of [meetLines[i], meetDots[i], meetLabels[i]]) el.setAttribute('visibility', shown ? 'visible' : 'hidden');
+      for (const el of [meetDots[i], meetLabels[i]]) el.setAttribute('visibility', shown ? 'visible' : 'hidden');
     });
-    for (let i = model.times.length; i < 2; i += 1) for (const el of [meetLines[i], meetDots[i], meetLabels[i]]) el.setAttribute('visibility', 'hidden');
+    for (let i = model.times.length; i < 2; i += 1) for (const el of [meetDots[i], meetLabels[i]]) el.setAttribute('visibility', 'hidden');
     timeLabel.textContent = `t = ${formatFixed(time, 2)} s`;
   }
 
@@ -170,6 +165,7 @@ export function createScene(host: HTMLElement): Scene<ChaseValues> {
     reset() {
       t = 0;
       done = false;
+      road.resetView();
       if (values) draw();
     },
     destroy() {

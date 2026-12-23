@@ -5,7 +5,8 @@
 import { formatFixed } from '../../../core/format';
 import { acceptanceAngle, maxBitRate, modalSpread, numericalAperture, travelTime } from '../../../core/physics/fiber';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, createFiberKit, sig } from './view';
+import { attachOrbit, type Camera } from '../../../core/view3d';
+import { COLORS, createFiberKit, fibre, lightRay, sig } from './view';
 
 interface Values {
   cladding: string;
@@ -25,15 +26,21 @@ const RAYS = 7;
 const LEAD = 2.5;
 const RUN_END = 3.2;
 const RUN = 9; // s
+/** Radii of the drawn fibre, px. */
+const CLAD = 22;
+const CORE = 14;
 const PULSES = [0, 1]; // sent 2 spreads apart
 
-/** Height of a ray after the fraction s of the fibre: `bounces` reflections between the two walls. */
+/** World height (px above the axis) of a ray after the fraction s of the fibre: `bounces` reflections between the two walls. */
 function rayHeight(s: number, bounces: number): number {
-  return 68 - (28 / Math.PI) * Math.asin(Math.sin(Math.PI * bounces * s));
+  return ((2 * CORE) / Math.PI) * Math.asin(Math.sin(Math.PI * bounces * s));
 }
 
 export function createScene(host: HTMLElement): Scene<Values> {
-  const kit = createFiberKit(host, 'Pulsa cahaya pendek masuk ke serat dan keluar melebar karena sinar miring tiba lebih lambat');
+  const camera: Camera = { cx: 200, cy: 68, scale: 1, yaw: 0.1, pitch: 0.2 };
+  const kit = createFiberKit(host, 'Pulsa cahaya pendek masuk ke serat dan keluar melebar karena sinar miring tiba lebih lambat', camera);
+  const { view } = kit;
+  const orbit = attachOrbit(kit.svg, camera, () => draw(), { yaw: 0.08, pitch: [0.1, 0.3] });
   let values: Values = { cladding: '1.46', length: 1 };
   let time: number | null = null; // s since Mulai; null shows the finished picture
 
@@ -55,24 +62,25 @@ export function createScene(host: HTMLElement): Scene<Values> {
     kit.text(200, 18, `pelebaran Δt = ${sig(spreadNs)} ns setelah ${sig(values.length)} km`, 'k-strong', 'middle');
     kit.text(200, 35, `laju bit maksimum kira-kira ${sig(rate)} Mbit/s`, 'k-text', 'middle');
 
-    // Schematic side view: the straight ray and the most slanted guided ray.
-    kit.rect(X0, 46, X1 - X0, 44, COLORS.cladding, COLORS.edge, 0);
-    kit.rect(X0, 54, X1 - X0, 28, COLORS.core, COLORS.boundary, 0);
-    let zigzag = `M ${X0} 68`;
-    const quarter = (X1 - X0) / 16;
-    for (let i = 0; i < 8; i++) zigzag += ` L ${X0 + quarter * (2 * i + 1)} ${i % 2 ? 82 : 54}`;
-    kit.styled(`${zigzag} L ${X1} 68`, 'fo-ray', COLORS.slanted);
-    kit.styled(`M ${X0} 68 L ${X1} 68`, 'fo-ray', COLORS.straight);
+    // Schematic fibre: the straight ray and the most slanted guided ray.
+    const half = (X1 - X0) / 2;
+    fibre(view, -half, half, CLAD, CORE);
+    const zigzag: [number, number][] = [[-half, 0]];
+    const quarter = half / 8;
+    for (let i = 0; i < 8; i++) zigzag.push([-half + quarter * (2 * i + 1), i % 2 ? -CORE : CORE]);
+    lightRay(view, [...zigzag, [half, 0]], COLORS.slanted);
+    lightRay(view, [[-half, 0], [half, 0]], COLORS.straight);
     if (time !== null) {
       for (const pulse of PULSES) {
         for (let ray = 0; ray < RAYS; ray += 1) {
           const delay = ray / (RAYS - 1);
           const s = (now - 2 * pulse + LEAD) / (LEAD + delay);
           if (s < 0 || s > 1) continue;
-          kit.circle(X0 + s * (X1 - X0), rayHeight(s, 8 * delay), 3.2, ray === 0 ? COLORS.straight : ray === RAYS - 1 ? COLORS.slanted : COLORS.ray, '#0f172a');
+          view.ball([(2 * s - 1) * half, rayHeight(s, 8 * delay), 0], 3.6, ray === 0 ? COLORS.straight : ray === RAYS - 1 ? COLORS.slanted : COLORS.ray, { bias: 400 });
         }
       }
     }
+    view.paint(kit.layer);
     kit.line(X0, 102, X0 + 16, 102, COLORS.straight, 3);
     kit.text(X0 + 21, 106, 'sinar lurus: tiba pertama', 'k-muted');
     kit.line(206, 102, 222, 102, COLORS.slanted, 3);
@@ -130,6 +138,7 @@ export function createScene(host: HTMLElement): Scene<Values> {
     },
     reset() {
       time = null;
+      orbit.reset();
       draw();
     },
     destroy: kit.destroy,

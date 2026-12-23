@@ -3,9 +3,11 @@
 // pressure follows the standard atmosphere. Numbers come from core/physics/air-pressure.ts. Static scene.
 import { STANDARD_ATMOSPHERE } from '../../../core/physics/constants';
 import { atmosphericPressure, columnHeight, pascalToAtm, pascalToMmHg, type LiquidKey } from '../../../core/physics/air-pressure';
+import { BEHIND, around, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, LIQUIDS, ROUNDING_NOTE, arrow, dimension, fixed, line, liquidOf, mountSvg, path, px, rect, rich } from './view';
+import { shade, type View3d } from '../../../core/view3d';
+import { COLORS, LIQUIDS, ROUNDING_NOTE, fixed, liquidOf, mountSvg, rich, stageSpace } from './view';
 
 export interface BarometerValues {
   /** Altitude above sea level, m. */
@@ -21,12 +23,13 @@ const RULERS: Record<'mercury' | 'water', { max: number; step: number; unit: str
   mercury: { max: 0.8, step: 0.2, unit: 'cm', perUnit: 100 },
   water: { max: 11, step: 2, unit: 'm', perUnit: 1 },
 };
-const TUBE = { x0: 112, x1: 136, top: 62, bottom: 247 };
-const DISH = { x0: 72, x1: 178, top: 220, bottom: 256 };
+const TUBE = { x: 124, r: 11, top: 62, bottom: 247 };
+const DISH = { x: 124, r: 52, top: 220, bottom: 256 };
 const RULER_X = 48;
 /** Pressure arrows: this length at sea level, proportional to the pressure. */
 const ARROW_PX = 34;
-const HILL = { foot: 278, peak: 334, right: 392, seaY: 232, topY: 82, max: 5000 };
+const HILL = { foot: 280, peak: 328, seaY: 232, topY: 82, max: 5000 };
+const SLOPES = 18; // faces of the mountain
 
 export function createScene(host: HTMLElement): Scene<BarometerValues> {
   const { root, svg } = mountSvg(
@@ -35,6 +38,9 @@ export function createScene(host: HTMLElement): Scene<BarometerValues> {
   );
   const layer = svgEl('g');
   svg.append(layer);
+  const space = stageSpace(200, 160);
+  let paint: (view: View3d) => void = () => {};
+  const picture = createPicture3d(svg, space.camera, (view) => paint(view), 'ap-halo', { yaw: 0.25, pitch: [0.1, 0.26] });
   let readout: Readout;
 
   return {
@@ -59,49 +65,54 @@ export function createScene(host: HTMLElement): Scene<BarometerValues> {
       rich(layer, 'ap-strong', 8, 17, `Tekanan udara: ${kPa} kPa`, 'start', COLORS.air);
       rich(layer, 'ap-text', 8, 33, `= ${mmHg} mmHg = ${atm} atm`);
 
-      // ---- liquid in the dish and in the tube
-      rect(layer, DISH.x0, SURFACE_Y, DISH.x1 - DISH.x0, DISH.bottom - SURFACE_Y, liquid.color);
-      rect(layer, TUBE.x0, top, TUBE.x1 - TUBE.x0, SURFACE_Y - top, liquid.color);
-      path(layer, 'ap-glass', `M${DISH.x0},${DISH.top} V${DISH.bottom} H${DISH.x1} V${DISH.top}`);
-      path(layer, 'ap-glass', `M${TUBE.x0},${TUBE.bottom} V${TUBE.top} H${TUBE.x1} V${TUBE.bottom}`);
+      paint = (view) => {
+        const { at, column, glass, mark, text, dimension } = space;
+        // ---- liquid in the dish and in the tube
+        column(view, DISH.x, DISH.bottom, SURFACE_Y, DISH.r, liquid.color, { bias: -300 });
+        column(view, TUBE.x, SURFACE_Y, top, TUBE.r, liquid.color);
+        glass(view, TUBE.x, SURFACE_Y, TUBE.top, TUBE.r, 100);
+        glass(view, DISH.x, DISH.bottom, DISH.top, DISH.r);
 
-      // ---- air pressing on the open surface of the dish
-      const push = ARROW_PX * (p / STANDARD_ATMOSPHERE);
-      for (const x of [92, 164]) arrow(layer, x, SURFACE_Y - 2 - push, x, SURFACE_Y - 2, COLORS.air, 4);
+        // ---- air pressing on the open surface of the dish
+        const push = ARROW_PX * (p / STANDARD_ATMOSPHERE);
+        for (const x of [92, 156]) view.arrow(at(x, SURFACE_Y - 2 - push), at(x, SURFACE_Y - 2), COLORS.air, 4, { bias: 500 });
 
-      // ---- ruler
-      line(layer, 'ap-dim', RULER_X, SURFACE_Y, RULER_X, yOf(ruler.max));
-      for (let i = 0; i * ruler.step <= ruler.max + 1e-9; i++) {
-        const y = yOf(i * ruler.step);
-        line(layer, 'ap-dim', RULER_X, y, RULER_X + 6, y);
-        rich(layer, 'ap-muted', RULER_X - 4, y + 3.5, fixed(i * ruler.step * ruler.perUnit, 0), 'end');
-      }
-      rich(layer, 'ap-muted', RULER_X, yOf(ruler.max) - 8, ruler.unit, 'middle');
+        // ---- ruler
+        mark(view, RULER_X, SURFACE_Y, RULER_X, yOf(ruler.max), COLORS.mark);
+        for (let i = 0; i * ruler.step <= ruler.max + 1e-9; i++) {
+          const y = yOf(i * ruler.step);
+          mark(view, RULER_X, y, RULER_X + 6, y, COLORS.mark);
+          text(view, 'ap-muted', RULER_X - 4, y + 3.5, fixed(i * ruler.step * ruler.perUnit, 0), 'end');
+        }
+        text(view, 'ap-muted', RULER_X, yOf(ruler.max) - 8, ruler.unit, 'middle');
 
-      // ---- column height and vacuum
-      line(layer, 'ap-guide', RULER_X + 6, top, TUBE.x0, top);
-      dimension(layer, TUBE.x1 + 9, top, SURFACE_Y);
-      const mid = Math.min((top + SURFACE_Y) / 2, 176);
-      rich(layer, 'ap-strong', TUBE.x1 + 16, mid, `h = ${hText} m`, 'start', liquid.color);
-      rich(layer, 'ap-muted', TUBE.x1 + 16, mid + 13, mercury ? `(${fixed(h * 100, 2)} cm)` : 'kolom air');
-      rich(layer, 'ap-muted', TUBE.x1 + 7, TUBE.top + 5, 'hampir hampa');
-      if (!mercury) rich(layer, 'ap-muted', TUBE.x1 + 16, TUBE.top + 18, '(uap air diabaikan)');
+        // ---- column height and vacuum
+        mark(view, RULER_X + 6, top, TUBE.x - TUBE.r, top, COLORS.mark, 1, '3 3');
+        const side = TUBE.x + TUBE.r;
+        dimension(view, side + 9, top, SURFACE_Y);
+        const mid = Math.min((top + SURFACE_Y) / 2, 176);
+        text(view, 'ap-strong', side + 16, mid, `h = ${hText} m`, 'start', liquid.color);
+        text(view, 'ap-muted', side + 16, mid + 13, mercury ? `(${fixed(h * 100, 2)} cm)` : 'kolom air');
+        text(view, 'ap-muted', side + 7, TUBE.top + 5, 'hampir hampa');
+        if (!mercury) text(view, 'ap-muted', side + 16, TUBE.top + 18, '(uap air diabaikan)');
 
-      // ---- altitude
-      const hillY = (m: number) => HILL.seaY - (m / HILL.max) * (HILL.seaY - HILL.topY);
-      const markY = hillY(values.altitude);
-      const markX = HILL.foot + (values.altitude / HILL.max) * (HILL.peak - HILL.foot);
-      layer.append(
-        svgEl('polygon', {
-          points: `${HILL.foot},${HILL.seaY} ${HILL.peak},${HILL.topY} ${HILL.right},${HILL.seaY}`,
-          fill: '#475569',
-        }),
-      );
-      line(layer, 'ap-dim', HILL.foot - 14, HILL.seaY, HILL.right + 4, HILL.seaY);
-      rich(layer, 'ap-text', HILL.peak, 60, 'Ketinggian', 'middle');
-      rich(layer, 'ap-muted', HILL.peak, HILL.seaY + 14, '0 m: permukaan laut', 'middle');
-      layer.append(svgEl('circle', { cx: px(markX), cy: px(markY), r: 4.5, fill: COLORS.level, stroke: '#0f172a' }));
-      rich(layer, 'ap-strong', markX + 9, markY - 3, `${altitude} m`, 'start', COLORS.level);
+        // ---- altitude: a mountain standing in the sea
+        const hillY = HILL.seaY - (values.altitude / HILL.max) * (HILL.seaY - HILL.topY);
+        const hillX = HILL.foot + (values.altitude / HILL.max) * (HILL.peak - HILL.foot);
+        const peak = at(HILL.peak, HILL.topY);
+        const foot = at(HILL.peak, HILL.seaY);
+        view.box(at(HILL.peak, HILL.seaY + 3), [108, 6, 108], '#0369a1', { bias: BEHIND });
+        for (let i = 0; i < SLOPES; i += 1) {
+          const [a0, a1] = [(2 * Math.PI * i) / SLOPES, (2 * Math.PI * (i + 1)) / SLOPES];
+          const light = 0.8 - 0.3 * Math.cos((a0 + a1) / 2);
+          view.face([peak, around(foot, HILL.peak - HILL.foot, a0, 'level'), around(foot, HILL.peak - HILL.foot, a1, 'level')], shade('#64748b', light));
+        }
+        text(view, 'ap-text', HILL.peak, 60, 'Ketinggian', 'middle');
+        text(view, 'ap-muted', HILL.peak, HILL.seaY + 28, '0 m: permukaan laut', 'middle');
+        view.ball(at(hillX, hillY), 4.5, COLORS.level, { bias: 500 });
+        text(view, 'ap-strong', hillX + 9, hillY - 3, `${altitude} m`, 'start', COLORS.level);
+      };
+      picture.redraw();
 
       rich(
         layer,
@@ -137,7 +148,10 @@ export function createScene(host: HTMLElement): Scene<BarometerValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      picture.redraw();
+    },
     destroy() {
       root.remove();
     },

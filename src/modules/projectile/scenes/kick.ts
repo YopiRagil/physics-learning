@@ -133,6 +133,7 @@ export async function createScene(host: HTMLElement, ctx: Partial<SceneContext> 
     },
     reset() {
       if (!model) return;
+      view.resetView();
       rebuild('free');
       sync();
     },

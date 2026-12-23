@@ -1,11 +1,13 @@
 // Menengah level: two point charges on a line, q1 at x = 0 and q2 at x = d. The potential is the scalar sum of both
-// (V = k q1 / r1 + k q2 / r2, zero at infinity). Top: a color map of V in the plane around the charges with the V = 0 curve
-// (dashed white) when the charges have opposite signs. Bottom: the graph of V(x) between the charges (from 5 to 95 % of d,
-// the probe range), the V = 0 point and the probe P. Static scene: it redraws when a slider changes.
+// (V = k q1 / r1 + k q2 / r2, zero at infinity). Top: a board with a color map of V in the plane of the charges and the
+// V = 0 curve (dashed white) when the charges have opposite signs. Bottom: the graph of V(x) between the charges (from 5 to 95 % of d,
+// the probe range), the V = 0 point and the probe P. Static scene: it redraws when a slider changes or the board is turned.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { pairEnergy, pointPotential, twoChargePotential, zeroPotentialBetween } from '../../../core/physics/potential';
+import { BEHIND, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3, View3d } from '../../../core/view3d';
 import { COLORS, NANO, addText, chargeSign, chargeText, mountSvg, niceCeil, num, pointsAttr, signColor } from './view';
 
 /** Slider values of this level (keys are the slider ids in the manifest). */
@@ -19,10 +21,9 @@ export interface PairValues {
 // Geometry (viewBox 0 0 400 300). The charges always sit at X0 and X1; the meters-per-pixel scale follows d.
 const X0 = 80;
 const X1 = 320;
-const MAP = { left: 20, right: 380, top: 20, bottom: 110 };
-const AXIS_Y = 65;
-const CELL_W = 8;
-const CELL_H = 9;
+const MAP = { left: 20, right: 380, half: 45 }; // px: left and right edge, and half the width of the board across the axis
+const AXIS_Y = 63; // stage height of the axis in the first view
+const CELL = 15; // px
 const CHARGE_R = 10;
 const V_REF = 600; // V, potential that gets the strongest map color (sqrt scale below it)
 const GRAPH = { left: X0, right: X1, top: 142, bottom: 250 };
@@ -62,77 +63,88 @@ export function computePair({ q1, q2, separation, probe }: PairValues): PairCalc
 export function createScene(host: HTMLElement): Scene<PairValues> {
   const { root, svg } = mountSvg(host, 'Peta warna potensial dua muatan dan grafik potensial V(x) di antara kedua muatan');
   const layer = svgEl('g');
-  svg.append(layer);
-  let readout!: Readout;
+  const guide = svgEl('polyline', { class: 'ep-probe-ring', 'stroke-width': 1 });
+  svg.append(guide, layer);
+  let readout: Readout | undefined;
+  let values!: PairValues;
+  let calc!: PairCalc;
 
-  function draw(values: PairValues, calc: PairCalc): void {
-    layer.replaceChildren();
+  // The board lies level and is seen from above. With yaw 0 the places along x are straight above those of the graph.
+  const picture = createPicture3d(svg, { cx: 200, cy: AXIS_Y, scale: 1, yaw: 0, pitch: 0.75 }, (view) => drawBoard(view), 'ep-halo', { yaw: 0.18, pitch: [0.45, 0.85] });
+
+  function drawBoard(view: View3d): void {
     const { q1, q2, separation: d } = values;
     const scale = (X1 - X0) / d; // px per m
+    /** World place for a stage x and px across the axis (positive toward the viewer). */
+    const at = (px: number, across: number, up = 0): Vec3 => [px - 200, up, across];
     const sx = (x: number): number => X0 + x * scale;
-    const sy = (y: number): number => AXIS_Y - y * scale;
-    const potentialAt = (x: number, y: number): number => pointPotential(q1 * NANO, Math.hypot(x, y)) + pointPotential(q2 * NANO, Math.hypot(x - d, y));
-
-    addText(layer, 'ep-muted', MAP.left, 13, 'Peta potensial di sekitar muatan (merah V > 0, biru V < 0)');
-    // Color map: one cell per 8 x 9 px; no cell center lies on the axis, so no distance is ever zero.
-    const cells = svgEl('g');
-    for (let px = MAP.left; px < MAP.right; px += CELL_W) {
-      for (let py = MAP.top; py < MAP.bottom; py += CELL_H) {
-        const x = (px + CELL_W / 2 - X0) / scale;
-        const y = (AXIS_Y - (py + CELL_H / 2)) / scale;
-        const v = potentialAt(x, y);
-        if (v === 0) continue;
-        const opacity = 0.8 * Math.min(1, Math.sqrt(Math.abs(v) / V_REF));
+    view.box(at(200, 0, -4.2), [MAP.right - MAP.left + 6, 8, 2 * MAP.half + 6], '#334155', { bias: BEHIND });
+    view.face([at(MAP.left, -MAP.half), at(MAP.right, -MAP.half), at(MAP.right, MAP.half), at(MAP.left, MAP.half)], '#050a14', { bias: BEHIND + 500 });
+    // Color map; no cell center lies on the axis, so no distance is ever zero.
+    for (let px = MAP.left; px < MAP.right; px += CELL) {
+      for (let across = -MAP.half; across < MAP.half; across += CELL) {
+        const x = (px + CELL / 2 - X0) / scale;
+        const y = (across + CELL / 2) / scale;
+        const v = pointPotential(q1 * NANO, Math.hypot(x, y)) + pointPotential(q2 * NANO, Math.hypot(x - d, y));
+        const opacity = v === 0 ? 0 : 0.8 * Math.min(1, Math.sqrt(Math.abs(v) / V_REF));
         if (opacity < 0.02) continue;
-        cells.append(svgEl('rect', { x: px, y: py, width: CELL_W, height: CELL_H, fill: signColor(v), 'fill-opacity': opacity.toFixed(2) }));
+        view.face([at(px, across), at(px + CELL, across), at(px + CELL, across + CELL), at(px, across + CELL)], signColor(v), { opacity: Number(opacity.toFixed(2)), bias: BEHIND + 1000, stroke: 'none' });
       }
     }
-    layer.append(cells, svgEl('rect', { class: 'ep-box', x: MAP.left, y: MAP.top, width: MAP.right - MAP.left, height: MAP.bottom - MAP.top }));
-    layer.append(svgEl('line', { class: 'ep-dim', x1: MAP.left, y1: AXIS_Y, x2: MAP.right, y2: AXIS_Y }));
+    view.line([at(MAP.left, 0), at(MAP.right, 0)], 'var(--c-stage-muted)', 1, { dash: '3 3', bias: -500 });
 
     // V = 0 curve in the plane (opposite signs only): the points where |q1| / r1 = |q2| / r2. For equal magnitudes it is the
     // perpendicular bisector; otherwise a circle through the zero point between the charges and the one outside them.
     if (calc.zero !== null) {
       const ratio = Math.abs(q1) / Math.abs(q2);
-      let path = '';
+      const zeroLine = (path: Vec3[]) => view.line(path, '#ffffff', 1.6, { dash: '5 3', bias: -400 });
       if (ratio === 1) {
-        path = `M ${sx(calc.zero).toFixed(1)} ${MAP.top} L ${sx(calc.zero).toFixed(1)} ${MAP.bottom}`;
+        zeroLine([at(sx(calc.zero), -MAP.half), at(sx(calc.zero), MAP.half)]);
       } else {
         const outside = (ratio * d) / (ratio - 1);
         const center = (calc.zero + outside) / 2;
         const radius = Math.abs(outside - calc.zero) / 2;
-        let pen = false;
+        let path: Vec3[] = [];
         for (let i = 0; i <= 240; i += 1) {
           const angle = (i / 240) * 2 * Math.PI;
           const px = sx(center + radius * Math.cos(angle));
-          const py = sy(radius * Math.sin(angle));
-          const inside = px >= MAP.left && px <= MAP.right && py >= MAP.top && py <= MAP.bottom;
-          if (inside) {
-            path += `${pen ? 'L' : 'M'} ${px.toFixed(1)} ${py.toFixed(1)} `;
-            pen = true;
+          const across = radius * Math.sin(angle) * scale;
+          if (px >= MAP.left && px <= MAP.right && Math.abs(across) <= MAP.half) {
+            path.push(at(px, across));
           } else {
-            pen = false;
+            zeroLine(path);
+            path = [];
           }
         }
+        zeroLine(path);
       }
-      layer.append(svgEl('path', { class: 'ep-zero', d: path.trim() }));
-      addText(layer, 'ep-strong', sx(calc.zero) + 4, MAP.top + 12, 'V = 0', 'start');
+      view.label(at(sx(calc.zero), -MAP.half), 'ep-strong', 'V = 0', { dx: 6, dy: 12, anchor: 'start' });
     }
 
-    // Probe guide through the map and the graph (drawn first so captions sit on top of it).
-    const probeX = sx(calc.x);
-    layer.append(svgEl('line', { class: 'ep-probe-ring', x1: probeX, y1: AXIS_Y, x2: probeX, y2: GRAPH.bottom, 'stroke-width': 1 }));
-
-    // Charges and their captions.
     [q1, q2].forEach((q, i) => {
       const x = i === 0 ? X0 : X1;
-      layer.append(
-        svgEl('circle', { cx: x, cy: AXIS_Y, r: CHARGE_R, fill: signColor(q), stroke: '#0b1220', 'stroke-width': 1 }),
-        svgEl('text', { class: 'ep-sign', x, y: AXIS_Y + 5, 'text-anchor': 'middle' }, chargeSign(q)),
-      );
-      addText(layer, 'ep-strong', x, 126, `q${i === 0 ? '₁' : '₂'} = ${chargeText(q)}`, 'middle', signColor(q));
+      view.ball(at(x, 0), CHARGE_R, signColor(q));
+      view.label(at(x, 0), 'ep-sign', chargeSign(q), { dy: 5 });
+      view.label(at(x, MAP.half), 'ep-strong', `q${i === 0 ? '₁' : '₂'} = ${chargeText(q)}`, { dy: 19, fill: signColor(q) });
     });
-    addText(layer, 'ep-text', (X0 + X1) / 2, 126, `d = ${formatFixed(d, 1)} m`, 'middle');
+    view.label(at((X0 + X1) / 2, MAP.half), 'ep-text', `d = ${formatFixed(d, 1)} m`, { dy: 19 });
+
+    // Probe, with a guide from its place on the board to its place in the graph
+    const probe = at(sx(calc.x), 0);
+    view.ball(probe, 4.5, '#ffffff', { bias: 20 });
+    view.label(probe, 'ep-strong', 'P', { dy: 18 });
+    const from = view.at(probe);
+    guide.setAttribute('points', pointsAttr([[from.x, from.y], [sx(calc.x), GRAPH.top], [sx(calc.x), GRAPH.bottom]]));
+  }
+
+  function draw(): void {
+    picture.redraw();
+    layer.replaceChildren();
+    const { q1, q2, separation: d } = values;
+    const scale = (X1 - X0) / d; // px per m
+    const sx = (x: number): number => X0 + x * scale;
+    const probeX = sx(calc.x);
+    addText(layer, 'ep-muted', MAP.left, 13, 'Peta potensial di sekitar muatan (merah V > 0, biru V < 0)');
 
     // Graph of V(x) between the charges, symmetric about V = 0.
     const samples: [number, number][] = [];
@@ -153,9 +165,6 @@ export function createScene(host: HTMLElement): Scene<PairValues> {
     addText(layer, 'ep-muted', GRAPH.left, 264, 'x = 0', 'middle');
     addText(layer, 'ep-muted', GRAPH.right, 264, 'x = d', 'middle');
 
-    // Probe: a dot on the axis and on the curve.
-    layer.append(svgEl('circle', { cx: probeX, cy: AXIS_Y, r: 4, fill: '#ffffff', stroke: '#0b1220', 'stroke-width': 1.5 }));
-    addText(layer, 'ep-strong', probeX, AXIS_Y + 18, 'P', 'middle');
     // V = 0 point on the graph.
     if (calc.zero !== null) {
       layer.append(svgEl('circle', { cx: sx(calc.zero), cy: GRAPH_MID, r: 4, fill: '#ffffff', stroke: '#0f172a', 'stroke-width': 1.5 }));
@@ -168,7 +177,7 @@ export function createScene(host: HTMLElement): Scene<PairValues> {
     addText(layer, 'ep-muted', 200, 294, 'Grafik: 5 sampai 95 % dari d; di dekat muatan |V| terus membesar.', 'middle');
   }
 
-  function makeReadout(values: PairValues, calc: PairCalc): Readout {
+  function makeReadout(): Readout {
     const { q1, q2, separation: d } = values;
     const sameSign = q1 * q2 > 0;
     const zeroText = calc.zero === null ? '–' : formatFixed(calc.zero, 3);
@@ -198,16 +207,20 @@ export function createScene(host: HTMLElement): Scene<PairValues> {
   }
 
   return {
-    update(values: PairValues): Readout {
-      const calc = computePair(values);
-      draw(values, calc);
-      readout = makeReadout(values, calc);
+    update(next: PairValues): Readout {
+      values = next;
+      calc = computePair(values);
+      draw();
+      readout = makeReadout();
       return readout;
     },
     tick(): Readout {
-      return readout;
+      return readout ?? makeReadout();
     },
-    reset(): void {},
+    reset(): void {
+      picture.resetView();
+      if (readout) picture.redraw();
+    },
     destroy(): void {
       root.remove();
     },

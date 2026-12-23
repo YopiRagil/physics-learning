@@ -1,27 +1,43 @@
-// SVG view for the kick scene. One stage, three points of view that share the same scale:
+// 3D view for the kick scene, drawn as SVG. One stage, three points of view that share the same scale:
 //   - combined (main): the field with the ball, its path and the stroboscopic marks
-//   - vertical: a ruler on the right showing only the height of the ball
-//   - horizontal: a ruler below showing only the distance of the ball
+//   - vertical: an upright ruler on the right showing only the height of the ball
+//   - horizontal: a ruler on the ground in front showing only the distance of the ball
 // Dashed lines connect the ball to its "shadow" on each ruler. Positions come from model.stateAt(t),
-// never from tweens, so the picture is exact at every time t.
+// never from tweens, so the picture is exact at every time t. The learner can turn the picture by dragging.
 import { formatNumber, formatFixed } from '../../../core/format';
-import { svgEl as el } from '../../../core/svg';
+import { BEHIND, floor } from '../../../core/picture3d';
+import { mountSvgRoot, setSvgText, svgEl as el } from '../../../core/svg';
 import type { Level } from '../../../core/types';
+import { attachOrbit, createView3d, type Camera, type Vec3, type View3d } from '../../../core/view3d';
 import type { KickModel } from './kick-model';
 
-// Geometry (viewBox 0 0 400 300)
+// Stage geometry (viewBox 0 0 400 300) of the first view
 const X0 = 40; // x of the kick point
 const X1 = 330; // right edge of the field
-const BALL_R = 5;
-const BASE_Y = 215; // y of the ball center at height 0
-const GROUND_Y = BASE_Y + BALL_R;
-const TOP_Y = 20;
-const VRULER_X = 340; // vertical ruler (height)
-const HRULER_Y = 252; // horizontal ruler (distance)
+const BASE_Y = 212; // y of the ball center at height 0
+const TOP_Y = 28;
 const FIELD_W = X1 - X0;
 const FIELD_H = BASE_Y - TOP_Y;
+// World in px: the origin is the middle of the field at the height of a ball on the ground; the ball flies in the plane z = 0.
+const KICK_X = -FIELD_W / 2;
+const BALL_R = 5;
+const GROUND = -BALL_R;
+const VRULER_X = FIELD_W / 2 + 10; // upright ruler (height)
+const HRULER_Z = 74; // ruler on the ground (distance)
 const ARROW_PX_AT_LAUNCH = 36; // the launch speed vector is drawn this long
 const PATH_SAMPLES = 160;
+
+const COLORS = {
+  ground: '#475569',
+  platform: '#64748b',
+  ruler: '#94a3b8',
+  force: '#facc15',
+  trail: '#38bdf8',
+  vertical: '#f97316',
+  horizontal: '#3b82f6',
+  ball: '#f8fafc',
+  shirt: '#e2e8f0',
+};
 
 const STYLE = `
 .kv-text { fill: var(--c-stage-text); font: 11px var(--font-body); paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; }
@@ -30,21 +46,6 @@ const STYLE = `
 .kv-timer { fill: var(--c-stage-text); font: 700 13px var(--font-body); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; }
 .kv-caption { fill: var(--c-stage-text); font: 600 11px var(--font-body); paint-order: stroke; stroke: var(--c-stage); stroke-width: 4px; }
 .kv-pulse { fill: none; stroke: var(--c-force); stroke-width: 2; }
-.kv-ground { stroke: var(--c-ground); stroke-width: 2; }
-.kv-platform { fill: var(--c-ground); }
-.kv-figure { stroke: var(--c-stage-text); stroke-width: 1.8; stroke-linecap: round; fill: none; }
-.kv-head { fill: var(--c-stage-text); }
-.kv-tick { stroke: var(--c-stage-muted); stroke-width: 1; }
-.kv-predicted { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 2 4; fill: none; opacity: 0.55; }
-.kv-ghost { stroke: var(--c-force); stroke-width: 1.2; stroke-dasharray: 5 4; fill: none; opacity: 0.45; }
-.kv-trail { stroke: var(--c-trail); stroke-width: 2; fill: none; stroke-linejoin: round; }
-.kv-ball { fill: #f8fafc; stroke: #0f172a; stroke-width: 1.2; }
-.kv-mark-m { fill: var(--c-trail); }
-.kv-mark-v, .kv-shadow-v, .kv-arrow-vy { fill: var(--c-body-b); }
-.kv-mark-h, .kv-shadow-h, .kv-arrow-vx { fill: var(--c-body-a); }
-.kv-proj { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.8; }
-.kv-proj-v { stroke: var(--c-body-b); }
-.kv-proj-h { stroke: var(--c-body-a); }
 .pov-v, .pov-h, .pov-m { transition: opacity 0.25s; }
 svg[data-emph="vertical"] .pov-h { opacity: 0.18; }
 svg[data-emph="vertical"] .pov-m { opacity: 0.55; }
@@ -66,30 +67,16 @@ function digitsFor(step: number): number {
   return step >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(step) - 1e-9));
 }
 
-/** Polygon points for an arrow from (x0, y0) to (x1, y1); empty when it is too short to draw. */
-function arrowPoints(x0: number, y0: number, x1: number, y1: number, thickness = 2.4, head = 7): string {
-  const dx = x1 - x0;
-  const dy = y1 - y0;
-  const length = Math.hypot(dx, dy);
-  if (length < 2) return '';
-  const ux = dx / length;
-  const uy = dy / length;
-  const px = -uy;
-  const py = ux;
-  const headLength = Math.min(head, length * 0.6);
-  const nx = x1 - ux * headLength;
-  const ny = y1 - uy * headLength;
-  const half = thickness / 2;
-  const wing = half + 3;
-  return [
-    [x0 + px * half, y0 + py * half],
-    [nx + px * half, ny + py * half],
-    [nx + px * wing, ny + py * wing],
-    [x1, y1],
-    [nx - px * wing, ny - py * wing],
-    [nx - px * half, ny - py * half],
-    [x0 - px * half, y0 - py * half],
-  ].map((point) => `${point[0].toFixed(1)},${point[1].toFixed(1)}`).join(' ');
+/** The player: standing on `foot`, about to kick to the right. */
+function drawKicker(view: View3d, [x, y, z]: Vec3): void {
+  const limb = (x0: number, y0: number, x1: number, y1: number, dz: number, color: string): void =>
+    view.box([x + (x0 + x1) / 2, y + (y0 + y1) / 2, z + dz], [Math.hypot(x1 - x0, y1 - y0), 3, 3], color, { turn: Math.atan2(y1 - y0, x1 - x0) });
+  limb(0, 11, -3, 0, -2, '#94a3b8');
+  limb(0, 11, 11, 5, 2, '#94a3b8');
+  view.box([x, y + 16, z], [6, 11, 8], COLORS.shirt, { bias: 2 });
+  limb(0, 20, -7, 13, -5, COLORS.shirt);
+  limb(0, 20, 6, 14, 5, COLORS.shirt);
+  view.ball([x, y + 26, z], 4.5, '#fdba74', { bias: 3 });
 }
 
 /**
@@ -97,54 +84,34 @@ function arrowPoints(x0: number, y0: number, x1: number, y1: number, thickness =
  * ghostPath is an optional list of [x, y] points in meters drawn faintly (and included in the fit).
  */
 export function createKickView(host: HTMLElement, level: Level) {
-  const root = document.createElement('div');
-  root.style.cssText = 'width:100%;height:100%;';
-  const style = document.createElement('style');
-  style.textContent = STYLE;
-
-  const svg = el('svg', {
-    viewBox: '0 0 400 300',
-    preserveAspectRatio: 'xMidYMid meet',
-    role: 'img',
-    'aria-label': 'Tendangan bola dilihat dari tiga sudut pandang: gabungan, vertikal, dan horizontal',
-  });
-  svg.style.cssText = 'width:100%;height:100%;display:block;';
-
-  const povM = el('g', { class: 'pov-m' });
-  const povV = el('g', { class: 'pov-v' });
-  const povH = el('g', { class: 'pov-h' });
-  const overlay = el('g');
-  svg.append(povM, povV, povH, overlay);
-
-  // Static layers are rebuilt in fit(); dynamic elements are kept.
-  const staticM = el('g');
-  const staticV = el('g');
-  const staticH = el('g');
-  const marksM = el('g');
-  const marksV = el('g');
-  const marksH = el('g');
-  const ghost = el('polyline', { class: 'kv-ghost' });
-  const predicted = el('polyline', { class: 'kv-predicted' });
-  const trail = el('polyline', { class: 'kv-trail' });
-  const projV = el('line', { class: 'kv-proj kv-proj-v' });
-  const projH = el('line', { class: 'kv-proj kv-proj-h' });
-  const arrowVx = el('polygon', { class: 'kv-arrow-vx' });
-  const arrowVy = el('polygon', { class: 'kv-arrow-vy' });
-  // There is no Unicode subscript y (the look-alike is Greek gamma), so labels use a real subscript tspan.
-  const subLabel = (base: string, sub: string, anchor: string): SVGTextElement => {
-    const text = el('text', { class: 'kv-muted', 'text-anchor': anchor });
-    text.append(base, el('tspan', { 'baseline-shift': 'sub', 'font-size': 8 }, sub));
-    return text;
+  const { root, svg } = mountSvgRoot(host, 'Tendangan bola dilihat dari tiga sudut pandang: gabungan, vertikal, dan horizontal', STYLE);
+  const camera: Camera = { cx: (X0 + X1) / 2, cy: BASE_Y, scale: 1, yaw: 0.14, pitch: 0.27 };
+  /** One point of view: its own group, so the story can dim it, and its own list of shapes. */
+  const createLayer = (cls: string) => {
+    const group = el('g', { class: cls });
+    svg.append(group);
+    const view = createView3d(camera, (target, textClass, x, y, content, anchor = 'start') => {
+      const text = el('text', { class: textClass, x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': anchor });
+      setSvgText(text, content);
+      target.append(text);
+    });
+    return {
+      view,
+      paint(): void {
+        group.replaceChildren();
+        view.paint(group);
+      },
+    };
   };
-  const labelVx = subLabel('v', 'x', 'middle');
-  const labelVy = subLabel('v', 'y', 'start');
-  const pulse = el('circle', { class: 'kv-pulse', cx: X0, cy: BASE_Y, r: 4, opacity: 0 });
-  const ball = el('circle', { class: 'kv-ball', r: BALL_R });
-  const shadowV = el('circle', { class: 'kv-shadow-v', r: 4, cx: VRULER_X });
-  const shadowH = el('circle', { class: 'kv-shadow-h', r: 4, cy: HRULER_Y });
-  povM.append(staticM, ghost, predicted, marksM, trail, pulse, arrowVx, arrowVy, labelVx, labelVy, ball);
-  povV.append(staticV, marksV, projV, shadowV);
-  povH.append(staticH, marksH, projH, shadowH);
+  const field = createLayer('pov-m');
+  const horizontal = createLayer('pov-h');
+  const vertical = createLayer('pov-v');
+  const pulse = el('circle', { class: 'kv-pulse', r: 4, opacity: 0 });
+  svg.append(pulse); // animated by the timeline, so it stays while the layers are painted again
+  const combined = createLayer('pov-m');
+  const layers = [field, horizontal, vertical, combined];
+  const overlay = el('g');
+  svg.append(overlay);
 
   const title = el('text', { class: 'kv-title', x: X0, y: 14 }, 'Gabungan');
   const timer = el('text', { class: 'kv-timer', x: X1, y: 16, 'text-anchor': 'end' });
@@ -152,14 +119,21 @@ export function createKickView(host: HTMLElement, level: Level) {
   const intervalNote = el('text', { class: 'kv-muted', x: X0, y: 28 });
   const CAPTION_X = (X0 + X1) / 2;
   const caption = el('text', { class: 'kv-caption', x: CAPTION_X, y: 52, 'text-anchor': 'middle' });
-  overlay.append(title, timer, playbackNote, intervalNote, caption);
-  root.append(style, svg);
-  host.append(root);
-
+  overlay.append(
+    title,
+    el('text', { class: 'kv-title pov-v', x: X1 + 10, y: 14 }, 'Vertikal'),
+    el('text', { class: 'kv-title pov-h', x: X1, y: 286, 'text-anchor': 'end' }, 'Horizontal (jarak, m)'),
+    timer,
+    playbackNote,
+    intervalNote,
+    caption,
+  );
   let model!: KickModel; // assigned by fit()
   let scale = 1;
-  let samples: { t: number; px: number; py: number }[] = [];
-  let marks: { t: number; m: SVGCircleElement; v: SVGCircleElement; h: SVGCircleElement }[] = [];
+  let samples: { t: number; point: Vec3 }[] = [];
+  let ghost: Vec3[] = [];
+  let marks: { t: number; point: Vec3 }[] = [];
+  let shownTime = 0;
 
   let captionLines: string[] = [];
   let captionY = 52;
@@ -170,71 +144,87 @@ export function createKickView(host: HTMLElement, level: Level) {
     );
   }
 
-  const toX = (x: number): number => X0 + x * scale;
-  const toY = (y: number): number => BASE_Y - y * scale;
+  /** World point of a position in meters. */
+  const place = (x: number, y: number): Vec3 => [KICK_X + x * scale, y * scale, 0];
+  /** The same point as seen on each ruler. */
+  const onVertical = ([, y]: Vec3): Vec3 => [VRULER_X, y, 0];
+  const onHorizontal = ([x]: Vec3, lift = 0): Vec3 => [x, GROUND + lift, HRULER_Z];
 
-  function drawKicker(): SVGElement[] {
-    const platform = model.h0 > 0 ? model.h0 * scale : 0;
-    const footY = GROUND_Y - platform;
-    const px = X0 - 16;
-    const parts: SVGElement[] = [];
-    if (platform > 0) {
-      parts.push(el('rect', { class: 'kv-platform', x: 4, y: footY, width: X0, height: platform + 0.5 }));
-    }
-    parts.push(
-      el('circle', { class: 'kv-head', cx: px, cy: footY - 26, r: 4 }),
-      el('path', { class: 'kv-figure', d: `M${px},${footY - 21} L${px},${footY - 10} M${px},${footY - 10} L${px + 11},${footY - 4} M${px},${footY - 10} L${px - 3},${footY} M${px},${footY - 18} L${px - 7},${footY - 12} M${px},${footY - 18} L${px + 6},${footY - 13}` }),
-    );
-    return parts;
+  function drawField(): void {
+    const { view } = field;
+    floor(view, KICK_X - 50, VRULER_X + 14, GROUND, 124, COLORS.ground, 28);
+    const top = model.h0 * scale;
+    if (top > 0) view.box([KICK_X - 16, GROUND + top / 2, 0], [40, top, 44], COLORS.platform);
+    drawKicker(view, [KICK_X - 16, GROUND + top, 0]);
   }
 
-  function drawRulers(xExtent: number, yExtent: number): void {
-    staticV.replaceChildren();
-    staticH.replaceChildren();
-    const yStep = niceStep(yExtent, 4);
-    const yDigits = digitsFor(yStep);
-    staticV.append(el('text', { class: 'kv-title', x: VRULER_X, y: 14 }, 'Vertikal'));
-    staticV.append(el('line', { class: 'kv-tick', x1: VRULER_X, y1: BASE_Y, x2: VRULER_X, y2: TOP_Y }));
-    for (let value = 0; value <= yExtent + 1e-9; value += yStep) {
-      const y = toY(value);
-      if (y < TOP_Y - 1) break;
-      staticV.append(
-        el('line', { class: 'kv-tick', x1: VRULER_X, y1: y, x2: VRULER_X + 5, y2: y }),
-        el('text', { class: 'kv-muted', x: VRULER_X + 8, y: y + 3 }, `${formatNumber(value, yDigits)} m`),
-      );
+  function drawRulers(): void {
+    const height = FIELD_H / scale;
+    const yStep = niceStep(height, 4);
+    vertical.view.box([VRULER_X, (GROUND + FIELD_H) / 2, 0], [3, FIELD_H - GROUND, 3], COLORS.ruler, { bias: -100 });
+    for (let value = 0; value <= height + 1e-9; value += yStep) {
+      const y = value * scale;
+      vertical.view.line([[VRULER_X, y, 0], [VRULER_X + 6, y, 0]], COLORS.ruler, 1.2);
+      vertical.view.label([VRULER_X, y, 0], 'kv-muted', `${formatNumber(value, digitsFor(yStep))} m`, { dx: 9, dy: 3, anchor: 'start' });
     }
-    const xStep = niceStep(xExtent, 5);
-    const xDigits = digitsFor(xStep);
-    staticH.append(el('line', { class: 'kv-tick', x1: X0, y1: HRULER_Y, x2: X1, y2: HRULER_Y }));
-    for (let value = 0; value <= xExtent + 1e-9; value += xStep) {
-      const x = toX(value);
-      if (x > X1 + 1) break;
-      staticH.append(
-        el('line', { class: 'kv-tick', x1: x, y1: HRULER_Y, x2: x, y2: HRULER_Y + 5 }),
-        el('text', { class: 'kv-muted', x, y: HRULER_Y + 17, 'text-anchor': 'middle' }, `${formatNumber(value, xDigits)}`),
-      );
+    const width = FIELD_W / scale;
+    const xStep = niceStep(width, 5);
+    const end = KICK_X + FIELD_W;
+    horizontal.view.face([[KICK_X, GROUND, HRULER_Z - 5], [end, GROUND, HRULER_Z - 5], [end, GROUND, HRULER_Z + 5], [KICK_X, GROUND, HRULER_Z + 5]], '#1e293b', { bias: BEHIND, stroke: COLORS.ruler });
+    for (let value = 0; value <= width + 1e-9; value += xStep) {
+      const x = KICK_X + value * scale;
+      horizontal.view.line([[x, GROUND, HRULER_Z - 5], [x, GROUND, HRULER_Z + 5]], COLORS.ruler, 1.2, { bias: BEHIND / 2 });
+      horizontal.view.label([x, GROUND, HRULER_Z], 'kv-muted', formatNumber(value, digitsFor(xStep)), { dy: 18 });
     }
-    staticH.append(el('text', { class: 'kv-title', x: X1, y: 292, 'text-anchor': 'end' }, 'Horizontal (jarak, m)'));
   }
 
-  function buildMarks(): void {
-    marksM.replaceChildren();
-    marksV.replaceChildren();
-    marksH.replaceChildren();
-    marks = [];
-    const count = Math.floor(model.T / model.interval + 1e-9);
-    for (let k = 0; k <= count; k += 1) {
-      const t = k * model.interval;
-      const s = model.stateAt(t);
-      const m = el('circle', { class: 'kv-mark-m', cx: toX(s.x), cy: toY(s.y), r: 3, visibility: 'hidden' });
-      const v = el('circle', { class: 'kv-mark-v', cx: VRULER_X, cy: toY(s.y), r: 2.6, visibility: 'hidden' });
-      const h = el('circle', { class: 'kv-mark-h', cx: toX(s.x), cy: HRULER_Y, r: 2.6, visibility: 'hidden' });
-      marksM.append(m);
-      marksV.append(v);
-      marksH.append(h);
-      marks.push({ t, m, v, h });
+  function drawFlight(): void {
+    const { view } = combined;
+    const s = model.stateAt(shownTime);
+    const ball = place(s.x, s.y);
+    const [bx, by] = ball;
+
+    if (ghost.length) view.line(ghost, COLORS.force, 1.2, { dash: '5 4', opacity: 0.45, bias: -300 });
+    view.line(samples.map((sample) => sample.point), COLORS.ruler, 1, { dash: '2 4', opacity: 0.55, bias: -200 });
+    view.line([...samples.filter((sample) => sample.t <= shownTime).map((sample) => sample.point), ball], COLORS.trail, 2, { bias: -100 });
+    for (const mark of marks) {
+      if (shownTime < mark.t - 1e-9) break;
+      view.ball(mark.point, 3, COLORS.trail);
+      vertical.view.ball(onVertical(mark.point), 2.6, COLORS.vertical, { bias: 100 });
+      horizontal.view.ball(onHorizontal(mark.point, 2.6), 2.6, COLORS.horizontal, { bias: 100 });
     }
+    view.ball(ball, BALL_R, COLORS.ball, { bias: 200 });
+    vertical.view.ball(onVertical(ball), 4, COLORS.vertical, { bias: 200 });
+    horizontal.view.ball(onHorizontal(ball, 4), 4, COLORS.horizontal, { bias: 200 });
+    vertical.view.line([ball, onVertical(ball)], COLORS.vertical, 1, { dash: '3 3', opacity: 0.8, bias: -50 });
+    // straight down to the ground, then along the ground to the ruler
+    horizontal.view.line([ball, [bx, GROUND, 0], onHorizontal(ball)], COLORS.horizontal, 1, { dash: '3 3', opacity: 0.8, bias: 50 });
+
+    if (!model.showVectors) return;
+    // Scale by the largest speed of the flight so no arrow can outgrow the stage (high drops, low v0).
+    const k = ARROW_PX_AT_LAUNCH / (model.vMax ?? model.v0);
+    const [ax, ay] = [s.vx * k, s.vy * k];
+    // the two names stay on opposite sides of the ball
+    if (ax >= 2) view.arrow(ball, [bx + ax, by, 0], COLORS.horizontal, 2.6, { bias: 150 });
+    view.label([bx + ax / 2, by, 0], 'kv-muted', 'v_x', { dy: ay < 0 ? -7 : 14 });
+    if (Math.abs(ay) < 2) return;
+    view.arrow(ball, [bx, by + ay, 0], COLORS.vertical, 2.6, { bias: 150 });
+    view.label([bx, by + ay / 2, 0], 'kv-muted', 'v_y', { dx: 6, dy: 3, anchor: 'start' });
   }
+
+  function redraw(): void {
+    if (!model) return;
+    drawField();
+    drawRulers();
+    drawFlight();
+    for (const layer of layers) layer.paint();
+    const kick = combined.view.at(place(0, model.h0));
+    pulse.setAttribute('cx', kick.x.toFixed(1));
+    pulse.setAttribute('cy', kick.y.toFixed(1));
+  }
+
+  // The turn is limited so the ground and its ruler stay on the stage.
+  const orbit = attachOrbit(svg, camera, redraw, { yaw: 0.22, pitch: [0.1, 0.42] });
 
   return {
     /** Fits the drawing to the model: one uniform scale for x and y, recomputed only here. */
@@ -246,85 +236,27 @@ export function createKickView(host: HTMLElement, level: Level) {
       const yExtent = Math.max(model.H, ghostY, model.h0, xExtent / 4) * 1.12;
       scale = Math.min(FIELD_W / xExtent, FIELD_H / yExtent);
 
-      staticM.replaceChildren(
-        el('line', { class: 'kv-ground', x1: 0, y1: GROUND_Y, x2: X1 + 10, y2: GROUND_Y }),
-        ...drawKicker(),
-      );
-      drawRulers(FIELD_W / scale, FIELD_H / scale);
-
-      samples = [];
-      for (let i = 0; i <= PATH_SAMPLES; i += 1) {
+      samples = Array.from({ length: PATH_SAMPLES + 1 }, (_, i) => {
         const t = (i / PATH_SAMPLES) * model.T;
         const s = model.stateAt(t);
-        samples.push({ t, px: toX(s.x), py: toY(s.y) });
-      }
-      predicted.setAttribute('points', samples.map((s) => `${s.px.toFixed(1)},${s.py.toFixed(1)}`).join(' '));
-      if (model.ghostPath) {
-        ghost.setAttribute('points', model.ghostPath.map((p) => `${toX(p[0]).toFixed(1)},${toY(p[1]).toFixed(1)}`).join(' '));
-        ghost.removeAttribute('visibility');
-      } else {
-        ghost.setAttribute('points', '');
-      }
-      buildMarks();
+        return { t, point: place(s.x, s.y) };
+      });
+      ghost = (model.ghostPath ?? []).map(([x, y]) => place(x, y));
+      marks = Array.from({ length: Math.floor(model.T / model.interval + 1e-9) + 1 }, (_, k) => {
+        const s = model.stateAt(k * model.interval);
+        return { t: k * model.interval, point: place(s.x, s.y) };
+      });
       intervalNote.textContent = `tanda tiap ${formatNumber(model.interval, 3)} s`;
-      pulse.setAttribute('cx', String(X0));
-      pulse.setAttribute('cy', String(toY(model.h0)));
       // Captions go where the path is not: at the top for flat paths, near the ground for tall ones.
-      captionY = toY(model.H) > TOP_Y + 75 ? 52 : GROUND_Y - 34;
+      captionY = BASE_Y - model.H * scale > TOP_Y + 75 ? 52 : BASE_Y - 29;
       layoutCaption();
     },
 
     /** Draws the ball, its shadows, the path so far and the marks reached at time t (physics seconds). */
     renderAt(t: number): void {
       if (!model) return;
-      const s = model.stateAt(t);
-      const bx = toX(s.x);
-      const by = toY(s.y);
-      ball.setAttribute('cx', String(bx));
-      ball.setAttribute('cy', String(by));
-      shadowV.setAttribute('cy', String(by));
-      shadowH.setAttribute('cx', String(bx));
-      projV.setAttribute('x1', String(bx));
-      projV.setAttribute('y1', String(by));
-      projV.setAttribute('x2', String(VRULER_X));
-      projV.setAttribute('y2', String(by));
-      projH.setAttribute('x1', String(bx));
-      projH.setAttribute('y1', String(by));
-      projH.setAttribute('x2', String(bx));
-      projH.setAttribute('y2', String(HRULER_Y));
-
-      const pts = [];
-      for (const sample of samples) {
-        if (sample.t > t) break;
-        pts.push(`${sample.px.toFixed(1)},${sample.py.toFixed(1)}`);
-      }
-      pts.push(`${bx.toFixed(1)},${by.toFixed(1)}`);
-      trail.setAttribute('points', pts.join(' '));
-
-      for (const mark of marks) {
-        const visibility = t >= mark.t - 1e-9 ? 'visible' : 'hidden';
-        mark.m.setAttribute('visibility', visibility);
-        mark.v.setAttribute('visibility', visibility);
-        mark.h.setAttribute('visibility', visibility);
-      }
-
-      if (model.showVectors) {
-        // Scale by the largest speed of the flight so no arrow can outgrow the stage (high drops, low v0).
-        const k = ARROW_PX_AT_LAUNCH / (model.vMax ?? model.v0);
-        arrowVx.setAttribute('points', arrowPoints(bx, by, bx + s.vx * k, by, 2.4));
-        arrowVy.setAttribute('points', arrowPoints(bx, by, bx, by - s.vy * k, 2.4));
-        labelVx.setAttribute('x', String(bx + (s.vx * k) / 2));
-        labelVx.setAttribute('y', String(by + 14));
-        labelVy.setAttribute('x', String(bx + 6));
-        labelVy.setAttribute('y', String(by - (s.vy * k) / 2 + 3));
-        labelVx.removeAttribute('visibility');
-        labelVy.removeAttribute('visibility');
-      } else {
-        arrowVx.setAttribute('points', '');
-        arrowVy.setAttribute('points', '');
-        labelVx.setAttribute('visibility', 'hidden');
-        labelVy.setAttribute('visibility', 'hidden');
-      }
+      shownTime = t;
+      redraw();
       timer.textContent = `t = ${formatFixed(t, t < 1 ? 3 : 2)} s`;
     },
 
@@ -347,6 +279,9 @@ export function createKickView(host: HTMLElement, level: Level) {
       if (mode === 'vertical' || mode === 'horizontal') svg.dataset.emph = mode;
       else delete svg.dataset.emph;
     },
+
+    /** Returns to the first direction of view; the next renderAt() draws it. */
+    resetView: orbit.reset,
 
     destroy(): void {
       root.remove();

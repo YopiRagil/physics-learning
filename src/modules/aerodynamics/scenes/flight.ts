@@ -1,6 +1,6 @@
 // Lanjut level: an aircraft in steady level flight. Lift equals weight, so C_L = W / (q S); drag polar C_D = C_D0 + k C_L^2
 // with C_D0 = 0.030 and k = 1 / (pi e AR) (e = 0.8, AR = 8); thrust equals drag. Air density from the standard atmosphere at
-// the chosen altitude (core/physics/aerodynamics.ts). Side view with lift, weight, thrust and drag arrows on one scale
+// the chosen altitude (core/physics/aerodynamics.ts). Turnable 3D aircraft with lift, weight, thrust and drag arrows on one scale
 // (5 px per kN), and the drag-versus-speed U-curve (total, parasite ~ v^2, induced ~ 1/v^2) with the chosen speed and the
 // minimum-drag speed. A warning appears when the needed C_L exceeds the linear-model limit (C_L at 12 degrees). Static scene.
 import { formatFixed } from '../../../core/format';
@@ -15,9 +15,11 @@ import {
   minimumDragSpeed,
   weight,
 } from '../../../core/physics/aerodynamics';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, WING_AREA, addArrow, addText, drawAxes, forceItem, forceText, mountSvg, niceStep, px, sig3 } from './view';
+import type { Vec3, View3d } from '../../../core/view3d';
+import { COLORS, WING_AREA, addText, drawAxes, forceItem, forceText, mountSvg, niceStep, px, revolve, sig3, stageSpace } from './view';
 
 /** Zero-lift drag coefficient (rounded, illustrative small aircraft). */
 export const CD0 = 0.03;
@@ -39,6 +41,7 @@ export interface FlightValues {
 }
 
 const PLANE = { x: 88, y: 92, half: 50 };
+const CHORD_PX = 17; // drawn chord of the wing
 const PX_PER_KN = 5;
 const GRAPH = { x0: 48, x1: 385, y0: 176, y1: 258 };
 const V_MIN = 20;
@@ -67,23 +70,23 @@ export function createScene(host: HTMLElement): Scene<FlightValues> {
   );
   const layer = svgEl('g');
   svg.append(layer);
+  const space = stageSpace(PLANE.x, PLANE.y, -0.3, 0.3);
+  let paint: (view: View3d) => void = () => {};
+  const picture = createPicture3d(svg, space.camera, (view) => paint(view), 'ae-halo', { yaw: 0.15, pitch: [0.1, 0.35] });
   let readout: Readout;
 
-  function drawPlane(): void {
-    const { x, y, half } = PLANE;
-    layer.append(
-      // vertical tail (left: the aircraft flies to the right)
-      svgEl('path', { d: `M${x - half + 4} ${y - 2}L${x - half - 2} ${y - 24}L${x - half + 12} ${y - 24}L${x - half + 26} ${y - 4}Z`, fill: '#475569', stroke: COLORS.body, 'stroke-width': 1 }),
-      svgEl('path', {
-        d: `M${x - half} ${y - 3}C${x - 10} ${y - 9} ${x + 25} ${y - 12} ${x + half - 8} ${y - 5}Q${x + half + 2} ${y} ${x + half - 8} ${y + 5}C${x + 25} ${y + 9} ${x - 10} ${y + 6} ${x - half} ${y + 2}Z`,
-        fill: '#64748b',
-        stroke: COLORS.body,
-        'stroke-width': 1.2,
-      }),
-      // wing seen from the side (thin) and the cockpit window
-      svgEl('rect', { x: x - 14, y: y - 1, width: 34, height: 4, rx: 2, fill: '#94a3b8' }),
-      svgEl('path', { d: `M${x + 22} ${y - 7}Q${x + 33} ${y - 12} ${x + 42} ${y - 5}Z`, fill: '#bae6fd', opacity: 0.8 }),
-    );
+  /** The aircraft flies to the right (+x); the wing has the aspect ratio of the model, the rest is an illustration. */
+  function drawPlane(view: View3d): void {
+    const { half } = PLANE;
+    const body: [number, number][] = [[-half, 1], [-half * 0.5, 4.5], [0, 8], [half * 0.4, 8.5], [half * 0.75, 7], [half * 0.93, 4], [half, 0.5]];
+    revolve(view, [0, 0, 0], 'x', body, '#94a3b8');
+    const wing = (x: number, y: number, chord: number, span: number, bias: number) => view.box([x, y, 0], [chord, 2.5, span], '#cbd5e1', { bias });
+    wing(4, 8, CHORD_PX, CHORD_PX * ASPECT_RATIO, 40);
+    wing(-half + 6, 3, 10, 44, 20);
+    // vertical tail and cockpit window
+    const tail: Vec3[] = [[-half + 16, 4, 0], [-half + 5, 24, 0], [-half - 3, 24, 0], [-half + 1, 2, 0]];
+    view.face(tail, '#64748b', { bias: 60, stroke: COLORS.body });
+    view.face([[half * 0.45, 8, 5], [half * 0.72, 5.5, 5], [half * 0.72, 5.5, -5], [half * 0.45, 8, -5]], '#bae6fd', { bias: 60 });
   }
 
   function draw(values: FlightValues, r: ReturnType<typeof computeFlight>): void {
@@ -92,17 +95,22 @@ export function createScene(host: HTMLElement): Scene<FlightValues> {
     addText(layer, 'ae-muted', 10, 14, `Terbang mendatar: S = ${WING_AREA} m², C_D0 = 0,030, k = ${formatFixed(INDUCED_K, 5)}`);
 
     // aircraft and the four forces (one scale): lift = weight, thrust = drag
-    drawPlane();
     const vert = (r.weight / 1000) * PX_PER_KN;
     const horiz = (r.drag / 1000) * PX_PER_KN;
-    addArrow(layer, PLANE.x, PLANE.y, PLANE.x, PLANE.y - vert, COLORS.lift, 5);
-    addArrow(layer, PLANE.x, PLANE.y, PLANE.x, PLANE.y + vert, COLORS.weight, 5);
-    addArrow(layer, PLANE.x + PLANE.half, PLANE.y, PLANE.x + PLANE.half + horiz, PLANE.y, COLORS.thrust, 4);
-    addArrow(layer, PLANE.x - PLANE.half, PLANE.y, PLANE.x - PLANE.half - horiz, PLANE.y, COLORS.drag, 4);
-    addText(layer, 'ae-strong', PLANE.x + 7, PLANE.y - vert + 9, `L = ${forceText(r.weight)}`, 'start', COLORS.lift);
-    addText(layer, 'ae-strong', PLANE.x + 7, PLANE.y + vert - 2, `W = ${forceText(r.weight)}`, 'start', COLORS.weight);
-    addText(layer, 'ae-text', PLANE.x + PLANE.half + 2, PLANE.y + 17, `T = ${forceText(r.drag)}`, 'start', COLORS.thrust);
-    addText(layer, 'ae-text', 6, PLANE.y + 17, `D = ${forceText(r.drag)}`, 'start', COLORS.drag);
+    paint = (view) => {
+      const { half } = PLANE;
+      drawPlane(view);
+      const force = (from: Vec3, to: Vec3, color: string, thickness: number) => view.arrow(from, to, color, thickness, { bias: 500 });
+      force([0, 0, 0], [0, vert, 0], COLORS.lift, 5);
+      force([0, 0, 0], [0, -vert, 0], COLORS.weight, 5);
+      force([half, 0, 0], [half + horiz, 0, 0], COLORS.thrust, 4);
+      force([-half, 0, 0], [-half - horiz, 0, 0], COLORS.drag, 4);
+      view.label([7, vert - 9, 0], 'ae-strong', `L = ${forceText(r.weight)}`, { anchor: 'start', fill: COLORS.lift });
+      view.label([7, -vert + 2, 0], 'ae-strong', `W = ${forceText(r.weight)}`, { anchor: 'start', fill: COLORS.weight });
+      view.label([half + 2, -17, 0], 'ae-text', `T = ${forceText(r.drag)}`, { anchor: 'start', fill: COLORS.thrust });
+      view.label([-half - 32, -42, 0], 'ae-text', `D = ${forceText(r.drag)}`, { anchor: 'start', fill: COLORS.drag });
+    };
+    picture.redraw();
     addText(layer, 'ae-small', 10, 40, 'arah terbang →');
     layer.append(svgEl('line', { x1: 10, x2: 10 + 5 * PX_PER_KN, y1: 140, y2: 140, stroke: COLORS.body, 'stroke-width': 2 }));
     addText(layer, 'ae-small', 10 + 5 * PX_PER_KN + 4, 143, '= 5 kN');
@@ -215,7 +223,10 @@ export function createScene(host: HTMLElement): Scene<FlightValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      picture.redraw();
+    },
     destroy() {
       root.remove();
     },

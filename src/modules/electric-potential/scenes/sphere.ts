@@ -1,12 +1,15 @@
 // Lanjut level: a charged sphere (total charge Q, radius R), either a conductor (all charge on the surface) or an insulating
-// ball with the charge spread evenly through its volume. Left: a cross-section with the Gaussian surface through the probe
+// ball with the charge spread evenly through its volume. Left: the ball cut in half, with the Gaussian surface through the probe
 // radius r. Right: graphs of E(r) and V(r) from 0 to 60 cm with R and the probe marked. Gauss's law gives the flux through
-// the Gaussian surface, Phi = Q_inside / epsilon0. Static scene: it redraws when a slider changes.
+// the Gaussian surface, Phi = Q_inside / epsilon0. Static scene: it redraws when a slider changes or the
+// ball is turned.
 import { formatSci } from '../../../core/format';
 import { enclosedCharge, gaussFlux, sphereField, spherePotential, type SphereKind } from '../../../core/physics/potential';
+import { arc, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, NANO, addText, mountSvg, num, pointsAttr } from './view';
+import { shade, type Camera, type Vec3, type View3d } from '../../../core/view3d';
+import { COLORS, NANO, addText, mountSvg, num, pointsAttr, rimPoint, shell } from './view';
 
 /** Slider values of this level (keys are the slider ids in the manifest). */
 export interface SphereValues {
@@ -68,41 +71,68 @@ export function createScene(host: HTMLElement): Scene<SphereValues> {
   const { root, svg } = mountSvg(host, 'Penampang bola bermuatan dengan permukaan Gauss, serta grafik medan E(r) dan potensial V(r)');
   const layer = svgEl('g');
   svg.append(layer);
-  let readout!: Readout;
+  let readout: Readout | undefined;
+  let values!: SphereValues;
+  let calc!: SphereCalc;
 
-  function drawSection(values: SphereValues, calc: SphereCalc): void {
-    const { cx, cy, pxPerCm } = DRAW;
+  const camera: Camera = { cx: DRAW.cx, cy: DRAW.cy, scale: 1, yaw: 0.3, pitch: 0.3 };
+  // turned less than a quarter, so that the cut side stays in view
+  const picture = createPicture3d(svg, camera, (view) => drawBall(view), 'ep-halo', { yaw: 0.9, pitch: [0.1, 1.1] });
+
+  /** The far half of the ball with its flat cut side toward the viewer, the Gaussian surface and the probe. */
+  function drawBall(view: View3d): void {
+    const { pxPerCm } = DRAW;
     const R = values.radius * pxPerCm;
-    addText(layer, 'ep-muted', cx, 22, 'Penampang bola', 'middle');
-    if (calc.kind === 'conductor') {
-      layer.append(svgEl('circle', { cx, cy, r: R, fill: '#64748b', 'fill-opacity': 0.35, stroke: '#cbd5e1', 'stroke-width': 1.5 }));
+    const conductor = calc.kind === 'conductor';
+    const color = conductor ? '#94a3b8' : COLORS.positive;
+    const plus = ([x, y, z]: Vec3, half: number, bias: number) => {
+      view.line([[x - half, y, z], [x + half, y, z]], '#fecaca', 1.4, { bias });
+      view.line([[x, y - half, z], [x, y + half, z]], '#fecaca', 1.4, { bias });
+    };
+    // outline of the half ball: the part of the round outline behind the cut, closed by the cut side
+    const back = Array.from({ length: 48 }, (_, i) => rimPoint(camera, R, (i * 2 * Math.PI) / 48)).map(([x, y, z]): Vec3 => {
+      if (z <= 0) return [x, y, z];
+      const flat = Math.hypot(x, y) || 1;
+      return [(x * R) / flat, (y * R) / flat, 0];
+    });
+    view.face(back, shade(color, 0.5), { bias: -300, stroke: color });
+    const cut = arc([0, 0, 0], R);
+    view.face(cut, shade(color, conductor ? 0.55 : 0.4), { bias: -200, stroke: '#cbd5e1' });
+    if (conductor) {
       const marks = Math.max(6, Math.min(18, Math.round(2 * values.radius / 3) + values.charge));
       for (let i = 0; i < marks; i += 1) {
         const a = (i / marks) * 2 * Math.PI;
-        drawPlus(layer, cx + R * Math.cos(a), cy + R * Math.sin(a), 2.6);
+        plus([R * Math.cos(a), R * Math.sin(a), 0], 2.6, 50);
       }
     } else {
-      layer.append(svgEl('circle', { cx, cy, r: R, fill: COLORS.positive, 'fill-opacity': 0.22, stroke: COLORS.positive, 'stroke-width': 1.2 }));
-      // Evenly spread marks on a square grid inside the disc (schematic: the charge fills the whole ball).
+      // Evenly spread marks on a square grid on the cut side (schematic: the charge fills the whole ball).
       const step = Math.max(7, R / 3.2);
       for (let gx = -R; gx <= R; gx += step) {
         for (let gy = -R; gy <= R; gy += step) {
-          if (Math.hypot(gx, gy) <= R - 3) drawPlus(layer, cx + gx, cy + gy, 2.2);
+          if (Math.hypot(gx, gy) <= R - 3) plus([gx, gy, 0], 2.2, 50);
         }
       }
     }
     // Gaussian surface and probe.
     const rp = values.r * pxPerCm;
-    if (rp > 0) layer.append(svgEl('circle', { class: 'ep-probe-ring', cx, cy, r: rp.toFixed(1) }));
-    layer.append(svgEl('circle', { cx: cx + rp, cy, r: 4, fill: '#ffffff', stroke: '#0b1220', 'stroke-width': 1.5 }));
-    addText(layer, 'ep-strong', cx + rp, cy - 9, 'P', 'middle');
+    if (rp > 0) {
+      shell(view, camera, rp, COLORS.probe, { fill: 0.05, line: 1, width: 1.8, dash: '5 3', bias: 100 });
+      view.line(arc([0, 0, 0], rp), COLORS.probe, 1, { dash: '2 3', opacity: 0.8, bias: 101 });
+    }
+    view.ball([rp, 0, 0], 4, '#ffffff', { bias: 200 });
+    view.label([rp, 0, 0], 'ep-strong', 'P', { dy: -9 });
+  }
+
+  function drawCaptions(): void {
+    const { cx } = DRAW;
+    addText(layer, 'ep-muted', cx, 22, 'Penampang bola', 'middle');
     addText(layer, 'ep-text', cx, 246, `${calc.kind === 'conductor' ? 'Konduktor' : 'Isolator merata'}, R = ${num(values.radius, 0)} cm`, 'middle');
     addText(layer, 'ep-text', cx, 262, `Q = +${num(values.charge, 0)} nC`, 'middle', COLORS.positive);
     addText(layer, 'ep-muted', cx, 280, 'Kuning: permukaan Gauss', 'middle', COLORS.probe);
     addText(layer, 'ep-muted', cx, 293, values.r === 0 ? 'r = 0: menyusut ke titik pusat' : `berjari-jari r = ${num(values.r, 0)} cm`, 'middle', COLORS.probe);
   }
 
-  function drawGraph(box: { top: number; height: number }, title: string, maxLabel: string, color: string, f: (rCm: number) => number, max: number, values: SphereValues): void {
+  function drawGraph(box: { top: number; height: number }, title: string, maxLabel: string, color: string, f: (rCm: number) => number, max: number): void {
     const gx = (rCm: number): number => GRAPH_X + (rCm / R_MAX_CM) * GRAPH_W;
     const gy = (v: number): number => box.top + box.height - (v / max) * box.height;
     const bottom = box.top + box.height;
@@ -121,7 +151,7 @@ export function createScene(host: HTMLElement): Scene<SphereValues> {
       if (rCm < values.radius) inside.push([gx(rCm), gy(f(rCm))]);
       else outside.push([gx(rCm), gy(f(rCm))]);
     }
-    inside.push([gx(values.radius), gy(insideLimit(values, f))]);
+    inside.push([gx(values.radius), gy(insideLimit(f))]);
     outside.unshift([gx(values.radius), gy(f(values.radius))]);
     layer.append(
       svgEl('polyline', { class: 'ep-curve', stroke: color, points: pointsAttr(inside) }),
@@ -133,17 +163,18 @@ export function createScene(host: HTMLElement): Scene<SphereValues> {
   }
 
   /** Value of the curve just inside the surface (the conductor's field jumps at r = R; every other curve is continuous). */
-  function insideLimit(values: SphereValues, f: (rCm: number) => number): number {
+  function insideLimit(f: (rCm: number) => number): number {
     return f(values.radius * (1 - 1e-9));
   }
 
-  function draw(values: SphereValues, calc: SphereCalc): void {
+  function draw(): void {
+    picture.redraw();
     layer.replaceChildren();
-    drawSection(values, calc);
+    drawCaptions();
     const q = values.charge * NANO;
     const big = values.radius * CM;
-    drawGraph(E_BOX, 'Medan E(r)', `${num(calc.fieldSurface, 1)} N/C`, COLORS.curveE, (rCm) => sphereField(calc.kind, q, big, rCm * CM), calc.fieldSurface, values);
-    drawGraph(V_BOX, 'Potensial V(r)', `${num(calc.potentialCenter, 1)} V`, COLORS.curveV, (rCm) => spherePotential(calc.kind, q, big, rCm * CM), calc.potentialCenter, values);
+    drawGraph(E_BOX, 'Medan E(r)', `${num(calc.fieldSurface, 1)} N/C`, COLORS.curveE, (rCm) => sphereField(calc.kind, q, big, rCm * CM), calc.fieldSurface);
+    drawGraph(V_BOX, 'Potensial V(r)', `${num(calc.potentialCenter, 1)} V`, COLORS.curveV, (rCm) => spherePotential(calc.kind, q, big, rCm * CM), calc.potentialCenter);
     const axisY = V_BOX.top + V_BOX.height + 14;
     const rx = GRAPH_X + (values.radius / R_MAX_CM) * GRAPH_W;
     addText(layer, 'ep-muted', GRAPH_X, axisY, '0', 'middle');
@@ -152,7 +183,7 @@ export function createScene(host: HTMLElement): Scene<SphereValues> {
     addText(layer, 'ep-muted', GRAPH_X + GRAPH_W / 2, axisY + 14, 'jarak dari pusat r', 'middle');
   }
 
-  function makeReadout(values: SphereValues, calc: SphereCalc): Readout {
+  function makeReadout(): Readout {
     const inside = values.r < values.radius;
     const onSurface = values.r === values.radius;
     const notes: string[] = [];
@@ -193,23 +224,22 @@ export function createScene(host: HTMLElement): Scene<SphereValues> {
   }
 
   return {
-    update(values: SphereValues): Readout {
-      const calc = computeSphere(values);
-      draw(values, calc);
-      readout = makeReadout(values, calc);
+    update(next: SphereValues): Readout {
+      values = next;
+      calc = computeSphere(values);
+      draw();
+      readout = makeReadout();
       return readout;
     },
     tick(): Readout {
-      return readout;
+      return readout ?? makeReadout();
     },
-    reset(): void {},
+    reset(): void {
+      picture.resetView();
+      if (readout) picture.redraw();
+    },
     destroy(): void {
       root.remove();
     },
   };
-}
-
-/** A small '+' mark (two short strokes) centered at (x, y). */
-function drawPlus(layer: SVGElement, x: number, y: number, half: number): void {
-  layer.append(svgEl('path', { d: `M ${(x - half).toFixed(1)} ${y.toFixed(1)} H ${(x + half).toFixed(1)} M ${x.toFixed(1)} ${(y - half).toFixed(1)} V ${(y + half).toFixed(1)}`, stroke: '#fecaca', 'stroke-width': 1.4 }));
 }

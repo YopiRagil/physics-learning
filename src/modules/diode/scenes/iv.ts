@@ -1,12 +1,15 @@
-// Dasar level: the I-V curve of an ideal silicon diode (Shockley equation with an illustrative Is = 1 pA at 300 K, n = 1, and
+// Dasar level: a solid diode with the direction of its current, and the I-V curve of an ideal silicon diode (Shockley equation with an illustrative Is = 1 pA at 300 K, n = 1, and
 // Is rising with temperature), drawn twice against the same voltage axis: on a linear current scale (0 to 50 mA, where the
 // forward "knee" shows) and on a logarithmic scale of |I| (10 aA to 10 kA), because at 300 K alone the current spans about
 // 13 decades (13.4 from 1 pA to 27.5 A). The learner picks V and T; the chosen point is marked on both plots. Currents come from core/physics/diode.ts; nothing here re-implements the formula.
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
 import { BOLTZMANN_CONSTANT, ELEMENTARY_CHARGE } from '../../../core/physics/constants';
 import { REFERENCE_TEMPERATURE, SATURATION_CURRENT, SILICON_BAND_GAP_EV, diodeCurrent, saturationCurrent, thermalVoltage, voltageForCurrent } from '../../../core/physics/diode';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { View3d } from '../../../core/view3d';
+import { bar } from './board';
 import { COLORS, type Box, type Pt, addText, dot, drawClipped, drawFrame, eng, engText, fixed, linear, mountSvg, xTicks, yTicks } from './view';
 
 export interface IvValues {
@@ -25,8 +28,8 @@ const READOUT_CURRENT = 0.01;
 /** Above this model current the screen warns that a real diode would not carry it at this voltage. */
 const HIGH_CURRENT = 0.1;
 
-const LIN: Box = { x: 64, y: 24, width: 318, height: 88 };
-const LOG: Box = { x: 64, y: 132, width: 318, height: 112 };
+const LIN: Box = { x: 64, y: 80, width: 318, height: 62 };
+const LOG: Box = { x: 64, y: 158, width: 318, height: 90 };
 
 const px = linear(V_MIN, V_MAX, LIN.x, LIN.x + LIN.width);
 const pyLin = linear(0, LINEAR_MAX, LIN.y + LIN.height, LIN.y);
@@ -53,11 +56,30 @@ function sci(value: number): string {
   return `${formatFixed(mantissa, 2).replace('-', '−')} × ${power}`;
 }
 
+/** The part itself: a black body with the cathode ring, its leads, the signs of the voltage and the direction of the current. */
+function drawDiode(view: View3d, voltage: number): void {
+  const [half, lead, radius] = [34, 84, 13];
+  for (const side of [-1, 1]) bar(view, [side * half, 0, 0], [side * lead, 0, 0], 2.2, '#cbd5e1', { bias: -20 });
+  bar(view, [-half, 0, 0], [half, 0, 0], radius, '#475569');
+  bar(view, [18, 0, 0], [25, 0, 0], radius + 0.4, '#e2e8f0', { bias: 20 });
+  view.label([-lead, 0, 0], 'dd-text', 'anoda', { dx: -6, dy: 4, anchor: 'end' });
+  view.label([lead, 0, 0], 'dd-text', 'katoda (sisi cincin)', { dx: 9, dy: 4, anchor: 'start' });
+  if (voltage === 0) return;
+  const forward = voltage > 0;
+  view.label([-half - 10, 0, 0], 'dd-strong', forward ? '+' : '−', { dy: -7 });
+  view.label([half + 10, 0, 0], 'dd-strong', forward ? '−' : '+', { dy: -7 });
+  const reach = forward ? 26 : -26;
+  view.arrow([-reach, radius + 9, 0], [reach, radius + 9, 0], forward ? COLORS.forward : COLORS.reverse, 3, { bias: 40 });
+  view.label([Math.abs(reach), radius + 9, 0], 'dd-muted', 'arah arus', { dx: 8, dy: 3, anchor: 'start' });
+}
+
 export function createScene(host: HTMLElement): Scene<IvValues> {
   const { root, svg } = mountSvg(host, 'Kurva arus terhadap tegangan dioda silikon pada skala linear dan skala logaritmik, dengan titik pada tegangan terpilih');
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let voltage = 0;
+  const picture = createPicture3d(svg, { cx: 200, cy: 46, scale: 1, yaw: 0.2, pitch: 0.25 }, (view) => drawDiode(view, voltage), 'dd-halo', { yaw: 0.35, pitch: [0.05, 0.5] });
 
   function draw(v: number, t: number, current: number): void {
     layer.replaceChildren();
@@ -88,10 +110,10 @@ export function createScene(host: HTMLElement): Scene<IvValues> {
       { x: px(0.5), label: '0,5' },
       { x: px(0.8), label: '0,8' },
     ]);
-    addText(layer, 'dd-muted', LOG.x + LOG.width, LOG.y + LOG.height + 25, 'tegangan dioda V (volt)', 'end');
+    addText(layer, 'dd-muted', LOG.x + LOG.width, LOG.y + LOG.height + 23, 'tegangan dioda V (volt)', 'end');
     addText(layer, 'dd-muted', LIN.x + 5, LIN.y + 13, 'I, skala linear');
-    addText(layer, 'dd-muted', LOG.x + 5, LOG.y + 13, '|I|, skala logaritmik (tiap garis = 1000 kali)');
-    const title = svgEl('text', { class: 'dd-muted dd-halo', x: LIN.x, y: 14 });
+    addText(layer, 'dd-muted', LOG.x + 5, LOG.y + 13, '|I|, skala logaritmik (tiap garis 1000×)');
+    const title = svgEl('text', { class: 'dd-muted dd-halo', x: 10, y: 13 });
     title.append('Model ideal ilustratif: I', svgEl('tspan', { 'font-size': '75%', dy: 3 }, 's'), svgEl('tspan', { dy: -3 }, ' = 1 pA pada 300 K'));
     layer.append(title);
 
@@ -100,7 +122,7 @@ export function createScene(host: HTMLElement): Scene<IvValues> {
       drawClipped(layer, curve(REFERENCE_T, pyLin, V_MIN, V_MAX), LIN, 'dd-ghost', COLORS.ghost);
       drawClipped(layer, curve(REFERENCE_T, (i) => pyLog(logOf(i)), V_MIN, V_MAX), LOG, 'dd-ghost', COLORS.ghost);
       // legend in the linear plot, whose left part stays empty; the log plot's left part holds the reverse current at high T
-      addText(layer, 'dd-muted', LIN.x + 5, LIN.y + 26, '(putus-putus: 300 K)');
+      addText(layer, 'dd-muted', LIN.x + 5, LIN.y + 27, '(putus-putus: 300 K)');
     }
     // curves at the chosen temperature: reverse part blue, forward part orange
     drawClipped(layer, curve(t, pyLin, V_MIN, 0), LIN, 'dd-curve', COLORS.reverse);
@@ -135,8 +157,8 @@ export function createScene(host: HTMLElement): Scene<IvValues> {
 
     // footer: the model cannot be trusted at high currents
     if (Math.abs(current) > HIGH_CURRENT) {
-      addText(layer, 'dd-warn', 200, 284, 'Dioda nyata tidak menghantar arus sebesar ini pada tegangan ini:', 'middle');
-      addText(layer, 'dd-warn', 200, 296, 'hambatan seri menaikkan V-nya dan panas membatasi arusnya.', 'middle');
+      addText(layer, 'dd-warn', 200, 285, 'Dioda nyata tidak menghantar arus sebesar ini pada tegangan ini:', 'middle');
+      addText(layer, 'dd-warn', 200, 297, 'hambatan seri menaikkan V-nya dan panas membatasi arusnya.', 'middle');
     } else {
       addText(layer, 'dd-muted', 200, 290, 'Oranye: arah maju (V > 0). Biru: arah balik (V < 0).', 'middle');
     }
@@ -149,6 +171,8 @@ export function createScene(host: HTMLElement): Scene<IvValues> {
       const vt = thermalVoltage(t);
       const current = diodeCurrent(v, t);
       const saturation = saturationCurrent(t);
+      voltage = v;
+      picture.redraw();
       draw(v, t, current);
       const decade = vt * Math.LN10;
       readout = {
@@ -175,7 +199,10 @@ export function createScene(host: HTMLElement): Scene<IvValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      picture.redraw();
+    },
     destroy() {
       root.remove();
     },

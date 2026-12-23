@@ -2,7 +2,9 @@
 // axes, and number formatting (Indonesian decimal comma and thousands dot, real minus sign, significant digits). Every number
 // drawn here comes from core/physics/cosmology.ts; this file only formats and draws.
 import { formatFixed } from '../../../core/format';
+import { BEHIND } from '../../../core/picture3d';
 import { arrowPoints, mountSvgRoot, svgEl } from '../../../core/svg';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
 
 export const COLORS = {
   galaxy: '#cbd5e1',
@@ -144,6 +146,52 @@ export function axes(
   }
   layer.append(svgEl('line', { class: 'cs-axis', x1: c.x0, x2: c.x1, y1: c.y0, y2: c.y0 }));
   layer.append(svgEl('line', { class: 'cs-axis', x1: c.x0, x2: c.x0, y1: c.y0, y2: c.y1 }));
+}
+
+/** Depths of a solid chart: the front of its board and the near edge of its floor, px. */
+export const BACK = -14;
+export const FRONT = 14;
+/** World origin of a solid chart: the bottom of the board, at the middle of the stage. */
+export const chartCamera = (c: Pick<Chart, 'y0'>) => ({ cx: 200, cy: c.y0, scale: 1, yaw: 0.12, pitch: 0.16 });
+export const TURN = { yaw: 0.1, pitch: [0.1, 0.26] as [number, number] };
+
+/** World point of a stage position (px) of the chart, at depth z. */
+export const onBoard = (c: Chart, x: number, y: number, z: number): Vec3 => [x - 200, c.y0 - y, z];
+
+/** The same axes as above on a solid board with a floor. */
+export function boardAxes(
+  view: View3d,
+  c: Chart,
+  xTicks: number[],
+  yTicks: number[],
+  xLabel: (v: number) => string,
+  yLabel: (v: number) => string,
+  xName: string,
+): void {
+  const [left, right, height] = [c.x0 - 200, c.x1 - 200, c.y0 - c.y1];
+  view.box([(left + right) / 2, height / 2, BACK - 3], [right - left, height, 6], '#1e293b', { bias: BEHIND });
+  view.box([(left + right) / 2, -2, (BACK + FRONT) / 2], [right - left, 4, FRONT - BACK], '#475569', { bias: BEHIND / 2 });
+  for (const v of yTicks) {
+    const y = cy(c, v);
+    if (v > 0) view.line([onBoard(c, c.x0, y, BACK), onBoard(c, c.x1, y, BACK)], '#475569', 0.8, { bias: BEHIND / 2 });
+    view.label(onBoard(c, c.x0, y, BACK), 'cs-small', yLabel(v), { dx: -4, dy: 3, anchor: 'end' });
+  }
+  for (const v of xTicks) {
+    const x = cx(c, v);
+    if (v > 0) view.line([onBoard(c, x, c.y1, BACK), onBoard(c, x, c.y0, BACK), onBoard(c, x, c.y0, FRONT)], '#475569', 0.8, { bias: BEHIND / 2 + 1 });
+    view.label(onBoard(c, x, c.y0, FRONT), 'cs-small', xLabel(v), { dy: 14 });
+  }
+  view.label(onBoard(c, c.x1 - xName.length * 2.5, c.y0, FRONT), 'cs-small', xName, { dy: 25 });
+}
+
+/** A curve of stage positions (px) made solid: a band from depth `back` to `front` with a bright front edge. */
+export function ribbon(view: View3d, c: Chart, points: [number, number][], back: number, front: number, color: string, bias = 0): void {
+  for (let i = 1; i < points.length; i += 1) {
+    const [[x0, y0], [x1, y1]] = [points[i - 1], points[i]];
+    const light = 0.45 + (0.3 * Math.abs(x1 - x0)) / (Math.hypot(x1 - x0, y1 - y0) || 1);
+    view.face([onBoard(c, x0, y0, back), onBoard(c, x1, y1, back), onBoard(c, x1, y1, front), onBoard(c, x0, y0, front)], shade(color, light), { bias });
+  }
+  view.line(points.map(([x, y]) => onBoard(c, x, y, front)), color, 2.4, { bias: bias + 60 });
 }
 
 /** Ticks 0, step, 2 step, ... up to max. */

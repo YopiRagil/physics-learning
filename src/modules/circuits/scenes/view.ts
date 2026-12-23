@@ -1,16 +1,17 @@
-// Shared drawing helpers for the DC circuit scenes (SVG, viewBox 0 0 400 300): batteries, resistors, a lamp, wires, current
-// arrows and "charge dots" that travel along a wire path. The dots are only a visual cue for the direction (conventional
+// Shared drawing helpers for the DC circuit scenes (SVG, viewBox 0 0 400 300): a board that can be turned, with batteries,
+// resistors, a lamp, wires, current arrows and "charge dots" that travel along a wire path. The dots are only a visual cue for the direction (conventional
 // current, from the + terminal) and the relative size of the current; their positions come from a phase variable that the
 // scene advances, never from integrating physics.
 import { formatNumber } from '../../../core/format';
-import { arrowPoints, mountSvgRoot, svgEl } from '../../../core/svg';
+import { BEHIND, createPicture3d, type Picture3d } from '../../../core/picture3d';
+import { mountSvgRoot, svgEl } from '../../../core/svg';
+import { shade, type Camera, type Vec3, type View3d } from '../../../core/view3d';
 
 export type Pt = [number, number];
 
-export const COLORS = { plus: '#f87171', minus: '#60a5fa', lamp: '#fde047' };
+const COLORS = { plus: '#f87171', minus: '#60a5fa', lamp: '#fde047', current: '#fbbf24', resistor: '#fb923c', wire: '#94a3b8' };
 
 const STYLE = `
-.ck-text { fill: var(--c-stage-text); font: 11px var(--font-body); }
 .ck-muted { fill: var(--c-stage-muted); font: 10.5px var(--font-body); }
 .ck-strong { fill: var(--c-stage-text); font: 700 12px var(--font-body); }
 .ck-volt { fill: #38bdf8; font: 600 11px var(--font-body); }
@@ -18,15 +19,6 @@ const STYLE = `
 .ck-watt { fill: #fb923c; font: 600 11px var(--font-body); }
 .ck-big { font: 700 15px var(--font-body); }
 .ck-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.ck-wire { fill: none; stroke: #94a3b8; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.ck-resistor { fill: none; stroke: #fb923c; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.ck-dot { fill: #fbbf24; stroke: #1e293b; stroke-width: 0.8; }
-.ck-gap { fill: var(--c-stage); }
-.ck-node { fill: #94a3b8; }
-.ck-plate { stroke: #e2e8f0; stroke-linecap: round; }
-.ck-arrow { fill: #fbbf24; stroke: #1e293b; stroke-width: 1; stroke-linejoin: round; }
-.ck-ref { fill: none; stroke: var(--c-stage-muted); stroke-width: 1.3; stroke-linejoin: round; }
-.ck-lamp-line { fill: none; stroke: #e2e8f0; stroke-width: 2; stroke-linecap: round; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string) {
@@ -73,7 +65,7 @@ export function lampBrightness(power: number): number {
   return Math.min(1, Math.max(0.06, power / LAMP_FULL_POWER));
 }
 
-/** Joins point lists into one path, dropping consecutive duplicates (so a resistor's end points are not repeated). */
+/** Joins point lists into one path, dropping consecutive duplicates (so the end points of a part are not repeated). */
 export function chain(...parts: Pt[][]): Pt[] {
   const out: Pt[] = [];
   for (const part of parts) {
@@ -85,174 +77,146 @@ export function chain(...parts: Pt[][]): Pt[] {
   return out;
 }
 
-/** Resistor symbol from a to b: straight leads and a zigzag in between. Includes both end points. */
-export function zigzag(a: Pt, b: Pt, amplitude = 7, teeth = 6, lead = 9): Pt[] {
-  const dx = b[0] - a[0];
-  const dy = b[1] - a[1];
-  const length = Math.hypot(dx, dy);
-  const ux = dx / length;
-  const uy = dy / length;
-  const nx = -uy;
-  const ny = ux;
-  const span = length - 2 * lead;
-  const points: Pt[] = [a, [a[0] + ux * lead, a[1] + uy * lead]];
-  for (let i = 0; i < teeth; i += 1) {
-    for (const k of [0.25, 0.75]) {
-      const t = lead + (span * (i + k)) / teeth;
-      const side = k < 0.5 ? 1 : -1;
-      points.push([a[0] + ux * t + nx * amplitude * side, a[1] + uy * t + ny * amplitude * side]);
-    }
-  }
-  points.push([b[0] - ux * lead, b[1] - uy * lead], b);
-  return points;
-}
-
-function pointsAttr(points: Pt[]): string {
-  return points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-}
-
-/** A wire (grey polyline) through the given points. */
-export function drawWire(layer: SVGElement, points: Pt[]): SVGPolylineElement {
-  const line = svgEl('polyline', { class: 'ck-wire', points: pointsAttr(points) });
-  layer.append(line);
-  return line;
-}
-
-/** A resistor symbol (orange zigzag) through the given points. */
-export function drawResistor(layer: SVGElement, points: Pt[]): SVGPolylineElement {
-  const line = svgEl('polyline', { class: 'ck-resistor', points: pointsAttr(points) });
-  layer.append(line);
-  return line;
-}
-
-export function drawNode(layer: SVGElement, x: number, y: number): void {
-  layer.append(svgEl('circle', { class: 'ck-node', cx: x, cy: y, r: 3.8 }));
-}
-
 export function addText(layer: SVGElement, cls: string, x: number, y: number, content: string, anchor: 'start' | 'middle' | 'end' = 'start'): SVGTextElement {
   const text = svgEl('text', { class: `${cls} ck-halo`, x, y, 'text-anchor': anchor }, content);
   layer.append(text);
   return text;
 }
 
-/** Half the distance between a battery's two plates: the wire is open between y - BAT and y + BAT. */
-export const BAT = 8;
-
 export type Polarity = 'up' | 'down' | 'none';
 
-export interface Battery {
-  /** up: + plate on top, down: + plate at the bottom, none: both plates dim and no signs (0 V). */
-  setPolarity(polarity: Polarity): void;
+export interface Circuit {
+  wire(points: Pt[]): void;
+  /** Screw terminal where wires meet. */
+  node(x: number, y: number): void;
+  resistor(from: Pt, to: Pt): void;
+  /** Battery lying on a vertical wire. up: + pole at the top, down: + pole at the bottom, none: dim and without signs (0 V).
+   *  `signSide` (+1 right, -1 left) says on which side the + and − signs are written. */
+  battery(x: number, y: number, polarity: Polarity, signSide: 1 | -1): void;
+  /** Light bulb in a socket that glows with `brightness` 0..1. */
+  lamp(x: number, y: number, brightness: number): void;
+  dots(points: Pt[]): void;
+  /** Filled arrow centered at (x, y) along the unit direction (ux, uy), pointing the way `current` flows; not drawn at zero. */
+  arrow(x: number, y: number, ux: number, uy: number, current: number): void;
+  /** Outlined arrow marking a reference direction. */
+  reference(x: number, y: number, ux: number, uy: number): void;
+  /** `dy` moves the text down on the screen, for a line under the first one. */
+  text(cls: string, x: number, y: number, content: string, anchor?: 'start' | 'middle' | 'end', dy?: number): void;
+}
+
+const PITCH = 0.9; // rad, first view from above
+/** Lengths down the board are drawn longer by this factor, so that in the first view stage heights stay as laid out. */
+const STRETCH = 1 / Math.sin(PITCH);
+const WIRE_LAYER = BEHIND / 2;
+const DOT_LAYER = BEHIND / 4; // above the wires, below the parts: the dots pass out of sight inside a part
+const ARROW_LENGTH = 26;
+
+/** Round bar lying between two points; only the sides facing the camera are drawn, all at the depth of its middle. */
+function bar(view: View3d, from: Vec3, to: Vec3, radius: number, color: string, bias = 0, opacity?: number): void {
+  const depth = (p: Vec3) => view.at(p).depth;
+  const facing = (d: Vec3) => depth(d) - depth([0, 0, 0]);
+  const [dx, dz] = [to[0] - from[0], to[2] - from[2]];
+  const length = Math.hypot(dx, dz);
+  const around = (p: Vec3, angle: number): Vec3 => {
+    const side = radius * Math.cos(angle);
+    return [p[0] - (dz / length) * side, p[1] + radius * Math.sin(angle), p[2] + (dx / length) * side];
+  };
+  const middle = depth([(from[0] + to[0]) / 2, from[1], (from[2] + to[2]) / 2]);
+  const paint = (corners: Vec3[], light: number, extra: number) => {
+    const own = corners.reduce((sum, p) => sum + depth(p), 0) / corners.length;
+    view.face(corners, shade(color, light), { bias: middle - own + bias + extra, opacity });
+  };
+  const parts = 14;
+  for (let i = 0; i < parts; i += 1) {
+    const [a, b] = [(2 * Math.PI * i) / parts, (2 * Math.PI * (i + 1)) / parts];
+    const normal = around([0, 0, 0], (a + b) / 2);
+    if (facing(normal) < 0) continue;
+    paint([around(from, a), around(from, b), around(to, b), around(to, a)], 0.65 + 0.5 * Math.max(0, normal[1] / radius), 0);
+  }
+  const near = facing([dx, 0, dz]) > 0 ? to : from;
+  paint(Array.from({ length: parts }, (_, i) => around(near, (2 * Math.PI * i) / parts)), 0.6, 0.01);
 }
 
 /**
- * A battery symbol on a vertical wire centered at (x, y). The wire must stop at y - BAT and y + BAT; a background patch
- * hides any wire drawn through the gap. `signSide` (+1 right, -1 left) says on which side the + and − signs are written.
+ * Circuit on a board seen from above. Everything is placed by its stage position in the first view; `top` and `bottom` are
+ * the stage heights of the far and near edge of the board.
  */
-export function createBattery(layer: SVGElement, x: number, y: number, signSide: 1 | -1): Battery {
-  const patch = svgEl('rect', { class: 'ck-gap', x: x - 18, y: y - BAT + 1, width: 36, height: 2 * BAT - 2 });
-  const top = svgEl('line', { class: 'ck-plate', y1: y - BAT, y2: y - BAT });
-  const bottom = svgEl('line', { class: 'ck-plate', y1: y + BAT, y2: y + BAT });
-  const plus = svgEl('text', { class: 'ck-strong', x: x + signSide * 20, 'text-anchor': 'middle', style: `fill:${COLORS.plus}` }, '+');
-  const minus = svgEl('text', { class: 'ck-strong', x: x + signSide * 20, 'text-anchor': 'middle', style: `fill:${COLORS.minus}` }, '−');
-  layer.append(patch, top, bottom, plus, minus);
-  const plate = (el: SVGLineElement, half: number, width: number, opacity: number) => {
-    el.setAttribute('x1', String(x - half));
-    el.setAttribute('x2', String(x + half));
-    el.setAttribute('stroke-width', String(width));
-    el.setAttribute('opacity', String(opacity));
-  };
-  return {
-    setPolarity(polarity) {
-      if (polarity === 'none') {
-        plate(top, 9, 3, 0.4);
-        plate(bottom, 9, 3, 0.4);
-        plus.setAttribute('visibility', 'hidden');
-        minus.setAttribute('visibility', 'hidden');
-        return;
-      }
-      plus.setAttribute('visibility', 'visible');
-      minus.setAttribute('visibility', 'visible');
-      const plusTop = polarity === 'up';
-      plate(top, plusTop ? 15 : 8, plusTop ? 2.5 : 4.5, 1);
-      plate(bottom, plusTop ? 8 : 15, plusTop ? 4.5 : 2.5, 1);
-      plus.setAttribute('y', String((plusTop ? y - BAT : y + BAT) + 4.5));
-      minus.setAttribute('y', String((plusTop ? y + BAT : y - BAT) + 4));
-    },
-  };
-}
-
-export interface Lamp {
-  /** Brightness 0..1. */
-  setBrightness(brightness: number): void;
-}
-
-/** A lamp symbol (circle with a cross) that glows with `brightness`. Any wire drawn behind it is hidden. */
-export function createLamp(layer: SVGElement, cx: number, cy: number, r: number): Lamp {
-  const halo = svgEl('circle', { cx, cy, r, fill: COLORS.lamp, opacity: 0 });
-  const base = svgEl('circle', { class: 'ck-gap', cx, cy, r });
-  const glow = svgEl('circle', { cx, cy, r, fill: COLORS.lamp, 'fill-opacity': 0 });
-  const rim = svgEl('circle', { cx, cy, r, fill: 'none', stroke: '#e2e8f0', 'stroke-width': 2 });
-  const d = r * 0.7;
-  const cross = svgEl('path', { class: 'ck-lamp-line', d: `M ${cx - d} ${cy - d} L ${cx + d} ${cy + d} M ${cx - d} ${cy + d} L ${cx + d} ${cy - d}` });
-  layer.append(halo, base, glow, rim, cross);
-  return {
-    setBrightness(brightness) {
-      const b = Math.min(1, Math.max(0, brightness));
-      halo.setAttribute('r', (r + 3 + b * 12).toFixed(1));
-      halo.setAttribute('opacity', (b * 0.45).toFixed(3));
-      glow.setAttribute('fill-opacity', (b * 0.9).toFixed(3));
-    },
-  };
-}
-
-export interface CurrentArrow {
-  /** Filled arrow centered at (cx, cy) along the unit direction (ux, uy), pointing the way `current` flows; hidden at zero. */
-  set(cx: number, cy: number, ux: number, uy: number, current: number): void;
-}
-
-export function createCurrentArrow(layer: SVGElement, length = 26): CurrentArrow {
-  const poly = svgEl('polygon', { class: 'ck-arrow' });
-  layer.append(poly);
-  return {
-    set(cx, cy, ux, uy, current) {
-      if (!Number.isFinite(current) || Math.abs(current) < ZERO_CURRENT) {
-        poly.setAttribute('visibility', 'hidden');
-        return;
-      }
-      const s = Math.sign(current) * (length / 2);
-      poly.setAttribute('visibility', 'visible');
-      poly.setAttribute('points', arrowPoints(cx - ux * s, cy - uy * s, cx + ux * s, cy + uy * s, 4));
-    },
-  };
-}
-
-/** A fixed outlined arrow marking a reference direction. */
-export function drawReferenceArrow(layer: SVGElement, cx: number, cy: number, ux: number, uy: number, length = 26): void {
-  const h = length / 2;
-  layer.append(svgEl('polygon', { class: 'ck-ref', points: arrowPoints(cx - ux * h, cy - uy * h, cx + ux * h, cy + uy * h, 3) }));
+export function createCircuit(svg: SVGSVGElement, { top, bottom }: { top: number; bottom: number }, draw: (circuit: Circuit) => void): Picture3d {
+  const centerY = (top + bottom) / 2;
+  const camera: Camera = { cx: 200, cy: centerY, scale: 1, yaw: 0, pitch: PITCH };
+  const at = (x: number, y: number, height = 0): Vec3 => [x - 200, height, (y - centerY) * STRETCH];
+  return createPicture3d(svg, camera, (view) => {
+    view.box(at(200, centerY, -5), [388, 8, (bottom - top) * STRETCH], '#24405c', { bias: BEHIND });
+    /** Disc that always faces the camera, `radius` around a point. */
+    const disc = (center: Vec3, radius: number): Vec3[] => Array.from({ length: 28 }, (_, i) => {
+      const [across, up] = [radius * Math.cos((i * Math.PI) / 14), radius * Math.sin((i * Math.PI) / 14)];
+      const [cos, sin, tilt] = [Math.cos(camera.yaw), Math.sin(camera.yaw), up * Math.sin(camera.pitch)];
+      return [center[0] + across * cos + tilt * sin, center[1] + up * Math.cos(camera.pitch), center[2] + across * sin - tilt * cos];
+    });
+    const arrow = (x: number, y: number, ux: number, uy: number, half: number, color: string, dash?: string) =>
+      view.arrow(at(x - ux * half, y - uy * half, 5), at(x + ux * half, y + uy * half, 5), color, dash ? 3 : 4, { bias: 500, dash });
+    draw({
+      wire: (points) => view.line(points.map(([x, y]) => at(x, y, 2)), COLORS.wire, 3, { bias: WIRE_LAYER }),
+      node: (x, y) => view.cylinder(at(x, y), 5, 4, '#cbd5e1', { bias: WIRE_LAYER + 500 }),
+      resistor([x0, y0], [x1, y1]) {
+        const point = (f: number) => at(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, 7);
+        bar(view, point(0.18), point(0.82), 7, COLORS.resistor);
+      },
+      battery(x, y, polarity, signSide) {
+        const up = polarity === 'down' ? 1 : -1; // stage direction of the + pole
+        const point = (d: number) => at(x, y + up * d, 10);
+        if (polarity === 'none') {
+          bar(view, point(-20), point(20), 10, '#475569', 0, 0.6);
+          return;
+        }
+        bar(view, point(-20), point(6), 10, '#475569', up * 0.5);
+        bar(view, point(6), point(17), 10, '#d97706', up * 1);
+        bar(view, point(17), point(24), 4.5, '#e2e8f0', up * 1.5);
+        view.label(at(x + signSide * 20, y + up * 14), 'ck-strong', '+', { dy: 4, fill: COLORS.plus });
+        view.label(at(x + signSide * 20, y - up * 14), 'ck-strong', '−', { dy: 4, fill: COLORS.minus });
+      },
+      lamp(x, y, brightness) {
+        const b = Math.min(1, Math.max(0, brightness));
+        const bulb = at(x, y, 30);
+        view.cylinder(at(x, y), 15, 7, '#334155');
+        view.cylinder(at(x, y, 7), 8, 8, '#94a3b8', { bias: 1 });
+        if (b > 0) view.face(disc(bulb, 19 + b * 14), COLORS.lamp, { opacity: Number((b * 0.4).toFixed(3)), bias: 20, stroke: 'none' });
+        view.face(disc(bulb, 16), '#e2e8f0', { opacity: 0.22, bias: 30 });
+        if (b > 0) view.face(disc(bulb, 16), COLORS.lamp, { opacity: Number((b * 0.9).toFixed(3)), bias: 31, stroke: 'none' });
+        view.line([at(x - 3, y, 16), at(x - 8, y, 34), at(x - 4, y, 39), at(x, y, 33), at(x + 4, y, 39), at(x + 8, y, 34), at(x + 3, y, 16)], b > 0.5 ? '#b45309' : '#f8fafc', 1.4, { bias: 40 });
+        view.line([...disc(bulb, 16), disc(bulb, 16)[0]], '#e2e8f0', 1.5, { bias: 50 });
+      },
+      dots(points) {
+        for (const [x, y] of points) view.ball(at(x, y, 3), 3.2, COLORS.current, { bias: DOT_LAYER });
+      },
+      arrow(x, y, ux, uy, current) {
+        if (!Number.isFinite(current) || Math.abs(current) < ZERO_CURRENT) return;
+        arrow(x, y, ux, uy, (Math.sign(current) * ARROW_LENGTH) / 2, COLORS.current);
+      },
+      reference: (x, y, ux, uy) => arrow(x, y, ux, uy, ARROW_LENGTH / 2, '#cbd5e1', 'none'),
+      text: (cls, x, y, content, anchor = 'start', dy = 0) => view.label(at(x, y), cls, content, { anchor, dy }),
+    });
+  }, 'ck-halo', { yaw: 0.16, pitch: [0.6, 1.1] });
 }
 
 /** Distance between neighbouring dots along a wire, px. */
-const DOT_SPACING = 26;
-const DOT_RADIUS = 3.2;
+const DOT_SPACING = 32;
 
 export interface Flow {
   /** Sets the route of the dots (an open path, or a closed loop when `closed`). Keeps the phase. */
   setPath(points: Pt[], closed: boolean): void;
-  /** Signed current along the path direction, A. Zero hides the dots. */
+  /** Signed current along the path direction, A. Without current there are no dots. */
   setCurrent(current: number): void;
   /** Moves the dots by dt seconds at the current speed. */
   advance(dt: number): void;
   /** Puts the dots back at their start positions. */
   reset(): void;
+  /** Where the dots are now. */
+  dots(): Pt[];
 }
 
 /** Evenly spaced dots that move along a polyline and wrap around at its end. */
-export function createFlow(parent: SVGElement): Flow {
-  const group = svgEl('g');
-  parent.append(group);
-  const dots: SVGCircleElement[] = [];
+export function createFlow(): Flow {
   let points: Pt[] = [];
   let cumulative: number[] = [0];
   let length = 0;
@@ -270,15 +234,6 @@ export function createFlow(parent: SVGElement): Flow {
     return [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f];
   }
 
-  function place(): void {
-    for (let i = 0; i < count; i += 1) {
-      const u = (phase + i / count) % 1;
-      const [x, y] = pointAt(u * length);
-      dots[i].setAttribute('cx', x.toFixed(1));
-      dots[i].setAttribute('cy', y.toFixed(1));
-    }
-  }
-
   return {
     setPath(next, closed) {
       points = closed && next.length > 0 ? [...next, next[0]] : next;
@@ -288,26 +243,17 @@ export function createFlow(parent: SVGElement): Flow {
       }
       length = cumulative[cumulative.length - 1];
       count = length < 2 ? 0 : Math.max(1, Math.round(length / DOT_SPACING));
-      while (dots.length < count) {
-        const dot = svgEl('circle', { class: 'ck-dot', r: DOT_RADIUS });
-        group.append(dot);
-        dots.push(dot);
-      }
-      while (dots.length > count) dots.pop()?.remove();
-      place();
     },
     setCurrent(current) {
       speed = dotSpeed(current);
-      group.setAttribute('visibility', speed === 0 ? 'hidden' : 'visible');
     },
     advance(dt) {
       if (speed === 0 || count === 0) return;
       phase = (((phase + (speed * dt) / length) % 1) + 1) % 1;
-      place();
     },
     reset() {
       phase = 0;
-      place();
     },
+    dots: () => (speed === 0 ? [] : Array.from({ length: count }, (_, i) => pointAt(((phase + i / count) % 1) * length))),
   };
 }

@@ -127,15 +127,16 @@ export function createView3d(camera: Camera, drawText: DrawText) {
     shapes.push({ el: g, depth: at(center).depth + (options.bias ?? 0) });
   }
 
-  /** Triangular prism: the triangle `corners` lies in the xy plane and is `depth` thick, centred on z. */
+  /** Prism: the convex polygon `corners` (often a triangle) lies in the xy plane and is `depth` thick, centred on z. */
   function prism(corners: [number, number][], z: number, depth: number, color: string, options: PaintOptions = {}): void {
     const g = svgEl('g');
     if (options.opacity !== undefined) g.setAttribute('opacity', String(options.opacity));
     const half = faces([0, 0, 1]) ? depth / 2 : -depth / 2;
-    const mid: Vec3 = [(corners[0][0] + corners[1][0] + corners[2][0]) / 3, (corners[0][1] + corners[1][1] + corners[2][1]) / 3, z];
+    const mean = (k: 0 | 1) => corners.reduce((sum, corner) => sum + corner[k], 0) / corners.length;
+    const mid: Vec3 = [mean(0), mean(1), z];
     const side = (points: Vec3[], factor: number) => g.append(svgEl('polygon', { points: list(points.map(at)), fill: shade(color, factor), stroke: shade(color, factor * 0.75), 'stroke-width': 0.6, 'stroke-linejoin': 'round' }));
     corners.forEach(([x0, y0], i) => {
-      const [x1, y1] = corners[(i + 1) % 3];
+      const [x1, y1] = corners[(i + 1) % corners.length];
       let normal: Vec3 = [y1 - y0, x0 - x1, 0];
       if (normal[0] * (x0 - mid[0]) + normal[1] * (y0 - mid[1]) < 0) normal = [-normal[0], -normal[1], 0];
       if (!faces(normal)) return;
@@ -177,8 +178,19 @@ export function createView3d(camera: Camera, drawText: DrawText) {
     add(svgEl('polygon', look), [a, b], options);
   }
 
-  function ball(center: Vec3, radius: number, color: string, options: PaintOptions = {}): void {
+  /** `squash` flattens the ball: its height becomes (1 - squash) and its width (1 + squash / 2) times the radius. */
+  function ball(center: Vec3, radius: number, color: string, options: PaintOptions & { squash?: number } = {}): void {
     const p = at(center);
+    if (options.squash) {
+      const [rx, ry] = [radius * (1 + options.squash / 2), radius * (1 - options.squash)];
+      const flat = svgEl('g');
+      flat.append(
+        svgEl('ellipse', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), rx: rx.toFixed(1), ry: ry.toFixed(1), fill: shade(color, 0.85), stroke: '#0f172a', 'stroke-width': 0.8 }),
+        svgEl('ellipse', { cx: (p.x - rx * 0.3).toFixed(1), cy: (p.y - ry * 0.35).toFixed(1), rx: (rx * 0.4).toFixed(1), ry: (ry * 0.4).toFixed(1), fill: '#ffffff', 'fill-opacity': 0.55 }),
+      );
+      add(flat, [p], options);
+      return;
+    }
     const g = svgEl('g');
     g.append(
       svgEl('circle', { cx: p.x.toFixed(1), cy: p.y.toFixed(1), r: radius, fill: shade(color, 0.85), stroke: '#0f172a', 'stroke-width': 0.8 }),
@@ -213,11 +225,21 @@ const RAD_PER_PX = 0.01;
 const PITCH_MIN = 0.1;
 const PITCH_MAX = 1.45;
 
+/** How far the learner may turn a picture that has a graph next to it, so it never covers that graph. */
+export interface OrbitLimits {
+  /** Largest turn to either side of the first view, rad. */
+  yaw?: number;
+  /** Lowest and highest tilt, rad. */
+  pitch?: [number, number];
+}
+
 /**
  * Lets the learner turn the picture by dragging it. A sideways swipe turns it on a touch screen; an up-down swipe still scrolls
  * the page. reset() returns to the first view.
  */
-export function attachOrbit(svg: SVGSVGElement, camera: Camera, redraw: () => void): { reset(): void } {
+export function attachOrbit(svg: SVGSVGElement, camera: Camera, redraw: () => void, limits: OrbitLimits = {}): { reset(): void } {
+  const maxTurn = limits.yaw ?? Infinity;
+  const [low, high] = limits.pitch ?? [PITCH_MIN, PITCH_MAX];
   const first = { yaw: camera.yaw, pitch: camera.pitch };
   let last: { id: number; x: number; y: number } | null = null;
   svg.style.touchAction = 'pan-y';
@@ -231,8 +253,8 @@ export function attachOrbit(svg: SVGSVGElement, camera: Camera, redraw: () => vo
   });
   svg.addEventListener('pointermove', (event) => {
     if (!last || event.pointerId !== last.id) return;
-    camera.yaw += (event.clientX - last.x) * RAD_PER_PX;
-    camera.pitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, camera.pitch + (event.clientY - last.y) * RAD_PER_PX));
+    camera.yaw = Math.min(first.yaw + maxTurn, Math.max(first.yaw - maxTurn, camera.yaw + (event.clientX - last.x) * RAD_PER_PX));
+    camera.pitch = Math.min(high, Math.max(low, camera.pitch + (event.clientY - last.y) * RAD_PER_PX));
     last = { ...last, x: event.clientX, y: event.clientY };
     redraw();
   });

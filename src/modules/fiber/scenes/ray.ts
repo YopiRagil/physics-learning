@@ -1,11 +1,12 @@
 // Dasar level: a ray enters a straight step-index fibre from air and is either guided in a zig-zag or leaks into the cladding.
-// The side view exaggerates the slope (vertical stretch, stated on screen); the lower view of one reflection has true angles.
+// The fibre is a see-through 3D rod; the ray lies in the upright plane through its axis. This view exaggerates the slope (vertical stretch, stated on screen); the lower view of one reflection has true angles.
 import { formatFixed } from '../../../core/format';
 import { acceptanceAngle, criticalAngle } from '../../../core/physics/fiber';
 import { atInterface } from '../../../core/physics/optics';
 import { animatedScene } from '../../../core/scene-kit';
 import type { Scene } from '../../../core/types';
-import { COLORS, createFiberKit, type FiberKit } from './view';
+import { attachOrbit, type Camera, type Vec3 } from '../../../core/view3d';
+import { COLORS, createFiberKit, fibre, lightRay, type FiberKit } from './view';
 
 interface Values {
   angle: number;
@@ -88,8 +89,8 @@ function drawBoundary(kit: FiberKit, incidence: number, critical: number | null,
     hy + (below ? 1 : -1) * length * Math.cos(angle * DEG),
   ];
   kit.text(200, 200, 'Di batas inti–selubung (sudut sesuai skala)', 'k-text', 'middle');
-  kit.rect(20, 206, 360, hy - 206, COLORS.cladding, 'none', 0);
-  kit.rect(20, hy, 360, 70, COLORS.core, 'none', 0);
+  kit.rect(20, 206, 360, hy - 206, 'rgba(148,163,184,0.22)', 'none', 0);
+  kit.rect(20, hy, 360, 70, 'rgba(56,189,248,0.28)', 'none', 0);
   kit.line(20, hy, 380, hy, COLORS.boundary, 1);
   kit.text(24, 218, 'selubung', 'k-muted');
   kit.text(24, 289, 'inti', 'k-muted');
@@ -115,7 +116,9 @@ function drawBoundary(kit: FiberKit, incidence: number, critical: number | null,
 }
 
 export function createScene(host: HTMLElement): Scene<Values> {
-  const kit = createFiberKit(host, 'Sinar masuk dari udara ke serat optik lalu terpantul zig-zag di inti atau bocor ke selubung');
+  const camera: Camera = { cx: 194, cy: AXIS, scale: 1, yaw: 0.16, pitch: 0.2 };
+  const kit = createFiberKit(host, 'Sinar masuk dari udara ke serat optik lalu terpantul zig-zag di inti atau bocor ke selubung', camera);
+  const { view } = kit;
   const scene = animatedScene<Values>(kit, { angle: 10, core: 1.48, cladding: '1.46' }, ({ angle, core, cladding }, time) => {
     const clad = Number(cladding);
     const sameIndex = core <= clad;
@@ -141,28 +144,30 @@ export function createScene(host: HTMLElement): Scene<Values> {
     kit.text(200, 35, `sudut masuk ${angle}°, sudut terima ${formatFixed(acceptance, 2)}°`, 'k-text', 'middle');
     kit.text(200, 51, `gambar serat: kemiringan sinar diperbesar ${STRETCH} kali`, 'k-muted', 'middle');
 
-    kit.rect(LEFT, AXIS - CLAD, RIGHT - LEFT, 2 * CLAD, COLORS.cladding, COLORS.edge, 0);
-    kit.rect(LEFT, AXIS - CORE, RIGHT - LEFT, 2 * CORE, COLORS.core, COLORS.boundary, 0);
-    kit.text(RIGHT - 6, AXIS + CORE + 16, `selubung n₂ = ${formatFixed(clad, 2)}`, 'k-muted', 'end');
-    kit.text(RIGHT + 5, AXIS - 3, 'inti', 'k-text');
-    kit.text(RIGHT + 5, AXIS + 11, `n₁ = ${formatFixed(core, 2)}`, 'k-muted');
-
+    const [x0, x1] = [LEFT - 200, RIGHT - 200];
+    fibre(view, x0, x1, CLAD, CORE);
+    view.label([x1 - 8, -(CORE + 16), 0], 'k-muted', `selubung n₂ = ${formatFixed(clad, 2)}`, { anchor: 'end' });
+    view.label([x1, 0, 0], 'k-text', 'inti', { dx: 17, dy: -3, anchor: 'start' });
+    view.label([x1, 0, 0], 'k-muted', `n₁ = ${formatFixed(core, 2)}`, { dx: 17, dy: 11, anchor: 'start' });
     if (!sameIndex) {
-      const h = coneDx * coneSlope;
-      kit.styled(`M ${LEFT} ${AXIS} L ${(LEFT - coneDx).toFixed(1)} ${(AXIS - h).toFixed(1)} L ${(LEFT - coneDx).toFixed(1)} ${(AXIS + h).toFixed(1)} Z`, 'fo-cone', 'none', COLORS.cone);
+      // cone of all directions that the fibre can guide
+      const wide = coneDx * coneSlope;
+      const rim = Array.from({ length: 25 }, (_, i): Vec3 => [x0 - coneDx, wide * Math.sin((Math.PI * i) / 12), wide * Math.cos((Math.PI * i) / 12)]);
+      for (let i = 1; i < rim.length; i += 1) view.face([[x0, 0, 0], rim[i - 1], rim[i]], COLORS.cone, { opacity: 0.13, bias: -300 });
+      view.line(rim, COLORS.cone, 1.2, { opacity: 0.8, bias: -290 });
     }
-    kit.line(20, AXIS, LEFT, AXIS, '#94a3b8', 1, '3 3');
-    kit.text(12, 84, 'udara', 'k-muted');
-    kit.text(12, 98, `θ = ${angle}°`, 'k-text');
+    view.line([[-180, 0, 0], [x0, 0, 0]], '#94a3b8', 1, { dash: '3 3' });
 
     const route: Point[] = [start, ...points];
-    if (leaks) {
-      kit.styled(toPath(route.slice(0, 3)), 'fo-ray', COLORS.ray);
-      kit.styled(toPath(route.slice(2)), 'fo-ray', COLORS.leak);
-    } else kit.styled(toPath(route), 'fo-ray', COLORS.ray);
+    const ray = (part: Point[], color: string) => lightRay(view, part.map(([x, y]): Point => [x - 200, AXIS - y]), color);
+    ray(leaks ? route.slice(0, 3) : route, COLORS.ray);
+    if (leaks) ray(route.slice(2), COLORS.leak);
     const total = route.reduce((sum, p, i) => (i ? sum + Math.hypot(p[0] - route[i - 1][0], p[1] - route[i - 1][1]) : 0), 0);
-    const [px, py] = pointAt(route, (time * DOT_SPEED) % total);
-    kit.dot(px, py, COLORS.ray);
+    const [dotX, dotY] = pointAt(route, (time * DOT_SPEED) % total);
+    view.ball([dotX - 200, AXIS - dotY, 0], 5.5, '#fde047', { bias: 400 });
+    view.paint(kit.layer);
+    kit.text(12, 74, 'udara', 'k-muted');
+    kit.text(12, 88, `θ = ${angle}°`, 'k-text');
 
     drawBoundary(kit, incidence, critical, guided ? null : refracted, sameIndex);
 
@@ -193,12 +198,17 @@ export function createScene(host: HTMLElement): Scene<Values> {
       note: notes.join(' '),
     };
   });
+  const orbit = attachOrbit(kit.svg, camera, () => scene.tick(0), { yaw: 0.25, pitch: [0.1, 0.34] });
   return {
     ...scene,
     // A slider change restarts the light dot from the air side, as the Scene contract asks.
     update(next) {
       scene.reset();
       return scene.update(next);
+    },
+    reset() {
+      orbit.reset();
+      scene.reset();
     },
   };
 }

@@ -1,20 +1,23 @@
 // Menengah level: two waves of the same wavelength (2 m) and frequency (1 Hz) with amplitudes A1 and A2 and a phase
 // difference, travelling to the right, and their sum. The sum has amplitude sqrt(A1^2 + A2^2 + 2 A1 A2 cos(phase)).
+// In 3D the two waves are ribbons one behind the other and the sum is a wider ribbon below them.
 // y(x, t) is computed for every point from the formulas; the clock runs in real time.
 import { displacement, interferenceKind, superposedAmplitude, waveParameters, type WaveParameters, type WaveParams } from '../../../core/physics/waves';
 import { formatFixed, formatNumber } from '../../../core/format';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, mountSvg } from './view';
+import { COLORS, guide, mountSvg, ribbon } from './view';
 
 export const WAVELENGTH = 2; // m, fixed
 export const FREQUENCY = 1; // Hz, fixed
 const WINDOW_M = 8;
-const X0 = 40;
-const X1 = 380;
-const PX_PER_M = (X1 - X0) / WINDOW_M;
-const TOP_CY = 80;
-const SUM_CY = 205;
+const PX_PER_M = 41;
+const STEP_M = 0.2; // length of one ribbon piece
+/** World heights of the two rest lines; the middle of the stage is y = 0. */
+const TOP_Y = 66;
+const SUM_Y = -58;
+const LANE = 17; // px, distance of waves 1 and 2 from the middle plane
 const AMP_PX_PER_M = 36;
 type InterferenceKind = ReturnType<typeof interferenceKind>;
 
@@ -35,7 +38,7 @@ export interface SuperpositionCalc extends WaveParameters {
 
 const KIND_TEXT: Record<InterferenceKind, string> = { konstruktif: 'Interferensi konstruktif', destruktif: 'Interferensi destruktif', sebagian: 'Interferensi sebagian' };
 
-const px = (x: number): number => X0 + x * PX_PER_M;
+const px = (x: number): number => (x - WINDOW_M / 2) * PX_PER_M;
 
 /** Pure physics for this scene: amplitudes in m, phase in degrees. */
 export function computeSuperposition({ a1, a2, phase }: SuperpositionValues): SuperpositionCalc {
@@ -47,32 +50,40 @@ export function computeSuperposition({ a1, a2, phase }: SuperpositionValues): Su
 export function createScene(host: HTMLElement): Scene<SuperpositionValues> {
   const { root, svg } = mountSvg(host, 'Dua gelombang berjalan dan jumlahnya, dengan amplitudo hasil bergantung pada beda fase');
 
-  const line = (stroke: string, width: number): SVGPolylineElement => svgEl('polyline', { fill: 'none', stroke, 'stroke-width': width, 'stroke-linejoin': 'round' });
-  const wave1 = line(COLORS.wave1, 2);
-  const wave2 = line(COLORS.wave2, 2);
-  const sum = line(COLORS.sum, 3);
-  const envelopeUp = svgEl('line', { class: 'wv-dim', x1: X0, x2: X1 });
-  const envelopeDown = svgEl('line', { class: 'wv-dim', x1: X0, x2: X1 });
   const kindLabel = svgEl('text', { class: 'wv-strong', x: 390, y: 18, 'text-anchor': 'end' });
-  const amplitudeLabel = svgEl('text', { class: 'wv-muted', x: X1 - 4, 'text-anchor': 'end' });
-
   svg.append(
     kindLabel,
-    svgEl('line', { class: 'wv-axis', x1: X0, y1: TOP_CY, x2: X1, y2: TOP_CY }),
-    svgEl('line', { class: 'wv-axis', x1: X0, y1: SUM_CY, x2: X1, y2: SUM_CY }),
-    envelopeUp,
-    envelopeDown,
-    wave1,
-    wave2,
-    sum,
-    amplitudeLabel,
     svgEl('rect', { x: 10, y: 10, width: 9, height: 9, fill: COLORS.wave1 }),
     svgEl('text', { class: 'wv-muted', x: 23, y: 18 }, 'Gelombang 1'),
     svgEl('rect', { x: 92, y: 10, width: 9, height: 9, fill: COLORS.wave2 }),
     svgEl('text', { class: 'wv-muted', x: 105, y: 18 }, 'Gelombang 2'),
-    svgEl('text', { class: 'wv-strong', x: 10, y: 128 }, 'Jumlah kedua gelombang'),
+    svgEl('rect', { x: 174, y: 10, width: 9, height: 9, fill: COLORS.sum }),
+    svgEl('text', { class: 'wv-muted', x: 187, y: 18 }, 'Jumlahnya'),
     svgEl('text', { class: 'wv-muted', x: 200, y: 297, 'text-anchor': 'middle' }, 'Panjang gelombang 2 m dan frekuensi 1 Hz untuk keduanya.'),
   );
+
+  const picture = createPicture3d(svg, { cx: 200, cy: 146, scale: 1, yaw: 0.12, pitch: 0.3 }, (view) => {
+    const waveOne: WaveParams = { amplitude: values.a1, wavelength: WAVELENGTH, frequency: FREQUENCY, phase: 0 };
+    const waveTwo: WaveParams = { amplitude: values.a2, wavelength: WAVELENGTH, frequency: FREQUENCY, phase: calc.radians };
+    const [one, two, sum]: [number, number][][] = [[], [], []];
+    for (let i = 0; i <= WINDOW_M / STEP_M; i += 1) {
+      const x = i * STEP_M;
+      const y1 = displacement(waveOne, x, t);
+      const y2 = displacement(waveTwo, x, t);
+      one.push([px(x), TOP_Y + y1 * AMP_PX_PER_M]);
+      two.push([px(x), TOP_Y + y2 * AMP_PX_PER_M]);
+      sum.push([px(x), SUM_Y + (y1 + y2) * AMP_PX_PER_M]);
+    }
+    const [x0, x1] = [px(0), px(WINDOW_M)];
+    ribbon(view, one, -LANE, 16, COLORS.wave1, -40);
+    ribbon(view, two, LANE, 16, COLORS.wave2);
+    ribbon(view, sum, 0, 44, COLORS.sum);
+    for (const z of [-LANE, LANE]) view.line([[x0, TOP_Y, z], [x1, TOP_Y, z]], '#64748b', 1, { bias: -60 });
+    view.line([[x0, SUM_Y, 22], [x1, SUM_Y, 22]], '#64748b', 1);
+    const reach = calc.amplitude * AMP_PX_PER_M;
+    for (const side of [-1, 1]) guide(view, [x0, SUM_Y + side * reach, 22], [x1, SUM_Y + side * reach, 22], { bias: 60 });
+    view.label([x1, SUM_Y + reach, 22], 'wv-strong', `A = ${formatFixed(calc.amplitude, 2)} m`, { dy: -7, anchor: 'end' });
+  }, 'wv-halo', { yaw: 0.45, pitch: [0.1, 0.6] });
 
   // Both are set by the first update() call, before any draw or readout runs.
   let values!: SuperpositionValues;
@@ -80,29 +91,7 @@ export function createScene(host: HTMLElement): Scene<SuperpositionValues> {
   let t = 0;
 
   function draw(): void {
-    const waveOne: WaveParams = { amplitude: values.a1, wavelength: WAVELENGTH, frequency: FREQUENCY, phase: 0 };
-    const waveTwo: WaveParams = { amplitude: values.a2, wavelength: WAVELENGTH, frequency: FREQUENCY, phase: calc.radians };
-    const p1: string[] = [];
-    const p2: string[] = [];
-    const ps: string[] = [];
-    for (let x = 0; x <= WINDOW_M + 1e-9; x += 0.05) {
-      const y1 = displacement(waveOne, x, t);
-      const y2 = displacement(waveTwo, x, t);
-      p1.push(`${px(x).toFixed(1)},${(TOP_CY - y1 * AMP_PX_PER_M).toFixed(1)}`);
-      p2.push(`${px(x).toFixed(1)},${(TOP_CY - y2 * AMP_PX_PER_M).toFixed(1)}`);
-      ps.push(`${px(x).toFixed(1)},${(SUM_CY - (y1 + y2) * AMP_PX_PER_M).toFixed(1)}`);
-    }
-    wave1.setAttribute('points', p1.join(' '));
-    wave2.setAttribute('points', p2.join(' '));
-    sum.setAttribute('points', ps.join(' '));
-    const top = SUM_CY - calc.amplitude * AMP_PX_PER_M;
-    const bottom = SUM_CY + calc.amplitude * AMP_PX_PER_M;
-    envelopeUp.setAttribute('y1', String(top));
-    envelopeUp.setAttribute('y2', String(top));
-    envelopeDown.setAttribute('y1', String(bottom));
-    envelopeDown.setAttribute('y2', String(bottom));
-    amplitudeLabel.setAttribute('y', String(top - 5));
-    amplitudeLabel.textContent = `A = ${formatFixed(calc.amplitude, 2)} m`;
+    picture.redraw();
     kindLabel.textContent = KIND_TEXT[calc.kind];
   }
 
@@ -144,6 +133,7 @@ export function createScene(host: HTMLElement): Scene<SuperpositionValues> {
     },
     reset(): void {
       t = 0;
+      picture.resetView();
       if (calc) draw();
     },
     destroy(): void {

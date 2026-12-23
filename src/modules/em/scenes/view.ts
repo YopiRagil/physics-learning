@@ -11,6 +11,7 @@ const STYLE = `
 .em-strong { fill: var(--c-stage-text); font: 700 12px var(--font-body); }
 .em-big { fill: var(--c-stage-text); font: 700 13px var(--font-body); }
 .em-onbar { fill: #0f172a; font: 700 10px var(--font-body); }
+.em-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
 .em-axis { stroke: var(--c-stage-muted); stroke-width: 1; fill: none; }
 .em-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 `;

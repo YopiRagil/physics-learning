@@ -5,15 +5,19 @@
 import { formatFixed, formatNumber } from '../../../core/format';
 import { bankedCurve } from '../../../core/physics/circular';
 import { STANDARD_GRAVITY } from '../../../core/physics/constants';
+import { arc, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, clamp, createArrow, mountSvg, placeLabel, textWidth } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, clamp, mountSvg, placeLabel, textWidth } from './view';
 
 // Drawing geometry (viewBox 0 0 400 300).
-const CAR = { x: 250, y: 125 }; // car centre
+const CAR = { x: 50, y: 62 }; // car centre: px from the middle of the stage and above the ground line
+const ROAD_DEPTH = 84; // px along the road
+const CAR_LENGTH = 60;
 const CAR_HALF_LENGTH = 32;
 const CAR_HALF_HEIGHT = 14;
-const GROUND_Y = 190;
+const GROUND_Y = 180; // screen height of the ground line
 const MAX_ARROW = 80; // px, the longest force arrow
 const MAX_UNIT = 55; // px per m g when all forces are small
 const AXIS = { x: 20, width: 360, y: 234, height: 12, max: 35 }; // speed bar, 0..35 m/s (slider maximum)
@@ -60,30 +64,6 @@ const FRICTIONLESS_TEXT: Partial<Record<DisplayStatus, string>> = {
 
 export function createScene(host: HTMLElement): Scene<BankedValues> {
   const { root, svg } = mountSvg(host, 'Penampang tikungan miring dilihat dari belakang mobil, dengan gaya normal, berat, gesekan, dan batang rentang kecepatan aman');
-  const ground = svgEl('polygon', { class: 'ci-ground' });
-  const horizontal = svgEl('line', { class: 'ci-guide' });
-  const arc = svgEl('path', { class: 'ci-guide' });
-  const angleLabel = svgEl('text', { class: 'ci-muted' });
-  const car = svgEl('g');
-  // The body is drawn from its own corner inside a shifted group, so the rotated group's origin is the car centre.
-  const body = svgEl('g', { transform: `translate(${-CAR_HALF_LENGTH} ${-CAR_HALF_HEIGHT})` });
-  body.append(
-    svgEl('rect', { class: 'ci-box', x: 0, y: 0, width: 2 * CAR_HALF_LENGTH, height: 2 * CAR_HALF_HEIGHT, rx: 4 }),
-    svgEl('rect', { class: 'ci-car-front', x: CAR_HALF_LENGTH - 14, y: 5, width: 28, height: 8, rx: 2 }),
-  );
-  car.append(body);
-  svg.append(ground, horizontal, arc, angleLabel, car);
-
-  const weight = createArrow(svg, COLORS.weight, 4);
-  const normal = createArrow(svg, COLORS.normal, 4);
-  const friction = createArrow(svg, COLORS.friction, 4);
-  const weightLabel = svgEl('text', { class: 'ci-strong ci-halo' });
-  const normalLabel = svgEl('text', { class: 'ci-strong ci-halo' });
-  const frictionLabel = svgEl('text', { class: 'ci-strong ci-halo' });
-  const centreArrow = createArrow(svg, COLORS.centripetal, 4);
-  centreArrow.set(70, 28, 16, 28);
-  svg.append(weightLabel, normalLabel, frictionLabel, svgEl('text', { class: 'ci-muted', x: 10, y: 44 }, 'ke pusat tikungan'));
-
   const band = svgEl('rect', { y: AXIS.y, height: AXIS.height, fill: COLORS.friction, opacity: 0.55 });
   const idealTick = svgEl('line', { stroke: '#f8fafc', 'stroke-width': 2, y1: AXIS.y - 3, y2: AXIS.y + AXIS.height + 3 });
   const marker = svgEl('polygon');
@@ -106,53 +86,59 @@ export function createScene(host: HTMLElement): Scene<BankedValues> {
   let values: BankedValues;
   let calc: ReturnType<typeof computeBanked>;
 
-  const speedX = (speed: number): number => AXIS.x + (clamp(speed, 0, AXIS.max) / AXIS.max) * AXIS.width;
+  const picture = createPicture3d(svg, { cx: 200, cy: GROUND_Y, scale: 1, yaw: 0.15, pitch: 0.22 }, (view) => {
+    const theta = (values.angle * Math.PI) / 180;
+    const [sin, cos] = [Math.sin(theta), Math.cos(theta)];
+    const u: Vec3 = [cos, sin, 0]; // up the slope
+    const n: Vec3 = [-sin, cos, 0]; // normal to the road, away from it
+    const { at } = calc;
+    const center: Vec3 = [CAR.x, CAR.y, 0];
+    const from = (along: number, out: number, z = 0): Vec3 => [CAR.x + u[0] * along + n[0] * out, CAR.y + u[1] * along + n[1] * out, z];
 
-  function draw() {
-    const { angle, mu, speed } = values;
-    const theta = (angle * Math.PI) / 180;
-    const sin = Math.sin(theta);
-    const cos = Math.cos(theta);
-    const u = { x: cos, y: -sin }; // up the slope
-    const n = { x: -sin, y: -cos }; // normal to the road, away from it
-    const { at, curve } = calc;
+    // Road: a bank of earth whose top passes under the car.
+    const contact = from(0, -CAR_HALF_HEIGHT);
+    const up = Math.min((165 - contact[0]) / cos, (145 - contact[1]) / sin);
+    const down = Math.min((contact[0] + 180) / cos, contact[1] / sin);
+    const low: [number, number] = [contact[0] - cos * down, contact[1] - sin * down];
+    const high: [number, number] = [contact[0] + cos * up, contact[1] + sin * up];
+    const corners: [number, number][] = low[1] > 0.5 ? [[low[0], 0], [high[0], 0], high, low] : [[low[0], 0], [high[0], 0], high];
+    view.prism(corners, 0, ROAD_DEPTH, '#475569', { bias: -900 });
+    const front = ROAD_DEPTH / 2;
+    const foot: Vec3 = [contact[0], contact[1], front];
+    view.line([foot, [foot[0] + 52, foot[1], front]], '#cbd5e1', 1, { dash: '3 3', bias: 300 });
+    view.line(arc(foot, 46, 0, theta), '#cbd5e1', 1, { bias: 300 });
+    view.label([foot[0] + 56, foot[1], front], 'ci-muted', `θ = ${formatNumber(values.angle, 0)}°`, { dy: 15 });
 
-    // Road: a line through the contact point under the car, with the ground filled below it.
-    const contact = { x: CAR.x - n.x * CAR_HALF_HEIGHT, y: CAR.y - n.y * CAR_HALF_HEIGHT };
-    const up = Math.min((385 - contact.x) / cos, (contact.y - 30) / sin);
-    const down = Math.min((contact.x - 15) / cos, (GROUND_Y - contact.y) / sin);
-    const a = { x: contact.x - u.x * down, y: contact.y - u.y * down };
-    const b = { x: contact.x + u.x * up, y: contact.y + u.y * up };
-    ground.setAttribute('points', [a, b, { x: b.x, y: GROUND_Y }, { x: a.x, y: GROUND_Y }].map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
-    car.setAttribute('transform', `translate(${CAR.x} ${CAR.y}) rotate(${(-angle).toFixed(2)})`);
-
-    // Angle marker on the ground side: a horizontal dashed line and an arc up to the road.
-    const r = 46;
-    horizontal.setAttribute('x1', contact.x.toFixed(1));
-    horizontal.setAttribute('y1', contact.y.toFixed(1));
-    horizontal.setAttribute('x2', (contact.x + r + 6).toFixed(1));
-    horizontal.setAttribute('y2', contact.y.toFixed(1));
-    arc.setAttribute('d', `M${(contact.x + r).toFixed(1)},${contact.y.toFixed(1)} A${r},${r} 0 0 0 ${(contact.x + r * cos).toFixed(1)},${(contact.y - r * sin).toFixed(1)}`);
-    angleLabel.setAttribute('x', (contact.x + r + 10).toFixed(1));
-    angleLabel.setAttribute('y', (contact.y + 15).toFixed(1));
-    angleLabel.textContent = `θ = ${formatNumber(angle, 0)}°`;
+    // Car seen from behind.
+    for (const side of [-1, 1]) for (const z of [-20, 20]) view.box(from(side * (CAR_HALF_LENGTH - 7), -CAR_HALF_HEIGHT + 4, z), [9, 9, 12], '#1e293b', { turn: theta, bias: -30 });
+    view.box(from(0, -2), [2 * CAR_HALF_LENGTH, 16, CAR_LENGTH], '#3b82f6', { turn: theta });
+    view.box(from(0, 11, -4), [2 * CAR_HALF_LENGTH - 16, 11, CAR_LENGTH - 24], '#cbd5e1', { turn: theta, bias: 30 });
 
     // Forces from the car centre, in units of m g. One scale for all of them so their lengths can be compared.
     const unit = Math.min(MAX_UNIT, MAX_ARROW / Math.max(at.normal, Math.abs(at.friction), 1));
-    const dashed = !calc.holds;
-    weight.set(CAR.x, CAR.y, CAR.x, CAR.y + unit);
-    placeLabel(weightLabel, 'm g', CAR.x + 20, Math.max(CAR.y + unit + 8, CAR.y + 46));
-    normal.setDashed(dashed);
-    normal.set(CAR.x, CAR.y, CAR.x + n.x * at.normal * unit, CAR.y + n.y * at.normal * unit);
-    placeLabel(normalLabel, `${dashed ? 'N perlu' : 'N'} = ${formatFixed(at.normal, 2)} m g`, CAR.x + n.x * (at.normal * unit + 14), CAR.y + n.y * (at.normal * unit + 14) + (dashed ? -8 : 4));
-    friction.setDashed(dashed);
+    const look = calc.holds ? { bias: 500 } : { bias: 500, dash: '4 2' }; // dashed: needed but not available
+    const need = calc.holds ? '' : ' perlu';
+    view.arrow(center, [CAR.x, CAR.y - unit, 0], COLORS.weight, 4, { bias: 500 });
+    view.label([CAR.x, CAR.y - unit, 0], 'ci-strong', 'm g', { dx: 20, dy: 4 });
+    view.arrow(center, from(0, at.normal * unit), COLORS.normal, 4, look);
+    view.label(from(0, at.normal * unit + 12), 'ci-strong', `N${need} = ${formatFixed(at.normal, 2)} m g`);
     const sign = at.friction >= 0 ? 1 : -1;
     const length = Math.abs(at.friction) * unit;
-    friction.set(CAR.x, CAR.y, CAR.x + u.x * sign * length, CAR.y + u.y * sign * length);
-    const frictionText = `${dashed ? 'f perlu' : 'f'} = ${formatFixed(Math.abs(at.friction), 2)} m g`;
+    view.arrow(center, from(sign * length, 0), COLORS.friction, 4, look);
+    const frictionText = `f${need} = ${formatFixed(Math.abs(at.friction), 2)} m g`;
     // Keep the label clear of the car: past the arrow tip or the car's end, plus half the label's width along the road.
-    const labelDistance = Math.max(length, CAR_HALF_LENGTH) + 10 + (textWidth(frictionText) / 2) * Math.abs(u.x);
-    placeLabel(frictionLabel, frictionText, CAR.x + u.x * sign * labelDistance + n.x * 12, Math.min(CAR.y + u.y * sign * labelDistance + n.y * 12 + 4, GROUND_Y + 6));
+    const away = Math.max(length, CAR_HALF_LENGTH) + 10 + (textWidth(frictionText) / 2) * cos;
+    view.label(from(sign * away, 14), 'ci-strong', frictionText, { dy: 4 });
+    view.arrow([-130, 146, 0], [-184, 146, 0], COLORS.centripetal, 4);
+    view.label([-190, 130, 0], 'ci-muted', 'ke pusat tikungan', { anchor: 'start', dy: 4 });
+  }, 'ci-halo', { yaw: 0.45, pitch: [0.1, 0.4] });
+
+  const speedX = (speed: number): number => AXIS.x + (clamp(speed, 0, AXIS.max) / AXIS.max) * AXIS.width;
+
+  function draw() {
+    const { mu, speed } = values;
+    const { curve } = calc;
+    picture.redraw();
 
     // Speed bar: the safe range, the ideal speed and the current speed.
     const lo = curve.minSpeed;
@@ -232,7 +218,10 @@ export function createScene(host: HTMLElement): Scene<BankedValues> {
     tick(): Readout {
       return readout();
     },
-    reset(): void {},
+    reset(): void {
+      picture.resetView();
+      if (values) draw();
+    },
     destroy(): void {
       root.remove();
     },

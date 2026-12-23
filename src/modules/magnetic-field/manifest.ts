@@ -25,7 +25,7 @@ const dasar: LevelConfig = {
       heading: 'Arah medan: kaidah tangan kanan',
       body: [
         'Bayangkan tangan kanan menggenggam kawat dengan ibu jari menunjuk arah arus. Lipatan keempat jari lain menunjukkan arah garis medan yang melingkari kawat.',
-        'Simulasi melihat kawat dari ujungnya. Tanda ⊙ berarti arus keluar dari bidang gambar, ke arah kita. Dengan kaidah tangan kanan, garis medannya berputar berlawanan arah jarum jam. Bila arus dibalik (tanda ⊗, masuk bidang), garis medan berputar searah jarum jam.',
+        'Di simulasi, kawat menembus bidang garis medan dan arusnya mengalir ke arah kita (panah kuning I). Di buku, arah ini sering dilambangkan dengan tanda ⊙. Dengan kaidah tangan kanan, garis medannya berputar berlawanan arah jarum jam. Bila arus dibalik (tanda ⊗, masuk bidang), garis medan berputar searah jarum jam.',
         'Di setiap titik, arah medan menyinggung lingkaran yang melalui titik itu. Di titik P yang berada di kanan kawat, medannya mengarah ke atas.',
       ],
     },
@@ -99,7 +99,7 @@ const menengah: LevelConfig = {
       heading: 'Arah gaya: kaidah tangan kanan',
       body: [
         'Buka telapak tangan kanan. Arahkan ibu jari ke arah arus I dan keempat jari lain ke arah medan B. Telapak tangan mendorong ke arah gaya F. Gaya selalu tegak lurus terhadap kawat dan terhadap medan.',
-        'Di simulasi, medan mengarah dari kutub N ke kutub S (ke kanan), dan kawat terletak di bidang gambar yang sama dengan arus mengalir ke kanan bawah. Gaya yang dihasilkan tegak lurus bidang gambar, keluar ke arah kita (tanda ⊙). Bila arah arus atau arah medan dibalik, gaya berbalik masuk ke bidang gambar (tanda ⊗).',
+        'Di simulasi, medan mengarah dari kutub N ke kutub S (ke kanan), dan kawat terletak di bidang gambar yang sama dengan arus mengalir ke kanan bawah. Gaya yang dihasilkan tegak lurus terhadap kawat dan medan, keluar ke arah kita (panah merah muda F; di buku sering ditandai ⊙). Bila arah arus atau arah medan dibalik, gaya berbalik masuk ke bidang gambar (tanda ⊗).',
       ],
       formulas: ['Bentuk vektor: <b>F</b> = I <b>L</b> × <b>B</b>'],
     },
@@ -118,7 +118,7 @@ const menengah: LevelConfig = {
       heading: 'Membaca gambar',
       body: [
         'Garis biru adalah medan seragam dari N ke S. Kawat digambar sebagai panah kuning; ujung panahnya menunjukkan arah arus. Busur θ menunjukkan sudut antara kawat dan garis putus-putus yang searah medan. Panjang kawat dan sudutnya digambar dengan skala.',
-        'Gaya menunjuk keluar dari bidang gambar, ke arah kita, jadi tidak bisa digambar sebagai panah di bidang gambar. Gaya ditandai dengan lingkaran bertitik (⊙) merah muda di tengah kawat, berlabel F dan "keluar bidang". Warnanya merah muda karena di sini ⊙ menandai arah gaya, bukan arah arus seperti di tingkat Dasar dan Lanjut. Besar gaya tidak digambar, jadi dibaca dari angka. Medan dianggap seragam di seluruh panjang L dan nol di luarnya.',
+        'Gaya menunjuk ke arah kita, tegak lurus terhadap kawat dan medan. Gaya digambar sebagai panah merah muda F dari tengah kawat; geser gambar untuk melihat arahnya lebih jelas. Panjang panah tetap, jadi besar gaya dibaca dari angka. Medan dianggap seragam di seluruh panjang L dan nol di luarnya.',
       ],
     },
   ],

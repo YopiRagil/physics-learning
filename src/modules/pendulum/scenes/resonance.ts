@@ -5,15 +5,14 @@
 // run so that the block never leaves the stage; it changes between settings.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { driven, steadyAmplitude } from '../../../core/physics/pendulum';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { svgEl } from '../../../core/svg';
 import type { Scene } from '../../../core/types';
 import { COLORS, MAX_TRAVEL, REAL_SECONDS, createGraph, createSpringRig, mountSvg, niceFloor, niceRange, rateNote } from './view';
 
 const FORCE = 1; // N, amplitude of the drive force
-const LANE_Y = 56;
-const ARROW_Y = 32;
+const FLOOR_Y = 74; // screen height of the floor
 const ARROW_LENGTH = 30; // px for the full force F0
-const SCALE_BAR = { x: 310, y: 85, maxLength: 70 };
+const SCALE_BAR = { x: 310, y: 95, maxLength: 70 };
 const RATIO_MIN = 0.2;
 const RATIO_MAX = 2;
 const RAD_TO_DEG = 180 / Math.PI;
@@ -48,15 +47,16 @@ function computeResonance({ mass, k, zeta, ratio }: ResonanceValues) {
 
 export function createScene(host: HTMLElement): Scene<ResonanceValues> {
   const { root, svg } = mountSvg(host, 'Balok pada pegas yang didorong gaya berkala, grafik posisinya terhadap waktu, dan kurva resonansi amplitudo terhadap perbandingan frekuensi');
-  const rig = createSpringRig(svg, LANE_Y);
-  const arrow = svgEl('polygon', { class: 'pn-arrow' });
+  const rig = createSpringRig(svg, FLOOR_Y, () => {
+    const time = Math.min(t, calc.duration);
+    return { offset: calc.model.at(time) * calc.scale, force: ARROW_LENGTH * Math.cos(calc.omega * time) };
+  });
   const barLine = svgEl('line', { class: 'pn-ceiling', y1: SCALE_BAR.y, y2: SCALE_BAR.y, x1: SCALE_BAR.x });
   const barLabel = svgEl('text', { class: 'pn-muted', y: SCALE_BAR.y + 12, 'text-anchor': 'middle' });
   const timeLabel = svgEl('text', { class: 'pn-strong', x: 390, y: 18, 'text-anchor': 'end' });
   svg.append(
     svgEl('text', { class: 'pn-muted', x: 10, y: 18 }, 'Balok pada pegas, didorong gaya F (panah hijau)'),
     timeLabel,
-    arrow,
     barLine,
     svgEl('text', { class: 'pn-muted', x: SCALE_BAR.x - 4, y: SCALE_BAR.y + 3.5, 'text-anchor': 'end' }, 'skala'),
     barLabel,
@@ -83,11 +83,7 @@ export function createScene(host: HTMLElement): Scene<ResonanceValues> {
   function draw() {
     const time = Math.min(t, calc.duration);
     const x = calc.model.at(time);
-    const center = rig.place(x * calc.scale);
-    const length = ARROW_LENGTH * Math.cos(calc.omega * time);
-    const points = arrowPoints(center, ARROW_Y, center + length, ARROW_Y);
-    arrow.setAttribute('points', points);
-    arrow.setAttribute('visibility', points === '' ? 'hidden' : 'visible');
+    rig.redraw();
     const samples = Math.floor((time / calc.duration) * (calc.trace.length - 1));
     curve.setSolid([...calc.trace.slice(0, samples + 1), [time, x]]);
     curve.setDot(time, x);
@@ -194,6 +190,7 @@ export function createScene(host: HTMLElement): Scene<ResonanceValues> {
     reset() {
       t = 0;
       done = false;
+      rig.resetView();
       if (values) draw();
     },
     destroy() {

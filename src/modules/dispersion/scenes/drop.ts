@@ -1,10 +1,13 @@
 // Menengah level: one ray of one colour in a spherical water drop (refraction in, one internal reflection, refraction out) and the
 // graph of its deviation D = 180 + 2i - 4r against the angle of incidence, with the minimum (the rainbow ray). All angles come from
-// core/physics/dispersion.ts; the drop picture is drawn with the true angles. Static scene.
+// core/physics/dispersion.ts; the drop is a ball in 3D and the ray lies in
+// the upright plane through its centre, drawn with the true angles. Static scene.
 import { dropDeviation, prismRay, rainbowIncidence, rainbowMinimumDeviation } from '../../../core/physics/dispersion';
+import { BEHIND, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { ACCENT, COLOUR_NAME, HEX, WHITE, along, arcPath, colourOf, deg, fixed, head, indexOf, line, mountSvg, pathData, px, rich, type Point } from './view';
+import type { Vec3, View3d } from '../../../core/view3d';
+import { ACCENT, COLOUR_NAME, HEX, WHITE, along, colourOf, deg, fixed, flatPlane, indexOf, line, mountSvg, pathData, px, rich, type Point } from './view';
 
 export interface DropValues {
   colour: string;
@@ -28,6 +31,8 @@ export function createScene(host: HTMLElement): Scene<DropValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let paintDrop: (view: View3d) => void; // set by update(): draws the drop for the present values
+  const picture = createPicture3d(svg, { cx: CENTRE.x, cy: CENTRE.y, scale: 1, yaw: 0.16, pitch: 0.24 }, (view) => paintDrop(view), 'dp-halo', { yaw: 0.45, pitch: [0.1, 0.6] });
 
   return {
     update(values: DropValues) {
@@ -45,41 +50,58 @@ export function createScene(host: HTMLElement): Scene<DropValues> {
 
       // ---- drop
       rich(layer, 'dp-strong', 8, 16, `Tetes air, sinar ${name} (${colour.nm} nm)`);
-      layer.append(svgEl('circle', { class: 'dp-glass', cx: CENTRE.x, cy: CENTRE.y, r: RADIUS }));
-      const a0 = 180 + i;
-      const p0 = along(CENTRE, a0, RADIUS);
-      const p1 = along(CENTRE, a0 + 180 - 2 * r, RADIUS);
-      const p2 = along(CENTRE, a0 + 2 * (180 - 2 * r), RADIUS);
-      line(layer, 'dp-guide', CENTRE, along(p0, a0, 26));
-      line(layer, 'dp-guide', CENTRE, p1);
-      line(layer, 'dp-guide', CENTRE, along(p2, a0 + 2 * (180 - 2 * r), 14));
-      layer.append(svgEl('circle', { cx: CENTRE.x, cy: CENTRE.y, r: 2, fill: '#bfdbfe' }));
-      // at i = 0 the outgoing ray runs back along the incoming one: a wider white line stays visible behind it
-      line(layer, 'dp-ray', { x: LEFT, y: p0.y }, p0, { stroke: WHITE, style: `stroke-width:${i === 0 ? 6 : 2.2}` });
-      head(layer, { x: 24, y: p0.y }, 0, WHITE, i === 0 ? 8 : 5);
-      rich(layer, 'dp-small', LEFT, p0.y + (i >= 45 ? 13 : -22), 'sinar Matahari');
-      if (i === 0) rich(layer, 'dp-small', LEFT, 190, 'sinar keluar berimpit dengan sinar masuk');
-      const outLength = Math.min(84, (p2.x - LEFT) / Math.cos((180 - d) * (Math.PI / 180)));
-      const end = along(p2, d, outLength);
-      layer.append(svgEl('path', { class: 'dp-ray', d: pathData([p0, p1, p2, end]), stroke: hex, style: 'stroke-width:2.2' }));
-      head(layer, along(p2, d, outLength * 0.75), d, hex);
+      paintDrop = (view) => {
+        const plane = flatPlane(view, CENTRE);
+        const { yaw, pitch } = picture.camera;
+        const turn = Array.from({ length: 41 }, (_, k) => (2 * Math.PI * k) / 40);
+        // a ball always looks like a circle: its outline lies in the plane square to the line of sight
+        const outline = (r: number, x = 0, y = 0) =>
+          turn.map((a): Vec3 => {
+            const [across, up] = [x + r * Math.cos(a), y + r * Math.sin(a)];
+            return [across * Math.cos(yaw) + up * Math.sin(yaw) * Math.sin(pitch), up * Math.cos(pitch), across * Math.sin(yaw) - up * Math.cos(yaw) * Math.sin(pitch)];
+          });
+        view.face(outline(RADIUS), '#1e4a78', { opacity: 0.55, bias: BEHIND, stroke: '#bfdbfe' });
+        view.face(outline(RADIUS * 0.7, -RADIUS * 0.14, RADIUS * 0.16), '#60a5fa', { opacity: 0.12, bias: BEHIND * 0.9 });
+        view.face(outline(RADIUS * 0.13, -RADIUS * 0.5, RADIUS * 0.62), '#ffffff', { opacity: 0.22, bias: BEHIND * 0.8 });
+        view.line(turn.map((a): Vec3 => [RADIUS * Math.cos(a), RADIUS * Math.sin(a), 0]), '#bfdbfe', 1.2, { bias: BEHIND * 0.7 }); // section in which the ray lies
+        view.line(turn.map((a): Vec3 => [RADIUS * Math.cos(a), 0, RADIUS * Math.sin(a)]), '#93c5fd', 0.8, { bias: BEHIND * 0.7, opacity: 0.45 });
+        view.line(turn.map((a): Vec3 => [0, RADIUS * Math.cos(a), RADIUS * Math.sin(a)]), '#93c5fd', 0.8, { bias: BEHIND * 0.7, opacity: 0.45 });
 
-      // angles i and r at the entry point
-      if (i >= 20) {
-        layer.append(svgEl('path', { class: 'dp-arc', d: arcPath(p0, 17, 180, a0) }));
-        const li = along(p0, 180 + i / 2, Math.max(25, 7 / Math.sin((i / 2) * (Math.PI / 180))));
-        rich(layer, 'dp-text', li.x, li.y + 3, 'i', 'middle');
-        layer.append(svgEl('path', { class: 'dp-arc', d: arcPath(p0, 22, i - r, i) }));
-        const lr = along(p0, i - r / 2, Math.max(31, 7 / Math.sin((r / 2) * (Math.PI / 180))));
-        rich(layer, 'dp-text', lr.x, lr.y + 3, 'r', 'middle');
-      }
-      // deviation at the exit point: from the original direction (right) clockwise to the outgoing ray
-      if (i > 0) {
-        line(layer, 'dp-guide', along(p2, 180, Math.min(80, p2.x - LEFT)), along(p2, 0, 44));
-        layer.append(svgEl('path', { d: arcPath(p2, 20, 0, d), fill: 'none', stroke: ACCENT, 'stroke-width': 1.5 }));
-        const ld = along(p2, d / 2, 30);
-        rich(layer, 'dp-text', ld.x, ld.y + 4, 'D', 'middle', ACCENT);
-      }
+        const a0 = 180 + i;
+        const p0 = along(CENTRE, a0, RADIUS);
+        const p1 = along(CENTRE, a0 + 180 - 2 * r, RADIUS);
+        const p2 = along(CENTRE, a0 + 2 * (180 - 2 * r), RADIUS);
+        plane.guide(CENTRE, along(p0, a0, 26));
+        plane.guide(CENTRE, p1);
+        plane.guide(CENTRE, along(p2, a0 + 2 * (180 - 2 * r), 14));
+        view.ball([0, 0, 0], 2.2, '#bfdbfe', { bias: 260 });
+        // at i = 0 the outgoing ray runs back along the incoming one: a wider white line stays visible behind it
+        plane.line([{ x: LEFT, y: p0.y }, p0], WHITE, i === 0 ? 6 : 2.2);
+        plane.head({ x: 24, y: p0.y }, 0, WHITE, i === 0 ? 8 : 5);
+        plane.label({ x: LEFT, y: p0.y + (i >= 45 ? 13 : -22) }, 'dp-small', 'sinar Matahari');
+        const outLength = Math.min(84, (p2.x - LEFT) / Math.cos((180 - d) * (Math.PI / 180)));
+        plane.line([p0, p1, p2, along(p2, d, outLength)], hex, 2.2);
+        plane.head(along(p2, d, outLength * 0.75), d, hex);
+
+        // angles i and r at the entry point
+        if (i >= 20) {
+          plane.arc(p0, 17, 180, a0);
+          const li = along(p0, 180 + i / 2, Math.max(25, 7 / Math.sin((i / 2) * (Math.PI / 180))));
+          plane.label({ x: li.x, y: li.y + 3 }, 'dp-text', 'i', 'middle');
+          plane.arc(p0, 22, i - r, i);
+          const lr = along(p0, i - r / 2, Math.max(31, 7 / Math.sin((r / 2) * (Math.PI / 180))));
+          plane.label({ x: lr.x, y: lr.y + 3 }, 'dp-text', 'r', 'middle');
+        }
+        // deviation at the exit point: from the original direction (right) clockwise to the outgoing ray
+        if (i > 0) {
+          plane.guide(along(p2, 180, Math.min(80, p2.x - LEFT)), along(p2, 0, 44));
+          plane.arc(p2, 20, 0, d, ACCENT, 1.6);
+          const ld = along(p2, d / 2, 30);
+          plane.label({ x: ld.x, y: ld.y + 4 }, 'dp-text', 'D', 'middle', ACCENT);
+        }
+      };
+      picture.redraw();
+      if (i === 0) rich(layer, 'dp-small', LEFT, 190, 'sinar keluar berimpit dengan sinar masuk');
       rich(layer, 'dp-small', 8, 262, `i = ${i}°,  r = ${deg(r)},  D = ${deg(d)}`);
       rich(layer, 'dp-small', 8, 275, `sudut dari titik lawan Matahari = 180° − D = ${deg(back)}`);
 
@@ -130,7 +152,10 @@ export function createScene(host: HTMLElement): Scene<DropValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (readout) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

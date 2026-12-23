@@ -162,7 +162,7 @@ const lanjut: LevelConfig = {
       heading: 'Pantulan memolarisasi cahaya',
       body: [
         'Cahaya yang dipantulkan permukaan bening seperti air atau kaca ternyata sebagian terpolarisasi. Untuk melihatnya, getar cahaya diuraikan menjadi dua komponen.',
-        'Bidang datang adalah bidang yang memuat sinar datang dan garis normal; di simulasi, bidang ini adalah bidang gambar. Komponen s bergetar tegak lurus bidang datang, jadi sejajar permukaan (di gambar berupa titik). Komponen p bergetar di dalam bidang datang (di gambar berupa garis melintang sinar).',
+        'Bidang datang adalah bidang yang memuat sinar datang dan garis normal; di simulasi, bidang ini digambar sebagai lembar tegak tembus pandang. Komponen s bergetar tegak lurus bidang datang, jadi sejajar permukaan (di gambar berwarna jingga). Komponen p bergetar di dalam bidang datang (di gambar berupa garis biru melintang sinar).',
       ],
     },
     {

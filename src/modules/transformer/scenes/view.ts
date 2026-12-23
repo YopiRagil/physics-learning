@@ -1,7 +1,8 @@
-// Shared drawing and formatting helpers for the transformer scenes (SVG, viewBox 0 0 400 300). Every element is placed from
-// plain numbers so nothing can leave the stage. Colors: primary side orange, secondary side blue, heat/loss red.
+// Shared drawing and formatting helpers for the transformer scenes (SVG, viewBox 0 0 400 300). Colors: primary side orange, secondary side blue, heat/loss red.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { mountSvgRoot, svgEl } from '../../../core/svg';
+import type { Vec3, View3d } from '../../../core/view3d';
+import { coil, drum, wire } from './solids';
 
 export const COLORS = { primary: '#fb923c', secondary: '#38bdf8', loss: '#f87171', ok: '#4ade80', core: '#64748b' };
 
@@ -10,10 +11,6 @@ const STYLE = `
 .tf-muted { fill: var(--c-stage-muted); font: 10.5px var(--font-body); }
 .tf-strong { fill: var(--c-stage-text); font: 700 11.5px var(--font-body); }
 .tf-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.tf-core { fill: ${COLORS.core}; fill-rule: evenodd; stroke: #334155; stroke-width: 1.2; }
-.tf-coil { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
-.tf-wire { fill: none; stroke: #cbd5e1; stroke-width: 1.8; stroke-linejoin: round; }
-.tf-box { fill: #1e293b; stroke: var(--c-stage-muted); stroke-width: 1.2; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string) {
@@ -85,81 +82,43 @@ export function prefixed(value: number, unit: string, digits: (v: number) => str
   return `${p.value} ${p.unit}`;
 }
 
-// Geometry of the transformer drawing: an iron core (square ring) with the primary coil on the left leg and the secondary
-// coil on the right leg. Coil leads leave at y = COIL_TOP and y = COIL_BOTTOM on the outer side of each leg.
-export const CORE = { x0: 140, x1: 260, y0: 48, y1: 202, leg: 25 };
-export const COIL_TOP = 78;
-export const COIL_BOTTOM = 172;
-export const PRIMARY_OUT = CORE.x0 - 6; // outer x of the primary coil
-export const SECONDARY_OUT = CORE.x1 + 6; // outer x of the secondary coil
+// World geometry of the transformer, px around the middle of the core: an iron ring with the primary coil on the left leg and
+// the secondary coil on the right leg. Both coils are wound the same way.
+const CORE = { half: 60, high: 76, leg: 25, deep: 26 };
+const COIL_HALF = 46; // half the height of the coils
+const COIL_RADIUS = 19;
+const SIDE_X = 138; // distance of the source and the load from the middle
 
-/** Zigzag points of a coil with `loops` turns wound around a vertical leg; both leads end on the `outer` side. */
-function coilPoints(outer: number, inner: number, loops: number): string {
-  const h = COIL_BOTTOM - COIL_TOP;
-  const points: string[] = [`${outer},${COIL_TOP}`];
-  for (let i = 0; i < loops; i += 1) {
-    points.push(`${inner},${(COIL_TOP + ((i + 0.5) * h) / loops).toFixed(1)}`, `${outer},${(COIL_TOP + ((i + 1) * h) / loops).toFixed(1)}`);
+/** Iron core with `primaryLoops` and `secondaryLoops` turns (drawing only: one drawn turn stands for many real turns), and an AC
+ *  source on the left. The wires on the right end above and below the middle at `loadHalf`, where the caller draws the load. */
+export function drawTransformer(view: View3d, primaryLoops: number, secondaryLoops: number, loadHalf: number): void {
+  const { half, high, leg, deep } = CORE;
+  for (const x of [-1, 1]) view.box([x * (half - leg / 2), 0, 0], [leg, 2 * high, deep], COLORS.core);
+  for (const y of [-1, 1]) view.box([0, y * (high - leg / 2), 0], [2 * (half - leg), leg, deep], COLORS.core, { bias: -1 });
+  view.label([0, -high, deep / 2], 'tf-muted', 'inti besi', { dy: 13 });
+  for (const [side, loops, color, end] of [[-1, primaryLoops, COLORS.primary, 15], [1, secondaryLoops, COLORS.secondary, loadHalf]] as const) {
+    const x = side * (half - leg / 2);
+    const leads = coil(view, [x, -COIL_HALF, 0], [x, COIL_HALF, 0], COIL_RADIUS, loops, color, 2.4);
+    for (const lead of leads) {
+      const out: Vec3 = [x + side * COIL_RADIUS, lead[1], lead[2]];
+      view.line([lead, out], color, 2.4, { bias: 30 });
+      wire(view, [out, [side * SIDE_X, lead[1], 0], [side * SIDE_X, Math.sign(lead[1]) * end, 0]]);
+    }
   }
-  return points.join(' ');
+  // AC source: a box with a sine on its front
+  view.box([-SIDE_X, 0, 0], [34, 32, 26], '#334155', { bias: 10 });
+  view.line(Array.from({ length: 17 }, (_, i): Vec3 => [-SIDE_X - 10 + (20 * i) / 16, 8 * Math.sin((2 * Math.PI * i) / 16), 13.5]), COLORS.primary, 2, { bias: 40 });
 }
 
-export interface TransformerDrawing {
-  /** Draws `primaryLoops` and `secondaryLoops` turns (drawing only: one drawn turn stands for many real turns). */
-  setLoops(primaryLoops: number, secondaryLoops: number): void;
+/** Resistor standing between the ends of the secondary wires. */
+export function drawResistor(view: View3d, half: number): void {
+  drum(view, [SIDE_X, -half, 0], [SIDE_X, half, 0], 8, COLORS.secondary, { bias: 10 });
 }
 
-/** Iron core with two coils; returns a setter for the number of drawn turns. */
-export function createTransformer(svg: SVGSVGElement): TransformerDrawing {
-  const { x0, x1, y0, y1, leg } = CORE;
-  svg.append(
-    svgEl('path', {
-      class: 'tf-core',
-      d: `M${x0},${y0} H${x1} V${y1} H${x0} Z M${x0 + leg},${y0 + leg} V${y1 - leg} H${x1 - leg} V${y0 + leg} Z`,
-    }),
-    svgEl('text', { class: 'tf-muted', x: (x0 + x1) / 2, y: y1 + 13, 'text-anchor': 'middle' }, 'inti besi'),
-  );
-  const primary = svgEl('polyline', { class: 'tf-coil', stroke: COLORS.primary });
-  const secondary = svgEl('polyline', { class: 'tf-coil', stroke: COLORS.secondary });
-  svg.append(primary, secondary);
-  return {
-    setLoops(primaryLoops, secondaryLoops) {
-      primary.setAttribute('points', coilPoints(PRIMARY_OUT, x0 + leg + 6, primaryLoops));
-      secondary.setAttribute('points', coilPoints(SECONDARY_OUT, x1 - leg - 6, secondaryLoops));
-    },
-  };
-}
-
-/** AC source (circle with a sine) centered at (cx, cy), wired to the primary coil leads. */
-export function drawSource(svg: SVGSVGElement, cx: number, cy: number): void {
-  const r = 15;
-  svg.append(
-    svgEl('polyline', { class: 'tf-wire', points: `${PRIMARY_OUT},${COIL_TOP} ${cx},${COIL_TOP} ${cx},${cy - r}` }),
-    svgEl('polyline', { class: 'tf-wire', points: `${cx},${cy + r} ${cx},${COIL_BOTTOM} ${PRIMARY_OUT},${COIL_BOTTOM}` }),
-    svgEl('circle', { cx, cy, r, fill: '#1e293b', stroke: COLORS.primary, 'stroke-width': 1.8 }),
-    svgEl('path', {
-      d: `M${cx - 9},${cy} C${cx - 5},${cy - 10} ${cx - 1},${cy - 10} ${cx},${cy} S${cx + 5},${cy + 10} ${cx + 9},${cy}`,
-      fill: 'none',
-      stroke: COLORS.primary,
-      'stroke-width': 1.8,
-    }),
-  );
-}
-
-/** Wires from the secondary coil leads to a load at x = cx, between y = top and y = bottom (the caller draws the load). */
-export function drawSecondaryWires(svg: SVGSVGElement, cx: number, top: number, bottom: number): void {
-  svg.append(
-    svgEl('polyline', { class: 'tf-wire', points: `${SECONDARY_OUT},${COIL_TOP} ${cx},${COIL_TOP} ${cx},${top}` }),
-    svgEl('polyline', { class: 'tf-wire', points: `${cx},${bottom} ${cx},${COIL_BOTTOM} ${SECONDARY_OUT},${COIL_BOTTOM}` }),
-  );
-}
-
-/** Vertical zigzag resistor at x = cx from y = top to y = bottom. */
-export function drawResistor(svg: SVGSVGElement, cx: number, top: number, bottom: number): void {
-  const points: string[] = [`${cx},${top}`];
-  const n = 6;
-  for (let i = 0; i < n; i += 1) points.push(`${cx + (i % 2 ? -7 : 7)},${(top + ((i + 0.5) * (bottom - top)) / n).toFixed(1)}`);
-  points.push(`${cx},${bottom}`);
-  svg.append(svgEl('polyline', { class: 'tf-coil', stroke: COLORS.secondary, points: points.join(' ') }));
+/** Unnamed load: a closed box. */
+export function drawLoad(view: View3d, half: number): void {
+  view.box([SIDE_X, 0, 0], [44, 2 * half, 28], '#1e3a5f', { bias: 10 });
+  view.label([SIDE_X, 0, 14], 'tf-text', 'beban', { dy: 4 });
 }
 
 /** Horizontal bar whose width can be set; returns the rect. */

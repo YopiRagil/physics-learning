@@ -2,7 +2,7 @@
 import { DEFAULT_PARAMS, separation } from '../../../core/physics/double-pendulum';
 import { svgEl } from '../../../core/svg';
 import type { ReadoutItem, Scene } from '../../../core/types';
-import { COLORS, DURATION, SAMPLE, atRest, distance, drawDot, drawPendulum, drawTrail, fixed, mountKit, plain, playedScene, runAt } from './view';
+import { COLORS, DURATION, SAMPLE, atRest, distance, drawDot, drawPendulum, drawStand, drawTrail, fixed, mountStage, plain, playedScene, runAt } from './view';
 import type { Run } from './view';
 
 interface Values {
@@ -13,14 +13,18 @@ interface Values {
 const P = DEFAULT_PARAMS;
 const THETA2 = -10; // degrees, the same for both pendulums
 const THRESHOLD = 0.5; // m
-const FRAME = { x: 105, y: 135, scale: 47 };
+// Both pendulums hang on one axle, B just in front of A, so they can swing past each other.
+const FRAME_A = { scale: 47, z: -6 };
+const FRAME_B = { scale: 47, z: 6, bias: 200 };
 const PLOT = { x: 246, y: 60, width: 138, height: 160, max: 4 };
 
 const plotX = (t: number): number => PLOT.x + (t / DURATION) * PLOT.width;
 const plotY = (d: number): number => PLOT.y + PLOT.height * (1 - d / PLOT.max);
 
 export function createScene(host: HTMLElement): Scene<Values> {
-  const kit = mountKit(host, 'Dua bandul ganda dengan sudut awal hampir sama, dan grafik jarak bandul bawahnya terhadap waktu');
+  const label = 'Dua bandul ganda dengan sudut awal hampir sama, dan grafik jarak bandul bawahnya terhadap waktu';
+  const stage = mountStage(host, label, { cx: 105, cy: 132, scale: 1, yaw: 0.15, pitch: 0.16 }, { yaw: 0.8, pitch: [0.08, 0.5] });
+  const { kit, view } = stage;
   // Distances for the current pair of runs, computed once per pair.
   let pair: { a: Run['states']; b: Run['states']; gaps: number[]; crossing: number } | null = null;
 
@@ -52,7 +56,7 @@ export function createScene(host: HTMLElement): Scene<Values> {
     }
   }
 
-  return playedScene<Values>(kit, { theta1: 120, delta: '0.01' }, ({ theta1, delta }, time) => {
+  return playedScene<Values>(stage, { theta1: 120, delta: '0.01' }, ({ theta1, delta }, time) => {
     const other = theta1 + Number(delta);
     const a = runAt(P, atRest(theta1, THETA2), time);
     const b = runAt(P, atRest(other, THETA2), time);
@@ -60,11 +64,13 @@ export function createScene(host: HTMLElement): Scene<Values> {
     const index = a.index;
     const crossed = crossing >= 0 && crossing <= index ? crossing * SAMPLE : null;
 
-    drawTrail(kit, FRAME, P, a, COLORS.first, 1, false);
-    drawTrail(kit, FRAME, P, b, COLORS.second, 1, false);
+    drawStand(view, 104, 12);
+    drawTrail(view, FRAME_A, P, a, COLORS.first, 1, false);
+    drawTrail(view, FRAME_B, P, b, COLORS.second, 1, false);
     // Pendulum A is drawn larger so it stays visible behind B while they overlap.
-    drawPendulum(kit, FRAME, P, a.shown, { rod: COLORS.first, upper: COLORS.first, lower: COLORS.first, radius1: 7, radius2: 9 });
-    drawPendulum(kit, FRAME, P, b.shown, { rod: COLORS.second, upper: COLORS.second, lower: COLORS.second, radius1: 4, radius2: 5 });
+    drawPendulum(view, FRAME_A, P, a.shown, { rod: COLORS.first, upper: COLORS.first, lower: COLORS.first, radius1: 7, radius2: 9 });
+    drawPendulum(view, FRAME_B, P, b.shown, { rod: COLORS.second, upper: COLORS.second, lower: COLORS.second, radius1: 4, radius2: 5 });
+    view.paint(kit.layer);
     drawPlot(gaps, index, crossed);
 
     kit.text(10, 18, `t = ${fixed(time, 1)} s`, 'k-strong');

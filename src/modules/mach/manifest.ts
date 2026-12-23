@@ -44,7 +44,7 @@ const dasar: LevelConfig = {
       heading: 'Muka gelombang dari sumber yang bergerak',
       body: [
         'Tekan Mulai. Sumber (titik oranye) bergerak ke kiri dan memancarkan satu muka gelombang tiap periode. Gambar mengikuti sumber, jadi sumber tampak diam dan muka gelombangnya tertinggal ke kanan.',
-        'Setiap muka gelombang adalah lingkaran yang membesar dengan laju bunyi c. Pusatnya, yang ditandai titik abu-abu, adalah tempat sumber berada saat muka gelombang itu dipancarkan. Setelah lepas dari sumber, muka gelombang tidak lagi dipengaruhi gerak sumber.',
+        'Setiap muka gelombang adalah bola yang membesar dengan laju bunyi c; pada penjelasan ini kita melihat irisannya, yaitu lingkaran. Pusatnya, yang ditandai titik abu-abu, adalah tempat sumber berada saat muka gelombang itu dipancarkan. Setelah lepas dari sumber, muka gelombang tidak lagi dipengaruhi gerak sumber.',
         'Misalkan sebuah muka gelombang sudah berumur t. Jari-jarinya c t, sedangkan sumber sudah meninggalkan pusatnya sejauh v t = M c t. Perbandingan kedua jarak inilah yang menentukan bentuk polanya.',
       ],
       formulas: ['jari-jari = c t', 'jarak sumber dari pusat = v t = M c t'],
@@ -86,7 +86,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Catatan model',
       body: [
-        'Muka gelombang dianggap lingkaran bunyi biasa di udara diam yang suhunya sama di mana-mana. Ukuran gambar skematis, dan hanya delapan muka gelombang terbaru yang ditampilkan; yang tertua memudar.',
+        'Muka gelombang dianggap bola bunyi biasa di udara diam yang suhunya sama di mana-mana. Ukuran gambar skematis, dan hanya delapan muka gelombang terbaru yang ditampilkan; yang tertua memudar.',
       ],
     },
   ],

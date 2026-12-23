@@ -1,12 +1,14 @@
 // Lanjut level: a cube fully under water. The liquid pushes on its top and bottom faces; the difference is the
 // buoyant force (Archimedes). Atmospheric pressure acts equally on both faces and cancels, so arrows show the
-// liquid part only. Static scene: only redraws when a slider changes.
+// liquid part only. Static scene: only redraws when a slider changes or the picture is turned.
 import { STANDARD_ATMOSPHERE, STANDARD_GRAVITY } from '../../../core/physics/constants';
 import { floatState, hydrostaticPressure, releaseAcceleration, weight } from '../../../core/physics/fluid';
 import { formatFixed, formatNumber } from '../../../core/format';
 import type { Readout, Scene, SceneContext } from '../../../core/types';
 import type { FloatingState } from './float';
-import { arrowPoints, findLiquid, liquidColor, mountSvg, subLabel, svgEl } from './view';
+import { createPicture3d } from '../../../core/picture3d';
+import type { Vec3 } from '../../../core/view3d';
+import { findLiquid, glassTank, liquidColor, mountSvg, svgEl } from './view';
 import type { Liquid } from './view';
 
 /** Slider values of the lanjut level (keys are the slider ids in manifest.ts). */
@@ -38,12 +40,11 @@ export interface CubeResult {
 /** Depth of the liquid column, m. The cube always fits: top depth (max 1.0 m) + side (max 0.5 m) <= 2.0 m. */
 export const COLUMN_DEPTH = 2;
 
-// Drawing geometry (viewBox 0 0 400 300). Left: true-scale tank. Right: enlarged cube with force arrows.
-const TANK = { x0: 70, x1: 150 };
-const SURFACE_Y = 70;
-const FLOOR_Y = 270;
-const PX_PER_M = (FLOOR_Y - SURFACE_Y) / COLUMN_DEPTH;
-const BIG = { x: 215, y: 120, size: 90 };
+// Drawing geometry: world units are px, y = 0 is the middle of the liquid column. Left: true-scale tank. Right: enlarged cube.
+const TANK = { x: -90, side: 80, height: 200 };
+const PX_PER_M = TANK.height / COLUMN_DEPTH;
+const BIG = { x: 78, y: 5, size: 90 };
+const CUBE_COLOR = '#f97316';
 const ARROW_MAX = 66;
 const TEXT_MIN = 3;
 
@@ -91,85 +92,47 @@ const FINAL: Record<FloatingState, string> = {
 export function createScene(host: HTMLElement, ctx: Partial<SceneContext> = {}): Scene<CubeValues> {
   const { root, svg } = mountSvg(host, 'Kubus terbenam dengan gaya cairan pada sisi atas dan bawah', ctx.reduceMotion ?? false);
 
-  const liquidRect = svgEl('rect', { class: 'fs-liquid', x: TANK.x0, y: SURFACE_Y, width: TANK.x1 - TANK.x0, height: FLOOR_Y - SURFACE_Y });
-  const smallCube = svgEl('rect', { class: 'fs-cube', x: (TANK.x0 + TANK.x1) / 2, width: 0, height: 0 });
-  const topDim = svgEl('line', { class: 'fs-dim', x1: TANK.x0 - 8, x2: TANK.x0 - 8, y1: SURFACE_Y });
-  const topDimLabel = svgEl('text', { class: 'fs-muted' });
-  const bigCube = svgEl('rect', { class: 'fs-cube', x: BIG.x, y: BIG.y, width: BIG.size, height: BIG.size, rx: 3 });
-
-  const arrowTop = svgEl('polygon', { class: 'fs-buoy' });
-  const arrowBottom = svgEl('polygon', { class: 'fs-buoy' });
-  const arrowNet = svgEl('polygon', { fill: '#4ade80' });
-  const arrowWeight = svgEl('polygon', { class: 'fs-weight' });
-  const labelTop = subLabel('F', 'atas', { class: 'fs-strong' });
-  const labelBottom = subLabel('F', 'bawah', { class: 'fs-strong' });
-  const labelNet = subLabel('F', 'A', { class: 'fs-strong' });
-  const labelWeight = svgEl('text', { class: 'fs-strong' }, 'W');
-
   svg.append(
-    svgEl('text', { class: 'fs-muted', x: TANK.x0, y: 40 }, 'Letak kubus'),
-    svgEl('text', { class: 'fs-muted', x: 190, y: 40 }, 'Gaya cairan (tanpa tekanan atmosfer)'),
-    smallCube,
-    liquidRect,
-    svgEl('path', { class: 'fs-wall', d: `M${TANK.x0},${SURFACE_Y - 6} V${FLOOR_Y} H${TANK.x1} V${SURFACE_Y - 6}` }),
-    svgEl('line', { class: 'fs-surface', x1: TANK.x0, y1: SURFACE_Y, x2: TANK.x1, y2: SURFACE_Y }),
-    svgEl('text', { class: 'fs-muted', x: TANK.x0, y: FLOOR_Y + 14 }, 'Kedalaman cairan 2,0 m'),
-    topDim,
-    topDimLabel,
-    bigCube,
-    arrowTop,
-    arrowBottom,
-    arrowNet,
-    arrowWeight,
-    labelTop,
-    labelBottom,
-    labelNet,
-    labelWeight,
+    svgEl('text', { class: 'fs-muted', x: 70, y: 14 }, 'Letak kubus'),
+    svgEl('text', { class: 'fs-muted', x: 70, y: 28 }, 'Dalam cairan 2,0 m'),
+    svgEl('text', { class: 'fs-muted', x: 210, y: 14 }, 'Gaya cairan (tanpa tekanan atmosfer)'),
     svgEl('text', { class: 'fs-muted', x: 200, y: 298, 'text-anchor': 'middle' }, 'Satu skala untuk semua panah. Gaya sisi samping saling meniadakan.'),
   );
 
+  let values: CubeValues | null = null;
   let calc: CubeResult | null = null;
 
-  const place = (el: SVGElement, x: number, y: number, anchor = 'start'): void => {
-    el.setAttribute('x', String(x));
-    el.setAttribute('y', String(y));
-    el.setAttribute('text-anchor', anchor);
-  };
-
-  function draw(values: CubeValues, calc: CubeResult): void {
-    liquidRect.setAttribute('fill', liquidColor(values.liquid));
-    const topY = SURFACE_Y + values.topDepth * PX_PER_M;
+  const picture = createPicture3d(svg, { cx: 200, cy: 164, scale: 1, yaw: -0.2, pitch: 0.22 }, (view) => {
+    if (!values || !calc) return;
+    const { x, side, height } = TANK;
+    const [surface, front, left] = [height / 2, side / 2, x - side / 2];
     const sizePx = Math.max(4, calc.length * PX_PER_M);
-    smallCube.setAttribute('y', String(topY));
-    smallCube.setAttribute('x', String((TANK.x0 + TANK.x1) / 2 - sizePx / 2));
-    smallCube.setAttribute('width', String(sizePx));
-    smallCube.setAttribute('height', String(sizePx));
-    topDim.setAttribute('y2', String(Math.max(SURFACE_Y, topY)));
-    topDim.style.display = values.topDepth > 0 ? '' : 'none';
-    topDimLabel.style.display = values.topDepth > 0 ? '' : 'none';
-    topDimLabel.textContent = `h = ${formatFixed(values.topDepth, 1)} m`;
-    place(topDimLabel, TANK.x0 - 12, SURFACE_Y + (topY - SURFACE_Y) / 2 + 4, 'end');
+    const top = surface - values.topDepth * PX_PER_M;
+    glassTank(view, [x, 3, 0], [side, height + 6, side]);
+    view.box([x, top - sizePx / 2, 0], [sizePx, sizePx, sizePx], CUBE_COLOR, { bias: -1000 });
+    view.box([x, 0, 0], [side - 2, height, side - 2], liquidColor(values.liquid), { opacity: 0.4, bias: -500 });
+    if (values.topDepth > 0) {
+      view.line([[left - 6, surface, front], [left - 6, top, front]], '#94a3b8', 1, { dash: '3 3', bias: 400 });
+      view.label([left - 6, (surface + top) / 2, front], 'fs-muted', `h = ${formatFixed(values.topDepth, 1)} m`, { dx: -4, dy: 4, anchor: 'end' });
+    }
 
-    // One scale for every arrow: the largest of the liquid force on the bottom face and the weight.
+    // One scale for every arrow: the largest of the liquid force on the bottom face and the weight. The arrows lie in the plane
+    // of the front face, so the cube hides none of them.
     const reference = Math.max(calc.gaugeBottom, calc.weight);
     const length = (force: number): number => (force > 0 ? Math.max(TEXT_MIN, (ARROW_MAX * force) / reference) : 0);
-    const centerX = BIG.x + BIG.size / 2;
-    const centerY = BIG.y + BIG.size / 2;
-    const lenTop = length(calc.gaugeTop);
-    const lenBottom = length(calc.gaugeBottom);
-    const lenNet = length(calc.buoyancy);
-    const lenWeight = length(calc.weight);
-    arrowTop.setAttribute('points', lenTop ? arrowPoints(centerX - 8, BIG.y - lenTop, centerX - 8, BIG.y) : '');
-    arrowBottom.setAttribute('points', arrowPoints(centerX - 8, BIG.y + BIG.size + lenBottom, centerX - 8, BIG.y + BIG.size));
-    arrowNet.setAttribute('points', arrowPoints(centerX + 24, centerY, centerX + 24, centerY - lenNet));
-    arrowWeight.setAttribute('points', arrowPoints(centerX - 24, centerY, centerX - 24, centerY + lenWeight));
-    arrowTop.style.display = lenTop ? '' : 'none';
-    labelTop.style.display = lenTop ? '' : 'none';
-    place(labelTop, centerX - 16, BIG.y - Math.max(lenTop, 0) / 2 + 4, 'end');
-    place(labelBottom, centerX + 2, BIG.y + BIG.size + lenBottom / 2 + 4);
-    place(labelNet, centerX + 30, centerY - lenNet / 2 + 4);
-    place(labelWeight, centerX - 32, centerY + lenWeight / 2 + 4, 'end');
-  }
+    const half = BIG.size / 2;
+    const at = (dx: number, dy: number): Vec3 => [BIG.x + dx, BIG.y + dy, half + 1];
+    view.box([BIG.x, BIG.y, 0], [BIG.size, BIG.size, BIG.size], CUBE_COLOR);
+    const show = (dx: number, from: number, to: number, color: string, name: string, side: 1 | -1) => {
+      if (from === to) return;
+      view.arrow(at(dx, from), at(dx, to), color, 5, { bias: 500 });
+      view.label(at(dx, (from + to) / 2), 'fs-strong', name, { dx: 8 * side, dy: 4, anchor: side > 0 ? 'start' : 'end' });
+    };
+    show(-8, half + length(calc.gaugeTop), half, '#facc15', 'F_{atas}', -1);
+    show(-8, -half - length(calc.gaugeBottom), -half, '#facc15', 'F_{bawah}', 1);
+    show(20, 0, length(calc.buoyancy), '#4ade80', 'F_A', 1);
+    show(-20, 0, -length(calc.weight), '#fb7185', 'W', -1);
+  }, 'fs-halo', { yaw: 0.3, pitch: [0.1, 0.35] });
 
   function readout(calc: CubeResult): Readout {
     const fluid = calc.fluid;
@@ -197,15 +160,19 @@ export function createScene(host: HTMLElement, ctx: Partial<SceneContext> = {}):
 
   return {
     update(next) {
+      values = next;
       calc = computeCube(next);
-      draw(next, calc);
+      picture.redraw();
       return readout(calc);
     },
     tick() {
       // tick() is only called after update(), so calc is set.
       return readout(calc as CubeResult);
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      picture.redraw();
+    },
     destroy() {
       root.remove();
     },

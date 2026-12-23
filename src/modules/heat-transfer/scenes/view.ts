@@ -3,7 +3,8 @@
 // Conductivities k and convection coefficients h are rounded textbook values (see docs/specs/2026-12-19-heat-transfer-design.md).
 import { lightRgb } from '../../../core/color';
 import { formatFixed } from '../../../core/format';
-import { mountSvgRoot, svgEl } from '../../../core/svg';
+import { mountSvgRoot } from '../../../core/svg';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
 
 export const COLORS = {
   hot: '#f87171',
@@ -68,10 +69,7 @@ const STYLE = `
 .ht-grid { stroke: var(--c-stage-muted); stroke-width: 0.5; opacity: 0.35; }
 .ht-dash { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .ht-frame { fill: none; stroke: var(--c-stage-muted); stroke-width: 1; }
-.ht-rod { stroke: #e2e8f0; stroke-width: 1; }
-.ht-wall { stroke: #e2e8f0; stroke-width: 1; }
 .ht-profile { fill: none; stroke: ${COLORS.profile}; stroke-width: 2.5; stroke-linejoin: round; }
-.ht-wind { stroke: #94a3b8; stroke-width: 1.4; fill: none; stroke-linecap: round; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string) {
@@ -129,22 +127,34 @@ export function wavelengthText(meters: number): { value: string; unit: string } 
   return { value: formatFixed(um, um < 10 ? 3 : 2), unit: 'µm' };
 }
 
-/** Color between cold blue (fraction 0) and hot red (fraction 1), clamped. */
+/** Color between cold blue (fraction 0) and hot red (fraction 1), clamped, as "#rrggbb". */
 export function tempColor(fraction: number): string {
   const f = Math.min(1, Math.max(0, fraction));
-  const a = [56, 189, 248];
-  const b = [248, 113, 113];
-  const c = a.map((v, i) => Math.round(v + (b[i] - v) * f));
-  return `rgb(${c[0]},${c[1]},${c[2]})`;
+  return toHex([56, 189, 248].map((v, i) => v + ([248, 113, 113][i] - v) * f));
 }
 
-/** Approximate display color of visible light of wavelength nm as a CSS color (only an approximation). */
-export function lightCss(nm: number): string {
-  const [r, g, b] = lightRgb(nm);
-  return `rgb(${r},${g},${b})`;
+/** "#rrggbb" of three channel values 0..255. */
+export function toHex(rgb: number[]): string {
+  return `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
 }
 
-/** A filled arrow polygon with a thin outline. */
-export function arrowEl(color: string): SVGPolygonElement {
-  return svgEl('polygon', { fill: color, stroke: '#0f172a', 'stroke-width': 0.6, 'stroke-linejoin': 'round' });
+/** Approximate display color of visible light of wavelength nm as "#rrggbb" (only an approximation). */
+export const lightHex = (nm: number): string => toHex(lightRgb(nm));
+
+/** Solid round rod along x from x0 to x1 with its axis through the origin; colorAt runs from 0 (x0) to 1 (x1). */
+export function rod(view: View3d, x0: number, x1: number, radius: number, colorAt: (along: number) => string): void {
+  const facets = 14;
+  const parts = 10;
+  const middle = view.at([0, 0, 0]).depth;
+  const point = (along: number, angle: number): Vec3 => [x0 + (x1 - x0) * along, radius * Math.sin(angle), radius * Math.cos(angle)];
+  for (let i = 0; i < facets; i += 1) {
+    const [a0, a1] = [(2 * Math.PI * i) / facets, (2 * Math.PI * (i + 1)) / facets];
+    const angle = (a0 + a1) / 2;
+    if (view.at([0, Math.sin(angle), Math.cos(angle)]).depth <= middle) continue; // turned away from the viewer
+    const light = 0.8 + 0.3 * Math.sin(angle);
+    for (let k = 0; k < parts; k += 1) {
+      const [p0, p1] = [k / parts, (k + 1) / parts];
+      view.face([point(p0, a0), point(p1, a0), point(p1, a1), point(p0, a1)], shade(colorAt((p0 + p1) / 2), light));
+    }
+  }
 }

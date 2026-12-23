@@ -1,20 +1,22 @@
-// Lanjut level: propagation of uncertainty for a rectangle with sides p and l (mm) measured with uncertainties dp and dl.
+// Lanjut level: propagation of uncertainty for a rectangular plate with sides p and l (mm) measured with uncertainties dp and dl.
 // Operations: the sum p + l (absolute uncertainties add), the product p l (relative uncertainties add) and the square p^2
 // (relative uncertainty doubles). Each is shown worst case and in quadrature. The drawing keeps a fixed scale for the sides;
 // the uncertainties are drawn magnified by a stated factor (1, 2 or 5 times a power of ten) chosen per setting so the
 // shaded worst-case ring is visible but the inner rectangle never vanishes. Static scene.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { powerRelative, productRelative, sumUncertainty } from '../../../core/physics/measurement';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3 } from '../../../core/view3d';
 import { COLORS, fmt, mountSvg, niceFloor, roundResult, sig3 } from './view';
 
-const X0 = 42;
-const Y0 = 36;
+const X0 = 42; // screen position of the fixed corner of the plate
+const Y0 = 48;
+const THICK = 14; // px, thickness of the plate
 const MM = 1.3; // px per mm for the sides
 const COL = 222;
 const BAR_MAX = 170;
-
 
 export interface PropagationValues {
   /** 'sum', 'product' or 'square' */
@@ -49,24 +51,64 @@ export function computePropagation({ operation, p, dp, l, dl }: PropagationValue
   throw new RangeError(`unknown operation ${operation}`);
 }
 
+/** Both sides and the uncertainties used: the square has p twice. */
+function sidesOf({ operation, p, dp, l, dl }: PropagationValues) {
+  return operation === 'square' ? { p, dp, l: p, dl: dp } : { p, dp, l, dl };
+}
+
+/** Factor by which the drawing magnifies the uncertainties. */
+function magnification(values: PropagationValues): number {
+  const { p, dp, l, dl } = sidesOf(values);
+  return niceFloor(0.25 / Math.max(dp / p, dl / l));
+}
+
+/** Drawn sides and magnified uncertainties, px. */
+function drawnSides(values: PropagationValues) {
+  const { p, dp, l, dl } = sidesOf(values);
+  const mag = magnification(values);
+  return { w: p * MM, h: l * MM, ew: mag * dp * MM, eh: mag * dl * MM };
+}
+
 const pct = (fraction: number) => formatFixed(fraction * 100, 2);
 
 export function createScene(host: HTMLElement): Scene<PropagationValues> {
-  const { root, svg } = mountSvg(host, 'Persegi panjang p kali l dengan rentang ketidakpastian, dan batang perbandingan ketidakpastian');
+  const { root, svg } = mountSvg(host, 'Pelat persegi panjang p kali l dengan rentang ketidakpastian, dan batang perbandingan ketidakpastian');
   const title = svgEl('text', { class: 'ms-muted', x: 10, y: 14 });
-  const ring = svgEl('path', { fill: COLORS.band, 'fill-opacity': 0.3, 'fill-rule': 'evenodd' });
-  const outer = svgEl('rect', { x: X0, y: Y0, class: 'ms-dash', stroke: COLORS.band });
-  const inner = svgEl('rect', { x: X0, y: Y0, class: 'ms-dash', stroke: COLORS.band });
-  const nominal = svgEl('rect', { x: X0, y: Y0, fill: 'none', stroke: '#e2e8f0', 'stroke-width': 1.5 });
-  const sideP = svgEl('line', { x1: X0, y2: 0, stroke: COLORS.a, 'stroke-width': 3.5 });
-  const sideL = svgEl('line', { y1: Y0, stroke: COLORS.b, 'stroke-width': 3.5 });
-  const barP = svgEl('path', { stroke: COLORS.a, 'stroke-width': 1.5, fill: 'none' });
-  const barL = svgEl('path', { stroke: COLORS.b, 'stroke-width': 1.5, fill: 'none' });
   const labelP = svgEl('text', { class: 'ms-text', x: X0 });
   const labelL = svgEl('text', { class: 'ms-text', x: X0 });
   labelP.style.fill = COLORS.a;
   labelL.style.fill = COLORS.b;
-  svg.append(title, ring, outer, inner, nominal, sideP, sideL, barP, barL, labelP, labelL);
+  svg.append(title, labelP, labelL);
+
+  const picture = createPicture3d(svg, { cx: X0, cy: Y0, scale: 1, yaw: 0.2, pitch: 0.2 }, (view) => {
+    // the top left corner is fixed, the far edges carry the magnified uncertainty
+    const { w, h, ew, eh } = drawnSides(values);
+    const front = THICK / 2;
+    const on = (x: number, y: number, z = front): Vec3 => [x, -y, z];
+    const frame = (x: number, y: number) => [on(0, 0), on(x, 0), on(x, y), on(0, y), on(0, 0)];
+    if (values.operation !== 'sum') {
+      // worst-case range: a glass slab around the plate and a shaded ring on it
+      view.box([(w + ew) / 2, -(h + eh) / 2, 0], [w + ew, h + eh, THICK - 2], COLORS.band, { opacity: 0.35, bias: -100 });
+      view.face([...frame(w + ew, h + eh), ...frame(w - ew, h - eh).reverse()], COLORS.band, { opacity: 0.4, bias: 100 });
+      for (const [x, y] of [[w + ew, h + eh], [w - ew, h - eh]]) view.line(frame(x, y), '#c4b5fd', 1.4, { dash: '4 3', bias: 110 });
+    }
+    view.box([w / 2, -h / 2, 0], [w, h, THICK], '#64748b');
+    view.box([w / 2, -h, 0], [w, 3.5, THICK + 2], COLORS.a, { bias: 120 });
+    view.box([w, -h / 2, 0], [3.5, h, THICK + 2], COLORS.b, { bias: 121 });
+    // error bars: p's under the bottom edge at the right end, l's beside the right edge at the bottom end
+    const yb = h + Math.max(8, eh + 6);
+    const xb = w + Math.max(8, ew + 6);
+    view.line([on(w - ew, yb), on(w + ew, yb)], COLORS.a, 1.5);
+    view.line([on(xb, h - eh), on(xb, h + eh)], COLORS.b, 1.5);
+    for (const side of [-1, 1]) {
+      view.line([on(w + side * ew, yb - 4), on(w + side * ew, yb + 4)], COLORS.a, 1.5);
+      view.line([on(xb - 4, h + side * eh), on(xb + 4, h + side * eh)], COLORS.b, 1.5);
+    }
+    // side labels under the drawing, one per line
+    const lowest = Math.max(view.at(on(0, h + eh)).y, view.at(on(w + ew, yb)).y);
+    labelP.setAttribute('y', fmt(lowest + 18));
+    labelL.setAttribute('y', fmt(lowest + 33));
+  }, 'ms-halo', { yaw: 0.3, pitch: [0.1, 0.35] });
 
   const opText = svgEl('text', { class: 'ms-strong', x: COL, y: 40 });
   const valueText = svgEl('text', { class: 'ms-text', x: COL, y: 58 });
@@ -86,48 +128,19 @@ export function createScene(host: HTMLElement): Scene<PropagationValues> {
   const note2 = svgEl('text', { class: 'ms-muted', x: 10, y: 288 });
   svg.append(resultWorst, resultQuad, note1, note2);
 
+  let values: PropagationValues;
   let readout: Readout;
 
-  function update(values: PropagationValues): Readout {
-    const { operation, p, dp } = values;
+  function update(next: PropagationValues): Readout {
+    values = next;
+    picture.redraw();
+    const { operation } = values;
     const square = operation === 'square';
-    const l = square ? p : values.l;
-    const dl = square ? dp : values.dl;
+    const { p, dp, l, dl } = sidesOf(values);
     const r = computePropagation(values);
-    const mag = niceFloor(0.25 / Math.max(dp / p, dl / l));
+    const mag = magnification(values);
 
-    // rectangle: the top-left corner is fixed, the far edges carry the (magnified) uncertainty
-    const w = p * MM, h = l * MM;
-    const ew = mag * dp * MM, eh = mag * dl * MM;
-    nominal.setAttribute('width', fmt(w));
-    nominal.setAttribute('height', fmt(h));
-    const showRing = operation !== 'sum';
-    for (const el of [ring, outer, inner]) el.setAttribute('visibility', showRing ? 'visible' : 'hidden');
-    outer.setAttribute('width', fmt(w + ew));
-    outer.setAttribute('height', fmt(h + eh));
-    inner.setAttribute('width', fmt(w - ew));
-    inner.setAttribute('height', fmt(h - eh));
-    ring.setAttribute(
-      'd',
-      `M ${X0} ${Y0} h ${fmt(w + ew)} v ${fmt(h + eh)} h ${fmt(-(w + ew))} Z M ${X0} ${Y0} h ${fmt(w - ew)} v ${fmt(h - eh)} h ${fmt(-(w - ew))} Z`,
-    );
-    const bottom = Y0 + h;
-    const right = X0 + w;
-    sideP.setAttribute('x2', fmt(right));
-    sideP.setAttribute('y1', fmt(bottom));
-    sideP.setAttribute('y2', fmt(bottom));
-    sideL.setAttribute('x1', fmt(right));
-    sideL.setAttribute('x2', fmt(right));
-    sideL.setAttribute('y2', fmt(bottom));
-    // error bars: p's under the bottom edge at the right end, l's beside the right edge at the bottom end
-    const yb = bottom + Math.max(8, eh + 6);
-    barP.setAttribute('d', `M ${fmt(right - ew)} ${fmt(yb)} H ${fmt(right + ew)} M ${fmt(right - ew)} ${fmt(yb - 4)} V ${fmt(yb + 4)} M ${fmt(right + ew)} ${fmt(yb - 4)} V ${fmt(yb + 4)}`);
-    const xb = right + Math.max(8, ew + 6);
-    barL.setAttribute('d', `M ${fmt(xb)} ${fmt(bottom - eh)} V ${fmt(bottom + eh)} M ${fmt(xb - 4)} ${fmt(bottom - eh)} H ${fmt(xb + 4)} M ${fmt(xb - 4)} ${fmt(bottom + eh)} H ${fmt(xb + 4)}`);
-    // side labels under the drawing, one per line
-    labelP.setAttribute('y', fmt(yb + 18));
     labelP.textContent = `p = ${formatNumber(p, 0)} ± ${formatFixed(dp, 1)} mm (sisi bawah)`;
-    labelL.setAttribute('y', fmt(yb + 33));
     labelL.textContent = square ? 'sisi kanan juga p' : `l = ${formatNumber(l, 0)} ± ${formatFixed(dl, 1)} mm (sisi kanan)`;
     title.textContent = `${square ? 'Persegi p × p' : 'Persegi panjang p × l'}; ketidakpastian digambar ×${formatNumber(mag, 0)}`;
 
@@ -240,7 +253,10 @@ export function createScene(host: HTMLElement): Scene<PropagationValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (values) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

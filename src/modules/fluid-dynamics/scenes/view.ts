@@ -1,6 +1,7 @@
 // Scene root and shared styles for the three fluid-dynamics scenes (SVG, viewBox 0 0 400 300).
 import { LIQUIDS } from '../../../core/physics/constants';
 import { svgEl } from '../../../core/svg';
+import type { Vec3, View3d } from '../../../core/view3d';
 
 /** One entry of LIQUIDS in core/physics/constants. */
 export interface Liquid {
@@ -25,13 +26,8 @@ const STYLE = `
 .fd-text { fill: var(--c-stage-text); font: 12px var(--font-body); }
 .fd-muted { fill: var(--c-stage-muted); font: 10.5px var(--font-body); }
 .fd-strong { fill: var(--c-stage-text); font: 700 12px var(--font-body); }
+.fd-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
 .fd-warn { fill: #fbbf24; font: 700 11px var(--font-body); }
-.fd-wall { stroke: var(--c-stage-muted); stroke-width: 2.5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.fd-dim { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
-.fd-floor { stroke: var(--c-ground); stroke-width: 3; }
-.fd-arrow { fill: var(--c-force); }
-.fd-dot { fill: #e0f2fe; }
-.fd-axis { stroke: var(--c-stage-muted); stroke-width: 1; fill: none; }
 `;
 
 /** Creates the scene root with shared styles and an empty SVG. */
@@ -50,4 +46,16 @@ export function mountSvg(host: HTMLElement, ariaLabel: string): { root: HTMLDivE
   root.append(style, svg);
   host.append(root);
   return { root, svg };
+}
+
+/** See-through open tank around `center` with full side lengths `size`; it is painted in front of its contents. */
+export function glassTank(view: View3d, center: Vec3, size: Vec3): void {
+  const [a, b, c] = size.map((side) => side / 2);
+  const corner = (dx: number, dy: number, dz: number): Vec3 => [center[0] + dx * a, center[1] + dy * b, center[2] + dz * c];
+  const ring = (dy: number): Vec3[] => [corner(-1, dy, -1), corner(1, dy, -1), corner(1, dy, 1), corner(-1, dy, 1), corner(-1, dy, -1)];
+  view.face(ring(-1).slice(0, 4), '#334155', { bias: -3000, stroke: '#64748b' });
+  view.box(center, size, '#cbd5e1', { opacity: 0.12, bias: 300 });
+  for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) view.line([corner(dx, -1, dz), corner(dx, 1, dz)], '#94a3b8', 1.5, { bias: dz > 0 ? 310 : -2900 });
+  view.line(ring(1), '#94a3b8', 1.5, { bias: 310 });
+  view.line([corner(-1, -1, 1), corner(1, -1, 1)], '#94a3b8', 1.5, { bias: 310 });
 }

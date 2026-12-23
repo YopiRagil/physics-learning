@@ -1,11 +1,13 @@
 // Dasar level: a U-tube with a wide left arm and a narrow right arm. One liquid stands at the same height in both arms; with two
 // immiscible liquids the lighter one stands in the left arm on top of the heavier one. Heights are drawn to scale (5 px per cm)
-// from the interface level, with a ruler in cm; a short mercury column is repeated in a 4x magnified inset. The widths and the
+// from the interface level, with a ruler in cm; a short mercury column is repeated beside it, 4x magnified. The widths and the
 // bottom of the tube are schematic. Numbers come from core/physics/air-pressure.ts. Static scene.
 import { columnPressure, heavyColumnHeight, type LiquidKey } from '../../../core/physics/air-pressure';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, LIQUIDS, ROUNDING_NOTE, dimension, fixed, line, mountSvg, path, px, rect, rich, sig4 } from './view';
+import type { View3d } from '../../../core/view3d';
+import { COLORS, LIQUIDS, ROUNDING_NOTE, fixed, mountSvg, rich, sig4, stageSpace } from './view';
 
 export interface VesselsValues {
   /** "water", "oilwater", "watermercury" or "oilmercury". */
@@ -23,13 +25,14 @@ const PAIRS: Record<string, [light: LiquidKey, heavy: LiquidKey]> = {
 
 const PX_PER_CM = 5;
 const LEVEL_Y = 208;
-const LEFT = { x0: 112, x1: 172 };
-const RIGHT = { x0: 226, x1: 248 };
+/** The two round arms: middle and radius. */
+const LEFT = { x: 142, r: 30 };
+const RIGHT = { x: 237, r: 11 };
 const TOP_Y = 46;
 const BEND_Y = 236;
 const BOTTOM_Y = 256;
 const RULER_X = 30;
-const INSET = { x: 308, y: 62, width: 76, height: 76, zoom: 4 };
+const INSET = { x: 336, base: 126, top: 68, radius: 11, zoom: 4 };
 
 export function createScene(host: HTMLElement): Scene<VesselsValues> {
   const { root, svg } = mountSvg(
@@ -38,6 +41,9 @@ export function createScene(host: HTMLElement): Scene<VesselsValues> {
   );
   const layer = svgEl('g');
   svg.append(layer);
+  const space = stageSpace(200, 160);
+  let paint: (view: View3d) => void = () => {};
+  const picture = createPicture3d(svg, space.camera, (view) => paint(view), 'ap-halo', { yaw: 0.3, pitch: [0.1, 0.26] });
   let readout: Readout;
 
   return {
@@ -57,43 +63,6 @@ export function createScene(host: HTMLElement): Scene<VesselsValues> {
 
       layer.replaceChildren();
 
-      // ---- liquids
-      const lower = `M${LEFT.x0},${LEVEL_Y} V${BOTTOM_Y} H${RIGHT.x1} V${px(y2)} H${RIGHT.x0} V${BEND_Y} H${LEFT.x1} V${LEVEL_Y} Z`;
-      layer.append(svgEl('path', { d: lower, fill: heavy.color }));
-      rect(layer, LEFT.x0, y1, LEFT.x1 - LEFT.x0, LEVEL_Y - y1, light.color);
-
-      // ---- glass
-      path(layer, 'ap-glass', `M${LEFT.x0},${TOP_Y} V${BOTTOM_Y} H${RIGHT.x1} V${TOP_Y}`);
-      path(layer, 'ap-glass', `M${LEFT.x1},${TOP_Y} V${BEND_Y} H${RIGHT.x0} V${TOP_Y}`);
-
-      // ---- ruler, cm above the level line
-      line(layer, 'ap-dim', RULER_X, LEVEL_Y, RULER_X, LEVEL_Y - 30 * PX_PER_CM);
-      for (let c = 0; c <= 30; c += 5) {
-        const y = LEVEL_Y - c * PX_PER_CM;
-        line(layer, 'ap-dim', RULER_X, y, RULER_X + (c % 10 ? 4 : 7), y);
-        if (c % 10 === 0) rich(layer, 'ap-muted', RULER_X - 4, y + 3.5, String(c), 'end');
-      }
-      rich(layer, 'ap-muted', RULER_X, TOP_Y - 1, 'cm', 'middle');
-
-      // ---- level line and column heights
-      line(layer, 'ap-level', RULER_X + 10, LEVEL_Y, 304, LEVEL_Y);
-      dimension(layer, LEFT.x0 - 9, y1, LEVEL_Y);
-      const mid1 = Math.min((y1 + LEVEL_Y) / 2, LEVEL_Y - 16);
-      rich(layer, 'ap-strong', LEFT.x0 - 15, mid1 + 4, `${cm1} cm`, 'end', light.color);
-      dimension(layer, RIGHT.x1 + 9, y2, LEVEL_Y);
-      const mid2 = Math.min((y2 + LEVEL_Y) / 2, LEVEL_Y - 16);
-      rich(layer, 'ap-strong', RIGHT.x1 + 16, mid2 + 4, `${cm2} cm`, 'start', heavy.color);
-
-      // ---- equal pressure on the level line
-      for (const x of [(LEFT.x0 + LEFT.x1) / 2, (RIGHT.x0 + RIGHT.x1) / 2]) {
-        layer.append(svgEl('circle', { cx: px(x), cy: LEVEL_Y, r: 3.5, fill: COLORS.level, stroke: '#0f172a' }));
-      }
-      rich(layer, 'ap-text', LEFT.x0 - 8, LEVEL_Y + 18, `p = ${fixed(p1, 0)} Pa`, 'end', COLORS.level);
-      rich(layer, 'ap-text', RIGHT.x1 + 8, LEVEL_Y + 18, `p = ${fixed(p2, 0)} Pa`, 'start', COLORS.level);
-
-      // ---- names
-      rich(layer, 'ap-strong', (LEFT.x0 + LEFT.x1) / 2, 34, single ? 'air' : light.name, 'middle', light.color);
-      rich(layer, 'ap-strong', (RIGHT.x0 + RIGHT.x1) / 2, 34, heavy.name, 'middle', heavy.color);
       rich(
         layer,
         'ap-text',
@@ -103,20 +72,58 @@ export function createScene(host: HTMLElement): Scene<VesselsValues> {
         'middle',
       );
 
-      // ---- magnified inset for a short mercury column
-      if (heavyKey === 'mercury') {
-        const { x, y, width, height, zoom } = INSET;
-        const base = y + height - 12;
-        const top = base - h2 * 100 * PX_PER_CM * zoom;
-        layer.append(svgEl('rect', { x, y, width, height, rx: 4, fill: 'none', stroke: 'var(--c-stage-muted)' }));
-        rect(layer, x + 16, top, 22, base - top, heavy.color);
-        path(layer, 'ap-glass', `M${x + 16},${y + 8} V${base + 5} M${x + 38},${y + 8} V${base + 5}`);
-        rect(layer, x + 16, base, 22, 5, heavy.color);
-        line(layer, 'ap-level', x + 5, base, x + width - 5, base);
-        dimension(layer, x + 47, top, base);
-        rich(layer, 'ap-muted', x + width / 2, y - 17, 'kolom raksa', 'middle');
-        rich(layer, 'ap-muted', x + width / 2, y - 5, `tinggi diperbesar ${zoom}×`, 'middle');
-      }
+      paint = (view) => {
+        const { at, column, glass, mark, text, dimension } = space;
+        // ---- liquids and glass
+        const middle = (LEFT.x + RIGHT.x) / 2;
+        const tube = BOTTOM_Y - BEND_Y;
+        view.box(at(middle, BOTTOM_Y - tube / 2), [RIGHT.x - LEFT.x, tube, tube], heavy.color, { bias: -100 });
+        column(view, LEFT.x, BOTTOM_Y, LEVEL_Y, LEFT.r, heavy.color);
+        column(view, LEFT.x, LEVEL_Y, y1, LEFT.r, light.color, { bias: 50 });
+        column(view, RIGHT.x, BOTTOM_Y, y2, RIGHT.r, heavy.color);
+        glass(view, LEFT.x, BOTTOM_Y, TOP_Y, LEFT.r);
+        glass(view, RIGHT.x, BOTTOM_Y, TOP_Y, RIGHT.r);
+
+        // ---- ruler, cm above the level line
+        mark(view, RULER_X, LEVEL_Y, RULER_X, LEVEL_Y - 30 * PX_PER_CM, COLORS.mark);
+        for (let c = 0; c <= 30; c += 5) {
+          const y = LEVEL_Y - c * PX_PER_CM;
+          mark(view, RULER_X, y, RULER_X + (c % 10 ? 4 : 7), y, COLORS.mark);
+          if (c % 10 === 0) text(view, 'ap-muted', RULER_X - 4, y + 3.5, String(c), 'end');
+        }
+        text(view, 'ap-muted', RULER_X, TOP_Y - 1, 'cm', 'middle');
+
+        // ---- level line and column heights
+        mark(view, RULER_X + 10, LEVEL_Y, 304, LEVEL_Y, COLORS.level, 1.2, '5 3');
+        dimension(view, LEFT.x - LEFT.r - 9, y1, LEVEL_Y);
+        const mid1 = Math.min((y1 + LEVEL_Y) / 2, LEVEL_Y - 16);
+        text(view, 'ap-strong', LEFT.x - LEFT.r - 15, mid1 + 4, `${cm1} cm`, 'end', light.color);
+        dimension(view, RIGHT.x + RIGHT.r + 9, y2, LEVEL_Y);
+        const mid2 = Math.min((y2 + LEVEL_Y) / 2, LEVEL_Y - 16);
+        text(view, 'ap-strong', RIGHT.x + RIGHT.r + 16, mid2 + 4, `${cm2} cm`, 'start', heavy.color);
+
+        // ---- equal pressure on the level line
+        for (const x of [LEFT.x, RIGHT.x]) view.ball(at(x, LEVEL_Y), 3.5, COLORS.level, { bias: 500 });
+        text(view, 'ap-text', LEFT.x - LEFT.r - 8, LEVEL_Y + 18, `p = ${fixed(p1, 0)} Pa`, 'end', COLORS.level);
+        text(view, 'ap-text', RIGHT.x + RIGHT.r + 8, LEVEL_Y + 18, `p = ${fixed(p2, 0)} Pa`, 'start', COLORS.level);
+
+        // ---- names
+        text(view, 'ap-strong', LEFT.x, 34, single ? 'air' : light.name, 'middle', light.color);
+        text(view, 'ap-strong', RIGHT.x, 34, heavy.name, 'middle', heavy.color);
+
+        // ---- magnified copy of a short mercury column
+        if (heavyKey === 'mercury') {
+          const { x, base, top, radius, zoom } = INSET;
+          const high = base - h2 * 100 * PX_PER_CM * zoom;
+          column(view, x, base + 8, high, radius, heavy.color);
+          glass(view, x, base + 8, top, radius);
+          mark(view, x - radius - 10, base, x + radius + 24, base, COLORS.level, 1.2, '5 3');
+          dimension(view, x + radius + 10, high, base);
+          text(view, 'ap-muted', x + 4, top - 22, 'kolom raksa', 'middle');
+          text(view, 'ap-muted', x + 4, top - 10, `tinggi diperbesar ${zoom}×`, 'middle');
+        }
+      };
+      picture.redraw();
 
       rich(layer, 'ap-muted', 200, 276, `Garis hijau: ${single ? 'garis acuan' : 'bidang batas'}. Tekanan di garis ini sama di kedua kaki.`, 'middle');
       rich(layer, 'ap-muted', 200, 291, 'Tinggi kolom sesuai penggaris. Lebar pipa tidak memengaruhi hasil.', 'middle');
@@ -154,7 +161,10 @@ export function createScene(host: HTMLElement): Scene<VesselsValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      picture.redraw();
+    },
     destroy() {
       root.remove();
     },

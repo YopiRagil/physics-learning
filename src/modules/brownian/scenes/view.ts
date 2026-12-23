@@ -2,7 +2,9 @@
 // scale bars, axis ticks, and number formatting (Indonesian decimals, significant digits, length and time with a suitable unit).
 import { FLUIDS, type Fluid } from '../../../core/physics/brownian';
 import { formatFixed, formatNumber } from '../../../core/format';
+import { BEHIND, arc } from '../../../core/picture3d';
 import { mountSvgRoot, svgEl } from '../../../core/svg';
+import type { View3d } from '../../../core/view3d';
 
 /** Fixed seed of every random example, so the pictures are the same each time. */
 export const SEED = 20261223;
@@ -25,7 +27,6 @@ const STYLE = `
 .bw-small { fill: var(--c-stage-muted); font: 9px var(--font-body); }
 .bw-strong { fill: var(--c-stage-text); font: 700 11px var(--font-body); }
 .bw-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.bw-frame { fill: none; stroke: var(--c-stage-muted); stroke-opacity: 0.45; }
 .bw-axis { stroke: var(--c-stage-muted); stroke-width: 1; }
 .bw-grid { stroke: var(--c-stage-muted); stroke-width: 0.6; stroke-opacity: 0.3; }
 .bw-curve { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
@@ -189,4 +190,11 @@ export function diffusionFormula(radiusUm: number, fluid: Fluid, diffusion: numb
     'D = k<sub>B</sub> T / (6π η r)<br>' +
     `= 1,3806 × 10⁻²³ × 293,15 / (6π × ${num(fluid.viscosity, 3)} × ${fixed(radiusUm, 1)} × 10⁻⁶) = <b>${sig(toUm2(diffusion))} µm²/s</b>`
   );
+}
+
+/** Round flat dish of liquid seen obliquely from above; its surface is the level plane y = 0, where the particles move. */
+export function dish(view: View3d, radius: number): void {
+  view.cylinder([0, -13, 0], radius + 4, 9, '#64748b', { bias: BEHIND });
+  view.cylinder([0, -4, 0], radius, 4, '#1e4a72', { bias: BEHIND / 2, top: '#12304d' });
+  view.line(arc([0, 0, 0], radius + 4, 0, 2 * Math.PI, 'level'), '#cbd5e1', 1.4, { bias: BEHIND / 2 + 1, opacity: 0.7 });
 }

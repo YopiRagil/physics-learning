@@ -12,9 +12,11 @@ import {
   kelvinToCelsius,
   reamurToCelsius,
 } from '../../../core/physics/temperature-scales';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { fixed, guides, mountSvg, paren, rich, scaleMarks, short, thermometer } from './view';
+import type { View3d } from '../../../core/view3d';
+import { fixed, guides, mountSvg, paren, rich, scaleMarks, short, stageSpace, thermometer } from './view';
 import type { HeightScale } from './view';
 
 export interface ConvertValues {
@@ -22,7 +24,7 @@ export interface ConvertValues {
   celsius: number;
 }
 
-const SCALE: HeightScale = { min: -40, max: 120, yMin: 232, yMax: 42 };
+const SCALE: HeightScale = { min: -40, max: 120, yMin: 232, yMax: 48 };
 const FIRST = 76;
 const SPACING = 85;
 const same = (v: number): number => v;
@@ -41,6 +43,9 @@ export function createScene(host: HTMLElement): Scene<ConvertValues> {
   );
   const layer = svgEl('g');
   svg.append(layer);
+  const space = stageSpace(200, 140, 0, 0.18);
+  let paint: (view: View3d) => void = () => {};
+  const picture = createPicture3d(svg, space.camera, (view) => paint(view), 'ts-halo', { yaw: 0.25, pitch: [0.1, 0.25] });
   let readout: Readout;
 
   return {
@@ -50,19 +55,22 @@ export function createScene(host: HTMLElement): Scene<ConvertValues> {
       const equal = all.celsius === all.fahrenheit;
       layer.replaceChildren();
 
-      guides(layer, SCALE, 58, 396, C, ICE_POINT_CELSIUS, BOILING_POINT_CELSIUS);
-      THERMOMETERS.forEach((t, i) => {
-        const x = FIRST + i * SPACING;
-        thermometer(layer, x, SCALE, C);
-        scaleMarks(layer, x, SCALE, {
-          step: t.step,
-          toCelsius: t.to,
-          fromCelsius: t.from,
-          fixedPoints: [ICE_POINT_CELSIUS, BOILING_POINT_CELSIUS].map((p) => ({ reading: t.from(p), text: short(t.from(p), 2) })),
+      paint = (view) => {
+        guides(view, space, SCALE, 58, 396, C, ICE_POINT_CELSIUS, BOILING_POINT_CELSIUS);
+        THERMOMETERS.forEach((t, i) => {
+          const x = FIRST + i * SPACING;
+          thermometer(view, space, x, SCALE, C);
+          scaleMarks(view, space, x, SCALE, {
+            step: t.step,
+            toCelsius: t.to,
+            fromCelsius: t.from,
+            fixedPoints: [ICE_POINT_CELSIUS, BOILING_POINT_CELSIUS].map((p) => ({ reading: t.from(p), text: short(t.from(p), 2) })),
+          });
+          space.text(view, 'ts-muted', x - 8, 18, t.name);
+          space.text(view, 'ts-strong', x - 8, 33, `${short(t.from(C), t.digits)} ${t.unit}`);
         });
-        rich(layer, 'ts-muted', x - 8, 12, t.name);
-        rich(layer, 'ts-strong', x - 8, 28, `${short(t.from(C), t.digits)} ${t.unit}`);
-      });
+      };
+      picture.redraw();
 
       rich(
         layer,
@@ -94,7 +102,10 @@ export function createScene(host: HTMLElement): Scene<ConvertValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      picture.redraw();
+    },
     destroy() {
       root.remove();
     },

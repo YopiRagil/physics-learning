@@ -5,15 +5,20 @@
 import { METALS, SPECIFIC_HEAT, calorimetry } from '../../../core/physics/thermo';
 import type { Calorimetry } from '../../../core/physics/thermo';
 import { formatFixed, formatNumber } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, mountSvg, temperatureColor } from './view';
+import { COLORS, mountSvg, stageSpace, temperatureColor } from './view';
 
 const CONDUCTANCE = 20; // W/K, a model parameter that only sets the shape of the curves over time
 const SCREEN_DURATION = 8; // screen seconds for the whole run
 const TAU_COUNT = 5; // run length in time constants
 const GRAPH = { x0: 206, x1: 388, top: 58, bottom: 190 };
 const SAMPLES = 60;
+/** Water tank (stage heights), the metal block in it and the thickness of the insulation around it, px. */
+const TANK = { x: 86, width: 108, depth: 64, bottom: 180, water: 100, rim: 74, wall: 8 };
+const BLOCK = { x: 68, width: 58, height: 38, depth: 40 };
+const FOAM = '#fcd9b6';
 const BAR = { x: 10, width: 380, height: 9 };
 
 export interface CalorimeterValues {
@@ -41,10 +46,29 @@ export function computeCalorimeter({ metal, metalMass, metalTemp, waterMass, wat
 export function createScene(host: HTMLElement): Scene<CalorimeterValues> {
   const { root, svg } = mountSvg(host, 'Logam panas dimasukkan ke air dingin di wadah terisolasi, suhu keduanya menuju suhu akhir yang sama');
 
-  const water = svgEl('rect', { x: 26, y: 104, width: 112, height: 88 });
-  const block = svgEl('rect', { x: 36, y: 150, width: 62, height: 40, rx: 4, stroke: '#0b1220', 'stroke-width': 1.5 });
-  const blockText = svgEl('text', { class: 'th-strong', x: 67, y: 174, 'text-anchor': 'middle', style: 'fill:#0b1220;font-size:10px' });
-  const flowArrow = svgEl('polygon', { fill: COLORS.work });
+  const space = stageSpace(TANK.x, 130, -0.2, 0.2);
+  const picture = createPicture3d(svg, space.camera, (view) => {
+    if (!calc) return;
+    const { at } = space;
+    const { x, width, depth, bottom, water, rim, wall } = TANK;
+    const { T1, T2 } = temperatures();
+    const color = (temp: number) => temperatureColor(temp, values.waterTemp, values.metalTemp);
+    const middle = (bottom + rim) / 2;
+    // insulation: floor, back wall and lid are solid, the near walls are see-through
+    view.box(at(x, bottom + wall / 2), [width + 2 * wall, wall, depth + 2 * wall], FOAM, { bias: -3000 });
+    view.box(at(x, middle, -depth / 2 - wall / 2), [width + 2 * wall, bottom - rim, wall], '#7c6a58', { bias: -2900 });
+    view.box(at(x, middle), [width + 2 * wall, bottom - rim, depth + 2 * wall], FOAM, { opacity: 0.16, bias: 900 });
+    view.box(at(x, rim - wall / 2), [width + 2 * wall, wall, depth + 2 * wall], FOAM, { bias: 1000 });
+    // block on the floor of the tank, under water
+    const top = bottom - BLOCK.height;
+    view.box(at(BLOCK.x, bottom - BLOCK.height / 2), [BLOCK.width, BLOCK.height, BLOCK.depth], color(T1), { bias: -500 });
+    view.box(at(x, (bottom + water) / 2), [width, bottom - water, depth], color(T2), { opacity: 0.32, bias: 0 });
+    view.label(at(BLOCK.x, top + BLOCK.height / 2, BLOCK.depth / 2), 'th-strong', calc.metalName, { dy: 4 });
+    // heat flows from the hot block into the water; the arrow fades as the temperatures meet
+    const strength = Math.max(0, (T1 - T2) / (values.metalTemp - values.waterTemp));
+    const edge = BLOCK.x + BLOCK.width / 2 + 3;
+    view.arrow(at(edge, bottom - 20, BLOCK.depth / 2), at(edge + 30, bottom - 20, BLOCK.depth / 2), COLORS.work, 6, { bias: 2000, opacity: strength });
+  }, 'th-halo', { yaw: 0.25, pitch: [0.1, 0.28] });
   const timeLabel = svgEl('text', { class: 'th-strong', x: 390, y: 16, 'text-anchor': 'end' });
   const speedLabel = svgEl('text', { class: 'th-muted', x: 390, y: 29, 'text-anchor': 'end' });
   const metalLegend = svgEl('text', { class: 'th-text', x: 24, y: 212 });
@@ -70,9 +94,6 @@ export function createScene(host: HTMLElement): Scene<CalorimeterValues> {
   svg.append(
     svgEl('text', { class: 'th-muted', x: 10, y: 16 }, 'Wadah terisolasi (tanpa kalor keluar)'),
     timeLabel, speedLabel,
-    svgEl('rect', { x: 14, y: 40, width: 144, height: 160, rx: 8, fill: 'none', stroke: 'var(--c-stage-muted)', 'stroke-width': 1.5, 'stroke-dasharray': '5 3' }),
-    water, svgEl('path', { class: 'th-glass', d: 'M 24 80 L 24 194 L 140 194 L 140 80' }),
-    block, blockText, flowArrow,
     metalSwatch, waterSwatch, metalLegend, waterLegend,
     svgEl('line', { class: 'th-axis', x1: GRAPH.x0, y1: GRAPH.top - 6, x2: GRAPH.x0, y2: GRAPH.bottom }),
     svgEl('line', { class: 'th-axis', x1: GRAPH.x0, y1: GRAPH.bottom, x2: GRAPH.x1 + 4, y2: GRAPH.bottom }),
@@ -121,20 +142,22 @@ export function createScene(host: HTMLElement): Scene<CalorimeterValues> {
     endTick.textContent = formatNumber(realEnd, 0);
     metalSwatch.setAttribute('fill', COLORS.hot);
     waterSwatch.setAttribute('fill', COLORS.water);
-    blockText.textContent = calc.metalName;
+  }
+
+  /** Temperatures of the metal and the water now. */
+  function temperatures(): { T1: number; T2: number } {
+    const real = Math.min(realEnd, t * speedUp);
+    // At the end of the run the curves are exactly at equilibrium (the model only gets within e^-5 of it by then).
+    const finished = t >= SCREEN_DURATION;
+    return { T1: finished ? calc.finalTemp : calc.temp1(real), T2: finished ? calc.finalTemp : calc.temp2(real) };
   }
 
   function draw(): void {
     const real = Math.min(realEnd, t * speedUp);
-    // At the end of the run the curves are exactly at equilibrium (the model only gets within e^-5 of it by then).
-    const finished = t >= SCREEN_DURATION;
-    const T1 = finished ? calc.finalTemp : calc.temp1(real);
-    const T2 = finished ? calc.finalTemp : calc.temp2(real);
+    const { T1, T2 } = temperatures();
+    picture.redraw();
     const lost = calc.heatCapacity1 * (values.metalTemp - T1);
     const gained = calc.heatCapacity2 * (T2 - values.waterTemp);
-    water.setAttribute('fill', temperatureColor(T2, values.waterTemp, values.metalTemp));
-    water.setAttribute('opacity', '0.85');
-    block.setAttribute('fill', temperatureColor(T1, values.waterTemp, values.metalTemp));
     metalLegend.textContent = `Logam (${calc.metalName.toLowerCase()}): ${formatFixed(T1, 1)} °C`;
     waterLegend.textContent = `Air: ${formatFixed(T2, 1)} °C`;
     metalNow.setAttribute('points', points(calc.temp1, Math.max(real, 1e-6)));
@@ -143,9 +166,6 @@ export function createScene(host: HTMLElement): Scene<CalorimeterValues> {
     metalDot.setAttribute('cy', yOf(T1).toFixed(1));
     waterDot.setAttribute('cx', xOf(real).toFixed(1));
     waterDot.setAttribute('cy', yOf(T2).toFixed(1));
-    const gap = values.metalTemp - values.waterTemp;
-    flowArrow.setAttribute('points', arrowPoints(102, 168, 132, 168, 6));
-    flowArrow.setAttribute('opacity', (Math.max(0, (T1 - T2) / gap)).toFixed(2));
     const share = (q: number): number => (calc.heat > 0 ? Math.min(1, Math.max(0, q / calc.heat)) : 0);
     lostBar.setAttribute('width', (BAR.width * share(lost)).toFixed(1));
     gainedBar.setAttribute('width', (BAR.width * share(gained)).toFixed(1));
@@ -153,7 +173,6 @@ export function createScene(host: HTMLElement): Scene<CalorimeterValues> {
     gainedLabel.textContent = `Kalor diterima air: ${formatFixed(gained / 1000, 1)} kJ`;
     timeLabel.textContent = `t = ${formatFixed(real, 1)} s`;
     speedLabel.textContent = `waktu dipercepat ${formatNumber(speedUp, 1)} kali`;
-    blockText.setAttribute('opacity', '1');
   }
 
   function readout(): Readout {
@@ -211,6 +230,7 @@ export function createScene(host: HTMLElement): Scene<CalorimeterValues> {
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (calc) draw();
     },
     destroy() {

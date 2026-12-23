@@ -1,7 +1,9 @@
 // Shared drawing helpers for the thermal expansion scenes (SVG, viewBox 0 0 400 300): text with subscripts and a halo, and number
 // formatting (Indonesian decimals, real minus sign, explicit plus sign for changes, a chosen number of significant digits).
 import { formatFixed } from '../../../core/format';
-import { mountSvgRoot, svgEl } from '../../../core/svg';
+import { arc } from '../../../core/picture3d';
+import { mountSvgRoot, setSvgText, svgEl } from '../../../core/svg';
+import { shade, type Camera, type PaintOptions, type Vec3, type View3d } from '../../../core/view3d';
 
 export const COLORS = {
   before: '#94a3b8',
@@ -46,24 +48,67 @@ export function rich(
   content: string,
   anchor: 'start' | 'middle' | 'end' = 'start',
   fill?: string,
-): SVGTextElement {
+): void {
   const attrs: Record<string, string | number> = { class: `${cls} te-halo`, x: px(x), y: px(y), 'text-anchor': anchor };
   if (fill) attrs.style = `fill:${fill}`;
   const text = svgEl('text', attrs);
-  let lowered = false;
-  content.split(/_\{([^}]*)\}/).forEach((part, i) => {
-    if (i % 2 === 1) {
-      text.append(svgEl('tspan', { 'font-size': '75%', dy: 3 }, part));
-      lowered = true;
-    } else if (part) {
-      // a leading space after a subscript would be collapsed by some renderers: keep it as a no-break space
-      if (lowered) text.append(svgEl('tspan', { dy: -3 }, part.replace(/^ /, '\u00a0')));
-      else text.append(part);
-      lowered = false;
-    }
-  });
+  setSvgText(text, content);
   layer.append(text);
-  return text;
+}
+
+const GLASS = COLORS.glass;
+type Anchor = 'start' | 'middle' | 'end';
+
+/**
+ * A 3D space that keeps stage positions (viewBox px) for everything in the plane z = 0 in the first view, so flat texts and
+ * graphs still line up with it. (x0, y0) is the point about which the picture turns. The helpers take stage positions.
+ */
+export function stageSpace(x0: number, y0: number, yaw = 0, pitch = 0.2) {
+  const camera: Camera = { cx: x0, cy: y0, scale: 1 / Math.cos(pitch), yaw, pitch };
+  const at = (x: number, y: number, z = 0): Vec3 => [x - x0, y0 - y, z];
+
+  /** Upright round column between two heights. */
+  function column(view: View3d, x: number, bottom: number, top: number, radius: number, color: string, options: PaintOptions & { top?: string } = {}): void {
+    if (bottom - top > 0.05) view.cylinder(at(x, bottom), radius, bottom - top, color, options);
+  }
+
+  /** See-through round vessel, painted over its contents. */
+  function glass(view: View3d, x: number, bottom: number, top: number, radius: number, bias = 200): void {
+    column(view, x, bottom, top, radius, '#e2e8f0', { opacity: 0.14, bias });
+    const [dx, dz] = [radius * Math.cos(camera.yaw), radius * Math.sin(camera.yaw)];
+    for (const side of [1, -1]) view.line([at(x + side * dx, bottom, side * dz), at(x + side * dx, top, side * dz)], GLASS, 1.5, { bias: bias + 1 });
+    view.line(arc(at(x, top), radius, 0, 2 * Math.PI, 'level'), GLASS, 1.3, { bias: bias + 1 });
+    view.line(arc(at(x, bottom), radius, Math.PI - camera.yaw, 2 * Math.PI - camera.yaw, 'level'), GLASS, 1.5, { bias: bias + 1 });
+  }
+
+  /** Straight mark (guide, ruler, dimension) in the plane z = 0, in front of the solids. */
+  function mark(view: View3d, xa: number, ya: number, xb: number, yb: number, color: string, width = 1.2, dash?: string): void {
+    view.line([at(xa, ya), at(xb, yb)], color, width, { bias: 400, dash });
+  }
+
+  function text(view: View3d, cls: string, x: number, y: number, content: string, anchor: Anchor = 'start', fill?: string): void {
+    view.label(at(x, y), cls, content, { anchor, fill });
+  }
+
+  return { camera, at, column, glass, mark, text };
+}
+
+/**
+ * Solid (or, with an opacity, see-through) body of revolution about an axis through `center`. The profile lists the place along
+ * the axis and the radius there, px. Long strips keep the number of shapes small.
+ */
+export function revolve(view: View3d, center: Vec3, axis: 'x' | 'y', profile: [along: number, radius: number][], color: string, options: PaintOptions = {}): void {
+  const strips = 16;
+  const point = ([along, radius]: [number, number], angle: number): Vec3 => {
+    const [c, s] = [radius * Math.cos(angle), radius * Math.sin(angle)];
+    return axis === 'y' ? [center[0] + c, center[1] + along, center[2] + s] : [center[0] + along, center[1] + s, center[2] + c];
+  };
+  for (let i = 0; i < strips; i += 1) {
+    const [a0, a1] = [(2 * Math.PI * i) / strips, (2 * Math.PI * (i + 1)) / strips];
+    // light from above and the left
+    const light = axis === 'y' ? 0.8 - 0.3 * Math.cos((a0 + a1) / 2) : 0.8 + 0.35 * Math.sin((a0 + a1) / 2);
+    view.face([...profile.map((p) => point(p, a0)), ...profile.map((p) => point(p, a1)).reverse()], shade(color, light), options);
+  }
 }
 
 /** SVG path data through the points. */

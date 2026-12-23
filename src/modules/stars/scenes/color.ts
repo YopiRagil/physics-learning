@@ -2,14 +2,16 @@
 import { formatNumber } from '../../../core/format';
 import { luminosity, peakWavelength, SUN_LUMINOSITY, SUN_RADIUS, SUN_TEMPERATURE } from '../../../core/physics/stars';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, createStarKit, sig, spectralClass, spectrumRegion, starColor } from './view';
+import { attachOrbit, type Camera } from '../../../core/view3d';
+import { COLORS, createStarStage, sig, spaceGrid, spectralClass, spectrumRegion, starColor } from './view';
 
 interface Values {
   temperature: number;
   radius: string;
 }
 
-const MID_Y = 128;
+const SUN_X = -120; // px from the middle of the stage
+const STAR_X = 70;
 /** Brightest known stars reach a few million solar luminosities. */
 const BRIGHTEST_KNOWN = 1e7;
 
@@ -17,7 +19,9 @@ const drawnRadius = (solarRadii: number) => 8 + 16 * (Math.log10(solarRadii) + 2
 const barX = (temperature: number) => 20 + (Math.log10(temperature / 2500) / Math.log10(30000 / 2500)) * 360;
 
 export function createScene(host: HTMLElement): Scene<Values> {
-  const kit = createStarKit(host, 'Bintang pilihan di samping Matahari, dengan pita warna menurut suhu permukaan');
+  const camera: Camera = { cx: 200, cy: 126, scale: 1, yaw: 0, pitch: 0.16 };
+  const { kit, view, svg, star } = createStarStage(host, 'Bintang pilihan di samping Matahari, dengan pita warna menurut suhu permukaan', camera);
+  const orbit = attachOrbit(svg, camera, () => void draw(), { yaw: 0.6, pitch: [0.08, 0.25] });
   let values: Values = { temperature: 5800, radius: '1' };
 
   const draw = (): Readout => {
@@ -30,11 +34,13 @@ export function createScene(host: HTMLElement): Scene<Values> {
 
     kit.clear();
     const sunR = drawnRadius(1);
-    kit.star(80, MID_Y, sunR, starColor(SUN_TEMPERATURE));
-    kit.text(80, MID_Y + sunR + 18, 'Matahari', 'k-strong', 'middle');
-    kit.text(80, MID_Y + sunR + 32, `1 R☉, ${formatNumber(SUN_TEMPERATURE, 0)} K`, 'k-muted', 'middle');
     const r = drawnRadius(solarRadii);
-    kit.star(270, MID_Y, r, starColor(t), 5);
+    spaceGrid(view, -180, 180, -Math.max(r, sunR) - 4, 40);
+    star([SUN_X, 0, 0], sunR, starColor(SUN_TEMPERATURE));
+    view.label([SUN_X, -sunR, 0], 'k-strong', 'Matahari', { dy: 18 });
+    view.label([SUN_X, -sunR, 0], 'k-muted', `1 R☉, ${formatNumber(SUN_TEMPERATURE, 0)} K`, { dy: 32 });
+    star([STAR_X, 0, 0], r, starColor(t), 5);
+    view.paint(kit.layer);
     kit.text(270, 20, `Bintang pilihan: ${formatNumber(solarRadii, 2)} R☉, ${formatNumber(t, 0)} K`, 'k-strong', 'middle');
 
     const steps = 60;
@@ -71,7 +77,10 @@ export function createScene(host: HTMLElement): Scene<Values> {
       return draw();
     },
     tick: draw,
-    reset: () => void draw(),
+    reset() {
+      orbit.reset();
+      draw();
+    },
     destroy: kit.destroy,
   };
 }

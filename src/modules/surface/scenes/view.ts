@@ -1,8 +1,10 @@
 // Shared drawing and formatting helpers for the surface tension and viscosity scenes (SVG, viewBox 0 0 400 300). Everything
-// is positioned from plain numbers so no element can leave the stage. Colors are per liquid, fluid and sphere material.
+// is positioned from plain numbers; stageSpace gives the turnable 3D pictures. Colors are per liquid, fluid and sphere material.
 import { formatFixed, formatSci } from '../../../core/format';
 import { FLUIDS, LIQUIDS, SPHERES, type Fluid, type Liquid, type Sphere } from '../../../core/physics/surface';
-import { arrowPoints, mountSvgRoot, svgEl } from '../../../core/svg';
+import { arc } from '../../../core/picture3d';
+import { mountSvgRoot, svgEl } from '../../../core/svg';
+import type { Camera, PaintOptions, Vec3, View3d } from '../../../core/view3d';
 
 export const LIQUID_COLORS: Record<string, string> = { water: '#38bdf8', ethanol: '#c4b5fd', mercury: '#cbd5e1' };
 export const FLUID_COLORS: Record<string, string> = { water: '#38bdf8', oil: '#facc15', glycerol: '#a5f3fc' };
@@ -16,15 +18,11 @@ const STYLE = `
 .sf-warn { fill: #fbbf24; font: 700 11px var(--font-body); }
 .sf-ok { fill: #4ade80; font: 700 11px var(--font-body); }
 .sf-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.sf-glass { fill: none; stroke: #e2e8f0; stroke-width: 1.6; }
-.sf-air { fill: var(--c-stage); }
 .sf-axis { stroke: var(--c-stage-muted); stroke-width: 1.2; fill: none; }
 .sf-grid { stroke: var(--c-stage-muted); stroke-width: 1; stroke-opacity: 0.3; }
 .sf-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
-.sf-dim { stroke: var(--c-force); stroke-width: 1.5; fill: none; }
 .sf-curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .sf-ghost { fill: none; stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 0.55; }
-.sf-wire { fill: none; stroke: #cbd5e1; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string) {
@@ -98,31 +96,41 @@ export function addText(layer: SVGElement, cls: string, x: number, y: number, co
   return text;
 }
 
-/** A polygon arrow that can be moved or hidden; set() with a near-zero length hides it. */
-export function createArrow(layer: SVGElement, color: string, thickness = 4): (x0: number, y0: number, x1: number, y1: number) => void {
-  const polygon = svgEl('polygon', { fill: color, stroke: '#0f172a', 'stroke-width': 0.8 });
-  layer.append(polygon);
-  return (x0, y0, x1, y1) => {
-    const points = arrowPoints(x0, y0, x1, y1, thickness);
-    polygon.setAttribute('visibility', points ? 'visible' : 'hidden');
-    polygon.setAttribute('points', points || '0,0');
-  };
-}
+const GLASS = '#cbd5e1';
+type Anchor = 'start' | 'middle' | 'end';
 
-export interface Dim {
-  /** Vertical dimension line at x from y0 to y1 with end ticks. */
-  set(x: number, y0: number, y1: number): void;
-}
+/**
+ * A 3D space that keeps stage positions (viewBox px) for everything in the plane z = 0 in the first view, so flat texts and
+ * graphs still line up with it. (x0, y0) is the point about which the picture turns. The helpers take stage positions.
+ */
+export function stageSpace(x0: number, y0: number, yaw = 0, pitch = 0.2) {
+  const camera: Camera = { cx: x0, cy: y0, scale: 1 / Math.cos(pitch), yaw, pitch };
+  const at = (x: number, y: number, z = 0): Vec3 => [x - x0, y0 - y, z];
 
-export function createDim(layer: SVGElement): Dim {
-  const path = svgEl('path', { class: 'sf-dim' });
-  layer.append(path);
-  return {
-    set(x, y0, y1) {
-      const f = (v: number) => v.toFixed(1);
-      path.setAttribute('d', `M ${f(x)} ${f(y0)} L ${f(x)} ${f(y1)} M ${f(x - 4)} ${f(y0)} L ${f(x + 4)} ${f(y0)} M ${f(x - 4)} ${f(y1)} L ${f(x + 4)} ${f(y1)}`);
-    },
-  };
+  /** Upright round column between two heights. */
+  function column(view: View3d, x: number, bottom: number, top: number, radius: number, color: string, options: PaintOptions & { top?: string } = {}): void {
+    if (bottom - top > 0.05) view.cylinder(at(x, bottom), radius, bottom - top, color, options);
+  }
+
+  /** See-through round vessel, painted over its contents. */
+  function glass(view: View3d, x: number, bottom: number, top: number, radius: number, bias = 200): void {
+    column(view, x, bottom, top, radius, '#e2e8f0', { opacity: 0.14, bias });
+    const [dx, dz] = [radius * Math.cos(camera.yaw), radius * Math.sin(camera.yaw)];
+    for (const side of [1, -1]) view.line([at(x + side * dx, bottom, side * dz), at(x + side * dx, top, side * dz)], GLASS, 1.5, { bias: bias + 1 });
+    view.line(arc(at(x, top), radius, 0, 2 * Math.PI, 'level'), GLASS, 1.3, { bias: bias + 1 });
+    view.line(arc(at(x, bottom), radius, Math.PI - camera.yaw, 2 * Math.PI - camera.yaw, 'level'), GLASS, 1.5, { bias: bias + 1 });
+  }
+
+  /** Straight mark (guide, ruler, dimension) in the plane z = 0, in front of the solids. */
+  function mark(view: View3d, xa: number, ya: number, xb: number, yb: number, color: string, width = 1.2, dash?: string): void {
+    view.line([at(xa, ya), at(xb, yb)], color, width, { bias: 400, dash });
+  }
+
+  function text(view: View3d, cls: string, x: number, y: number, content: string, anchor: Anchor = 'start', fill?: string): void {
+    view.label(at(x, y), cls, content, { anchor, fill });
+  }
+
+  return { camera, at, column, glass, mark, text };
 }
 
 /** Points attribute for samples [x, y] mapped by the given pixel functions. */

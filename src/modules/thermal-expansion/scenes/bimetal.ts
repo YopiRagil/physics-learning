@@ -1,4 +1,4 @@
-// Lanjut level: a bimetal strip clamped on the left, seen from the side, with the metal of larger alpha on top. It is drawn as a
+// Lanjut level: a bimetal strip clamped on the left, drawn in 3D, with the metal of larger alpha on top. It is drawn as a
 // true circular arc of radius R and length L (one scale for both directions; only the thickness is enlarged, by the factor on
 // screen): heated it bends down toward the metal that expands less, cooled it bends up, at 20 deg C it is straight. Below: the free
 // length change of each metal, the reason for the bending. Physics from core/physics/thermal-expansion.ts. Static scene.
@@ -11,9 +11,11 @@ import {
   temperatureChange,
   temperatureChangeForDeflection,
 } from '../../../core/physics/thermal-expansion';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, alphaText, changeColor, fixed, mountSvg, pathOf, px, rich, sig, signed } from './view';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
+import { COLORS, alphaText, changeColor, fixed, mountSvg, px, rich, sig, signed, stageSpace } from './view';
 
 export interface BimetalValues {
   pair: string;
@@ -27,7 +29,8 @@ export interface BimetalValues {
 
 /** Colours are markers only. */
 const METAL_COLOR: Record<string, string> = { aluminium: '#e2e8f0', brass: '#facc15', copper: '#fb923c', iron: '#3b82f6' };
-const STRIP = { x0: 34, y0: 78, length: 260 };
+const STRIP = { x0: 34, y0: 82, length: 260, depth: 36 };
+const PARTS = 16; // flat pieces along the drawn strip
 const THICKNESS_PX_PER_MM = 10;
 const TARGET_MM = 5;
 const BARS = { zero: 170, perMm: 260, y: 218 };
@@ -39,6 +42,9 @@ export function createScene(host: HTMLElement): Scene<BimetalValues> {
   );
   const layer = svgEl('g');
   svg.append(layer);
+  const space = stageSpace(170, STRIP.y0, -0.12, 0.25);
+  let paint: (view: View3d) => void = () => {};
+  const picture = createPicture3d(svg, space.camera, (view) => paint(view), 'te-halo', { yaw: 0.2, pitch: [0.1, 0.33] });
   let readout: Readout;
 
   return {
@@ -72,26 +78,41 @@ export function createScene(host: HTMLElement): Scene<BimetalValues> {
         const my = straight ? 0 : Rpx * (1 - Math.cos(a));
         return [STRIP.x0 + mx - offset * down * Math.sin(a), STRIP.y0 + down * my + offset * Math.cos(a)];
       };
-      const fs = Array.from({ length: 41 }, (_, i) => i / 40);
-      const band = (a: number, b: number) => `${pathOf([...fs.map((f) => at(f, a)), ...[...fs].reverse().map((f) => at(f, b))])}Z`;
+      const fs = Array.from({ length: PARTS + 1 }, (_, i) => i / PARTS);
       const half = (h * THICKNESS_PX_PER_MM) / 2;
       const [tipX, tipY] = at(1, 0);
       rich(layer, 'te-muted', 8, 14, `Atas: ${high} (memuai lebih besar).`, 'start', METAL_COLOR[pair.high.id]);
       rich(layer, 'te-muted', 208, 14, `Bawah: ${low} (memuai lebih kecil).`, 'start', METAL_COLOR[pair.low.id]);
       const targetY = STRIP.y0 + down * TARGET_MM * perMm;
-      layer.append(
-        svgEl('path', { class: 'te-guide', d: `M${STRIP.x0} ${STRIP.y0}H300` }),
-        svgEl('path', { d: band(-half, 0), fill: METAL_COLOR[pair.high.id] }),
-        svgEl('path', { d: band(0, half), fill: METAL_COLOR[pair.low.id] }),
-        svgEl('rect', { x: STRIP.x0 - 14, y: STRIP.y0 - 24, width: 16, height: 48, fill: '#475569', stroke: '#94a3b8' }),
-        svgEl('line', { x1: 225, x2: 300, y1: px(targetY), y2: px(targetY), stroke: COLORS.same, 'stroke-width': 1.3, 'stroke-dasharray': '5 3' }),
-        svgEl('line', { x1: px(tipX), x2: px(tipX), y1: STRIP.y0, y2: px(tipY), stroke: COLORS.point, 'stroke-width': 1.5 }),
-        svgEl('circle', { cx: px(tipX), cy: px(tipY), r: 3, fill: COLORS.point, stroke: '#ffffff' }),
-      );
-      rich(layer, 'te-strong', tipX + 12, tipY + 4, straight ? 'δ = 0 mm' : `δ = ${sig(tip)} mm`, 'start', COLORS.point);
       const cm = 10 * perMm;
-      layer.append(svgEl('path', { class: 'te-axis', d: `M${STRIP.x0} 33v6M${STRIP.x0} 36h${px(cm)}M${px(STRIP.x0 + cm)} 33v6` }));
-      rich(layer, 'te-muted', STRIP.x0 + cm + 5, 39, '1 cm');
+      paint = (view) => {
+        const { at: place, mark, text } = space;
+        const z = STRIP.depth / 2;
+        const point = (f: number, offset: number, side: number): Vec3 => {
+          const [x, y] = at(f, offset);
+          return place(x, y, side * z);
+        };
+        view.box(place(STRIP.x0 - 7, STRIP.y0), [16, 48, STRIP.depth + 16], '#475569', { bias: 50 });
+        for (const [metal, a, b] of [[pair.high, -half, 0], [pair.low, 0, half]] as const) {
+          const color = METAL_COLOR[metal.id];
+          // end of the strip, then its front side
+          view.face([point(1, a, -1), point(1, a, 1), point(1, b, 1), point(1, b, -1)], shade(color, 0.6), { bias: -100 });
+          view.face([...fs.map((f) => point(f, a, 1)), ...[...fs].reverse().map((f) => point(f, b, 1))], shade(color, 0.85), { bias: 10 });
+        }
+        // top of the upper metal; it gets darker where it slopes away from the light above
+        for (let i = 0; i < PARTS; i += 1) {
+          const slope = down * angle * ((i + 0.5) / PARTS);
+          view.face([point(fs[i], -half, 1), point(fs[i + 1], -half, 1), point(fs[i + 1], -half, -1), point(fs[i], -half, -1)], shade(METAL_COLOR[pair.high.id], 1.1 * Math.cos(slope)), { bias: -50 });
+        }
+        mark(view, STRIP.x0, STRIP.y0, 300, STRIP.y0, COLORS.before, 1, '3 3');
+        mark(view, 225, targetY, 300, targetY, COLORS.same, 1.3, '5 3');
+        mark(view, tipX, STRIP.y0, tipX, tipY, COLORS.point, 1.5);
+        view.ball(place(tipX, tipY), 3, COLORS.point, { bias: 500 });
+        text(view, 'te-strong', tipX + 12, tipY + 4, straight ? 'δ = 0 mm' : `δ = ${sig(tip)} mm`, 'start', COLORS.point);
+        for (const [xa, ya, xb, yb] of [[0, 33, 0, 39], [0, 36, cm, 36], [cm, 33, cm, 39]]) mark(view, STRIP.x0 + xa, ya, STRIP.x0 + xb, yb, COLORS.before);
+        text(view, 'te-muted', STRIP.x0 + cm + 5, 39, '1 cm');
+      };
+      picture.redraw();
 
       // ---- numbers, in the free corner under the clamp
       const verdict = straight ? 'Lurus pada 20 °C' : `Menekuk ke ${dT > 0 ? 'bawah' : 'atas'}, ke sisi ${dT > 0 ? low : high}`;
@@ -149,7 +170,10 @@ export function createScene(host: HTMLElement): Scene<BimetalValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      picture.redraw();
+    },
     destroy() {
       root.remove();
     },

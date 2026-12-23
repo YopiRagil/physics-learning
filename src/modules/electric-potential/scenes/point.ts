@@ -1,13 +1,15 @@
 // Dasar level: potential of one point charge, V = k q / r (zero at infinity), its field E = k q / r^2 and the potential
-// energy of a 1 nC test charge at the probe P, U = q_test V. Equipotential circles are drawn every 30 V (except where they
-// would lie closer than 1.2 px to the previous one, near the charge) and filled with the sign color, so the color deepens
-// toward the charge (a simple color map). Static scene: it redraws when a slider changes.
+// energy of a 1 nC test charge at the probe P, U = q_test V. Equipotential surfaces are see-through balls, drawn every 30 V
+// (except where they would lie closer than 1.2 px to the previous one, near the charge) and filled with the sign color, so the
+// color deepens toward the charge. Static scene: it redraws when a slider changes or the learner turns it.
 import { COULOMB_CONSTANT } from '../../../core/physics/constants';
 import { pairEnergy, pointField, pointPotential } from '../../../core/physics/potential';
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, NANO, addText, chargeSign, chargeText, mountSvg, num, signColor } from './view';
+import type { Camera, View3d } from '../../../core/view3d';
+import { COLORS, NANO, addText, chargeSign, chargeText, mountSvg, num, rimPoint, shell, signColor } from './view';
 
 /** Slider values of this level (keys are the slider ids in the manifest). */
 export interface PointValues {
@@ -16,13 +18,13 @@ export interface PointValues {
 }
 
 export const TEST_CHARGE = 1 * NANO; // C, the test charge whose potential energy is shown
-export const STEP_V = 30; // V between neighbouring equipotential circles
+export const STEP_V = 30; // V between neighbouring equipotential surfaces
 
 const CX = 128;
 const CY = 148;
 const CHARGE_R = 10;
-const PX_PER_M = 104; // radius on screen = CHARGE_R + r * PX_PER_M (the charge disc is not to scale)
-const MAX_R = 1.05; // m, outermost circle that is drawn
+const PX_PER_M = 104; // radius on screen = CHARGE_R + r * PX_PER_M (the charge itself is not to scale)
+const MAX_R = 1.05; // m, outermost ball that is drawn
 const MAX_RINGS = 80;
 const PANEL_X = 262;
 const ARROW_MAX = 24; // px, field arrow length
@@ -47,21 +49,27 @@ export function computePoint({ charge, distance }: PointValues): PointCalc {
 }
 
 export function createScene(host: HTMLElement): Scene<PointValues> {
-  const { root, svg } = mountSvg(host, 'Garis ekuipotensial berbentuk lingkaran di sekitar muatan titik, dengan titik uji P');
-  const rings = svgEl('g');
-  const probeLayer = svgEl('g');
-  const body = svgEl('circle', { cx: CX, cy: CY, r: CHARGE_R });
-  const sign = svgEl('text', { class: 'ep-sign', x: CX, y: CY + 5, 'text-anchor': 'middle' });
+  const { root, svg } = mountSvg(host, 'Permukaan ekuipotensial berbentuk bola di sekitar muatan titik, dengan titik uji P');
   const panel = svgEl('g');
-  svg.append(rings, body, sign, probeLayer, panel);
+  svg.append(panel);
 
-  let readout!: Readout;
+  let readout: Readout | undefined;
+  let values!: PointValues;
+  let calc!: PointCalc;
 
-  function drawRings(charge: number): void {
-    rings.replaceChildren();
+  const camera: Camera = { cx: CX, cy: CY, scale: 1, yaw: 0.15, pitch: 0.3 };
+  const picture = createPicture3d(svg, camera, (view) => {
+    drawShells(view);
+    view.ball([0, 0, 0], CHARGE_R, signColor(values.charge), { bias: 200 });
+    view.label([0, 0, 0], 'ep-sign', chargeSign(values.charge), { dy: 5 });
+    drawProbe(view);
+  }, 'ep-halo');
+
+  function drawShells(view: View3d): void {
+    const { charge } = values;
     if (charge === 0) return;
     const color = signColor(charge);
-    // k |q|: the potential 1 m away. The circle for potential V has radius k |q| / V.
+    // k |q|: the potential 1 m away. The surface of potential V has radius k |q| / V.
     const kq = Math.abs(pointPotential(charge * NANO, 1));
     const labelled: { radius: number; level: number }[] = [];
     let lastPx = Infinity;
@@ -71,38 +79,35 @@ export function createScene(host: HTMLElement): Scene<PointValues> {
       if (r > MAX_R) continue;
       const radius = ringPx(r);
       if (radius < CHARGE_R + 1.5) break;
-      if (lastPx - radius < 1.2) continue; // too crowded to see: this circle is skipped, so near the charge not every 30 V step is drawn
+      if (lastPx - radius < 1.2) continue; // too crowded to see: this one is skipped, so near the charge not every 30 V step is drawn
       lastPx = radius;
-      rings.append(svgEl('circle', { cx: CX, cy: CY, r: radius.toFixed(1), fill: color, 'fill-opacity': 0.07, stroke: color, 'stroke-opacity': 0.75, 'stroke-width': 1 }));
+      // a smaller ball lies inside the larger one, so it is painted later
+      shell(view, camera, radius, color, { fill: 0.07, line: 0.75, equator: radius >= 24, bias: 100 - radius / 2 });
       const prev = labelled[labelled.length - 1];
       if (labelled.length < 4 && radius >= 34 && (prev === undefined || prev.radius - radius >= 16)) labelled.push({ radius, level });
     }
     for (const { radius, level } of labelled) {
-      const x = CX - radius * Math.SQRT1_2;
-      const y = CY - radius * Math.SQRT1_2 + 4;
-      addText(rings, 'ep-muted', x, y, `${charge < 0 ? '−' : ''}${formatNumber(level, 0)} V`, 'middle');
+      view.label(rimPoint(camera, radius, (3 * Math.PI) / 4), 'ep-muted', `${charge < 0 ? '−' : ''}${formatNumber(level, 0)} V`, { dy: 4 });
     }
   }
 
-  function drawProbe(values: PointValues, calc: PointCalc): void {
-    probeLayer.replaceChildren();
-    const radius = ringPx(values.distance);
-    const x = CX + radius;
-    probeLayer.append(svgEl('circle', { class: 'ep-probe-ring', cx: CX, cy: CY, r: radius.toFixed(1) }));
+  function drawProbe(view: View3d): void {
+    const x = ringPx(values.distance);
+    shell(view, camera, x, COLORS.probe, { fill: 0, line: 1, width: 1.8, dash: '5 3', equator: true, bias: 210 });
     // Field direction only (not to scale): away from a positive charge, toward a negative one. Outward, the tip stops before
-    // the panel; inward, it stops before the charge disc but is never shorter than ARROW_MIN (it may then overlap the disc).
+    // the panel; inward, it stops before the charge but is never shorter than ARROW_MIN (it may then overlap the charge).
     if (calc.field !== 0) {
       const tip = calc.field > 0
-        ? Math.min(x + ARROW_MAX, PANEL_X - 4)
-        : x - Math.max(ARROW_MIN, Math.min(ARROW_MAX, radius - CHARGE_R - 3));
-      probeLayer.append(svgEl('polygon', { points: arrowPoints(x, CY, tip, CY, 3), fill: COLORS.probe }));
-      addText(probeLayer, 'ep-strong', (x + tip) / 2, CY + 17, 'E', 'middle', COLORS.probe);
+        ? Math.min(x + ARROW_MAX, PANEL_X - 4 - CX)
+        : x - Math.max(ARROW_MIN, Math.min(ARROW_MAX, x - CHARGE_R - 3));
+      view.arrow([x, 0, 0], [tip, 0, 0], COLORS.probe, 3, { bias: 220 });
+      view.label([(x + tip) / 2, 0, 0], 'ep-strong', 'E', { dy: 17, fill: COLORS.probe });
     }
-    probeLayer.append(svgEl('circle', { cx: x, cy: CY, r: 4.5, fill: '#ffffff', stroke: '#0b1220', 'stroke-width': 1.5 }));
-    addText(probeLayer, 'ep-strong', x, CY - 10, 'P', 'middle');
+    view.ball([x, 0, 0], 4.5, '#ffffff', { bias: 230 });
+    view.label([x, 0, 0], 'ep-strong', 'P', { dy: -10 });
   }
 
-  function drawPanel(values: PointValues, calc: PointCalc): void {
+  function drawPanel(): void {
     panel.replaceChildren();
     let y = 34;
     const line = (cls: string, text: string, gap = 16, fill?: string): void => {
@@ -129,7 +134,7 @@ export function createScene(host: HTMLElement): Scene<PointValues> {
     line('ep-muted', 'tidak berskala.', 14);
   }
 
-  function makeReadout(values: PointValues, calc: PointCalc): Readout {
+  function makeReadout(): Readout {
     const zero = values.charge === 0;
     const direction = calc.field > 0 ? 'menjauhi muatan' : calc.field < 0 ? 'menuju muatan' : 'tidak ada';
     const note = zero
@@ -153,20 +158,21 @@ export function createScene(host: HTMLElement): Scene<PointValues> {
   }
 
   return {
-    update(values: PointValues): Readout {
-      const calc = computePoint(values);
-      body.setAttribute('fill', signColor(values.charge));
-      sign.textContent = chargeSign(values.charge);
-      drawRings(values.charge);
-      drawProbe(values, calc);
-      drawPanel(values, calc);
-      readout = makeReadout(values, calc);
+    update(next: PointValues): Readout {
+      values = next;
+      calc = computePoint(values);
+      picture.redraw();
+      drawPanel();
+      readout = makeReadout();
       return readout;
     },
     tick(): Readout {
-      return readout;
+      return readout ?? makeReadout();
     },
-    reset(): void {},
+    reset(): void {
+      picture.resetView();
+      if (readout) picture.redraw();
+    },
     destroy(): void {
       root.remove();
     },

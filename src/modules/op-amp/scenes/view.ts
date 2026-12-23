@@ -1,6 +1,5 @@
 // Shared drawing helpers for the op-amp scenes (SVG, viewBox 0 0 400 300): engineering-unit formatting, text with
-// subscripts and a halo, plot frames with ticks, and circuit symbols (op-amp triangle with supply rails, resistors, DC
-// source, ground, terminals). Everything is positioned from plain numbers and clamped to its box, so nothing can leave
+// subscripts and a halo, and plot frames with ticks. The solid circuit parts are in board.ts. Everything is positioned from plain numbers and clamped to its box, so nothing can leave
 // the stage.
 // Colors: input blue, output orange, current yellow, gain curve green, warnings red, "ideal / unlimited" gray.
 import { formatFixed } from '../../../core/format';
@@ -24,11 +23,6 @@ const STYLE = `
 .oa-curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .oa-dash { fill: none; stroke-width: 1.6; stroke-dasharray: 5 3; }
 .oa-dot { stroke: #0f172a; stroke-width: 1.5; }
-.oa-wire { fill: none; stroke: #94a3b8; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.oa-part { fill: none; stroke: #e2e8f0; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.oa-body { fill: rgba(148, 163, 184, 0.12); stroke: #e2e8f0; stroke-width: 2; stroke-linejoin: round; }
-.oa-resistor { fill: none; stroke: #fb923c; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.oa-sign { fill: var(--c-stage-text); font: 700 14px var(--font-body); }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string) {
@@ -152,97 +146,6 @@ export function xTicks(layer: SVGElement, box: Box, ticks: { x: number; label: s
     layer.append(svgEl('line', { class: t.zero ? 'oa-zero' : 'oa-tick', x1: t.x.toFixed(1), x2: t.x.toFixed(1), y1: box.y, y2: box.y + box.height }));
     rich(layer, 'oa-muted', t.x, box.y + box.height + 12, t.label, 'middle');
   }
-}
-
-export function drawWire(layer: SVGElement, points: Pt[]): void {
-  layer.append(svgEl('polyline', { class: 'oa-wire', points: pointsAttr(points) }));
-}
-
-/** Horizontal resistor zigzag from x0 to x1 at height y. */
-export function drawResistor(layer: SVGElement, x0: number, x1: number, y: number, teeth = 4, amplitude = 5): void {
-  const lead = 5;
-  const span = x1 - x0 - 2 * lead;
-  const points: Pt[] = [[x0, y], [x0 + lead, y]];
-  for (let i = 0; i < teeth; i += 1) {
-    points.push([x0 + lead + (span * (i + 0.25)) / teeth, y + amplitude], [x0 + lead + (span * (i + 0.75)) / teeth, y - amplitude]);
-  }
-  points.push([x1 - lead, y], [x1, y]);
-  layer.append(svgEl('polyline', { class: 'oa-resistor', points: pointsAttr(points) }));
-}
-
-/** Vertical resistor zigzag from y0 (top) to y1 (bottom) at x. */
-export function drawResistorV(layer: SVGElement, x: number, y0: number, y1: number, teeth = 4, amplitude = 5): void {
-  const lead = 4;
-  const span = y1 - y0 - 2 * lead;
-  const points: Pt[] = [[x, y0], [x, y0 + lead]];
-  for (let i = 0; i < teeth; i += 1) {
-    points.push([x + amplitude, y0 + lead + (span * (i + 0.25)) / teeth], [x - amplitude, y0 + lead + (span * (i + 0.75)) / teeth]);
-  }
-  points.push([x, y1 - lead], [x, y1]);
-  layer.append(svgEl('polyline', { class: 'oa-resistor', points: pointsAttr(points) }));
-}
-
-/** Ground symbol hanging below (x, y). */
-export function drawGround(layer: SVGElement, x: number, y: number): void {
-  layer.append(
-    svgEl('line', { class: 'oa-part', x1: x - 9, x2: x + 9, y1: y, y2: y }),
-    svgEl('line', { class: 'oa-part', x1: x - 6, x2: x + 6, y1: y + 4, y2: y + 4 }),
-    svgEl('line', { class: 'oa-part', x1: x - 3, x2: x + 3, y1: y + 8, y2: y + 8 }),
-  );
-}
-
-/** DC voltage source: a circle with + (top) and − (bottom) marks, radius r, centered at (x, y). */
-export function drawDcSource(layer: SVGElement, x: number, y: number, r = 11): void {
-  layer.append(
-    svgEl('circle', { class: 'oa-part', cx: x, cy: y, r, 'stroke-width': 2 }),
-    svgEl('line', { class: 'oa-part', 'stroke-width': 1.6, x1: x - 3.5, x2: x + 3.5, y1: y - 4.5, y2: y - 4.5 }),
-    svgEl('line', { class: 'oa-part', 'stroke-width': 1.6, x1: x, x2: x, y1: y - 8, y2: y - 1 }),
-    svgEl('line', { class: 'oa-part', 'stroke-width': 1.6, x1: x - 3.5, x2: x + 3.5, y1: y + 5, y2: y + 5 }),
-  );
-}
-
-/** Small open circle marking a terminal. */
-export function drawTerminal(layer: SVGElement, x: number, y: number): void {
-  layer.append(svgEl('circle', { cx: x, cy: y, r: 3, fill: 'none', stroke: '#e2e8f0', 'stroke-width': 1.8 }));
-}
-
-/** Filled junction dot on a wire. */
-export function drawJunction(layer: SVGElement, x: number, y: number, color = '#94a3b8'): void {
-  layer.append(svgEl('circle', { cx: x, cy: y, r: 3.2, fill: color }));
-}
-
-interface OpAmpPins {
-  top: Pt;
-  bottom: Pt;
-  out: Pt;
-}
-
-/**
- * Op-amp triangle with its left side at x from yTop to yBottom and the tip at tipX. The input pins sit a quarter of the
- * height from the top and from the bottom; `topSign` is the sign written at the top input ('−' for the inverting input).
- * Short supply-rail leads with "+12 V" (top) and "−12 V" (bottom) labels leave the slanted sides at railX.
- */
-export function drawOpAmp(layer: SVGElement, x: number, yTop: number, yBottom: number, tipX: number, topSign: '−' | '+', rail: number, railX: number): OpAmpPins {
-  const yMid = (yTop + yBottom) / 2;
-  const h = yBottom - yTop;
-  const top: Pt = [x, yTop + h / 4];
-  const bottom: Pt = [x, yBottom - h / 4];
-  // where the slanted sides cross railX
-  const edgeTop = yTop + ((railX - x) / (tipX - x)) * (yMid - yTop);
-  const edgeBottom = yBottom - ((railX - x) / (tipX - x)) * (yBottom - yMid);
-  layer.append(
-    svgEl('line', { class: 'oa-part', 'stroke-width': 1.6, x1: railX, x2: railX, y1: edgeTop, y2: edgeTop - 12 }),
-    svgEl('line', { class: 'oa-part', 'stroke-width': 1.6, x1: railX, x2: railX, y1: edgeBottom, y2: edgeBottom + 12 }),
-    svgEl('polygon', { class: 'oa-body', points: pointsAttr([[x, yTop], [tipX, yMid], [x, yBottom]]) }),
-  );
-  const bottomSign = topSign === '−' ? '+' : '−';
-  layer.append(
-    svgEl('text', { class: 'oa-sign', x: x + 5, y: top[1] + 5 }, topSign),
-    svgEl('text', { class: 'oa-sign', x: x + 5, y: bottom[1] + 5 }, bottomSign),
-  );
-  rich(layer, 'oa-small', railX + 4, edgeTop - 4, `+${rail} V`);
-  rich(layer, 'oa-small', railX + 4, edgeBottom + 12, `−${rail} V`);
-  return { top, bottom, out: [tipX, yMid] };
 }
 
 /** Small current or flow arrow (filled) from (x0, y0) to (x1, y1). */

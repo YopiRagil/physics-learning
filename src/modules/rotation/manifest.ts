@@ -178,7 +178,7 @@ const menengah: LevelConfig = {
     {
       heading: 'Membaca simulasi',
       body: [
-        'Benda digambar dari arah sumbunya (cincin, silinder, atau bola tampak sebagai lingkaran, batang tampak sebagai garis lurus). Titik dan garis terang pada benda menunjukkan sudutnya; garis putus-putus adalah arah awal. Panah melengkung menunjukkan arah putaran, dan jejak redup di belakang titik muncul bila putarannya cepat supaya gerakannya mudah diikuti. Gambar hanya bergantung pada sudut modulo satu putaran, jadi tetap benar berapa pun banyaknya putaran.',
+        'Benda digambar 3D, hampir dari arah sumbunya, dan bisa diputar dengan digeser. Titik dan garis terang pada benda menunjukkan sudutnya; garis putus-putus adalah arah awal. Panah melengkung menunjukkan arah putaran, dan jejak redup di belakang titik muncul bila putarannya cepat supaya gerakannya mudah diikuti. Gambar hanya bergantung pada sudut modulo satu putaran, jadi tetap benar berapa pun banyaknya putaran.',
         'Simulasi berjalan sampai benda berputar 5 kali. Bila waktu sebenarnya terlalu pendek atau panjang, waktu pada layar diperlambat atau dipercepat (ditulis di bawah gambar), tetapi semua angka dalam detik simulasi. Untuk batang, R adalah setengah panjang batang. Gesekan dan hambatan udara diabaikan; torsinya dianggap tetap.',
       ],
     },
@@ -273,7 +273,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Membaca simulasi',
       body: [
-        'Keempat benda dilepas bersamaan dari diam. Tiap lajur adalah jarak sepanjang bidang dari start sampai finis (L); gambar kecil di kiri atas menunjukkan sudut bidangnya. Benda yang menggelinding berputar sebesar jarak dibagi jari-jari (θ = s / r); pada gambar, kondisi ini dijaga dalam skala gambar supaya benda tampak tidak selip, dan jejak redup muncul bila putarannya cepat. Jari-jari r di penggeser hanya mengubah ukuran gambar: hasil waktu dan kecepatan tidak bergantung padanya. Benda yang meluncur digambar sebagai kotak yang tidak berputar.',
+        'Keempat benda dilepas bersamaan dari diam. Tiap lajur adalah jarak sepanjang bidang dari start sampai finis (L); kemiringan bidang pada gambar sesuai dengan sudut θ yang dipilih. Benda yang menggelinding berputar sebesar jarak dibagi jari-jari (θ = s / r); pada gambar, kondisi ini dijaga dalam skala gambar supaya benda tampak tidak selip, dan jejak redup muncul bila putarannya cepat. Jari-jari r di penggeser hanya mengubah ukuran gambar: hasil waktu dan kecepatan tidak bergantung padanya. Benda yang meluncur digambar sebagai kotak yang tidak berputar.',
         'Setelah benda tiba, waktunya ditulis di ujung lajur dan urutannya muncul di bawah. Waktu pada layar diperlambat bila perlombaan terlalu cepat (ditulis di bawah gambar), tetapi semua angka dalam detik simulasi. Benda dianggap padat dan seragam, bidang lurus dan kasar secukupnya untuk menahan selip, dan hambatan udara serta hambatan menggelinding diabaikan.',
       ],
     },

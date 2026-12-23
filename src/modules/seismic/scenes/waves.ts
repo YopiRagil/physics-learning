@@ -1,33 +1,39 @@
-// Dasar level: a grid of rock particles crossed by a P wave (along the travel direction) or an S wave (across it).
+// Dasar level: slices of rock with marked particles, crossed by a P wave (along the travel direction) or an S wave (across it).
 import { P_SPEED, S_SPEED } from '../../../core/physics/seismic';
 import { formatNumber } from '../../../core/format';
-import { createKit } from '../../../core/scene-kit';
+import { stage } from '../../../core/stage3d';
 import type { Readout, Scene } from '../../../core/types';
+import { attachOrbit, type Camera } from '../../../core/view3d';
+
+const COLUMNS = 24;
+const SPACING = 14.2; // px between slices at rest
+const HEIGHT = 104;
 
 export function createScene(host: HTMLElement): Scene<{ type: string }> {
-  const kit = createKit(host, 'Kisi partikel batuan dilewati gelombang seismik');
+  const camera: Camera = { cx: 200, cy: 146, scale: 1, yaw: 0.2, pitch: 0.28 };
+  const { kit, view, svg } = stage(host, 'Irisan-irisan batuan dengan partikel bertanda dilewati gelombang seismik', camera);
+  const orbit = attachOrbit(svg, camera, () => draw(), { yaw: 0.7, pitch: [0.1, 1] });
   let type = 'p';
   let time = 0;
 
   const draw = (): Readout => {
     const p = type === 'p';
     const speed = p ? P_SPEED : S_SPEED;
-    const phaseAt = (x: number) => (x - 30) / 14 - time * speed;
     kit.clear();
-    for (let column = 0; column < 24; column++) {
-      const x = 30 + column * 14.8;
-      const shift = Math.sin(phaseAt(x)) * (p ? 7 : 16);
-      for (let row = 0; row < 6; row++) {
-        const y = 80 + row * 26;
-        const mark = column === 8;
-        kit.circle(p ? x + shift : x, p ? y : y + shift, 4.5, mark ? '#facc15' : '#94a3b8');
-      }
+    for (let column = 0; column < COLUMNS; column++) {
+      const along = column * SPACING;
+      const shift = Math.sin(along / 14 - time * speed) * (p ? 7 : 16);
+      const x = along - ((COLUMNS - 1) * SPACING) / 2 + (p ? shift : 0);
+      const y = p ? 0 : -shift;
+      const mark = column === 8;
+      view.box([x, y, 0], [6.5, HEIGHT, 56], mark ? '#ca8a04' : '#78716c');
+      for (const up of [-1, 0, 1]) view.ball([x, y + up * 34, 28], 4.5, mark ? '#facc15' : '#cbd5e1', { bias: 30 });
     }
-    kit.line(30, 40, 370, 40, '#38bdf8', 2);
-    kit.path('M 360 34 L 372 40 L 360 46', '#38bdf8', 2);
-    kit.text(200, 28, 'arah rambat', 'k-muted', 'middle');
-    kit.text(200, 258, p ? 'Gelombang P: partikel maju-mundur searah rambatan' : 'Gelombang S: partikel naik-turun tegak lurus rambatan', 'k-strong', 'middle');
-    kit.text(200, 280, 'Titik kuning hanya bergetar di tempat; yang berpindah adalah energinya.', 'k-muted', 'middle');
+    view.arrow([-170, 92, 0], [172, 92, 0], '#38bdf8', 2.5);
+    view.label([0, 92, 0], 'k-muted', 'arah rambat', { dy: -8 });
+    view.paint(kit.layer);
+    kit.text(200, 264, p ? 'Gelombang P: partikel maju-mundur searah rambatan' : 'Gelombang S: partikel naik-turun tegak lurus rambatan', 'k-strong', 'middle');
+    kit.text(200, 284, 'Titik kuning hanya bergetar di tempat; yang berpindah adalah energinya.', 'k-muted', 'middle');
     return {
       formulaHtml: `${p ? 'Gelombang P (longitudinal)' : 'Gelombang S (transversal)'}, cepat rambat contoh <b>${formatNumber(speed, 1)} km/s</b>`,
       items: [
@@ -50,6 +56,7 @@ export function createScene(host: HTMLElement): Scene<{ type: string }> {
     },
     reset() {
       time = 0;
+      orbit.reset();
       draw();
     },
     destroy: kit.destroy,

@@ -2,7 +2,7 @@
 // from plain numbers so nothing leaves the stage. Colors: body A / boat / rain blue, body B / car orange, current cyan,
 // relative velocity yellow (the result the learner should look at).
 import { formatFixed } from '../../../core/format';
-import { arrowPoints, mountSvgRoot, svgEl } from '../../../core/svg';
+import { arrowPoints, mountSvgRoot, setSvgText, svgEl } from '../../../core/svg';
 
 export const COLORS = {
   a: '#38bdf8',
@@ -16,20 +16,19 @@ const STYLE = `
 .rm-muted { fill: var(--c-stage-muted); font: 10.5px var(--font-body); }
 .rm-strong { fill: var(--c-stage-text); font: 700 11.5px var(--font-body); }
 .rm-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.rm-road { fill: var(--c-ground); }
-.rm-lane { fill: none; stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 6 5; }
-.rm-guide { fill: none; stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; }
 .rm-frame { fill: none; stroke: var(--c-stage-muted); stroke-width: 1; opacity: 0.6; }
-.rm-water { fill: #0e3a5c; }
-.rm-bank { fill: #3f5233; }
-.rm-path { fill: none; stroke: #facc15; stroke-width: 2; stroke-dasharray: 6 4; }
-.rm-zero { fill: none; stroke: #4ade80; stroke-width: 1.5; stroke-dasharray: 4 3; }
-.rm-streak { stroke: #93c5fd; stroke-width: 1.4; stroke-linecap: round; opacity: 0.85; }
-.rm-arc { fill: none; stroke: var(--c-force); stroke-width: 1.2; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string) {
   return mountSvgRoot(host, ariaLabel, STYLE);
+}
+
+/** Text writer for the 3D pictures: with a halo, and V_{sub} as a real subscript. */
+export function drawText(layer: SVGElement, cls: string, x: number, y: number, content: string, anchor = 'start', fill?: string): void {
+  const text = svgEl('text', { class: `${cls} rm-halo`, x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': anchor });
+  if (fill) text.style.fill = fill;
+  setSvgText(text, content);
+  layer.append(text);
 }
 
 export const clamp = (value: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, value));

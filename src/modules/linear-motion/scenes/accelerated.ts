@@ -9,7 +9,7 @@ import type { Scene } from '../../../core/types';
 import { COLORS, createGraph, createRoad, mountSvg, niceRange, sample } from './view';
 
 export const DURATION = 8; // s
-const LANE_Y = 70;
+const ROAD_Y = 74;
 
 export interface AcceleratedValues {
   acceleration: number;
@@ -43,21 +43,19 @@ function nature(v: number, a: number, time: number): string {
 
 export function createScene(host: HTMLElement): Scene<AcceleratedValues> {
   const { root, svg } = mountSvg(host, 'Mobil dengan percepatan tetap, grafik posisi dan grafik kecepatan terhadap waktu');
-  const road = createRoad(svg, [LANE_Y]);
+  const road = createRoad(svg, 1, ROAD_Y);
   const car = road.addCar(COLORS.a, 'mobil', 0);
   const xGraph = createGraph(svg, { x: 44, y: 140, width: 140, height: 112, xMax: DURATION, xLabel: 't (s)', yLabel: 'x (m)', color: COLORS.a });
   const vGraph = createGraph(svg, { x: 242, y: 140, width: 140, height: 112, xMax: DURATION, xLabel: 't (s)', yLabel: 'v (m/s): luas = Δx', color: COLORS.velocity });
   const areaA = svgEl('polygon', { fill: COLORS.velocity, 'fill-opacity': 0.32 });
   const areaB = svgEl('polygon', { fill: COLORS.velocity, 'fill-opacity': 0.32 });
-  const turnLine = svgEl('line', { y1: LANE_Y - 36, y2: LANE_Y + 6, stroke: COLORS.turn, 'stroke-dasharray': '3 3', visibility: 'hidden' });
-  const turnLabel = svgEl('text', { class: 'lm-muted lm-halo', y: LANE_Y - 40, 'text-anchor': 'middle', fill: COLORS.turn, visibility: 'hidden' }, 'titik balik');
   const turnDotX = svgEl('circle', { r: 4, fill: COLORS.turn, stroke: '#0f172a', 'stroke-width': 1.5, visibility: 'hidden' });
   const turnDotV = svgEl('circle', { r: 4, fill: COLORS.turn, stroke: '#0f172a', 'stroke-width': 1.5, visibility: 'hidden' });
   const timeLabel = svgEl('text', { class: 'lm-strong', x: 390, y: 18, 'text-anchor': 'end' });
   const accelLabel = svgEl('text', { class: 'lm-muted', x: 10, y: 18 });
   svg.insertBefore(areaA, vGraph.group.nextSibling);
   svg.insertBefore(areaB, vGraph.group.nextSibling);
-  svg.append(accelLabel, timeLabel, turnLine, turnLabel, turnDotX, turnDotV, car.group);
+  svg.append(accelLabel, timeLabel, turnDotX, turnDotV);
 
   let values: AcceleratedValues;
   let calc: ReturnType<typeof computeAccelerated>;
@@ -105,12 +103,10 @@ export function createScene(host: HTMLElement): Scene<AcceleratedValues> {
       areaPolygon(areaB, 0, 0);
     }
     const reached = turn !== null && time >= turn;
-    for (const el of [turnLine, turnLabel, turnDotX, turnDotV]) el.setAttribute('visibility', reached ? 'visible' : 'hidden');
+    for (const el of [turnDotX, turnDotV]) el.setAttribute('visibility', reached ? 'visible' : 'hidden');
+    road.setMarks(reached && calc.xAtTurn !== null ? [{ x: calc.xAtTurn, color: COLORS.turn, label: 'titik balik' }] : []);
+    road.redraw();
     if (turn !== null && calc.xAtTurn !== null) {
-      const px = road.toPx(calc.xAtTurn).toFixed(1);
-      turnLine.setAttribute('x1', px);
-      turnLine.setAttribute('x2', px);
-      turnLabel.setAttribute('x', px);
       turnDotX.setAttribute('cx', xGraph.px(turn).toFixed(1));
       turnDotX.setAttribute('cy', xGraph.py(calc.xAtTurn).toFixed(1));
       turnDotV.setAttribute('cx', vGraph.px(turn).toFixed(1));
@@ -185,6 +181,7 @@ export function createScene(host: HTMLElement): Scene<AcceleratedValues> {
     reset() {
       t = 0;
       done = false;
+      road.resetView();
       if (values) draw();
     },
     destroy() {

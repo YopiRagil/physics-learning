@@ -9,7 +9,7 @@ import type { Scene } from '../../../core/types';
 import { COLORS, REAL_SECONDS, createGraph, createRig, mountSvg, niceRange, rateNote, sample } from './view';
 
 export const X0 = 0.1; // m
-const LANE_Y = 72;
+const FLOOR_Y = 90; // screen height of the floor
 
 export interface DampedValues {
   mass: number;
@@ -45,7 +45,7 @@ function note(kind: keyof typeof KIND_LABEL, b: number): string {
 
 export function createScene(host: HTMLElement): Scene<DampedValues> {
   const { root, svg } = mountSvg(host, 'Balok pada pegas dengan redaman dan grafik posisinya terhadap waktu');
-  const rig = createRig(svg, LANE_Y);
+  const rig = createRig(svg, FLOOR_Y, () => ({ x: calc.model.stateAt(Math.min(t, calc.duration)).x, mass: values.mass, amplitude: X0, symmetric: false }));
   const graph = createGraph(svg, { x: 52, y: 150, width: 326, height: 100, yLabel: 'x (m): posisi dari titik seimbang' });
   const envelopeUp = graph.addCurve(COLORS.envelope, { dot: false });
   const envelopeDown = graph.addCurve(COLORS.envelope, { dot: false });
@@ -63,7 +63,7 @@ export function createScene(host: HTMLElement): Scene<DampedValues> {
   function draw() {
     const time = Math.min(t, calc.duration);
     const { x } = calc.model.stateAt(time);
-    rig.setDisplacement(x, values.mass);
+    rig.redraw();
     curve.setSolid(sample((s) => calc.model.stateAt(s).x, time, Math.max(1, Math.round(time * 30))));
     curve.setDot(time, x);
     timeLabel.textContent = `t = ${formatFixed(time, 2)} s`;
@@ -109,7 +109,6 @@ export function createScene(host: HTMLElement): Scene<DampedValues> {
     calc = computeDamped(values);
     const { model, duration } = calc;
     rate = duration / REAL_SECONDS;
-    rig.setAmplitude(X0, false);
     graph.setXMax(duration);
     const range = niceRange([-X0, X0], 0.04);
     graph.setYRange(range.lo, range.hi, range.step);
@@ -139,6 +138,7 @@ export function createScene(host: HTMLElement): Scene<DampedValues> {
     reset() {
       t = 0;
       done = false;
+      rig.resetView();
       if (values) draw();
     },
     destroy() {

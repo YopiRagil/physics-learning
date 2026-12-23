@@ -1,18 +1,22 @@
 // Lanjut level: energy bands of a solid. The learner picks a material and the temperature; the scene draws the valence and
-// conduction bands with the gap Eg to scale (30 px per eV), the thermal energy k T, the carrier factor exp(-Eg / 2kT) on a log
+// conduction bands as glass blocks with the electrons as balls and the gap Eg to scale, the thermal energy k T, the carrier factor exp(-Eg / 2kT) on a log
 // meter and relative to 300 K, the cutoff wavelength h c / Eg, and the class by Eg. The gap is kept at its 300 K value for
 // every temperature (a stated simplification). Static scene: it redraws when a slider changes.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { SOLIDS, carrierFactor, cutoffWavelength, thermalEnergyEv } from '../../../core/physics/atom';
+import { arc, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3 } from '../../../core/view3d';
 import { COLORS, mountSvg, photonColor, sci, sig3 } from './view';
 
 /** Rough textbook boundary between semiconductors and insulators, eV (sources give about 3 to 4 eV; it is not sharp). */
 export const INSULATOR_GAP_EV = 3;
 const REFERENCE_T = 300;
 const PX_PER_EV = 30;
-const BAND = { x0: 30, x1: 150, valenceTop: 222, height: 34 };
+const BAND = { x0: 30, x1: 150, valenceTop: 220, height: 34, depth: 36 };
+/** World point for a place on the stage; the picture turns about (92, 140). */
+const at = (x: number, y: number, z = 0): Vec3 => [x - 92, 140 - y, z];
 const COL_X = 210;
 const METER = { x0: 215, x1: 380, y: 206, logMin: -70, logMax: 0 };
 const MAX_DOTS = 10;
@@ -47,23 +51,34 @@ const xOfLog = (log: number): number => METER.x0 + ((Math.max(METER.logMin, Math
 
 export function createScene(host: HTMLElement): Scene<BandsValues> {
   const { root, svg } = mountSvg(host, 'Pita valensi dan pita konduksi sebuah zat padat dengan celah pita, elektron yang tereksitasi termal, dan meter faktor pembawa');
-  svg.append(svgEl('text', { class: 'at-muted', x: 10, y: 14 }, 'Pita energi (celah berskala, 30 px per eV)'));
+  svg.append(svgEl('text', { class: 'at-muted', x: 10, y: 14 }, 'Pita energi (lebar celah berskala)'));
 
-  const valence = svgEl('rect', { x: BAND.x0, y: BAND.valenceTop, width: BAND.x1 - BAND.x0, height: BAND.height, rx: 3, fill: '#1e3a8a', stroke: '#60a5fa', 'stroke-width': 1 });
-  const conduction = svgEl('rect', { x: BAND.x0, width: BAND.x1 - BAND.x0, height: BAND.height, rx: 3, fill: '#1f2937', stroke: '#94a3b8', 'stroke-width': 1 });
-  const conductionLabel = svgEl('text', { class: 'at-muted', x: (BAND.x0 + BAND.x1) / 2, 'text-anchor': 'middle' }, 'pita konduksi');
-  const valenceLabel = svgEl('text', { class: 'at-muted', x: (BAND.x0 + BAND.x1) / 2, y: BAND.valenceTop + BAND.height - 5, 'text-anchor': 'middle' }, 'pita valensi');
-  svg.append(valence, conduction, conductionLabel, valenceLabel);
-  // valence electrons: one row of dots near the top; a hole (hollow) replaces a dot for every electron lifted
-  const valenceDots = Array.from({ length: MAX_DOTS }, (_, i) => svgEl('circle', { cx: BAND.x0 + 11 + i * 11, cy: BAND.valenceTop + 9, r: 3 }));
-  const conductionDots = Array.from({ length: MAX_DOTS }, (_, i) => svgEl('circle', { cx: BAND.x0 + 11 + i * 11, r: 3, fill: COLORS.electron }));
-  svg.append(...valenceDots, ...conductionDots);
-
-  const gapLine = svgEl('line', { stroke: 'var(--c-force)', 'stroke-width': 1.5 });
-  const gapTop = svgEl('line', { stroke: 'var(--c-force)', 'stroke-width': 1.5 });
-  const gapBottom = svgEl('line', { stroke: 'var(--c-force)', 'stroke-width': 1.5 });
-  const gapLabel = svgEl('text', { class: 'at-strong at-halo', x: (BAND.x0 + BAND.x1) / 2, 'text-anchor': 'middle' });
-  svg.append(gapLine, gapTop, gapBottom, gapLabel);
+  let shown: ReturnType<typeof computeBands>;
+  const picture = createPicture3d(svg, { cx: 92, cy: 142, scale: 1, yaw: 0.25, pitch: 0.2 }, (view) => {
+    const middle = (BAND.x0 + BAND.x1) / 2;
+    const conductionBottom = BAND.valenceTop - shown.solid.gap * PX_PER_EV;
+    const size: Vec3 = [BAND.x1 - BAND.x0, BAND.height, BAND.depth];
+    const front = BAND.depth / 2;
+    view.box(at(middle, BAND.valenceTop + BAND.height / 2), size, '#2563eb', { opacity: 0.6 });
+    view.box(at(middle, conductionBottom - BAND.height / 2), size, '#64748b', { opacity: 0.55 });
+    view.label(at(middle, BAND.valenceTop + BAND.height - 6, front), 'at-text', 'pita valensi');
+    view.label(at(middle, conductionBottom - BAND.height + 12, front), 'at-text', 'pita konduksi');
+    // valence electrons: one row near the top; a hole (ring) replaces a ball for every electron lifted
+    for (let i = 0; i < MAX_DOTS; i += 1) {
+      const x = BAND.x0 + 11 + i * 11;
+      const lifted = i < shown.dots;
+      if (lifted) {
+        view.ball(at(x, conductionBottom - 9), 4, COLORS.electron, { bias: 100 });
+        view.line(arc(at(x, BAND.valenceTop + 9), 3.8), COLORS.electron, 1.5, { bias: 100 });
+      } else {
+        view.ball(at(x, BAND.valenceTop + 9), 4, '#93c5fd', { bias: 100 });
+      }
+    }
+    const gx = BAND.x1 + 9;
+    view.line([at(gx, conductionBottom), at(gx, BAND.valenceTop)], COLORS.electron, 1.8);
+    for (const y of [conductionBottom, BAND.valenceTop]) view.line([at(gx - 4, y), at(gx + 4, y)], COLORS.electron, 1.8);
+    view.label(at(middle, (conductionBottom + BAND.valenceTop) / 2), 'at-strong', `Eg = ${formatFixed(shown.solid.gap, 2)} eV`, { dy: 4 });
+  }, 'at-halo', { yaw: 0.35, pitch: [0.05, 0.3] });
 
   const title = svgEl('text', { class: 'at-strong', x: COL_X, y: 36 });
   const lines = Array.from({ length: 6 }, (_, i) => svgEl('text', { class: 'at-text', x: COL_X, y: 54 + i * 15 }));
@@ -95,32 +110,8 @@ export function createScene(host: HTMLElement): Scene<BandsValues> {
   function update(values: BandsValues): Readout {
     const { temperature } = values;
     const r = computeBands(values);
-    const conductionBottom = BAND.valenceTop - r.solid.gap * PX_PER_EV;
-    conduction.setAttribute('y', (conductionBottom - BAND.height).toFixed(1));
-    conductionLabel.setAttribute('y', (conductionBottom - BAND.height + 12).toFixed(1));
-    conductionDots.forEach((dot, i) => {
-      dot.setAttribute('cy', (conductionBottom - 9).toFixed(1));
-      dot.style.display = i < r.dots ? '' : 'none';
-    });
-    valenceDots.forEach((dot, i) => {
-      const hole = i < r.dots;
-      dot.setAttribute('fill', hole ? 'none' : '#93c5fd');
-      dot.setAttribute('stroke', hole ? COLORS.electron : 'none');
-      dot.setAttribute('stroke-width', '1.2');
-    });
-    const gx = 158;
-    gapLine.setAttribute('x1', String(gx));
-    gapLine.setAttribute('x2', String(gx));
-    gapLine.setAttribute('y1', conductionBottom.toFixed(1));
-    gapLine.setAttribute('y2', String(BAND.valenceTop));
-    for (const [el, y] of [[gapTop, conductionBottom], [gapBottom, BAND.valenceTop]] as const) {
-      el.setAttribute('x1', String(gx - 4));
-      el.setAttribute('x2', String(gx + 4));
-      el.setAttribute('y1', y.toFixed(1));
-      el.setAttribute('y2', y.toFixed(1));
-    }
-    gapLabel.setAttribute('y', ((conductionBottom + BAND.valenceTop) / 2 + 4).toFixed(1));
-    gapLabel.textContent = `Eg = ${formatFixed(r.solid.gap, 2)} eV`;
+    shown = r;
+    picture.redraw();
 
     const region = photonColor(r.cutoff);
     const regionText = region.name ? `tampak, ${region.name}` : region.region;
@@ -174,7 +165,10 @@ export function createScene(host: HTMLElement): Scene<BandsValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (shown) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

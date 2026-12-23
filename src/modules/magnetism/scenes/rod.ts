@@ -1,18 +1,22 @@
-// Lanjut level: a rod pulled by a constant force F along frictionless rails in a magnetic field that points into the
-// page. Moving at speed v the rod has EMF B l v, the loop current is I = EMF / R, and the magnetic force B I l opposes the
+// Lanjut level: a rod pulled by a constant force F along frictionless rails in a magnetic field that points down
+// onto the rails (3D picture). Moving at speed v the rod has EMF B l v, the loop current is I = EMF / R, and the magnetic force B I l opposes the
 // motion (Lenz), so v(t) = v_t (1 - exp(-t / tau)) with v_t = F R / (B l)^2 and tau = m R / (B l)^2. The rail length shown fits
 // the distance travelled in the run; one run lasts 5 s of screen time.
 import { railRod } from '../../../core/physics/magnetism';
 import { formatFixed, formatNumber } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { createPicture3d, floor } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, fieldCrosses, mountSvg, niceStep } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, drum, mountSvg, niceStep } from './view';
 
 const LENGTH = 1; // m, rod length, fixed
 const MASS = 1; // kg, fixed
 const DURATION = 5; // s of screen time (also the width of the graph)
-const RAIL = { x0: 40, x1: 390, top: 64, bottom: 118 };
-const ROD_X = { start: 112, end: 330 };
+// World px: x along the rails, z toward the viewer, so B points down (-y) onto the rails
+const RAIL = { x0: -150, x1: 180, half: 38 };
+const ROD_X = { start: -84, end: 132 };
+const ROD_Y = 7; // height of the rod on the rails
 const PX_PER_N = 8; // arrow length per newton
 const PLOT = { x0: 44, x1: 380, yTop: 192, yBottom: 268 };
 
@@ -37,20 +41,48 @@ export function computeRod({ field, resistance, force }: RodValues): RodResult {
 export function createScene(host: HTMLElement): Scene<RodValues> {
   const { root, svg } = mountSvg(host, 'Batang konduktor ditarik di atas rel dalam medan magnet, dengan grafik kecepatan terhadap waktu');
 
-  const rod = svgEl('line', { y1: RAIL.top - 8, y2: RAIL.bottom + 8, stroke: COLORS.loop, 'stroke-width': 6, 'stroke-linecap': 'round' });
-  const pullArrow = svgEl('polygon', { fill: COLORS.force });
-  const dragArrow = svgEl('polygon', { fill: COLORS.magnetic });
-  const pullLabel = svgEl('text', { class: 'mg-strong mg-halo', fill: COLORS.force, 'text-anchor': 'middle' }, 'F');
-  const dragLabel = svgEl('text', { class: 'mg-strong mg-halo', fill: COLORS.magnetic, 'text-anchor': 'middle' }, 'Fₘ');
-  pullLabel.style.fill = COLORS.force;
-  dragLabel.style.fill = COLORS.magnetic;
-  const currentTop = svgEl('polygon', { fill: COLORS.current });
-  const currentBottom = svgEl('polygon', { fill: COLORS.current });
-  const currentLabel = svgEl('text', { class: 'mg-strong mg-halo', 'text-anchor': 'middle' }, 'I');
-  currentLabel.style.fill = COLORS.current;
   const timeLabel = svgEl('text', { class: 'mg-strong', x: 390, y: 18, 'text-anchor': 'end' });
-  const railTicks = svgEl('g');
-  const resistor = svgEl('polyline', { fill: 'none', stroke: 'var(--c-stage-text)', 'stroke-width': 2, points: '60,64 60,76 53,80 67,88 53,96 67,104 53,108 60,112 60,118' });
+
+  const picture = createPicture3d(svg, { cx: 200, cy: 98, scale: 1, yaw: 0, pitch: 0.75 }, (view) => {
+    const state = calc.stateAt(Math.min(t, DURATION));
+    const { x0, x1, half } = RAIL;
+    floor(view, -186, 192, -3, 108, '#1f3147');
+    for (const z of [-half, half]) drum(view, [x0, 0, z], [x1, 0, z], 2.5, '#94a3b8', { bias: -100 });
+    for (const x of [-60, -20, 20, 60, 100, 140]) for (const z of [-20, 20]) view.arrow([x, 36, z], [x, 2, z], COLORS.field, 1.2, { opacity: 0.55 });
+    view.label([140, 36, -20], 'mg-strong', 'B', { dx: 10, fill: '#cbd5e1' });
+    // resistor between the rails
+    for (const side of [-1, 1]) view.line([[x0, 1, side * half], [x0, 5, side * 18]], '#94a3b8', 3);
+    drum(view, [x0, 5, -18], [x0, 5, 18], 7, '#e2e8f0');
+    view.label([x0, 5, 0], 'mg-strong', 'R', { dx: -14, dy: 4, anchor: 'end' });
+
+    // Distance scale along the near rail: marks at nice distances (the rail length fits this run).
+    const end = calc.final.position;
+    const step = niceStep(end / 5);
+    for (let d = 0; d <= end + 1e-9; d += step) {
+      view.line([[rodX(d), -3, half + 5], [rodX(d), -3, half + 12]], '#cbd5e1', 1.2, { bias: -200 });
+      view.label([rodX(d), -3, half + 16], 'mg-muted', `${formatNumber(d, 2)}${d === 0 ? ' m' : ''}`, { dy: 13 });
+    }
+
+    const x = rodX(state.position);
+    drum(view, [x, ROD_Y, -half - 10], [x, ROD_Y, half + 10], 4, COLORS.loop, { bias: 20 });
+    const pull = PX_PER_N * values.force;
+    view.arrow([x + 5, ROD_Y, 0], [x + 5 + pull, ROD_Y, 0], COLORS.force, 4, { bias: 200 });
+    view.label([x + 5 + pull, ROD_Y, 0], 'mg-strong', 'F', { dx: 9, dy: 4, fill: COLORS.force });
+    // The drag arrow never reaches back past the current arrows and the resistor.
+    const drag = Math.min(PX_PER_N * state.magneticForce, x - 5 + 128);
+    if (drag >= 1) view.arrow([x - 5, ROD_Y, 0], [x - 5 - drag, ROD_Y, 0], COLORS.magnetic, 4, { bias: 200 });
+    if (drag >= 14) view.label([x - 5 - drag / 2, ROD_Y, 0], 'mg-strong', 'Fₘ', { dy: -8, fill: COLORS.magnetic });
+
+    // Induced current (v x B = -z): away from the viewer through the rod, left along the far rail, toward the viewer through R,
+    // right along the near rail.
+    if (state.current > 1e-6) {
+      const flow = (from: Vec3, to: Vec3) => view.arrow(from, to, COLORS.current, 3, { bias: 210 });
+      flow([-98, 5, -half], [-124, 5, -half]);
+      flow([-124, 5, half], [-98, 5, half]);
+      flow([x, ROD_Y + 4, half], [x, ROD_Y + 4, 8]);
+      view.label([-111, 5, -half], 'mg-strong', 'I', { dy: -8, fill: COLORS.current });
+    }
+  }, 'mg-halo', { yaw: 0.14, pitch: [0.45, 0.95] });
 
   const curve = svgEl('polyline', { fill: 'none', stroke: COLORS.velocity, 'stroke-width': 2 });
   const asymptote = svgEl('line', { class: 'mg-dim', x1: PLOT.x0, x2: PLOT.x1, y1: PLOT.yTop, y2: PLOT.yTop });
@@ -68,16 +100,8 @@ export function createScene(host: HTMLElement): Scene<RodValues> {
   }
 
   svg.append(
-    svgEl('text', { class: 'mg-muted', x: 10, y: 18 }, 'Batang ditarik di atas rel, B masuk bidang (×)'),
+    svgEl('text', { class: 'mg-muted', x: 10, y: 18 }, 'Batang ditarik di atas rel, B masuk ke bidang rel (ke bawah)'),
     timeLabel,
-    fieldCrosses([30, 66, 102, 138, 174, 210, 246, 282, 318, 354, 388], [42, 91, 152]),
-    svgEl('line', { x1: RAIL.x0, y1: RAIL.top, x2: RAIL.x1, y2: RAIL.top, stroke: '#94a3b8', 'stroke-width': 3 }),
-    svgEl('line', { x1: RAIL.x0, y1: RAIL.bottom, x2: RAIL.x1, y2: RAIL.bottom, stroke: '#94a3b8', 'stroke-width': 3 }),
-    railTicks,
-    resistor,
-    svgEl('text', { class: 'mg-strong', x: 44, y: 96, 'text-anchor': 'end' }, 'R'),
-    currentTop, currentBottom, currentLabel,
-    rod, pullArrow, dragArrow, pullLabel, dragLabel,
     svgEl('text', { class: 'mg-muted', x: 10, y: 183 }, 'Kecepatan batang v (m/s)'),
     svgEl('line', { class: 'mg-axis', x1: PLOT.x0, y1: PLOT.yBottom, x2: PLOT.x1, y2: PLOT.yBottom }),
     svgEl('line', { class: 'mg-axis', x1: PLOT.x0, y1: PLOT.yTop - 4, x2: PLOT.x0, y2: PLOT.yBottom }),
@@ -94,7 +118,7 @@ export function createScene(host: HTMLElement): Scene<RodValues> {
   let done = false;
 
   const speedY = (v: number): number => PLOT.yBottom - (v / calc.terminalSpeed) * (PLOT.yBottom - PLOT.yTop);
-  const rodPx = (position: number): number => ROD_X.start + (position / calc.final.position) * (ROD_X.end - ROD_X.start);
+  const rodX = (position: number): number => ROD_X.start + (position / calc.final.position) * (ROD_X.end - ROD_X.start);
 
   function drawStatic(): void {
     const points: string[] = [];
@@ -118,45 +142,11 @@ export function createScene(host: HTMLElement): Scene<RodValues> {
       tauLabel.setAttribute('y', String(PLOT.yBottom - 6));
       tauLabel.textContent = `τ = ${formatFixed(calc.timeConstant, 2)} s (63%)`;
     }
-
-    // Distance scale along the bottom rail: ticks at nice distances (the rail length fits this run).
-    railTicks.replaceChildren();
-    const end = calc.final.position;
-    const step = niceStep(end / 5);
-    for (let d = 0; d <= end + 1e-9; d += step) {
-      const x = rodPx(d);
-      railTicks.append(
-        svgEl('line', { class: 'mg-tick', x1: x, y1: RAIL.bottom + 2, x2: x, y2: RAIL.bottom + 8 }),
-        svgEl('text', { class: 'mg-muted', x, y: RAIL.bottom + 20, 'text-anchor': 'middle' }, `${formatNumber(d, 2)}${d === 0 ? ' m' : ''}`),
-      );
-    }
   }
 
   function drawMotion(): void {
     const state = calc.stateAt(Math.min(t, DURATION));
-    const x = rodPx(state.position);
-    rod.setAttribute('x1', x.toFixed(1));
-    rod.setAttribute('x2', x.toFixed(1));
-    const y = (RAIL.top + RAIL.bottom) / 2;
-    pullArrow.setAttribute('points', arrowPoints(x + 5, y, x + 5 + PX_PER_N * values.force, y, 4));
-    pullLabel.setAttribute('x', (x + 5 + (PX_PER_N * values.force) / 2).toFixed(1));
-    pullLabel.setAttribute('y', String(y - 9));
-    // The drag arrow never reaches back past the current arrows and the resistor (its tail stops at x = 80).
-    const drag = Math.min(PX_PER_N * state.magneticForce, x - 5 - 80);
-    dragArrow.setAttribute('points', drag < 1 ? '' : arrowPoints(x - 5, y, x - 5 - drag, y, 4));
-    dragLabel.style.display = drag < 14 ? 'none' : '';
-    dragLabel.setAttribute('x', (x - 5 - drag / 2).toFixed(1));
-    dragLabel.setAttribute('y', String(y - 9));
-
-    // Induced current (counterclockwise here): up through the rod, left along the top rail, down through R, right along the
-    // bottom rail. The arrows sit at a fixed place next to the resistor, clear of the rod and the force arrows.
-    const showCurrent = state.current > 1e-6;
-    currentTop.setAttribute('points', showCurrent ? arrowPoints(100, RAIL.top + 11, 76, RAIL.top + 11, 3) : '');
-    currentBottom.setAttribute('points', showCurrent ? arrowPoints(76, RAIL.bottom - 11, 100, RAIL.bottom - 11, 3) : '');
-    currentLabel.style.display = showCurrent ? '' : 'none';
-    currentLabel.setAttribute('x', '88');
-    currentLabel.setAttribute('y', String(RAIL.top - 7));
-
+    picture.redraw();
     dot.setAttribute('cx', xOfT(Math.min(t, DURATION)).toFixed(1));
     dot.setAttribute('cy', speedY(state.speed).toFixed(1));
     timeLabel.textContent = `t = ${formatFixed(Math.min(t, DURATION), 2)} s`;
@@ -212,6 +202,7 @@ export function createScene(host: HTMLElement): Scene<RodValues> {
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (calc) drawMotion();
     },
     destroy() {

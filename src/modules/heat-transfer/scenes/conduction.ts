@@ -1,19 +1,20 @@
-// Dasar level: steady conduction through a rod whose ends are held at a hot temperature and at 20 °C. Static scene: the rod
-// (length to scale, diameter on its own scale for its cross-section area) colored from hot to cold, a heat-flow arrow whose thickness
-// follows a log scale, and the temperature along the rod on a graph sharing the rod's horizontal scale.
+// Dasar level: steady conduction through a rod whose ends are held at a hot temperature and at 20 °C. Static scene: a 3D
+// rod (length to scale, diameter on its own scale for its cross-section area) colored from hot to cold between two blocks, a heat-flow
+// arrow whose thickness follows a log scale, and the temperature along the rod on a flat graph sharing the rod's horizontal scale.
 import { formatFixed } from '../../../core/format';
 import { conductionPower, conductionResistance } from '../../../core/physics/heat-transfer';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, ROD_MATERIALS, arrowEl, findMaterial, kText, mountSvg, px, sig3, tempColor } from './view';
+import { COLORS, ROD_MATERIALS, findMaterial, kText, mountSvg, px, rod, sig3, tempColor } from './view';
 
 const COLD_END = 20; // °C, fixed
 const X0 = 44; // x of the hot end (0 m)
 const PX_PER_M = 300;
-const ROD_Y = 70;
+const ROD_Y = 72; // screen height of the rod's axis
+const BLOCK = { width: 28, height: 52, depth: 46 };
 const PX_PER_CM = 6; // rod diameter scale
 const GRAPH = { top: 172, bottom: 250, tMax: 100 };
-const GRADIENT_ID = 'ht-rod-gradient';
 
 export interface ConductionValues {
   material: string;
@@ -44,22 +45,8 @@ export function computeConduction({ material, length, area, hot }: ConductionVal
 export function createScene(host: HTMLElement): Scene<ConductionValues> {
   const { root, svg } = mountSvg(host, 'Batang yang ujungnya panas dan dingin, dengan aliran kalor dan grafik suhu sepanjang batang');
 
-  const gradient = svgEl('linearGradient', { id: GRADIENT_ID, x1: 0, x2: 1, y1: 0, y2: 0 });
-  const stopHot = svgEl('stop', { offset: '0%' });
-  const stopCold = svgEl('stop', { offset: '100%', 'stop-color': tempColor(0) });
-  gradient.append(stopHot, stopCold);
-  const defs = svgEl('defs');
-  defs.append(gradient);
-
   const title = svgEl('text', { class: 'ht-muted', x: 10, y: 14 });
-  const hotBlock = svgEl('rect', { x: 14, y: 40, width: X0 - 14, height: 60, rx: 3, stroke: COLORS.hot, 'fill-opacity': 0.85 });
-  const coldBlock = svgEl('rect', { y: 40, width: 30, height: 60, rx: 3, fill: tempColor(0), stroke: COLORS.cold, 'fill-opacity': 0.85 });
-  const hotLabel = svgEl('text', { class: 'ht-strong', x: 29, y: 34, 'text-anchor': 'middle' });
-  const coldLabel = svgEl('text', { class: 'ht-strong', y: 34, 'text-anchor': 'middle' }, `${COLD_END} °C`);
-  const rod = svgEl('rect', { class: 'ht-rod', x: X0, fill: `url(#${GRADIENT_ID})` });
-  const lengthLabel = svgEl('text', { class: 'ht-muted', y: 108, 'text-anchor': 'middle' });
-  const arrow = arrowEl(COLORS.heat);
-  const powerLabel = svgEl('text', { class: 'ht-text', x: 200, y: 148, 'text-anchor': 'middle' });
+  const powerLabel = svgEl('text', { class: 'ht-text', x: 200, y: 152, 'text-anchor': 'middle' });
 
   const line = svgEl('line', { class: 'ht-profile', x1: X0 });
   const endGuide = svgEl('line', { class: 'ht-dash', y1: GRAPH.top, y2: GRAPH.bottom });
@@ -68,7 +55,7 @@ export function createScene(host: HTMLElement): Scene<ConductionValues> {
   const formula = svgEl('text', { class: 'ht-text', x: 200, y: 288, 'text-anchor': 'middle' });
 
   const yOf = (t: number): number => GRAPH.bottom - (t / GRAPH.tMax) * (GRAPH.bottom - GRAPH.top);
-  svg.append(defs, title, hotBlock, coldBlock, hotLabel, coldLabel, lengthLabel, rod, arrow, powerLabel);
+  svg.append(title, powerLabel);
   for (let t = 0; t <= GRAPH.tMax; t += 20) {
     svg.append(
       svgEl('line', { class: 'ht-grid', x1: X0, x2: X0 + PX_PER_M, y1: yOf(t), y2: yOf(t) }),
@@ -86,32 +73,41 @@ export function createScene(host: HTMLElement): Scene<ConductionValues> {
     endGuide, line, midDot, midLabel, formula,
   );
 
+  // World x = 0 is the middle of the 1 m scale, so the rod stays above the same marks of the graph.
+  const picture = createPicture3d(svg, { cx: X0 + PX_PER_M / 2, cy: ROD_Y, scale: 1, yaw: 0, pitch: 0.3 }, (view) => {
+    const { length, area, hot } = values;
+    const r = computeConduction(values);
+    const x0 = -PX_PER_M / 2;
+    const x1 = x0 + length * PX_PER_M;
+    const warmth = (hot - COLD_END) / (100 - COLD_END);
+    const radius = (Math.sqrt((4 * area) / Math.PI) * PX_PER_CM) / 2;
+    rod(view, x0, x1, radius, (along) => tempColor(warmth * (1 - along)));
+    const middle = view.at([(x0 + x1) / 2, 0, 0]).depth;
+    const block = (x: number, color: string, text: string) => {
+      // the block at the near end of the rod hides it, the one at the far end is hidden by it
+      view.box([x, 0, 0], [BLOCK.width, BLOCK.height, BLOCK.depth], color, { bias: view.at([x, 0, 0]).depth > middle ? 300 : -300 });
+      view.label([x, BLOCK.height / 2, -BLOCK.depth / 2], 'ht-strong', text, { dy: -5 });
+    };
+    block(x0 - BLOCK.width / 2, tempColor(warmth), `${formatFixed(hot, 0)} °C`);
+    block(x1 + BLOCK.width / 2, tempColor(0), `${COLD_END} °C`);
+    const front = BLOCK.depth / 2;
+    view.label([Math.max(x0 + 28, (x0 + x1) / 2), -BLOCK.height / 2, front], 'ht-muted', `L = ${formatFixed(length, 1)} m, A = ${formatFixed(area, 0)} cm²`, { dy: 11 });
+    // Arrow thickness on a log scale: 1e-5 W -> 1.5 px, 1e3 W -> 14 px.
+    const thickness = Math.min(14, Math.max(1.5, 1.5 + (12.5 * (Math.log10(r.power) + 5)) / 8));
+    view.arrow([x0 + 4, -BLOCK.height / 2 - 24, front], [Math.max(x0 + 24, x1 - 4), -BLOCK.height / 2 - 24, front], COLORS.heat, thickness);
+  }, 'ht-halo', { yaw: 0.2, pitch: [0.15, 0.4] });
+
+  let values: ConductionValues;
   let readout: Readout;
 
-  function update(values: ConductionValues): Readout {
+  function update(next: ConductionValues): Readout {
+    values = next;
     const { length, area, hot } = values;
     const r = computeConduction(values);
     const rodEnd = X0 + length * PX_PER_M;
-    const hotFraction = (hot - COLD_END) / (100 - COLD_END);
+    picture.redraw();
 
     title.textContent = `Batang ${r.material.name.toLowerCase()} (k ≈ ${kText(r.material.k)} W/(m·K)), keadaan tunak`;
-    hotBlock.setAttribute('fill', tempColor(hotFraction));
-    stopHot.setAttribute('stop-color', tempColor(hotFraction));
-    hotLabel.textContent = `${formatFixed(hot, 0)} °C`;
-    coldBlock.setAttribute('x', px(rodEnd));
-    coldLabel.setAttribute('x', px(rodEnd + 15));
-
-    const diameter = Math.sqrt((4 * area) / Math.PI) * PX_PER_CM;
-    rod.setAttribute('y', px(ROD_Y - diameter / 2));
-    rod.setAttribute('width', px(rodEnd - X0));
-    rod.setAttribute('height', px(diameter));
-    lengthLabel.setAttribute('x', px(Math.max(72, (X0 + rodEnd) / 2)));
-    lengthLabel.textContent = `L = ${formatFixed(length, 1)} m, A = ${formatFixed(area, 0)} cm²`;
-
-    // Arrow thickness on a log scale: 1e-5 W -> 1.5 px, 1e3 W -> 14 px.
-    const thickness = Math.min(14, Math.max(1.5, 1.5 + (12.5 * (Math.log10(r.power) + 5)) / 8));
-    const arrowY = 124;
-    arrow.setAttribute('points', arrowPoints(X0 + 4, arrowY, Math.max(X0 + 24, rodEnd - 4), arrowY, thickness));
     powerLabel.textContent = `Laju kalor P = ${sig3(r.power)} W (tebal panah: skala log)`;
 
     line.setAttribute('y1', px(yOf(hot)));
@@ -151,7 +147,10 @@ export function createScene(host: HTMLElement): Scene<ConductionValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (values) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

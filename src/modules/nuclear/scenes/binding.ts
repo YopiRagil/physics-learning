@@ -1,18 +1,27 @@
-// Menengah level: pick a nuclide. The scene shows its protons and neutrons as a cluster, the mass defect and the binding energy
+// Menengah level: pick a nuclide. The scene shows its protons and neutrons as a 3D cluster of balls, the mass defect and the binding energy
 // (core/physics/nuclear.ts), and the binding energy per nucleon of all nine nuclides against the mass number A on a log axis,
 // with the chosen one highlighted and the iron-56 region marked. Static scene: it redraws when the slider changes.
 import { formatFixed } from '../../../core/format';
 import { NUCLIDES, bindingEnergy, bindingEnergyPerNucleon, massDefect, neutrons, reactionEnergy, type Nuclide } from '../../../core/physics/nuclear';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3 } from '../../../core/view3d';
 import { COLORS, bottomTick, frame, leftTick, mountSvg, type Box } from './view';
 
 const PLOT: Box = { x: 222, y: 40, width: 164, height: 146 };
 const A_MAX = 250; // the axis runs from A = 1 to A_MAX on a log scale
 const Y_MAX = 10; // MeV per nucleon
-const MAX_DOTS = 60; // largest number of dots drawn in the cluster
-const CLUSTER = { x: 100, y: 112, radius: 52 };
-const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+const MAX_DOTS = 60; // largest number of balls drawn in the cluster
+const CLUSTER = { x: 100, y: 112, radius: 48 };
+/** Close-packed places for balls of radius 1, from the middle outward; the first four form a tetrahedron. */
+const PLACES: Vec3[] = (() => {
+  const places: Vec3[] = [];
+  for (let i = -4; i <= 5; i += 1)
+    for (let j = -4; j <= 5; j += 1)
+      for (let k = -4; k <= 5; k += 1) if ((i + j + k) % 2 === 0) places.push([(i - 0.5) * Math.SQRT2, (j - 0.5) * Math.SQRT2, (k - 0.5) * Math.SQRT2]);
+  return places.sort((a, b) => Math.hypot(...a) - Math.hypot(...b)).slice(0, MAX_DOTS);
+})();
 const PEAK_ID = 'fe56';
 
 /** Slider values of this level (keys are the slider ids in the manifest). */
@@ -54,7 +63,6 @@ function trend(calc: BindingCalc): string {
 export function createScene(host: HTMLElement): Scene<BindingValues> {
   const { root, svg } = mountSvg(host, 'Susunan proton dan neutron suatu inti dan kurva energi ikat per nukleon terhadap nomor massa untuk sembilan inti');
   const title = svgEl('text', { class: 'nu-strong', x: 10, y: 16 });
-  const cluster = svgEl('g');
   const clusterNote = svgEl('text', { class: 'nu-text', x: 10, y: 188 });
   const clusterNote2 = svgEl('text', { class: 'nu-muted', x: 10, y: 202 });
   const plotLayer = svgEl('g');
@@ -68,9 +76,8 @@ export function createScene(host: HTMLElement): Scene<BindingValues> {
     title,
     svgEl('circle', { cx: 14, cy: 36, r: 5, fill: COLORS.proton }),
     svgEl('text', { class: 'nu-muted', x: 24, y: 40 }, 'proton'),
-    svgEl('circle', { cx: 70, cy: 36, r: 5, fill: COLORS.neutron, 'fill-opacity': 0.35, stroke: COLORS.neutron, 'stroke-width': 1.5 }),
+    svgEl('circle', { cx: 70, cy: 36, r: 5, fill: COLORS.neutron }),
     svgEl('text', { class: 'nu-muted', x: 80, y: 40 }, 'neutron'),
-    cluster,
     clusterNote,
     clusterNote2,
     frame(PLOT),
@@ -89,30 +96,27 @@ export function createScene(host: HTMLElement): Scene<BindingValues> {
   const px = (a: number): number => PLOT.x + (Math.log10(a) / Math.log10(A_MAX)) * PLOT.width;
   const py = (perNucleon: number): number => PLOT.y + PLOT.height - (perNucleon / Y_MAX) * PLOT.height;
 
-  /** Protons and neutrons as a sunflower-spiral cluster; at most MAX_DOTS dots, with the proton share kept. */
-  function drawCluster(calc: BindingCalc) {
-    const shown = Math.min(calc.massNumber, MAX_DOTS);
-    const protonShare = calc.protons / calc.massNumber;
-    const dot = Math.min(11, CLUSTER.radius / (1.2 * Math.sqrt(shown) + 1));
-    const spacing = 1.2 * dot;
-    cluster.replaceChildren();
-    for (let k = 0; k < shown; k += 1) {
+  let calcNow: BindingCalc;
+
+  /** Protons and neutrons packed into a round cluster; at most MAX_DOTS balls, with the proton share kept. */
+  const picture = createPicture3d(svg, { cx: CLUSTER.x, cy: CLUSTER.y, scale: 1, yaw: 0.3, pitch: 0.25 }, (view) => {
+    const shown = Math.min(calcNow.massNumber, MAX_DOTS);
+    const protonShare = calcNow.protons / calcNow.massNumber;
+    const places = PLACES.slice(0, shown);
+    const middle = [0, 1, 2].map((axis) => places.reduce((sum, p) => sum + p[axis], 0) / shown);
+    const reach = Math.max(...places.map((p) => Math.hypot(p[0] - middle[0], p[1] - middle[1], p[2] - middle[2]))) + 1;
+    const radius = Math.min(15, CLUSTER.radius / reach);
+    places.forEach((p, k) => {
       const isProton = Math.floor((k + 1) * protonShare) > Math.floor(k * protonShare);
-      const r = spacing * Math.sqrt(k + 0.5);
-      const angle = k * GOLDEN_ANGLE;
-      const attrs = {
-        cx: (CLUSTER.x + r * Math.cos(angle)).toFixed(1),
-        cy: (CLUSTER.y + r * Math.sin(angle)).toFixed(1),
-        r: dot.toFixed(1),
-      };
-      cluster.append(
-        isProton
-          ? svgEl('circle', { ...attrs, fill: COLORS.proton, stroke: 'var(--c-stage)', 'stroke-width': 1 })
-          : svgEl('circle', { ...attrs, fill: COLORS.neutron, 'fill-opacity': 0.35, stroke: COLORS.neutron, 'stroke-width': 1.5 }),
-      );
-    }
+      view.ball([(p[0] - middle[0]) * radius, (p[1] - middle[1]) * radius, (p[2] - middle[2]) * radius], radius, isProton ? COLORS.proton : COLORS.neutron);
+    });
+  }, 'nu-halo');
+
+  function drawCluster(calc: BindingCalc) {
+    calcNow = calc;
+    picture.redraw();
     clusterNote.textContent = `Z = ${calc.protons} proton, N = ${calc.neutrons} neutron`;
-    clusterNote2.textContent = calc.massNumber > MAX_DOTS ? `Skema: ${shown} titik mewakili ${calc.massNumber} nukleon` : `A = ${calc.massNumber} nukleon, semuanya digambar`;
+    clusterNote2.textContent = calc.massNumber > MAX_DOTS ? `Skema: ${MAX_DOTS} bola mewakili ${calc.massNumber} nukleon` : `A = ${calc.massNumber} nukleon, semuanya digambar`;
   }
 
   function drawPlot(calc: BindingCalc) {
@@ -180,7 +184,10 @@ export function createScene(host: HTMLElement): Scene<BindingValues> {
     tick(): Readout {
       return readoutNow;
     },
-    reset(): void {},
+    reset(): void {
+      picture.resetView();
+      if (calcNow) picture.redraw();
+    },
     destroy(): void {
       root.remove();
     },

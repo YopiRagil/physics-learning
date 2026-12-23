@@ -1,12 +1,15 @@
-// Dasar level: a long solenoid seen from the side. The learner sets the number of turns, the length, the radius and the core;
+// Dasar level: a long solenoid in 3D. The learner sets the number of turns, the length, the radius and the core;
 // the screen shows L = mu0 mu_r N^2 A / length and the energy (1/2) L I^2 at an example current of 1 A (closed formulas in
 // core/physics/inductor.ts). Length and radius are drawn to the same scale; one drawn loop stands for 25 turns.
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
 import { VACUUM_PERMEABILITY } from '../../../core/physics/constants';
 import { inductorEnergy, solenoidInductance } from '../../../core/physics/inductor';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { addText, eng, engText, mountSvg } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { coil, drum } from './solids';
+import { COLORS, addText, eng, engText, mountSvg } from './view';
 
 export interface SolenoidValues {
   turns: number;
@@ -19,15 +22,13 @@ export interface SolenoidValues {
 const EXAMPLE_CURRENT = 1;
 const TURNS_PER_LOOP = 25;
 const PX_PER_CM = 10;
-const CENTER_X = 200;
-const CENTER_Y = 112;
 /** Below this length-to-radius ratio the long-solenoid formula is noticeably too large; the screen says so. */
 const SHORT_RATIO = 10;
 
-const CORE_STYLE: Record<string, { fill: string; opacity: number; name: string }> = {
-  '1': { fill: 'none', opacity: 0, name: 'udara' },
-  '100': { fill: '#94a3b8', opacity: 0.45, name: 'besi lunak contoh' },
-  '1000': { fill: '#64748b', opacity: 0.85, name: 'besi lunak contoh' },
+const CORE_STYLE: Record<string, { fill: string | null; name: string }> = {
+  '1': { fill: null, name: 'udara' },
+  '100': { fill: '#94a3b8', name: 'besi lunak contoh' },
+  '1000': { fill: '#64748b', name: 'besi lunak contoh' },
 };
 
 export function createScene(host: HTMLElement): Scene<SolenoidValues> {
@@ -35,61 +36,46 @@ export function createScene(host: HTMLElement): Scene<SolenoidValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let current: SolenoidValues;
+
+  const picture = createPicture3d(svg, { cx: 200, cy: 104, scale: 1, yaw: 0.25, pitch: 0.25 }, (view) => {
+    const style = CORE_STYLE[current.core] ?? CORE_STYLE['1'];
+    const half = (current.length * PX_PER_CM) / 2;
+    const radius = current.radius * PX_PER_CM;
+    const wrap = radius + 2; // the wire lies just outside the core
+    if (style.fill) drum(view, [-half, 0, 0], [half, 0, 0], radius, style.fill);
+    else {
+      for (const x of [-half, half]) {
+        const rim = Array.from({ length: 25 }, (_, i): Vec3 => [x, radius * Math.sin((Math.PI * i) / 12), radius * Math.cos((Math.PI * i) / 12)]);
+        view.line(rim, '#94a3b8', 1, { dash: '3 3' });
+      }
+    }
+    const loops = Math.max(1, Math.round(current.turns / TURNS_PER_LOOP));
+    const [first, last] = coil(view, [-half, 0, 0], [half, 0, 0], wrap, loops, COLORS.coil, 1.6);
+    view.line([[first[0] - 16, first[1] + 8, 0], first], COLORS.coil, 2);
+    view.line([last, [last[0] + 16, last[1] + 8, 0]], COLORS.coil, 2);
+    // radius on the right end and the length below the coil, both to the scale of the coil
+    view.line([[half + 1, 0, 0], [half + 1, 0, radius]], '#f8fafc', 1.6, { bias: 200 });
+    view.label([half + 1, 0, radius], 'in-text', 'r', { dx: 9, dy: 6 });
+    const low = -wrap - 14;
+    view.line([[-half, low, 0], [half, low, 0]], '#94a3b8', 1);
+    for (const x of [-half, half]) view.line([[x, low - 4, 0], [x, low + 4, 0]], '#94a3b8', 1);
+    view.label([0, low, 0], 'in-text', `ℓ = ${formatNumber(current.length, 0)} cm,  r = ${formatFixed(current.radius, 1)} cm`, { dy: 17 });
+  }, 'in-halo', { yaw: 0.6, pitch: [0.1, 0.55] });
 
   function draw(values: SolenoidValues, mu: number, inductance: number, energy: number): void {
+    current = values;
+    picture.redraw();
     layer.replaceChildren();
     const style = CORE_STYLE[values.core] ?? CORE_STYLE['1'];
-    const lengthPx = values.length * PX_PER_CM;
-    const radiusPx = values.radius * PX_PER_CM;
-    const x0 = CENTER_X - lengthPx / 2;
-    const x1 = CENTER_X + lengthPx / 2;
-    const wrap = radiusPx + 2; // the wire lies just outside the core
-    const top = CENTER_Y - wrap;
-    const bottom = CENTER_Y + wrap;
-
-    // core
-    layer.append(
-      svgEl('rect', {
-        x: x0, y: CENTER_Y - radiusPx, width: lengthPx, height: 2 * radiusPx,
-        fill: style.fill, 'fill-opacity': style.opacity,
-        stroke: '#94a3b8', 'stroke-width': 1, 'stroke-dasharray': mu === 1 ? '3 3' : 'none',
-      }),
-    );
-    // helix: dim back strands first, then bright front strands
-    const loops = Math.max(1, Math.round(values.turns / TURNS_PER_LOOP));
-    const pitch = lengthPx / loops;
-    for (let i = 0; i < loops; i += 1) {
-      const x = x0 + i * pitch;
-      layer.append(svgEl('line', { class: 'in-loop-back', x1: x + pitch / 2, y1: bottom, x2: x + pitch, y2: top }));
-    }
-    for (let i = 0; i < loops; i += 1) {
-      const x = x0 + i * pitch;
-      layer.append(svgEl('line', { class: 'in-loop-front', x1: x, y1: top, x2: x + pitch / 2, y2: bottom }));
-    }
-    // leads
-    layer.append(
-      svgEl('polyline', { class: 'in-wire', points: `${x0},${top} ${x0 - 14},${top}`, 'stroke-width': 2 }),
-      svgEl('polyline', { class: 'in-wire', points: `${x1},${top} ${x1 + 14},${top}`, 'stroke-width': 2 }),
-    );
-    // radius marker at the right end
-    layer.append(svgEl('line', { class: 'in-dim', x1: x1 + 6, y1: CENTER_Y, x2: x1 + 6, y2: CENTER_Y - radiusPx }));
-    addText(layer, 'in-muted', x1 + 10, CENTER_Y + 11, 'r');
-    // length dimension line under the coil
-    const dimY = bottom + 14;
-    layer.append(
-      svgEl('line', { class: 'in-dim', x1: x0, y1: dimY, x2: x1, y2: dimY }),
-      svgEl('line', { class: 'in-dim', x1: x0, y1: dimY - 4, x2: x0, y2: dimY + 4 }),
-      svgEl('line', { class: 'in-dim', x1: x1, y1: dimY - 4, x2: x1, y2: dimY + 4 }),
-    );
-    addText(layer, 'in-text', CENTER_X, dimY + 15, `ℓ = ${formatNumber(values.length, 0)} cm,  r = ${formatFixed(values.radius, 1)} cm`, 'middle');
-    addText(layer, 'in-text', CENTER_X, 22, `N = ${formatNumber(values.turns, 0)} lilitan, inti: ${style.name} (μr = ${formatNumber(mu, 0)})`, 'middle');
-    addText(layer, 'in-big', CENTER_X, 205, `L = ${engText(inductance, 'H')}`, 'middle');
-    addText(layer, 'in-text', CENTER_X, 224, `Energi pada I = 1 A (contoh): ½ L I² = ${engText(energy, 'J')}`, 'middle');
+    addText(layer, 'in-text', 200, 22, `N = ${formatNumber(values.turns, 0)} lilitan, inti: ${style.name} (μr = ${formatNumber(mu, 0)})`, 'middle');
+    addText(layer, 'in-big', 200, 205, `L = ${engText(inductance, 'H')}`, 'middle');
+    addText(layer, 'in-text', 200, 224, `Energi pada I = 1 A (contoh): ½ L I² = ${engText(energy, 'J')}`, 'middle');
     if (values.length < SHORT_RATIO * values.radius) {
-      addText(layer, 'in-muted', CENTER_X, 246, 'ℓ < 10 r: rumus solenoid panjang kurang tepat (L terlalu besar).', 'middle');
+      addText(layer, 'in-muted', 200, 246, 'ℓ < 10 r: rumus solenoid panjang kurang tepat (L terlalu besar).', 'middle');
     }
-    addText(layer, 'in-muted', CENTER_X, 270, 'Panjang dan jari-jari digambar dengan skala yang sama;', 'middle');
-    addText(layer, 'in-muted', CENTER_X, 284, `satu lilitan pada gambar mewakili ${TURNS_PER_LOOP} lilitan.`, 'middle');
+    addText(layer, 'in-muted', 200, 270, 'Panjang dan jari-jari digambar dengan skala yang sama;', 'middle');
+    addText(layer, 'in-muted', 200, 284, `satu lilitan pada gambar mewakili ${TURNS_PER_LOOP} lilitan.`, 'middle');
   }
 
   return {
@@ -126,7 +112,10 @@ export function createScene(host: HTMLElement): Scene<SolenoidValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (current) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

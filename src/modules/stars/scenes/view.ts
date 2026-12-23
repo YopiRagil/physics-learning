@@ -1,12 +1,13 @@
-// Shared helpers for the star scenes: number formatting, approximate star colours, spectral classes and the peak region.
+// Shared helpers for the star scenes: solid stars in their exact colour, number formatting, approximate star colours, spectral classes and the peak region.
 // The colours are rounded screen approximations of black-body colours, for drawing only.
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
-import { createKit } from '../../../core/scene-kit';
+import { arc } from '../../../core/picture3d';
+import { stage } from '../../../core/stage3d';
 import { svgEl } from '../../../core/svg';
+import type { Camera, Vec3, View3d } from '../../../core/view3d';
 
 const STYLE = `
 .st-region { fill: var(--c-stage-muted); fill-opacity: 0.16; stroke: var(--c-stage-muted); stroke-opacity: 0.5; stroke-dasharray: 3 3; }
-.st-glow { opacity: 0.22; }
 .st-marker { fill: none; stroke: #f472b6; stroke-width: 2; }
 `;
 
@@ -18,31 +19,83 @@ export const COLORS = {
   limit: '#4ade80',
 };
 
-export type StarKit = ReturnType<typeof createStarKit>;
+export type StarStage = ReturnType<typeof createStarStage>;
 
-/** The common drawing kit plus the star-specific shapes; draw order follows call order. */
-export function createStarKit(host: HTMLElement, ariaLabel: string) {
-  const kit = createKit(host, ariaLabel);
+/** The common 3D stage plus the star-specific shapes; `camera` is changed when the learner turns the picture. */
+export function createStarStage(host: HTMLElement, ariaLabel: string, camera: Camera) {
+  const { kit, view, svg } = stage(host, ariaLabel, camera);
   // Inside the root that the kit removes on destroy.
   const style = document.createElement('style');
   style.textContent = STYLE;
-  kit.layer.ownerSVGElement?.before(style);
+  svg.before(style);
   return {
-    ...kit,
-    star(cx: number, cy: number, r: number, fill: string, glow = 6) {
-      kit.layer.append(svgEl('circle', { class: 'st-glow', cx, cy, r: r + glow, fill }));
-      kit.circle(cx, cy, r, fill);
+    kit,
+    view,
+    svg,
+    /**
+     * A shining ball: the exact `fill` over the whole disc, a soft glow around it and, on larger balls, a thin darker rim and
+     * faint circles of latitude and longitude that show how it is turned.
+     */
+    star(center: Vec3, r: number, fill: string, glow = 6, bias = 0) {
+      view.face(facing(camera, center, r + glow), fill, { opacity: 0.22, stroke: 'none', bias: bias - 20 });
+      view.face(facing(camera, center, r), fill, { stroke: 'none', bias });
+      if (r < 12) return;
+      const rim = facing(camera, center, r * 0.97);
+      view.line([...rim, rim[0]], '#0f172a', r * 0.06, { opacity: 0.25, bias: bias + 1 });
+      for (const circle of graticule(center, r * 0.94)) nearHalf(view, center, circle, '#0f172a', 0.8, 0.22, bias + 2);
     },
     ring(cx: number, cy: number, r: number) {
       kit.layer.append(svgEl('circle', { class: 'st-marker', cx, cy, r }));
-    },
-    orbit(cx: number, cy: number, rx: number, ry: number) {
-      kit.layer.append(svgEl('ellipse', { class: 'k-axis', cx, cy, rx, ry }));
     },
     region(cx: number, cy: number, rx: number, ry: number) {
       kit.layer.append(svgEl('ellipse', { class: 'st-region', cx, cy, rx, ry }));
     },
   };
+}
+
+/** Circle around `center` that always faces the viewer. */
+export function facing(camera: Camera, center: Vec3, radius: number, parts = 40): Vec3[] {
+  const [cy, sy, cp, sp] = [Math.cos(camera.yaw), Math.sin(camera.yaw), Math.cos(camera.pitch), Math.sin(camera.pitch)];
+  return Array.from({ length: parts }, (_, i): Vec3 => {
+    const a = (2 * Math.PI * i) / parts;
+    const [right, up] = [radius * Math.cos(a), radius * Math.sin(a)];
+    return [center[0] + right * cy + up * sy * sp, center[1] + up * cp, center[2] + right * sy - up * cy * sp];
+  });
+}
+
+/** Three circles of latitude and three of longitude on a ball. */
+function graticule([x, y, z]: Vec3, r: number): Vec3[][] {
+  const parallels = [-0.5, 0, 0.5].map((h) => arc([x, y + h * r, z], r * Math.sqrt(1 - h * h), 0, 2 * Math.PI, 'level'));
+  const meridians = [0, 1, 2].map((k) => {
+    const [c, s] = [Math.cos((k * Math.PI) / 3 + 0.3), Math.sin((k * Math.PI) / 3 + 0.3)];
+    return Array.from({ length: 41 }, (_, i): Vec3 => {
+      const a = (Math.PI * i) / 20;
+      return [x + r * Math.cos(a) * c, y + r * Math.sin(a), z + r * Math.cos(a) * s];
+    });
+  });
+  return [...parallels, ...meridians];
+}
+
+/** Draws the part of a circle on a ball that lies on the side of the viewer. */
+function nearHalf(view: View3d, center: Vec3, circle: Vec3[], color: string, width: number, opacity: number, bias: number): void {
+  const middle = view.at(center).depth;
+  let run: Vec3[] = [];
+  const end = () => {
+    view.line(run, color, width, { opacity, bias });
+    run = [];
+  };
+  for (const p of circle) {
+    if (view.at(p).depth > middle) run.push(p);
+    else end();
+  }
+  end();
+}
+
+/** A level grid in space below the stars, which shows how the picture is turned. */
+export function spaceGrid(view: View3d, x0: number, x1: number, y: number, depth: number): void {
+  const step = 30;
+  for (let x = x0; x <= x1 + 0.1; x += step) view.line([[x, y, -depth], [x, y, depth]], '#334155', 0.8, { bias: -5000 });
+  for (let z = -depth; z <= depth + 0.1; z += depth / 2) view.line([[x0, y, z], [x1, y, z]], '#334155', 0.8, { bias: -5000 });
 }
 
 /** Four significant digits; scientific notation outside 0.001 to 1,000,000. */

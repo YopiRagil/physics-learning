@@ -5,13 +5,14 @@
 import { speedOfSound, tubeResonance } from '../../../core/physics/sound';
 import type { TubeKind, TubeResonance } from '../../../core/physics/sound';
 import { formatFixed, formatNumber } from '../../../core/format';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, mountSvg } from './view';
+import { airLayer, COLORS, mountSvg, ring, tube } from './view';
 
 const X0 = 56;
 const X1 = 344;
-const TUBE = { y0: 62, y1: 112 };
+const TUBE = { y: 91, radius: 25 }; // screen height of the axis, px
 const LAYERS = 72;
 const MARK_EVERY = 6;
 const DISPLACEMENT_PX = 7;
@@ -66,28 +67,17 @@ export function computePipe({ kind, length, mode, temperature }: PipeValues): Pi
 export function createScene(host: HTMLElement): Scene<PipeValues> {
   const { root, svg } = mountSvg(host, 'Resonansi kolom udara dalam pipa dengan simpul dan perut simpangan serta tekanan');
 
-  const layers = svgEl('path', { stroke: COLORS.layer, 'stroke-width': 1.2, opacity: 0.6, fill: 'none' });
-  const marked = svgEl('path', { stroke: COLORS.marked, 'stroke-width': 2.5, fill: 'none' });
-  const marks = svgEl('g');
-  const wallLeft = svgEl('rect', { x: X0 - 7, y: TUBE.y0 - 6, width: 7, height: TUBE.y1 - TUBE.y0 + 12, fill: '#475569' });
-  const leftEnd = svgEl('text', { class: 'sd-muted', x: X0 - 4, y: TUBE.y1 + 26 });
-  const rightEnd = svgEl('text', { class: 'sd-muted', x: X1 + 4, y: TUBE.y1 + 26, 'text-anchor': 'end' }, 'ujung terbuka');
   const dispTop = svgEl('polyline', { fill: 'none', stroke: COLORS.displacement, 'stroke-width': 2 });
   const dispBottom = svgEl('polyline', { fill: 'none', stroke: COLORS.displacement, 'stroke-width': 2 });
   const presTop = svgEl('polyline', { fill: 'none', stroke: COLORS.pressure, 'stroke-width': 2 });
   const presBottom = svgEl('polyline', { fill: 'none', stroke: COLORS.pressure, 'stroke-width': 2 });
   const timeLabel = svgEl('text', { class: 'sd-strong', x: 390, y: 18, 'text-anchor': 'end' });
-  const slowLabel = svgEl('text', { class: 'sd-muted', x: 390, y: 33, 'text-anchor': 'end' });
+  const slowLabel = svgEl('text', { class: 'sd-muted', x: 390, y: 33, 'text-anchor': 'end' }, `waktu sebenarnya t, gerak diperlambat ${SLOWDOWN} kali`);
 
   svg.append(
     svgEl('text', { class: 'sd-muted', x: 10, y: 18 }, 'Kolom udara dalam pipa'),
     timeLabel,
     slowLabel,
-    svgEl('line', { stroke: 'var(--c-stage-muted)', 'stroke-width': 2, x1: X0, y1: TUBE.y0 - 6, x2: X1, y2: TUBE.y0 - 6 }),
-    svgEl('line', { stroke: 'var(--c-stage-muted)', 'stroke-width': 2, x1: X0, y1: TUBE.y1 + 6, x2: X1, y2: TUBE.y1 + 6 }),
-    wallLeft,
-    layers, marked, marks,
-    leftEnd, rightEnd,
     svgEl('text', { class: 'sd-muted', x: X0, y: 154 }, 'Amplitudo simpangan udara (biru)'),
     svgEl('line', { class: 'sd-axis', x1: X0, y1: PROFILE.displacement.yc, x2: X1, y2: PROFILE.displacement.yc }),
     dispTop, dispBottom,
@@ -98,6 +88,27 @@ export function createScene(host: HTMLElement): Scene<PipeValues> {
     svgEl('line', { class: 'sd-dim', x1: X1, y1: 160, x2: X1, y2: 274 }),
     svgEl('text', { class: 'sd-muted', x: 10, y: 296 }, 'N = simpul, P = perut (simpangan udara)'),
   );
+
+  const picture = createPicture3d(svg, { cx: (X0 + X1) / 2, cy: TUBE.y, scale: 1, yaw: 0.14, pitch: 0.2 }, (view) => {
+    const { kind } = values;
+    const { radius } = TUBE;
+    const half = (X1 - X0) / 2;
+    const at = (s: number): number => -half + 2 * half * s;
+    tube(view, -half, half, radius + 3);
+    if (kind === 'tertutup') {
+      // solid plug in the closed end
+      for (let i = 6; i >= 0; i -= 1) view.face(ring(-half - i, radius + 3), i === 0 ? '#64748b' : '#475569', { bias: i === 0 ? -400 : -500 - i });
+      view.line(ring(-half, radius + 3), '#cbd5e1', 1.5, { bias: -390 });
+    }
+    for (let i = 0; i < LAYERS; i += 1) {
+      const s = (i + 0.5) / LAYERS;
+      airLayer(view, at(s) + DISPLACEMENT_PX * displacementShape(kind, calc.harmonic, s) * Math.cos(phase), radius, i % MARK_EVERY === 3);
+    }
+    for (const s of calc.nodes) view.label([at(s), radius + 3, 0], 'sd-strong', 'N', { dy: -8, fill: COLORS.node });
+    for (const s of calc.antinodes) view.label([at(s), radius + 3, 0], 'sd-strong', 'P', { dy: -8, fill: COLORS.antinode });
+    view.label([-half, -radius - 3, 0], 'sd-muted', kind === 'tertutup' ? 'ujung tertutup' : 'ujung terbuka', { dy: 15, anchor: 'start' });
+    view.label([half, -radius - 3, 0], 'sd-muted', 'ujung terbuka', { dy: 15, anchor: 'end' });
+  }, 'sd-halo', { yaw: 0.15, pitch: [0.1, 0.24] });
 
   // Assigned by the first update(), before anything is drawn.
   let values!: PipeValues;
@@ -110,9 +121,6 @@ export function createScene(host: HTMLElement): Scene<PipeValues> {
   function drawStatic(): void {
     const kind = values.kind;
     const h = calc.harmonic;
-    wallLeft.style.display = kind === 'tertutup' ? '' : 'none';
-    leftEnd.textContent = kind === 'tertutup' ? 'ujung tertutup' : 'ujung terbuka';
-    leftEnd.setAttribute('x', String(X0 - 4));
     const curves = (
       shape: (kind: TubeKind, h: number, s: number) => number,
       amp: number,
@@ -133,33 +141,10 @@ export function createScene(host: HTMLElement): Scene<PipeValues> {
     };
     curves(displacementShape, PROFILE.displacement.amp, dispTop, dispBottom, PROFILE.displacement.yc);
     curves(pressureShape, PROFILE.pressure.amp, presTop, presBottom, PROFILE.pressure.yc);
-
-    marks.replaceChildren();
-    const mark = (s: number, letter: string, color: string): void => {
-      const text = svgEl('text', { class: 'sd-strong sd-halo', x: xOf(s).toFixed(1), y: TUBE.y0 - 14, 'text-anchor': 'middle' }, letter);
-      text.style.fill = color; // inline style: the class would override a fill attribute
-      marks.append(text);
-    };
-    for (const s of calc.nodes) mark(s, 'N', COLORS.node);
-    for (const s of calc.antinodes) mark(s, 'P', COLORS.antinode);
-    slowLabel.textContent = `waktu sebenarnya t, gerak diperlambat ${SLOWDOWN} kali`;
   }
 
   function draw(): void {
-    const kind = values.kind;
-    const h = calc.harmonic;
-    const c = Math.cos(phase);
-    let normalPath = '';
-    let markedPath = '';
-    for (let i = 0; i < LAYERS; i += 1) {
-      const s = (i + 0.5) / LAYERS;
-      const x = xOf(s) + DISPLACEMENT_PX * displacementShape(kind, h, s) * c;
-      const segment = `M${x.toFixed(1)} ${TUBE.y0}V${TUBE.y1}`;
-      if (i % MARK_EVERY === 3) markedPath += segment;
-      else normalPath += segment;
-    }
-    layers.setAttribute('d', normalPath);
-    marked.setAttribute('d', markedPath);
+    picture.redraw();
     timeLabel.textContent = `t = ${formatFixed((elapsed / SLOWDOWN) * 1000, 2)} ms`;
   }
 
@@ -205,6 +190,7 @@ export function createScene(host: HTMLElement): Scene<PipeValues> {
     reset() {
       phase = 0;
       elapsed = 0;
+      picture.resetView();
       if (calc) draw();
     },
     destroy() {

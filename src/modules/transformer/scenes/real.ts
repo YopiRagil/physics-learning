@@ -3,11 +3,10 @@
 // The currents follow from I = P / V on each side. Static scene: it redraws when a slider changes.
 import { formatNumber } from '../../../core/format';
 import { inputPower, secondaryVoltage, transformerLoss } from '../../../core/physics/transformer';
-import { svgEl } from '../../../core/svg';
+import { createPicture3d } from '../../../core/picture3d';
 import type { Readout, Scene } from '../../../core/types';
-import {
-  COLORS, addText, createBar, setRich, createTransformer, drawSecondaryWires, drawSource, mountSvg, prefixed, withPrefix,
-} from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, addText, createBar, drawLoad, drawTransformer, mountSvg, prefixed, setRich, withPrefix } from './view';
 
 export const PRIMARY_VOLTAGE = 220; // V (RMS), fixed at this level
 const PRIMARY_TURNS = 1000; // reference turns used to express the ratio as Np and Ns
@@ -37,7 +36,7 @@ const watts = (w: number) => formatNumber(w, 1);
 
 const SOURCE_X = 62;
 const LOAD_X = 338;
-const MID_Y = 125;
+const LOAD_HALF = 17;
 const BAR_X = 10;
 const PX_PER_W = 1.3; // bar scale: the largest input power, 200 W / 0.70 = 285.7 W, is 371 px wide
 const MAX_LOSS = 200 / 0.7 - 200; // W, largest loss of the sliders (shown fully opaque)
@@ -45,27 +44,20 @@ const MAX_LOSS = 200 / 0.7 - 200; // W, largest loss of the sliders (shown fully
 export function createScene(host: HTMLElement): Scene<RealValues> {
   const { root, svg } = mountSvg(host, 'Transformator nyata: daya masuk terbagi menjadi daya ke beban dan panas');
   addText(svg, 'tf-strong', 8, 14, 'Transformator nyata: sebagian daya menjadi panas');
-  const drawing = createTransformer(svg);
-  drawSource(svg, SOURCE_X, MID_Y);
-  drawSecondaryWires(svg, LOAD_X, MID_Y - 17, MID_Y + 17);
-  svg.append(svgEl('rect', { class: 'tf-box', x: LOAD_X - 22, y: MID_Y - 17, width: 44, height: 34, rx: 3 }));
-  addText(svg, 'tf-text', LOAD_X, MID_Y + 4, 'beban', 'middle');
-
-  // heat inside the core window
-  const heat = svgEl('g');
-  for (const dx of [-16, 0, 16]) {
-    const x = 200 + dx;
-    heat.append(svgEl('path', {
-      d: `M${x},128 c-5,-6 5,-10 0,-16 s5,-10 0,-16`,
-      fill: 'none',
-      stroke: COLORS.loss,
-      'stroke-width': 2,
-      'stroke-linecap': 'round',
-    }));
-  }
-  svg.append(heat);
-  addText(svg, 'tf-muted', 200, 146, 'panas', 'middle');
-  const heatValue = addText(svg, 'tf-text', 200, 160, '', 'middle');
+  let drawn = { loops: [10, 10], loss: 0 };
+  const picture = createPicture3d(svg, { cx: 200, cy: 127, scale: 1, yaw: 0.22, pitch: 0.18 }, (view) => {
+    drawTransformer(view, drawn.loops[0], drawn.loops[1], LOAD_HALF);
+    drawLoad(view, LOAD_HALF);
+    // heat rising inside the core window, stronger with a larger loss
+    if (drawn.loss > 0) {
+      const opacity = 0.25 + 0.75 * Math.min(1, drawn.loss / MAX_LOSS);
+      for (const x of [-14, 0, 14]) {
+        view.line(Array.from({ length: 13 }, (_, i): Vec3 => [x + 3 * Math.sin(i * 0.9), 2 + (i * 34) / 12, 0]), COLORS.loss, 2.2, { opacity, bias: 60 });
+      }
+    }
+    view.label([0, -16, 0], 'tf-muted', 'panas');
+    view.label([0, -30, 0], 'tf-text', `${watts(drawn.loss)} W`);
+  }, 'tf-halo', { yaw: 0.2, pitch: [0.1, 0.28] });
 
   const ratioLabel = addText(svg, 'tf-text', 200, 36, '', 'middle');
   addText(svg, 'tf-strong', SOURCE_X, 192, `V_p = ${PRIMARY_VOLTAGE} V`, 'middle');
@@ -87,14 +79,13 @@ export function createScene(host: HTMLElement): Scene<RealValues> {
   function update(values: RealValues): Readout {
     const { power, efficiency } = values;
     const { r, vs, powerIn, loss, is, ip } = computeReal(values);
-    drawing.setLoops(r < 1 ? 10 : Math.round(10 / r), r < 1 ? Math.round(10 * r) : 10);
+    drawn = { loops: [r < 1 ? 10 : Math.round(10 / r), r < 1 ? Math.round(10 * r) : 10], loss };
+    picture.redraw();
 
     setRich(ratioLabel, `N_s / N_p = ${ratioText(r)} (${r < 1 ? 'penurun tegangan' : 'penaik tegangan'})`);
     setRich(ipLabel, `I_p = ${prefixed(ip, 'A')}`);
     setRich(vsLabel, `V_s = ${formatNumber(vs, 1)} V`);
     setRich(isLabel, `I_s = ${prefixed(is, 'A')}`);
-    heat.setAttribute('opacity', (loss > 0 ? 0.25 + 0.75 * Math.min(1, loss / MAX_LOSS) : 0).toFixed(2));
-    setRich(heatValue, `${watts(loss)} W`);
 
     setRich(inText, `Daya masuk P_p = P_s / η = ${watts(power)} / ${formatNumber(efficiency / 100, 2)} = ${watts(powerIn)} W`);
     outBar.setAttribute('width', (power * PX_PER_W).toFixed(1));
@@ -133,7 +124,10 @@ export function createScene(host: HTMLElement): Scene<RealValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (readout) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

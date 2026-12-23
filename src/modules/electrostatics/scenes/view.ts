@@ -15,9 +15,8 @@ const STYLE = `
 .es-muted { fill: var(--c-stage-muted); font: 10.5px var(--font-body); }
 .es-strong { fill: var(--c-stage-text); font: 700 12px var(--font-body); }
 .es-axis { stroke: var(--c-stage-muted); stroke-width: 1; fill: none; }
-.es-tick { stroke: var(--c-stage-muted); stroke-width: 1; }
-.es-dim { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .es-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
+.es-vector { font: 700 12px var(--font-body); }
 .es-sign { fill: #ffffff; font: 700 17px var(--font-body); }
 `;
 

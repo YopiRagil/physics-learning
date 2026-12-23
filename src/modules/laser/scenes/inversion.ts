@@ -1,13 +1,15 @@
 // Menengah level: population inversion in ruby (three levels, the lower laser level is the ground level) and Nd:YAG (four
-// levels, the lower laser level is practically empty). Left: the energy-level diagram with the pump, the fast decays, the
-// spontaneous emission and the laser line, and the steady-state population of each level as a bar. Right: the Boltzmann ratio
+// levels, the lower laser level is practically empty). Left: the energy levels as shelves with the pump, the fast decays, the
+// spontaneous emission and the laser line, and the steady-state population of each level as a solid bar. Right: the Boltzmann ratio
 // N2/N1 at the chosen temperature (never above 1, so no inversion in thermal equilibrium), then the pumped state x = W tau,
 // f2 = x/(1+x), the inversion and the gain coefficient g = sigma (N2 - N1) with a bar on a -1..1 scale. Every number comes from
 // core/physics/laser.ts. The 1064 nm line is infrared and drawn dashed grey, never red. Static scene.
 import { gainCoefficient, inversionFraction, photonEnergy, photonEnergyEv, thermalRatio, upperFraction } from '../../../core/physics/laser';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, MEDIA_NOTE, arrow, fixed, laserColor, mediumOf, mountSvg, px, rich, sci, sig, sigOrSci, visibilityText, wavelengthNm } from './view';
+import type { Vec3, View3d } from '../../../core/view3d';
+import { COLORS, MEDIA_NOTE, dashedArrow, fixed, laserColor, mediumOf, mountSvg, px, rich, sci, sig, sigOrSci, visibilityText, wavelengthNm } from './view';
 
 export interface InversionValues {
   medium: string;
@@ -21,18 +23,8 @@ const LINE = { x0: 70, x1: 140 };
 const BAR = { x: 148, max: 45 };
 const INV = { x0: 240, x1: 390, y: 166 };
 
-/** A dashed line with an arrow head, for the decays, the spontaneous emission and the invisible infrared laser line. */
-function dashedArrow(layer: SVGElement, x0: number, y0: number, x1: number, y1: number, color: string, width = 1.2): void {
-  const len = Math.hypot(x1 - x0, y1 - y0);
-  const ux = (x1 - x0) / len;
-  const uy = (y1 - y0) / len;
-  const bx = x1 - ux * 7;
-  const by = y1 - uy * 7;
-  layer.append(
-    svgEl('line', { x1: px(x0), y1: px(y0), x2: px(bx), y2: px(by), stroke: color, 'stroke-width': width, 'stroke-dasharray': '4 3' }),
-    svgEl('polygon', { points: `${px(x1)},${px(y1)} ${px(bx - uy * 4)},${px(by + ux * 4)} ${px(bx + uy * 4)},${px(by - ux * 4)}`, fill: color }),
-  );
-}
+/** World point for a place on the stage; the picture turns about (112, 142). */
+const at = (x: number, y: number, z = 0): Vec3 => [x - 112, 142 - y, z];
 
 export function createScene(host: HTMLElement): Scene<InversionValues> {
   const { root, svg } = mountSvg(
@@ -42,6 +34,42 @@ export function createScene(host: HTMLElement): Scene<InversionValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let shown: { four: boolean; f2: number; color: string };
+  const picture = createPicture3d(svg, { cx: 112, cy: 146, scale: 1, yaw: 0.2, pitch: 0.22 }, (view) => drawLevels(view), 'ls-halo', { yaw: 0.35, pitch: [0.05, 0.5] });
+
+  function drawLevels(view: View3d): void {
+    const { four, f2, color } = shown;
+    const [bandY, upY, groundY] = [34, 92, 250];
+    const lowerY = four ? 200 : groundY;
+    const middle = (LINE.x0 + LINE.x1) / 2;
+    const width = LINE.x1 - LINE.x0;
+    const names: [number, string][] = [[bandY, 'pita pompa'], [upY, 'E_{2}'], [groundY, four ? 'E_{0} (dasar)' : 'E_{1} (dasar)']];
+    if (four) names.push([lowerY, 'E_{1}']);
+    for (const [y, name] of names) {
+      view.box(at(middle, y), [width, y === bandY ? 10 : 3, 34], y === bandY ? '#475569' : '#cbd5e1');
+      view.label(at(LINE.x0, y), 'ls-small', name, { dx: -5, dy: 3, anchor: 'end' });
+    }
+    view.label(at(LINE.x0, 170), 'ls-small', 'pompa', { dx: -4, anchor: 'end', fill: COLORS.pump });
+
+    view.arrow(at(78, groundY - 3), at(78, bandY + 6), COLORS.pump, 3, { bias: 200 });
+    dashedArrow(view, at(88, bandY + 6), at(100, upY - 3), COLORS.decay);
+    if (four) {
+      dashedArrow(view, at(114, upY + 3), at(114, lowerY - 3), color, 2.6);
+      dashedArrow(view, at(114, lowerY + 3), at(114, groundY - 3), COLORS.decay);
+    } else {
+      view.arrow(at(114, upY + 3), at(114, lowerY - 3), color, 3, { bias: 200 });
+    }
+    dashedArrow(view, at(130, upY + 3), at(130, lowerY - 3), COLORS.decay);
+
+    // steady-state populations (fractions of all active atoms)
+    const pops: [number, number][] = [[bandY, 0], [upY, f2], [groundY, 1 - f2]];
+    if (four) pops.push([lowerY, 0]);
+    for (const [y, frac] of pops) {
+      const size = Math.max(0.8, frac * BAR.max);
+      view.box(at(BAR.x + size / 2, y), [size, 10, 16], y === upY ? COLORS.upper : COLORS.lower, frac > 0 ? {} : { opacity: 0.5 });
+      view.label(at(BAR.x + BAR.max, y), 'ls-small', frac === 0 ? '≈ 0' : sig(frac), { dx: 4, dy: 3, anchor: 'start' });
+    }
+  }
 
   return {
     update(values: InversionValues) {
@@ -59,54 +87,9 @@ export function createScene(host: HTMLElement): Scene<InversionValues> {
       const lc = laserColor(m);
       layer.replaceChildren();
 
-      // ---- energy-level diagram
-      const bandY = 34;
-      const upY = 92;
-      const groundY = 250;
-      const lowerY = four ? 200 : groundY;
+      shown = { four, f2, color: lc };
+      picture.redraw();
       rich(layer, 'ls-muted', 8, 13, four ? 'Nd:YAG, empat tingkat' : 'Rubi, tiga tingkat');
-      layer.append(svgEl('rect', { x: LINE.x0, y: bandY - 5, width: LINE.x1 - LINE.x0, height: 10, fill: COLORS.decay, 'fill-opacity': 0.35 }));
-      layer.append(svgEl('line', { class: 'ls-level', x1: LINE.x0, x2: LINE.x1, y1: upY, y2: upY }));
-      layer.append(svgEl('line', { class: 'ls-level', x1: LINE.x0, x2: LINE.x1, y1: groundY, y2: groundY }));
-      if (four) layer.append(svgEl('line', { class: 'ls-level', x1: LINE.x0, x2: LINE.x1, y1: lowerY, y2: lowerY }));
-      rich(layer, 'ls-small', LINE.x0 - 4, bandY + 3, 'pita pompa', 'end');
-      rich(layer, 'ls-small', LINE.x0 - 4, upY + 3, 'E_{2}', 'end');
-      if (four) {
-        rich(layer, 'ls-small', LINE.x0 - 4, lowerY + 3, 'E_{1}', 'end');
-        rich(layer, 'ls-small', LINE.x0 - 4, groundY + 3, 'E_{0} (dasar)', 'end');
-      } else {
-        rich(layer, 'ls-small', LINE.x0 - 4, groundY + 3, 'E_{1} (dasar)', 'end');
-      }
-      rich(layer, 'ls-small', LINE.x0 - 4, 170, 'pompa', 'end', COLORS.pump);
-
-      arrow(layer, 78, groundY - 3, 78, bandY + 6, COLORS.pump, 2.5);
-      dashedArrow(layer, 88, bandY + 6, 100, upY - 3, COLORS.decay);
-      if (four) {
-        dashedArrow(layer, 114, upY + 3, 114, lowerY - 3, lc, 2.4);
-        dashedArrow(layer, 114, lowerY + 3, 114, groundY - 3, COLORS.decay);
-      } else {
-        arrow(layer, 114, upY + 3, 114, lowerY - 3, lc, 2.5);
-      }
-      dashedArrow(layer, 130, upY + 3, 130, lowerY - 3, COLORS.decay, 1);
-
-      // steady-state populations (fractions of all active atoms)
-      const pops: [number, number][] = four
-        ? [
-            [bandY, 0],
-            [upY, f2],
-            [lowerY, 0],
-            [groundY, 1 - f2],
-          ]
-        : [
-            [bandY, 0],
-            [upY, f2],
-            [groundY, 1 - f2],
-          ];
-      for (const [y, frac] of pops) {
-        const color = y === upY ? COLORS.upper : COLORS.lower;
-        layer.append(svgEl('rect', { x: BAR.x, y: y - 4, width: px(Math.max(0.8, frac * BAR.max)), height: 8, fill: color, 'fill-opacity': frac > 0 ? 0.85 : 0.4 }));
-        rich(layer, 'ls-small', BAR.x + BAR.max + 4, y + 3, frac === 0 ? '≈ 0' : sig(frac), 'start');
-      }
 
       // ---- thermal equilibrium
       const rx = 236;
@@ -142,12 +125,12 @@ export function createScene(host: HTMLElement): Scene<InversionValues> {
       rich(layer, 'ls-small', rx, 234, four ? 'E_{1} praktis kosong: g > 0 untuk x > 0' : 'Rubi butuh f_{2} > 1/2, yaitu x > 1');
 
       // ---- legend
-      rich(layer, 'ls-small', 8, 272, 'Panah biru: pompa. Garis putus tipis: peluruhan cepat dan emisi spontan (τ).');
+      rich(layer, 'ls-small', 8, 279, 'Panah biru: pompa. Garis putus tipis: peluruhan cepat dan emisi spontan (τ).');
       rich(
         layer,
         'ls-small',
         8,
-        285,
+        292,
         four ? 'Putus abu-abu tebal: laser 1064 nm, inframerah tak tampak. Batang: populasi.' : 'Panah merah: laser 694,3 nm, merah tampak. Batang: populasi.',
       );
 
@@ -178,7 +161,10 @@ export function createScene(host: HTMLElement): Scene<InversionValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (shown) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

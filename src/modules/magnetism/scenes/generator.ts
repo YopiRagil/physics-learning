@@ -3,13 +3,15 @@
 // The graphs show a fixed 4 s window; the cursor sweeps across it and wraps. The graph scales follow the peak values.
 import { generator } from '../../../core/physics/magnetism';
 import { formatFixed, formatNumber } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, mountSvg } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, drum, mountSvg } from './view';
 
 const AREA = 0.02; // m^2, fixed
 const WINDOW_S = 4;
-const LOOP = { cx: 105, cy: 92, half: 40 };
+const LOOP = { half: 34, long: 28 }; // px, half the coil's sides across and along the axis
 const PLOT = { x0: 44, x1: 380, flux: { yc: 198, amp: 18 }, emf: { yc: 256, amp: 18 } };
 
 const xOfT = (t: number): number => PLOT.x0 + (t / WINDOW_S) * (PLOT.x1 - PLOT.x0);
@@ -40,19 +42,31 @@ function curvePoints(fn: (t: number) => number, yc: number, amp: number, peak: n
 export function createScene(host: HTMLElement): Scene<GeneratorValues> {
   const { root, svg } = mountSvg(host, 'Kumparan berputar dalam medan magnet dengan grafik fluks dan GGL terhadap waktu');
 
-  // Field lines (to the right), the coil seen edge-on, and the coil's normal.
-  const fieldGroup = svgEl('g');
-  for (let i = 0; i < 5; i += 1) {
-    const y = 44 + i * 26;
-    fieldGroup.append(
-      svgEl('line', { x1: 20, y1: y, x2: 176, y2: y, stroke: 'var(--c-stage-muted)', 'stroke-width': 1, opacity: 0.55 }),
-      svgEl('polygon', { points: arrowPoints(168, y, 190, y, 1), fill: 'var(--c-stage-muted)', opacity: 0.7 }),
-    );
-  }
-  const loop = svgEl('line', { stroke: COLORS.loop, 'stroke-width': 5, 'stroke-linecap': 'round' });
-  const loopEnds = [svgEl('circle', { r: 4.5, fill: COLORS.loop, stroke: '#0b1220', 'stroke-width': 1 }), svgEl('circle', { r: 4.5, fill: COLORS.loop, stroke: '#0b1220', 'stroke-width': 1 })];
-  const normal = svgEl('polygon', { fill: COLORS.force });
-  const normalLabel = svgEl('text', { class: 'mg-strong mg-halo', 'text-anchor': 'middle' }, 'n');
+  // The axis lies along z, B points to +x (from N to S) and the normal turns counter-clockwise from +x seen from the front.
+  const picture = createPicture3d(svg, { cx: 104, cy: 94, scale: 1, yaw: 0.28, pitch: 0.25 }, (view) => {
+    const theta = calc.omega * t;
+    const [c, s] = [Math.cos(theta), Math.sin(theta)];
+    const { half, long } = LOOP;
+    view.box([-72, 0, 0], [16, 80, 56], '#ef4444', { bias: -300 });
+    view.box([72, 0, 0], [16, 80, 56], '#3b82f6', { bias: -300 });
+    view.label([-72, 0, 28], 'mg-strong', 'N', { dy: 4, fill: '#fff' });
+    view.label([72, 0, 28], 'mg-strong', 'S', { dy: 4, fill: '#fff' });
+    for (const y of [-28, 0, 28]) for (const z of [-20, 20]) view.arrow([-62, y, z], [62, y, z], COLORS.field, 1.2, { opacity: 0.55 });
+    view.label([48, 28, -20], 'mg-strong', 'B', { dy: -6, fill: '#cbd5e1' });
+    drum(view, [0, 0, -long - 12], [0, 0, long + 24], 2.5, '#cbd5e1');
+    // coil side at `sign` times the direction across both the normal and the axis
+    const side = (sign: number, z: number): Vec3 => [-sign * half * s, sign * half * c, z];
+    view.face([side(1, long), side(1, -long), side(-1, -long), side(-1, long)], COLORS.loop, { opacity: 0.18 });
+    for (const sign of [1, -1]) drum(view, side(sign, -long), side(sign, long), 3, COLORS.loop);
+    for (const z of [-long, long]) view.line([side(1, z), side(-1, z)], COLORS.loop, 5);
+    // slip rings with their brushes lead the alternating voltage out
+    for (const z of [long + 11, long + 20]) {
+      drum(view, [0, 0, z - 2.5], [0, 0, z + 2.5], 6.5, '#fbbf24', { bias: 20 });
+      view.box([0, -9, z], [5, 5, 4], '#64748b', { bias: 25 });
+    }
+    view.arrow([0, 0, 0], [34 * c, 34 * s, 0], COLORS.force, 3, { bias: 60 });
+    view.label([44 * c, 44 * s, 0], 'mg-strong', 'n', { dy: 4, fill: COLORS.force });
+  }, 'mg-halo', { yaw: 0.6, pitch: [0.1, 0.6] });
   const thetaText = svgEl('text', { class: 'mg-strong', x: 215, y: 52 });
   const fluxText = svgEl('text', { class: 'mg-text', x: 215, y: 76 });
   const emfText = svgEl('text', { class: 'mg-text', x: 215, y: 100 });
@@ -77,11 +91,7 @@ export function createScene(host: HTMLElement): Scene<GeneratorValues> {
   }
 
   svg.append(
-    svgEl('text', { class: 'mg-muted', x: 10, y: 18 }, 'Kumparan berputar dalam medan magnet B (→), tampak dari samping'),
-    fieldGroup,
-    loop, ...loopEnds,
-    svgEl('circle', { cx: LOOP.cx, cy: LOOP.cy, r: 3, fill: 'var(--c-stage-text)' }),
-    normal, normalLabel,
+    svgEl('text', { class: 'mg-muted', x: 10, y: 18 }, 'Kumparan berputar dalam medan magnet B, dari N ke S'),
     thetaText, fluxText, emfText, peakText,
     svgEl('text', { class: 'mg-muted', x: PLOT.x0, y: 171 }, 'Fluks gandeng N Φ (Wb)'),
     svgEl('line', { class: 'mg-axis', x1: PLOT.x0, y1: PLOT.flux.yc, x2: PLOT.x1, y2: PLOT.flux.yc }),
@@ -112,27 +122,7 @@ export function createScene(host: HTMLElement): Scene<GeneratorValues> {
   function drawMotion(): void {
     const theta = calc.omega * t;
     const degrees = (((theta * 180) / Math.PI) % 360 + 360) % 360;
-    // The normal makes angle theta with the field (+x). Screen y is flipped. The coil lies perpendicular to the normal.
-    const nx = Math.cos(theta);
-    const ny = -Math.sin(theta);
-    const lx = -ny; // perpendicular to the normal, in screen coordinates
-    const ly = nx;
-    const x1 = LOOP.cx + lx * LOOP.half;
-    const y1 = LOOP.cy + ly * LOOP.half;
-    const x2 = LOOP.cx - lx * LOOP.half;
-    const y2 = LOOP.cy - ly * LOOP.half;
-    loop.setAttribute('x1', x1.toFixed(1));
-    loop.setAttribute('y1', y1.toFixed(1));
-    loop.setAttribute('x2', x2.toFixed(1));
-    loop.setAttribute('y2', y2.toFixed(1));
-    loopEnds[0].setAttribute('cx', x1.toFixed(1));
-    loopEnds[0].setAttribute('cy', y1.toFixed(1));
-    loopEnds[1].setAttribute('cx', x2.toFixed(1));
-    loopEnds[1].setAttribute('cy', y2.toFixed(1));
-    normal.setAttribute('points', arrowPoints(LOOP.cx, LOOP.cy, LOOP.cx + nx * 34, LOOP.cy + ny * 34, 3));
-    normalLabel.setAttribute('x', (LOOP.cx + nx * 46).toFixed(1));
-    normalLabel.setAttribute('y', (LOOP.cy + ny * 46 + 4).toFixed(1));
-
+    picture.redraw();
     const tw = t % WINDOW_S;
     const flux = calc.fluxLinkage(t);
     const emf = calc.emf(t);
@@ -191,6 +181,7 @@ export function createScene(host: HTMLElement): Scene<GeneratorValues> {
     },
     reset() {
       t = 0;
+      picture.resetView();
       if (calc) drawMotion();
     },
     destroy() {

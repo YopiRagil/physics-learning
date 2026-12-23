@@ -1,12 +1,15 @@
 // Shared scene for the Dasar (reflection and refraction) and Menengah (total internal reflection) levels: a flat boundary
 // between air and a medium, one incident ray, the reflected ray and the refracted ray. All angles are measured from the normal.
 // Light goes air -> medium in 'refraction' mode and medium -> air in 'critical' mode. The picture and the numbers both come from atInterface().
+// In 3D the medium is a block and the rays lie in one upright plane (z = 0), where all drawn angles are true.
 import { AIR, MEDIA, atInterface } from '../../../core/physics/optics';
 import type { Interface, Medium } from '../../../core/physics/optics';
 import { formatFixed } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, arcBetween, mountSvg } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, beam, glassSolid, mountSvg } from './view';
 import type { Vec } from './view';
 
 export type InterfaceMode = 'refraction' | 'critical';
@@ -26,7 +29,9 @@ export interface InterfaceResult extends Interface {
   sinRefracted: number;
 }
 
-const P = { x: 200, y: 150 };
+/** Block of the medium below the boundary y = 0, px; the ray meets the boundary at the origin. */
+const BLOCK = { half: 172, height: 120, depth: 92 };
+const ORIGIN: Vec = { x: 0, y: 0 };
 const RAY = 112;
 const ARC = 36;
 const SYMBOL = 50;
@@ -42,6 +47,7 @@ export function computeInterface({ medium, angle }: InterfaceValues, mode: Inter
 }
 
 const deg = (v: number): string => `${formatFixed(v, 1)}°`;
+/** Direction at `angle` degrees from the normal; sx is the side (+1 = right), sy is +1 above and -1 below the boundary. */
 const unit = (angle: number, sx: number, sy: number): Vec => ({ x: sx * Math.sin((angle * Math.PI) / 180), y: sy * Math.cos((angle * Math.PI) / 180) });
 
 export function createInterfaceScene(host: HTMLElement, mode: InterfaceMode): Scene<InterfaceValues> {
@@ -49,104 +55,80 @@ export function createInterfaceScene(host: HTMLElement, mode: InterfaceMode): Sc
     ? 'Sinar cahaya dari udara mengenai batas dengan air, kaca, atau intan, dengan sinar pantul dan sinar bias'
     : 'Sinar cahaya dari dalam air, kaca, atau intan menuju udara, dengan sinar pantul, sinar bias, dan sudut kritis');
 
-  // The medium fills the lower half; light comes from the air side (above) in refraction mode and from the medium side in critical mode.
-  const mediumRect = svgEl('rect', { x: 0, y: P.y, width: 400, height: 150, opacity: 0.3 });
-  const airLabel = svgEl('text', { class: 'op-muted', x: 10, y: 16 }, 'Udara (n = 1,00)');
   const mediumLabel = svgEl('text', { class: 'op-text', x: 10, y: 292 });
-  const incident = svgEl('polygon', { fill: COLORS.incident });
-  const reflected = svgEl('polygon', { fill: COLORS.reflected });
-  const refracted = svgEl('polygon', { fill: COLORS.refracted });
-  const criticalLine = svgEl('line', { x1: P.x, y1: P.y, stroke: COLORS.critical, 'stroke-width': 1.5, 'stroke-dasharray': '5 3' });
-  const criticalLabel = svgEl('text', { class: 'op-text op-halo', fill: COLORS.critical });
-  const arcIncident = svgEl('path', { fill: 'none', stroke: COLORS.incident, 'stroke-width': 1.5 });
-  const arcReflected = svgEl('path', { fill: 'none', stroke: COLORS.reflected, 'stroke-width': 1.5 });
-  const arcRefracted = svgEl('path', { fill: 'none', stroke: COLORS.refracted, 'stroke-width': 1.5 });
-  const symI = svgEl('text', { class: 'op-strong op-halo', 'text-anchor': 'middle' }, 'θᵢ');
-  const symR = svgEl('text', { class: 'op-strong op-halo', 'text-anchor': 'middle' }, 'θᵣ');
-  const symT = svgEl('text', { class: 'op-strong op-halo', 'text-anchor': 'middle' }, 'θₜ');
   const lineI = svgEl('text', { class: 'op-strong', x: 390, y: 16, 'text-anchor': 'end', fill: COLORS.incident });
   const lineR = svgEl('text', { class: 'op-strong', x: 390, y: 30, 'text-anchor': 'end', fill: COLORS.reflected });
   const lineT = svgEl('text', { class: 'op-strong', x: 390, y: 44, 'text-anchor': 'end', fill: COLORS.refracted });
   const banner = svgEl('text', { class: 'op-strong op-halo', x: 200, y: 72, 'text-anchor': 'middle', fill: COLORS.critical });
 
   svg.append(
-    svgEl('rect', { x: 0, y: 0, width: 400, height: P.y, fill: '#94a3b8', opacity: 0.06 }),
-    mediumRect,
-    svgEl('line', { class: 'op-axis', x1: 0, y1: P.y, x2: 400, y2: P.y, 'stroke-width': 2 }),
-    svgEl('line', { class: 'op-dim', x1: P.x, y1: 6, x2: P.x, y2: 294 }),
-    svgEl('text', { class: 'op-muted', x: P.x + 5, y: 292 }, 'normal'),
-    airLabel, mediumLabel, criticalLine, criticalLabel,
-    incident, reflected, refracted, arcIncident, arcReflected, arcRefracted, symI, symR, symT,
+    svgEl('text', { class: 'op-muted', x: 10, y: 16 }, 'Udara (n = 1,00)'),
+    mediumLabel,
     lineI, lineR, lineT, banner,
   );
+
+  const picture = createPicture3d(svg, { cx: 200, cy: 148, scale: 1, yaw: 0.14, pitch: 0.24 }, (view) => {
+    // The medium fills the lower half; light comes from the air side (above) in refraction mode and from the medium side in critical mode.
+    const upper = mode === 'refraction';
+    const sy = upper ? 1 : -1; // side of the incident ray
+    const thetaI = values.angle;
+    const thetaT = calc.refracted;
+    const { half, height, depth } = BLOCK;
+    glassSolid(view, [{ x: -half, y: -height }, { x: half, y: -height }, { x: half, y: 0 }, { x: -half, y: 0 }], depth, MEDIUM_FILL[values.medium], 0.24);
+    view.line([[-half, 0, 0], [half, 0, 0]], '#e2e8f0', 1.2); // where the plane of the rays cuts the boundary
+    view.line([[0, -height, 0], [0, RAY + 8, 0]], '#94a3b8', 1.2, { dash: '4 3', bias: 200 });
+    view.label([0, -height, 0], 'op-muted', 'normal', { dx: 5, dy: -5, anchor: 'start' });
+
+    const at = (v: Vec, length: number): Vec => ({ x: v.x * length, y: v.y * length });
+    const ray = (from: Vec, to: Vec, color: string) => {
+      beam(view, from, to, color);
+      view.arrow([from.x, from.y, 0], [to.x, to.y, 0], color, 3, { bias: 302 });
+    };
+    const incoming = unit(thetaI, -1, sy);
+    if (upper) {
+      const lamp = at(incoming, RAY + 12);
+      view.box([lamp.x, lamp.y, 0], [26, 13, 13], '#94a3b8', { turn: Math.atan2(-incoming.y, -incoming.x), bias: 310 });
+    }
+    if (calc.critical !== null && mode === 'critical') {
+      const end = at(unit(calc.critical, -1, sy), RAY + 8);
+      beam(view, ORIGIN, end, COLORS.critical, '5 3');
+      view.label([end.x, end.y, 0], 'op-text', `θc = ${deg(calc.critical)}`, { dx: -4, dy: 14 });
+    }
+    ray(at(incoming, RAY), ORIGIN, COLORS.incident);
+    ray(ORIGIN, at(unit(thetaI, 1, sy), RAY), COLORS.reflected);
+    if (thetaT !== null) ray(ORIGIN, at(unit(thetaT, 1, -sy), RAY), COLORS.refracted);
+
+    /** Arc between the normal and a ray with its symbol; at 0 degrees only the symbol is drawn. */
+    const angleArc = (name: string, angle: number, side: number, up: number, color: string) => {
+      if (angle < 0.5) {
+        view.label([side * 12, up * 30, 0], 'op-strong', name);
+        return;
+      }
+      view.line(Array.from({ length: 17 }, (_, i): Vec3 => {
+        const p = at(unit((angle * i) / 16, side, up), ARC);
+        return [p.x, p.y, 0];
+      }), color, 1.6, { bias: 303 });
+      const mid = at(unit(angle / 2, side, up), SYMBOL);
+      // Keep the symbol off the normal line and away from its mirror twin at small angles.
+      view.label([side * Math.max(14, Math.abs(mid.x)), mid.y, 0], 'op-strong', name, { dy: 4 });
+    };
+    angleArc('θᵢ', thetaI, -1, sy, COLORS.incident);
+    angleArc('θᵣ', thetaI, 1, sy, COLORS.reflected);
+    if (thetaT !== null) angleArc('θₜ', thetaT, 1, -sy, COLORS.refracted);
+  }, 'op-halo', { yaw: 0.5, pitch: [0.1, 0.7] });
 
   // Assigned by the first update(), before anything is drawn.
   let values!: InterfaceValues;
   let calc!: InterfaceResult;
 
-  function ray(el: SVGPolygonElement, from: Vec, to: Vec, visible: boolean): void {
-    el.setAttribute('points', visible ? arrowPoints(from.x, from.y, to.x, to.y, 3) : '');
-  }
-
   function draw(): void {
-    const upper = mode === 'refraction'; // true: the incident ray is above the boundary
-    const sy = upper ? -1 : 1; // screen direction (+1 = down) of the incident side
-    const thetaI = values.angle;
-    const thetaT = calc.refracted;
-    const inc = unit(thetaI, -1, sy);
-    const ref = unit(thetaI, 1, sy);
-    const tra = thetaT === null ? null : unit(thetaT, 1, -sy);
-    const at = (v: Vec, len: number): Vec => ({ x: P.x + v.x * len, y: P.y + v.y * len });
-
-    mediumRect.setAttribute('fill', MEDIUM_FILL[values.medium]);
+    picture.redraw();
     mediumLabel.textContent = `${calc.medium.name} (n = ${formatFixed(calc.medium.n, 2)})`;
-    ray(incident, at(inc, RAY), P, true);
-    ray(reflected, P, at(ref, RAY), true);
-    if (tra) ray(refracted, P, at(tra, RAY), true);
-    else ray(refracted, P, P, false);
-
-    const normalIn: Vec = { x: 0, y: sy };
-    const normalOut: Vec = { x: 0, y: -sy };
-    const showArc = (path: SVGPathElement, sym: SVGTextElement, angle: number, normal: Vec, dir: Vec, sideX: number): void => {
-      if (angle < 0.5) {
-        path.setAttribute('d', '');
-        sym.setAttribute('x', String(P.x + sideX * 12));
-        sym.setAttribute('y', String(P.y + normal.y * 30));
-        return;
-      }
-      path.setAttribute('d', arcBetween(P.x, P.y, ARC, normal, dir));
-      const mid = unit(angle / 2, sideX, normal.y);
-      // Keep the symbol off the normal line and away from its mirror twin at small angles.
-      const offset = sideX * Math.max(14, Math.abs(mid.x * SYMBOL));
-      sym.setAttribute('x', (P.x + offset).toFixed(1));
-      sym.setAttribute('y', (P.y + mid.y * SYMBOL + 4).toFixed(1));
-    };
-    showArc(arcIncident, symI, thetaI, normalIn, inc, -1);
-    showArc(arcReflected, symR, thetaI, normalIn, ref, 1);
-    if (tra && thetaT !== null) showArc(arcRefracted, symT, thetaT, normalOut, tra, 1);
-    else arcRefracted.setAttribute('d', '');
-    if (!tra) symT.setAttribute('visibility', 'hidden');
-    else symT.setAttribute('visibility', 'visible');
-
-    lineI.textContent = `θᵢ (datang) = ${deg(thetaI)}`;
+    const thetaT = calc.refracted;
+    lineI.textContent = `θᵢ (datang) = ${deg(values.angle)}`;
     lineR.textContent = `θᵣ (pantul) = ${deg(calc.reflected)}`;
     lineT.textContent = thetaT === null ? 'tidak ada sinar bias' : `θₜ (bias) = ${deg(thetaT)}`;
 
-    if (mode === 'critical' && calc.critical !== null) {
-      const c = unit(calc.critical, -1, sy);
-      const end = at(c, RAY + 8);
-      criticalLine.setAttribute('x2', end.x.toFixed(1));
-      criticalLine.setAttribute('y2', end.y.toFixed(1));
-      const lab = at(c, RAY + 8);
-      criticalLabel.textContent = `θc = ${deg(calc.critical)}`;
-      criticalLabel.setAttribute('x', Math.max(8, lab.x - 28).toFixed(1));
-      criticalLabel.setAttribute('y', Math.min(284, lab.y + 14).toFixed(1));
-      criticalLine.setAttribute('visibility', 'visible');
-      criticalLabel.setAttribute('visibility', 'visible');
-    } else {
-      criticalLine.setAttribute('visibility', 'hidden');
-      criticalLabel.setAttribute('visibility', 'hidden');
-    }
     banner.textContent = calc.totalReflection ? 'Pemantulan sempurna: semua cahaya dipantulkan' : '';
   }
 
@@ -198,7 +180,10 @@ export function createInterfaceScene(host: HTMLElement, mode: InterfaceMode): Sc
     tick(): Readout {
       return readout();
     },
-    reset(): void {},
+    reset(): void {
+      picture.resetView();
+      if (calc) picture.redraw();
+    },
     destroy(): void {
       root.remove();
     },

@@ -5,9 +5,12 @@
 // only while it conducts, and out of the capacitor while it does not. The small-ripple estimate I / (f C) is shown only while it is below 20 percent of V max.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { halfWaveRectifier } from '../../../core/physics/diode';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, type Box, type Pt, addText, drawAcSource, drawCapacitorV, drawDiode, drawFrame, drawResistorV, drawWire, eng, linear, mountSvg, pointsAttr, xTicks, yTicks } from './view';
+import type { Vec3, View3d } from '../../../core/view3d';
+import { createBoard, type Spot } from './board';
+import { COLORS, type Box, type Pt, addText, drawFrame, eng, linear, mountSvg, pointsAttr, xTicks, yTicks } from './view';
 
 export interface RectifierValues {
   peak: number; // V
@@ -22,9 +25,10 @@ const ESTIMATE_LIMIT = 0.2;
 const PERIODS_SHOWN = 2;
 const PERIOD_TIME = 5; // s on screen for one period of 20 ms
 const CHARGE_GAP = 14; // px between charges
-const CIRCUIT = { top: 24, bottom: 80, source: 30, capacitor: 150, load: 200 };
+const CIRCUIT = { top: 26, bottom: 78, source: 30, capacitor: 150, load: 200 };
+const MIDDLE: Spot = [132, 46]; // the board turns about this point
 const DECIMATE = 10;
-const PLOT: Box = { x: 52, y: 104, width: 330, height: 140 };
+const PLOT: Box = { x: 52, y: 108, width: 330, height: 136 };
 
 /** Volts with about three significant digits and fixed decimals, e.g. 9,30 / 0,714 / 15,1. */
 function volts(value: number): string {
@@ -42,66 +46,73 @@ export function createScene(host: HTMLElement): Scene<RectifierValues> {
   let values: RectifierValues;
   let time: number | null = null; // s since Mulai; null shows the finished picture
 
-  function drawCircuit(peak: number, microfarad: number, load: number): void {
+  type Sample = { time: number; source: number; output: number };
+  let sample: Sample | null = null; // the running moment
+  const picture = createPicture3d(svg, { cx: MIDDLE[0], cy: MIDDLE[1], scale: 1, yaw: 0.12, pitch: 0.25 }, (view) => drawCircuit(view), 'dd-halo', { yaw: 0.22, pitch: [0.05, 0.35] });
+
+  /** Current through the diode at this moment? */
+  const conducts = (s: Sample) => s.source - DROP > 0 && s.source - DROP >= s.output - 1e-9;
+
+  function drawCircuit(view: View3d): void {
     const { top, bottom, source: srcX, capacitor: capX, load: loadX } = CIRCUIT;
     const mid = (top + bottom) / 2;
-    drawWire(layer, [[srcX, mid - 12], [srcX, top], [62, top]]);
-    drawDiode(layer, 62, capX, top, 100);
-    drawWire(layer, [[capX, top], [loadX, top], [loadX, top + 10]]);
-    drawResistorV(layer, loadX, top + 10, bottom - 10);
-    drawWire(layer, [[loadX, bottom - 10], [loadX, bottom], [srcX, bottom], [srcX, mid + 12]]);
-    drawAcSource(layer, srcX, mid);
+    const microfarad = Number(values.capacitance);
+    const board = createBoard(view, MIDDLE);
+    board.slab(8, 2, 256, 89);
+    board.wire([[srcX, mid], [srcX, top], [loadX, top], [loadX, top + 6]]);
+    board.wire([[loadX, bottom - 6], [loadX, bottom], [srcX, bottom], [srcX, mid]]);
+    board.diode(100, top);
+    board.resistor([loadX, top + 2], [loadX, bottom - 2]);
+    board.acSource(srcX, mid);
     if (microfarad > 0) {
-      drawWire(layer, [[capX, top], [capX, mid - 4]]);
-      drawWire(layer, [[capX, mid + 4], [capX, bottom]]);
-      drawCapacitorV(layer, capX, mid);
-      addText(layer, 'dd-text', capX - 14, mid + 4, `${formatNumber(microfarad, 0)} μF`, 'end');
+      board.wire([[capX, top], [capX, mid - 4]]);
+      board.wire([[capX, mid + 4], [capX, bottom]]);
+      board.capacitor(capX, mid);
+      board.label(capX - 14, mid + 4, 'dd-text', `${formatNumber(microfarad, 0)} μF`, 'end');
     } else {
-      addText(layer, 'dd-muted', capX - 6, mid + 4, 'tanpa C', 'end');
+      board.label(capX - 6, mid + 4, 'dd-text', 'tanpa C', 'end');
     }
-    addText(layer, 'dd-text', loadX + 10, mid + 4, `${formatNumber(load, 0)} Ω`);
-    if (time === null) addText(layer, 'dd-text', srcX - 12, bottom + 12, `sumber: puncak ${formatNumber(peak, 0)} V, 50 Hz`); // under the loop, clear of the capacitor wire
-    addText(layer, 'dd-muted', 100, top - 11, 'dioda (0,7 V)', 'middle');
+    board.label(loadX + 10, mid + 4, 'dd-text', `${formatNumber(values.load, 0)} Ω`, 'start');
+    board.label(100, top - 13, 'dd-text', 'dioda (0,7 V)');
+    if (!sample || time === null) return;
+    const moved = time * 26;
+    const charges = (path: Spot[], color: string) => drawCharges(view, path.map(([x, y]) => board.at(x, y)), moved, color);
+    if (conducts(sample)) {
+      charges([[srcX, bottom], [srcX, top], [loadX, top], [loadX, bottom], [srcX, bottom]], COLORS.average);
+      if (microfarad > 0) charges([[capX, top], [capX, bottom]], COLORS.average);
+    } else if (microfarad > 0 && sample.output > 0.02) {
+      charges([[capX, bottom], [capX, top], [loadX, top], [loadX, bottom], [capX, bottom]], COLORS.output);
+    }
   }
 
   /** Charges along a path; `moved` is the way they have gone so far, px. */
-  function drawCharges(path: Pt[], moved: number, color: string): void {
+  function drawCharges(view: View3d, path: Vec3[], moved: number, color: string): void {
     let left = moved % CHARGE_GAP;
     for (let i = 1; i < path.length; i += 1) {
-      const [[x0, y0], [x1, y1]] = [path[i - 1], path[i]];
-      const length = Math.hypot(x1 - x0, y1 - y0);
+      const [from, to] = [path[i - 1], path[i]];
+      const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
       for (; left < length; left += CHARGE_GAP) {
-        layer.append(svgEl('circle', { cx: (x0 + ((x1 - x0) * left) / length).toFixed(1), cy: (y0 + ((y1 - y0) * left) / length).toFixed(1), r: 2.6, fill: color, stroke: '#0f172a', 'stroke-width': 0.8 }));
+        view.ball([from[0] + ((to[0] - from[0]) * left) / length, from[1] + ((to[1] - from[1]) * left) / length, from[2]], 2.8, color, { bias: 150 });
       }
       left -= length;
     }
   }
 
-  /** The running moment: cursor and points on the plot, charges in the circuit and what the diode is doing. */
-  function drawMoment(seconds: number, peak: number, microfarad: number, samples: { time: number; source: number; output: number }[]): void {
-    const { top, bottom, source, capacitor, load } = CIRCUIT;
+  /** The running moment: cursor and points on the plot and what the diode is doing. */
+  function drawMoment(seconds: number, peak: number, microfarad: number, samples: Sample[]): void {
     const phase = (seconds / PERIOD_TIME) % PERIODS_SHOWN; // periods
-    const sample = samples[Math.min(samples.length - 1, Math.floor((phase % 1) * samples.length))];
+    sample = samples[Math.min(samples.length - 1, Math.floor((phase % 1) * samples.length))];
     const x = PLOT.x + (phase / PERIODS_SHOWN) * PLOT.width;
     const py = linear(-peak * 1.08, peak * 1.08, PLOT.y + PLOT.height, PLOT.y);
-    const conducts = sample.source - DROP > 0 && sample.source - DROP >= sample.output - 1e-9;
     layer.append(
       svgEl('line', { x1: x.toFixed(1), x2: x.toFixed(1), y1: PLOT.y, y2: PLOT.y + PLOT.height, stroke: '#ffffff', 'stroke-width': 1.2 }),
       svgEl('circle', { class: 'dd-dot', cx: x.toFixed(1), cy: py(sample.source).toFixed(1), r: 4, fill: COLORS.source }),
       svgEl('circle', { class: 'dd-dot', cx: x.toFixed(1), cy: py(sample.output).toFixed(1), r: 4, fill: COLORS.output }),
     );
-    const moved = seconds * 26;
-    const back: Pt[] = [[load, top], [load, bottom], [source, bottom]];
-    if (conducts) {
-      drawCharges([[source, bottom], [source, top], [load, top], [load, bottom], [source, bottom]], moved, COLORS.average);
-      if (microfarad > 0) drawCharges([[capacitor, top], [capacitor, bottom]], moved, COLORS.average);
-    } else if (microfarad > 0 && sample.output > 0.02) {
-      drawCharges([[capacitor, bottom], [capacitor, top], ...back.slice(0, 2), [capacitor, bottom]], moved, COLORS.output);
-    }
-    addText(layer, 'dd-strong', 70, 97, conducts ? 'dioda menghantar' : microfarad > 0 ? 'dioda menutup, kapasitor mengisi beban' : 'dioda menutup, tidak ada arus');
+    addText(layer, 'dd-strong', 18, 100, conducts(sample) ? 'dioda menghantar' : microfarad > 0 ? 'dioda menutup, kapasitor mengisi beban' : 'dioda menutup, tidak ada arus');
   }
 
-  function drawPlot(peak: number, samples: { time: number; source: number; output: number }[], average: number): void {
+  function drawPlot(peak: number, samples: Sample[], average: number): void {
     const period = 1 / FREQUENCY;
     const span = PERIODS_SHOWN * period;
     const px = linear(0, span, PLOT.x, PLOT.x + PLOT.width);
@@ -163,9 +174,10 @@ export function createScene(host: HTMLElement): Scene<RectifierValues> {
     const result = solve(peak, load, microfarad);
     const estimateApplies = microfarad > 0 && result.rippleEstimate < ESTIMATE_LIMIT * result.outputMax;
     layer.replaceChildren();
-    drawCircuit(peak, microfarad, load);
     drawPlot(peak, result.samples, result.average);
     if (time !== null) drawMoment(time, peak, microfarad, result.samples);
+    else addText(layer, 'dd-text', 18, 100, `sumber: puncak ${formatNumber(peak, 0)} V, 50 Hz`);
+    picture.redraw();
     // key numbers on the right of the circuit
     addText(layer, 'dd-strong', 264, 30, `V maks = ${volts(result.outputMax)} V`);
     addText(layer, 'dd-text', 264, 47, `V min = ${volts(result.outputMin)} V`);
@@ -217,6 +229,7 @@ export function createScene(host: HTMLElement): Scene<RectifierValues> {
     },
     reset() {
       time = null;
+      picture.resetView();
       if (values) render();
     },
     destroy() {

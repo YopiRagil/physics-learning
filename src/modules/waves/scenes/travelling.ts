@@ -1,16 +1,16 @@
 // Dasar level: a transverse wave travelling to the right on a string. y(x, t) = A sin(2 pi (x / lambda - f t)).
-// The bead only moves up and down; the dashed crest lines move at v = lambda f. The clock runs in real time.
+// In 3D a slider on a rod moves the left end of the rope up and down. The bead only moves up and down; the dashed crest lines move at v = lambda f. The clock runs in real time.
 import { displacement, waveParameters, waveSpeed, type WaveParameters } from '../../../core/physics/waves';
 import { formatFixed, formatNumber } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { BEHIND, createPicture3d, floor } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, mountSvg } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, guide, mountSvg, rope } from './view';
 
 const WINDOW_M = 8; // drawn length of the string
-const X0 = 40;
-const X1 = 380;
-const PX_PER_M = (X1 - X0) / WINDOW_M;
-const CY = 150;
+const PX_PER_M = 41;
+const FLOOR = -82; // px below the rope at rest
 const AMP_PX_PER_M = 55;
 const BEAD_X = 3; // m
 
@@ -25,7 +25,8 @@ export interface TravellingCalc extends WaveParameters {
   speed: number;
 }
 
-const px = (x: number): number => X0 + x * PX_PER_M;
+/** World x of a place on the rope; the middle of the window is x = 0. */
+const px = (x: number): number => (x - WINDOW_M / 2) * PX_PER_M;
 
 /** Pure physics for this scene: amplitude m, frequency Hz, wavelength m. */
 export function computeTravelling({ amplitude, frequency, wavelength }: TravellingValues): TravellingCalc {
@@ -35,41 +36,55 @@ export function computeTravelling({ amplitude, frequency, wavelength }: Travelli
 export function createScene(host: HTMLElement): Scene<TravellingValues> {
   const { root, svg } = mountSvg(host, 'Gelombang berjalan pada tali dengan butiran yang naik turun dan puncak yang bergerak ke kanan');
 
-  const wave = svgEl('polyline', { fill: 'none', stroke: COLORS.wave1, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
-  const bead = svgEl('circle', { r: 6, fill: COLORS.marker, stroke: '#78350f', 'stroke-width': 1.5 });
-  const crests = [0, 1].map(() => svgEl('line', { class: 'wv-dim' }));
-  const crestDots = [0, 1].map(() => svgEl('circle', { r: 3.5, fill: COLORS.wave1 }));
-  const lambdaArrow = svgEl('polygon', { fill: 'var(--c-stage-muted)' });
-  const lambdaArrowBack = svgEl('polygon', { fill: 'var(--c-stage-muted)' });
-  const lambdaLabel = svgEl('text', { class: 'wv-strong', 'text-anchor': 'middle' }, 'λ');
-  const amplitudeBracket = svgEl('line', { stroke: COLORS.marker, 'stroke-width': 2 });
-  const amplitudeLabel = svgEl('text', { class: 'wv-strong', x: 20, 'text-anchor': 'middle' }, 'A');
-  const speedArrow = svgEl('polygon', { fill: COLORS.marker });
-  const speedLabel = svgEl('text', { class: 'wv-strong' }, 'v');
   const timeLabel = svgEl('text', { class: 'wv-strong', x: 390, y: 18, 'text-anchor': 'end' });
-
   svg.append(
     svgEl('text', { class: 'wv-muted', x: 10, y: 18 }, 'Gelombang transversal pada tali'),
     timeLabel,
-    svgEl('line', { class: 'wv-axis', x1: X0, y1: CY, x2: X1, y2: CY }),
-    ...[0, 2, 4, 6, 8].flatMap((m) => [
-      svgEl('line', { class: 'wv-tick', x1: px(m), y1: CY + 84, x2: px(m), y2: CY + 90 }),
-      svgEl('text', { class: 'wv-muted', x: px(m), y: CY + 103, 'text-anchor': 'middle' }, `${m} m`),
-    ]),
-    svgEl('line', { class: 'wv-axis', x1: X0, y1: CY + 84, x2: X1, y2: CY + 84 }),
-    amplitudeBracket,
-    amplitudeLabel,
-    ...crests,
-    wave,
-    ...crestDots,
-    lambdaArrow,
-    lambdaArrowBack,
-    lambdaLabel,
-    speedArrow,
-    speedLabel,
-    bead,
     svgEl('text', { class: 'wv-muted', x: 200, y: 296, 'text-anchor': 'middle' }, 'Titik kuning hanya naik turun. Puncak (garis putus) berjalan.'),
   );
+
+  const picture = createPicture3d(svg, { cx: 206, cy: 142, scale: 1, yaw: 0.16, pitch: 0.3 }, (view) => {
+    const [x0, x1] = [px(0), px(WINDOW_M)];
+    const top = values.amplitude * AMP_PX_PER_M;
+    floor(view, x0 - 8, x1 + 8, FLOOR, 64, COLORS.ground);
+    for (let m = 0; m <= WINDOW_M; m += 1) {
+      view.line([[px(m), FLOOR, 24], [px(m), FLOOR, 32]], '#e2e8f0', 1.2, { bias: BEHIND / 2 });
+      if (m % 2 === 0) view.label([px(m), FLOOR - 6, 32], 'wv-muted', `${m} m`, { dy: 12 });
+    }
+    const path: Vec3[] = [];
+    for (let i = 0; i <= WINDOW_M * 20; i += 1) path.push([px(i / 20), y(i / 20), 0]);
+    view.line([[x0, FLOOR, 0], [x1, FLOOR, 0]], '#1e293b', 5, { bias: BEHIND / 2 }); // shadow
+    guide(view, [x0, 0, 0], [x1, 0, 0], { bias: -40 });
+
+    // the slider that moves the left end of the rope
+    view.cylinder([x0, FLOOR, -9], 3, 150, '#64748b', { bias: -60 });
+    view.box([x0, y(0), -4], [14, 12, 14], '#94a3b8', { bias: -20 });
+    rope(view, path, COLORS.wave1, 7);
+
+    const beadX = px(BEAD_X);
+    guide(view, [beadX, -top, 0], [beadX, top, 0], { bias: -30 });
+    view.ball([beadX, y(BEAD_X), 0], 7.5, COLORS.marker, { bias: 40 });
+
+    // Crest positions: sin(k x - omega t) = 1 at x = lambda (1/4 + f t + n). Use the first two inside the window.
+    const first = ((((0.25 + values.frequency * t) % 1) + 1) % 1) * values.wavelength;
+    const second = first + values.wavelength;
+    for (const x of [first, second]) {
+      if (x > WINDOW_M) continue;
+      guide(view, [px(x), top + 6, 0], [px(x), FLOOR, 0], { bias: -30 });
+      view.ball([px(x), top, 0], 4, COLORS.wave1, { bias: 30 });
+    }
+    if (second <= WINDOW_M) {
+      const [xa, xb, level] = [px(first), px(second), FLOOR + 14];
+      for (const tip of [xa, xb]) view.arrow([(xa + xb) / 2, level, 0], [tip, level, 0], '#cbd5e1', 2, { bias: 20 });
+      view.label([(xa + xb) / 2, level, 0], 'wv-strong', 'λ', { dy: -5 });
+    }
+
+    view.line([[x0 - 14, 0, 0], [x0 - 14, top, 0]], COLORS.marker, 2.5);
+    view.label([x0 - 14, top / 2, 0], 'wv-strong', 'A', { dx: -9, dy: 4 });
+    const arrowLength = Math.min(70, calc.speed * 10);
+    view.arrow([px(first), 86, 0], [px(first) + arrowLength, 86, 0], COLORS.marker, 5, { bias: 40 });
+    view.label([px(first) + arrowLength, 86, 0], 'wv-strong', 'v', { dx: 10, dy: 4 });
+  }, 'wv-halo', { yaw: 0.6, pitch: [0.1, 1] });
 
   // Both are set by the first update() call, before any draw or readout runs.
   let values!: TravellingValues;
@@ -79,51 +94,11 @@ export function createScene(host: HTMLElement): Scene<TravellingValues> {
   let t = 0;
   let elapsed = 0;
 
-  const y = (x: number): number => CY - displacement(values, x, t) * AMP_PX_PER_M;
+  /** World height of the rope at x m. */
+  const y = (x: number): number => displacement(values, x, t) * AMP_PX_PER_M;
 
   function draw(): void {
-    const points: string[] = [];
-    for (let x = 0; x <= WINDOW_M + 1e-9; x += 0.05) points.push(`${px(x).toFixed(1)},${y(x).toFixed(1)}`);
-    wave.setAttribute('points', points.join(' '));
-    bead.setAttribute('cx', String(px(BEAD_X)));
-    bead.setAttribute('cy', y(BEAD_X).toFixed(1));
-
-    // Crest positions: sin(k x - omega t) = 1 at x = lambda (1/4 + f t + n). Use the first two inside the window.
-    const first = (((0.25 + values.frequency * t) % 1) + 1) % 1 * values.wavelength;
-    const top = CY - values.amplitude * AMP_PX_PER_M;
-    crests.forEach((line, i) => {
-      const x = first + i * values.wavelength;
-      const inside = x <= WINDOW_M;
-      line.style.display = inside ? '' : 'none';
-      crestDots[i].style.display = inside ? '' : 'none';
-      line.setAttribute('x1', String(px(x)));
-      line.setAttribute('x2', String(px(x)));
-      line.setAttribute('y1', String(top - 6));
-      line.setAttribute('y2', String(CY + 84));
-      crestDots[i].setAttribute('cx', String(px(x)));
-      crestDots[i].setAttribute('cy', String(top));
-    });
-    const secondInside = first + values.wavelength <= WINDOW_M;
-    const arrowY = CY + 66;
-    const xa = px(first);
-    const xb = px(first + values.wavelength);
-    lambdaArrow.setAttribute('points', secondInside ? arrowPoints(xa + 2, arrowY, xb, arrowY, 2) : '');
-    lambdaArrowBack.setAttribute('points', secondInside ? arrowPoints(xb - 2, arrowY, xa, arrowY, 2) : '');
-    lambdaLabel.style.display = secondInside ? '' : 'none';
-    lambdaLabel.setAttribute('x', String((xa + xb) / 2));
-    lambdaLabel.setAttribute('y', String(arrowY + 14));
-
-    amplitudeBracket.setAttribute('x1', '28');
-    amplitudeBracket.setAttribute('x2', '28');
-    amplitudeBracket.setAttribute('y1', String(CY));
-    amplitudeBracket.setAttribute('y2', String(top));
-    amplitudeLabel.setAttribute('x', '16');
-    amplitudeLabel.setAttribute('y', String((CY + top) / 2 + 4));
-
-    const arrowLength = Math.min(70, calc.speed * 10);
-    speedArrow.setAttribute('points', arrowPoints(px(first), 44, px(first) + arrowLength, 44, 5));
-    speedLabel.setAttribute('x', String(px(first) + arrowLength + 8));
-    speedLabel.setAttribute('y', '48');
+    picture.redraw();
     timeLabel.textContent = `t = ${formatFixed(elapsed, 2)} s`;
   }
 
@@ -165,6 +140,7 @@ export function createScene(host: HTMLElement): Scene<TravellingValues> {
     reset(): void {
       t = 0;
       elapsed = 0;
+      picture.resetView();
       if (calc) draw();
     },
     destroy(): void {

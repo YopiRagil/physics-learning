@@ -1,4 +1,4 @@
-// Lanjut level: a heliocentric Hohmann transfer from the Earth's orbit to the orbit of another planet. At the start of every loop the
+// Lanjut level: a heliocentric Hohmann transfer from the Earth's orbit to the orbit of another planet, drawn in 3D. At the start of every loop the
 // target leads the Earth by departurePhaseAngle (negative = it is behind), so the craft and the planet reach the same point together.
 // Radii are to scale for the chosen target; the bodies are enlarged. Planet gravity and capture are not modelled. Also gives the
 // departure burn from a circular parking orbit around the Earth. Physics: core/physics/hohmann.ts.
@@ -19,16 +19,19 @@ import {
   visViva,
   type Hohmann,
 } from '../../../core/physics/hohmann';
+import { arc, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3 } from '../../../core/view3d';
+import { lineAround, litBall } from '../../../core/globe3d';
 import {
   COLORS,
   COLUMN_X,
-  CX,
-  CY,
+  ORBIT_LIMITS,
+  ORIGIN,
   VIEW_RADIUS,
   burnFlash,
-  dot,
+  drawCraft,
   drawTransfer,
   fixed,
   km,
@@ -37,13 +40,11 @@ import {
   legend,
   mountSvg,
   onCircle,
-  pathData,
-  px,
+  orbitCamera,
   signedKms,
   speedArrow,
-  toScreen,
+  toWorld,
   transferDirection,
-  type Point,
 } from './view';
 
 type TargetId = 'venus' | 'mars' | 'jupiter' | 'saturn';
@@ -88,6 +89,42 @@ export function createScene(host: HTMLElement): Scene<PlanetsValues> {
   let rate = 1; // physical seconds per screen second
   let elapsed = 0; // screen seconds inside the loop
 
+  const camera = orbitCamera();
+  const picture = createPicture3d(svg, camera, (view) => {
+    const { color } = TARGET[values.target];
+    const time = flightTime();
+    for (const [r, stroke] of [[rEarth, COLORS.orbit1], [rTarget, color]] as const) lineAround(view, ORIGIN, arc(ORIGIN, r * scale, 0, 2 * Math.PI, 'level'), stroke, 1.5);
+    // phase angle at departure: from the Earth (on the +x axis) to the starting place of the target
+    const angle = (phase * Math.PI) / 180;
+    const start = toWorld(onCircle(rTarget, angle), scale);
+    for (const end of [[Math.max(rEarth * scale, ARC_RADIUS + 6), 0, 0] as Vec3, start]) lineAround(view, ORIGIN, [ORIGIN, end], '#94a3b8', 1, { dash: '3 3' });
+    lineAround(view, ORIGIN, arc(ORIGIN, ARC_RADIUS, 0, angle, 'level'), COLORS.craft, 1.5);
+    drawTransfer(view, MU_SUN, rEarth, rTarget, orbit.time, scale);
+    view.line(arc(start, 7, 0, 2 * Math.PI, 'level'), color, 1.2, { dash: '2 2' });
+    litBall(view, camera, ORIGIN, 7, 'glow', COLORS.sun);
+    const labelRadius = ARC_RADIUS + (phase > 60 ? 16 : 6); // clear of the speed arrow at departure for the outer planets
+    view.label([labelRadius * Math.cos(angle / 2), 0, -labelRadius * Math.sin(angle / 2)], 'hm-text', `${fixed(phase, 1)}°`, { dy: phase > 0 ? 0 : 10, anchor: 'start' });
+
+    // each planet is lit by the Sun in the middle
+    const planet = (r: number, a: number, radius: number, fill: string) => litBall(view, camera, toWorld(onCircle(r, a), scale), radius, [-Math.cos(a), 0, Math.sin(a)], fill);
+    planet(rEarth, (2 * Math.PI * time) / earthPeriod, 5, COLORS.orbit1);
+    planet(rTarget, angle + (2 * Math.PI * time) / targetPeriod, 6, color);
+
+    const p = transferPosition(MU_SUN, rEarth, rTarget, time);
+    const at = toWorld(p, scale);
+    const arrival = elapsed - DEPART_SECONDS - FLIGHT_SECONDS;
+    if (elapsed > 0 && elapsed < DEPART_SECONDS) burnFlash(view, camera, at, Math.sin((Math.PI * elapsed) / DEPART_SECONDS), rEarth * scale < 40 ? 9 : 15); // small flash when the Sun is close
+    if (arrival >= 0) burnFlash(view, camera, at, Math.sin((Math.PI * arrival) / ARRIVE_SECONDS));
+    const direction = transferDirection(MU_SUN, rEarth, rTarget, orbit.time, time);
+    speedArrow(view, at, direction, speedAt(p.r) * ARROW_PX_PER_MS);
+    drawCraft(view, at, direction, 5);
+  }, 'hm-halo', ORBIT_LIMITS);
+
+  /** Speed of the craft at the distance r from the Sun; from the arrival on, its speed on the target orbit. */
+  function speedAt(r: number): number {
+    return elapsed >= DEPART_SECONDS + FLIGHT_SECONDS ? orbit.v2 : visViva(MU_SUN, r, orbit.a);
+  }
+
   function setup(): void {
     rTarget = PLANET_ORBIT[values.target];
     targetPeriod = orbitalPeriod(MU_SUN, rTarget);
@@ -106,24 +143,6 @@ export function createScene(host: HTMLElement): Scene<PlanetsValues> {
   function drawFixed(): void {
     const { name, color } = TARGET[values.target];
     fixedLayer.replaceChildren();
-    fixedLayer.append(svgEl('circle', { class: 'hm-orbit', cx: CX, cy: CY, r: px(rEarth * scale), stroke: COLORS.orbit1 }));
-    fixedLayer.append(svgEl('circle', { class: 'hm-orbit', cx: CX, cy: CY, r: px(rTarget * scale), stroke: color }));
-    // phase angle at departure: from the Earth (on the +x axis) to the starting place of the target
-    const angle = (phase * Math.PI) / 180;
-    const start = toScreen(onCircle(rTarget, angle), scale);
-    const earthEnd = Math.max(rEarth * scale, ARC_RADIUS + 6);
-    fixedLayer.append(svgEl('line', { class: 'hm-guide', x1: CX, y1: CY, x2: px(CX + earthEnd), y2: CY }));
-    fixedLayer.append(svgEl('line', { class: 'hm-guide', x1: CX, y1: CY, x2: px(start.x), y2: px(start.y) }));
-    const arc: Point[] = [];
-    for (let i = 0; i <= 30; i++) arc.push({ x: CX + ARC_RADIUS * Math.cos((angle * i) / 30), y: CY - ARC_RADIUS * Math.sin((angle * i) / 30) });
-    fixedLayer.append(svgEl('path', { class: 'hm-orbit', d: pathData(arc), stroke: COLORS.craft }));
-    drawTransfer(fixedLayer, MU_SUN, rEarth, rTarget, orbit.time, scale);
-    fixedLayer.append(svgEl('circle', { cx: px(start.x), cy: px(start.y), r: 5, fill: 'none', stroke: color, 'stroke-width': 1.2, 'stroke-dasharray': '2 2' }));
-    dot(fixedLayer, { x: CX, y: CY }, 6, COLORS.sun);
-    const middle = angle / 2;
-    const labelRadius = ARC_RADIUS + (phase > 60 ? 16 : 6); // clear of the speed arrow at departure for the outer planets
-    label(fixedLayer, 'hm-text', CX + labelRadius * Math.cos(middle), CY - labelRadius * Math.sin(middle) + (phase > 0 ? 0 : 10), `${fixed(phase, 1)}°`);
-
     legend(fixedLayer, COLUMN_X, 120, COLORS.sun, 'Matahari', 'dot');
     legend(fixedLayer, COLUMN_X, 135, COLORS.orbit1, 'Bumi', 'dot');
     legend(fixedLayer, COLUMN_X, 150, color, name, 'dot');
@@ -136,23 +155,15 @@ export function createScene(host: HTMLElement): Scene<PlanetsValues> {
   }
 
   function draw(): Readout {
-    const { name, color } = TARGET[values.target];
+    const { name } = TARGET[values.target];
     const time = flightTime();
     const departing = elapsed < DEPART_SECONDS;
     const arrived = elapsed >= DEPART_SECONDS + FLIGHT_SECONDS;
     const p = transferPosition(MU_SUN, rEarth, rTarget, time);
-    const speed = arrived ? orbit.v2 : visViva(MU_SUN, p.r, orbit.a);
-    const earthAngle = (2 * Math.PI * time) / earthPeriod;
-    const targetAngle = (phase * Math.PI) / 180 + (2 * Math.PI * time) / targetPeriod;
-    const at = toScreen(p, scale);
+    const speed = speedAt(p.r);
 
     movingLayer.replaceChildren();
-    if (departing && elapsed > 0) burnFlash(movingLayer, at, Math.sin((Math.PI * elapsed) / DEPART_SECONDS), rEarth * scale < 40 ? 9 : 15); // small flash when the Sun is close
-    if (arrived) burnFlash(movingLayer, at, Math.sin((Math.PI * (elapsed - DEPART_SECONDS - FLIGHT_SECONDS)) / ARRIVE_SECONDS));
-    dot(movingLayer, toScreen(onCircle(rEarth, earthAngle), scale), 4.5, COLORS.orbit1);
-    dot(movingLayer, toScreen(onCircle(rTarget, targetAngle), scale), 5.5, color);
-    speedArrow(movingLayer, at, transferDirection(MU_SUN, rEarth, rTarget, orbit.time, time), speed * ARROW_PX_PER_MS);
-    dot(movingLayer, at, 3, COLORS.craft);
+    picture.redraw();
 
     const stage = departing ? 'Berangkat dari Bumi' : arrived ? `Tiba di orbit ${name}` : `Menuju orbit ${name}`;
     label(movingLayer, 'hm-strong', COLUMN_X, 40, stage);
@@ -212,6 +223,7 @@ export function createScene(host: HTMLElement): Scene<PlanetsValues> {
     },
     reset() {
       elapsed = 0;
+      picture.resetView();
       if (orbit) draw();
     },
     destroy() {

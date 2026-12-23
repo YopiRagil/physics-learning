@@ -2,7 +2,7 @@
 // edge. Left panel: seen from outside (inertial frame) the ball goes straight while the table and its mark turn underneath.
 // Right panel: seen from the table (rotating frame) the same ball follows a curved path and misses the mark, to the right for a
 // counter-clockwise table and to the left for a clockwise one. One run lasts until the ball reaches the edge (t = R/v), then the
-// clock stops (Mulai/Ulang). Every position comes from inertialPosition and rotatingFramePosition in core/physics/coriolis.ts.
+// clock stops (Mulai/Ulang). Both tables are solids seen from above at a slant and turn together when dragged. Every position comes from inertialPosition and rotatingFramePosition in core/physics/coriolis.ts.
 import {
   edgeTime,
   inertialPosition,
@@ -12,9 +12,11 @@ import {
   turntableAngle,
   TURNTABLE_RADIUS,
 } from '../../../core/physics/coriolis';
+import { arc, around, BEHIND } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, arrow, clean, fixed, mountSvg, num, pathData, px, rich, sig } from './view';
+import { attachOrbit, createView3d, type Camera, type Vec3, type View3d } from '../../../core/view3d';
+import { COLORS, clean, fixed, mountSvg, num, rich, sig } from './view';
 
 export interface CarouselValues {
   /** Turntable speed, revolutions per minute. */
@@ -26,12 +28,15 @@ export interface CarouselValues {
 }
 
 const R = TURNTABLE_RADIUS;
-const SCALE = 38; // px per metre
-const CY = 138;
+const SCALE = 42; // px per metre
+const RIM = R * SCALE; // px
+const CENTER: Vec3 = [0, 0, 0]; // middle of the table top
+const BALL = 5; // px
+const CY = 118;
 const LEFT_CX = 100;
 const RIGHT_CX = 300;
 const MIN_REAL_SECONDS = 3; // a short run is slowed down so it lasts at least this long on screen
-const SAMPLES = 160;
+const SAMPLES = 100;
 
 /** Degrees with at most one decimal. */
 const deg = (rad: number): string => num((rad * 180) / Math.PI, 1);
@@ -47,27 +52,28 @@ export function createScene(host: HTMLElement): Scene<CarouselValues> {
   rich(svg, 'co-strong', RIGHT_CX, 16, 'Dari atas meja (ikut berputar)', 'middle');
   rich(svg, 'co-small', RIGHT_CX, 28, 'meja diam, lintasan bola melengkung', 'middle');
 
-  /** Draws a table (disc, spokes, target flag at +x) into a group centred at (cx, CY). */
-  function table(cx: number): SVGGElement {
-    const g = svgEl('g');
-    g.append(svgEl('circle', { cx, cy: CY, r: R * SCALE, fill: COLORS.table, stroke: COLORS.tableEdge, 'stroke-width': 2 }));
-    for (let k = 0; k < 8; k++) {
-      const a = (k * Math.PI) / 4;
-      g.append(svgEl('line', { x1: cx, y1: CY, x2: px(cx + R * SCALE * Math.cos(a)), y2: px(CY - R * SCALE * Math.sin(a)), stroke: COLORS.spoke, 'stroke-width': 1 }));
-    }
-    // target mark on the edge, straight ahead of the throw at t = 0
-    g.append(svgEl('line', { x1: px(cx + R * SCALE), y1: CY, x2: px(cx + R * SCALE), y2: CY - 14, stroke: COLORS.target, 'stroke-width': 2 }));
-    g.append(svgEl('polygon', { points: `${px(cx + R * SCALE)},${CY - 14} ${px(cx + R * SCALE + 9)},${CY - 10.5} ${px(cx + R * SCALE)},${CY - 7}`, fill: COLORS.target }));
-    g.append(svgEl('circle', { cx: px(cx + R * SCALE), cy: CY, r: 3, fill: COLORS.target }));
-    g.append(svgEl('circle', { cx, cy: CY, r: 2.5, fill: COLORS.tableEdge }));
-    return g;
-  }
-
-  const leftTable = table(LEFT_CX);
-  const rightTable = table(RIGHT_CX);
-  svg.append(leftTable, rightTable);
   const layer = svgEl('g');
   svg.append(layer);
+  const camera: Camera = { cx: LEFT_CX, cy: CY, scale: 1, yaw: 0, pitch: 0.7 };
+  const rightCamera: Camera = { ...camera, cx: RIGHT_CX };
+  const outside = createView3d(camera, rich);
+  const onTable = createView3d(rightCamera, rich);
+  const orbit = attachOrbit(svg, camera, () => draw(), { pitch: [0.4, 1.2] });
+
+  /** The turntable on its foot, turned by `angle`, with spokes and the target flag (at +x when the angle is 0). */
+  function table(view: View3d, angle: number): void {
+    view.cylinder([0, -62, 0], 44, 6, '#475569', { bias: 3 * BEHIND });
+    view.cylinder([0, -56, 0], 12, 44, '#475569', { bias: 2 * BEHIND });
+    view.cylinder([0, -14, 0], RIM, 14, COLORS.tableEdge, { bias: BEHIND, top: '#26344b' });
+    for (let k = 0; k < 8; k++) view.line([CENTER, around(CENTER, RIM, angle + (k * Math.PI) / 4, 'level')], COLORS.spoke, 1, { bias: BEHIND / 2 });
+    view.cylinder(CENTER, 2.5, 2, COLORS.tableEdge, { bias: BEHIND / 3 });
+    // target mark on the edge, straight ahead of the throw at t = 0
+    const foot = around(CENTER, RIM, angle, 'level');
+    const lift = (y: number, out = 0): Vec3 => [foot[0] + out * Math.cos(angle), y, foot[2] - out * Math.sin(angle)];
+    view.line([foot, lift(24)], COLORS.target, 2.5);
+    view.face([lift(24), lift(19, 11), lift(14)], COLORS.target);
+    view.ball(foot, 3, COLORS.target);
+  }
 
   let values: CarouselValues = { rpm: 15, speed: 2, direction: 'ccw' };
   let omega = 0;
@@ -82,62 +88,54 @@ export function createScene(host: HTMLElement): Scene<CarouselValues> {
     rate = tEdge / Math.max(tEdge, MIN_REAL_SECONDS);
   }
 
-  function rotatingPoint(time: number): { x: number; y: number } {
-    const p = rotatingFramePosition(values.speed, omega, time);
-    return { x: RIGHT_CX + p.x * SCALE, y: CY - p.y * SCALE };
-  }
+  /** Point of the table (m, in either frame) on its top, `lift` px above it. */
+  const spot = ({ x, y }: { x: number; y: number }, lift = 0.5): Vec3 => [x * SCALE, lift, -y * SCALE];
 
-  function curve(time: number): string {
+  /** Path of the ball over the table until `time`. */
+  function curve(time: number): Vec3[] {
     const count = Math.max(1, Math.ceil((SAMPLES * time) / tEdge));
-    const pts = [];
-    for (let i = 0; i <= count; i++) pts.push(rotatingPoint((time * i) / count));
-    return pathData(pts);
+    return Array.from({ length: count + 1 }, (_, i) => spot(rotatingFramePosition(values.speed, omega, (time * i) / count)));
   }
 
   function draw(): void {
     const time = Math.min(t, tEdge);
     const finished = t >= tEdge;
     const angle = turntableAngle(omega, time);
-    leftTable.setAttribute('transform', `rotate(${(-(angle * 180) / Math.PI).toFixed(2)} ${LEFT_CX} ${CY})`);
     layer.replaceChildren();
 
+    Object.assign(rightCamera, { yaw: camera.yaw, pitch: camera.pitch });
+    const flat = BEHIND / 4; // lines painted on the table, under everything that stands on it
+    const aim = [spot({ x: 0, y: 0 }), spot({ x: R, y: 0 })];
+
     // ---- left: inertial frame
-    const edgeX = LEFT_CX + R * SCALE;
-    layer.append(svgEl('line', { class: 'co-guide', x1: LEFT_CX, y1: CY, x2: px(edgeX), y2: CY }));
+    table(outside, angle);
+    outside.line(aim, COLORS.ghost, 1, { dash: '3 3', bias: flat });
     const pi = inertialPosition(values.speed, time);
-    const bx = LEFT_CX + pi.x * SCALE;
-    if (pi.x > 0) layer.append(svgEl('line', { class: 'co-curve', x1: LEFT_CX, y1: CY, x2: px(bx), y2: CY, stroke: COLORS.straight }));
-    layer.append(svgEl('circle', { cx: px(bx), cy: CY, r: 5, fill: COLORS.ball, stroke: '#0f172a', 'stroke-width': 1.2 }));
+    if (pi.x > 0) outside.line([aim[0], spot(pi)], COLORS.straight, 2.5, { bias: flat + 1 });
+    outside.ball(spot(pi, BALL), BALL, COLORS.ball, { bias: 20 });
     // direction of rotation: an arc arrow outside the rim
     if (omega !== 0) {
-      const rr = R * SCALE + 9;
-      const a0 = (-125 * Math.PI) / 180;
-      const a1 = (-55 * Math.PI) / 180;
-      const [from, to] = omega > 0 ? [a0, a1] : [a1, a0];
-      const pts = [];
-      for (let i = 0; i <= 20; i++) {
-        const a = from + ((to - from) * i) / 20;
-        pts.push({ x: LEFT_CX + rr * Math.cos(a), y: CY - rr * Math.sin(a) });
-      }
-      layer.append(svgEl('path', { d: pathData(pts), fill: 'none', stroke: COLORS.rotation, 'stroke-width': 2 }));
-      const end = pts[pts.length - 1];
-      const prev = pts[pts.length - 3];
-      arrow(layer, prev.x, prev.y, end.x + (end.x - prev.x) * 1.5, end.y + (end.y - prev.y) * 1.5, COLORS.rotation, 2);
-      rich(layer, 'co-small', LEFT_CX, CY + rr + 13, omega > 0 ? 'meja berlawanan arah jarum jam' : 'meja searah jarum jam', 'middle', COLORS.rotation);
-    } else {
-      rich(layer, 'co-small', LEFT_CX, CY + R * SCALE + 22, 'meja diam (0 rpm)', 'middle', COLORS.rotation);
+      const [from, to] = omega > 0 ? [-2.18, -1] : [-0.96, -2.14];
+      const radius = RIM + 9;
+      outside.line(arc(CENTER, radius, from, to, 'level'), COLORS.rotation, 2);
+      outside.arrow(around(CENTER, radius, to, 'level'), around(CENTER, radius, to + 0.1 * Math.sign(omega), 'level'), COLORS.rotation, 2);
     }
+    outside.paint(layer);
+    const turning = omega === 0 ? 'meja diam (0 rpm)' : omega > 0 ? 'meja berlawanan arah jarum jam' : 'meja searah jarum jam';
+    rich(layer, 'co-small', LEFT_CX, 238, turning, 'middle', COLORS.rotation);
 
     // ---- right: rotating frame
-    layer.append(svgEl('line', { class: 'co-guide', x1: RIGHT_CX, y1: CY, x2: px(RIGHT_CX + R * SCALE), y2: CY }));
-    layer.append(svgEl('path', { class: 'co-ghost', d: curve(tEdge) }));
-    if (time > 0) layer.append(svgEl('path', { class: 'co-curve', d: curve(time), stroke: COLORS.path }));
-    const pr = rotatingPoint(time);
-    layer.append(svgEl('circle', { cx: px(pr.x), cy: px(pr.y), r: 5, fill: COLORS.ball, stroke: '#0f172a', 'stroke-width': 1.2 }));
-    if (finished && omega !== 0) layer.append(svgEl('circle', { cx: px(pr.x), cy: px(pr.y), r: 9, fill: 'none', stroke: COLORS.ball, 'stroke-width': 1.5 }));
-    rich(layer, 'co-small', RIGHT_CX + R * SCALE + 4, CY - 18, 'tujuan', 'end', COLORS.target);
+    table(onTable, 0);
+    onTable.line(aim, COLORS.ghost, 1, { dash: '3 3', bias: flat });
+    onTable.line(curve(tEdge), COLORS.ghost, 1.2, { dash: '3 3', opacity: 0.7, bias: flat });
+    if (time > 0) onTable.line(curve(time), COLORS.path, 2.5, { bias: flat + 1 });
+    const pr = rotatingFramePosition(values.speed, omega, time);
+    onTable.ball(spot(pr, BALL), BALL, COLORS.ball, { bias: 20 });
+    if (finished && omega !== 0) onTable.line(arc(spot(pr), 10, 0, 2 * Math.PI, 'level'), COLORS.ball, 1.5, { bias: 10 });
+    onTable.label([RIM, 24, 0], 'co-small', 'tujuan', { dy: -5, fill: COLORS.target });
+    onTable.paint(layer);
     const turn = omega === 0 ? 'tidak membelok' : omega > 0 ? 'membelok ke kanan' : 'membelok ke kiri';
-    rich(layer, 'co-small', RIGHT_CX, CY + R * SCALE + 22, `bola ${turn}`, 'middle', COLORS.path);
+    rich(layer, 'co-small', RIGHT_CX, 238, `bola ${turn}`, 'middle', COLORS.path);
 
     // ---- bottom line: time and angle
     rich(layer, 'co-text', 200, 256, `t = ${fixed(time, 3)} s dari ${fixed(tEdge, 3)} s,  meja sudah berputar ${deg(Math.abs(angle))}°`, 'middle');
@@ -208,6 +206,7 @@ export function createScene(host: HTMLElement): Scene<CarouselValues> {
     },
     reset() {
       t = 0;
+      orbit.reset();
       draw();
     },
     destroy() {

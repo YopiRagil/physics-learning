@@ -1,7 +1,8 @@
-// Shared drawing helpers for the linear motion scenes (SVG, viewBox 0 0 400 300): a ruler road with cars, and small
-// position/velocity graphs. Everything is positioned from plain numbers so no element can leave the stage.
+// Shared drawing helpers for the linear motion scenes (SVG, viewBox 0 0 400 300): a 3D ruler road with cars, and
+// small flat position/velocity graphs under it.
 // Colors: car or body A blue, body B orange, velocity green, turnaround red.
 import { formatNumber } from '../../../core/format';
+import { BEHIND, createPicture3d, floor } from '../../../core/picture3d';
 import { mountSvgRoot, svgEl } from '../../../core/svg';
 
 export const COLORS = { a: '#38bdf8', b: '#fb923c', velocity: '#4ade80', turn: '#f87171' };
@@ -11,11 +12,9 @@ const STYLE = `
 .lm-muted { fill: var(--c-stage-muted); font: 10.5px var(--font-body); }
 .lm-strong { fill: var(--c-stage-text); font: 700 12px var(--font-body); }
 .lm-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.lm-road { stroke: var(--c-ground); stroke-width: 3; }
 .lm-tick { stroke: var(--c-stage-muted); stroke-width: 1; }
 .lm-axis { stroke: var(--c-stage-muted); stroke-width: 1; fill: none; }
 .lm-zero { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
-.lm-wheel { fill: #0f172a; stroke: var(--c-stage-muted); stroke-width: 1; }
 .lm-curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .lm-ghost { fill: none; stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 0.55; }
 `;
@@ -50,73 +49,105 @@ export function niceRange(values: number[], minSpan: number): { lo: number; hi: 
   return { lo: Math.floor(lo / step) * step, hi: Math.ceil(hi / step) * step, step };
 }
 
+export interface RoadMark {
+  /** Position in metres. */
+  x: number;
+  color: string;
+  label?: string;
+}
+
 export interface Road {
-  /** Pixel x of position `x` metres. */
-  toPx(x: number): number;
   setRange(lo: number, hi: number, step: number): void;
-  /** Moves a car (created by `addCar`) to position `x` metres. */
+  /** Moves a car (created by `addCar`) to position `x` metres; call redraw() after the last change. */
   moveCar(car: Car, x: number): void;
   addCar(color: string, label: string, lane: number): Car;
+  /** Posts across the road, e.g. the start, a turnaround or a meeting. */
+  setMarks(marks: RoadMark[]): void;
+  /** Dots left on the road, positions in metres. */
+  setTrail(positions: number[], color: string): void;
+  redraw(): void;
+  resetView(): void;
 }
 
 export interface Car {
-  group: SVGGElement;
+  x: number;
+  color: string;
+  label: string;
+  lane: number;
 }
 
-const ROAD_LEFT = 30;
-const ROAD_RIGHT = 370;
-const CAR_WIDTH = 28;
-const CAR_HEIGHT = 12;
+const HALF_ROAD = 170; // px from the middle of the road to the ends of the ruler
+const LANE_WIDTH = 30;
+const CAR_SCALE = 0.8;
 
-/**
- * A horizontal road with a ruler. `lanes` are the baseline y of each car lane (top to bottom); the ruler sits under
- * the last lane. The range is set later because it depends on the chosen slider values.
- */
-export function createRoad(svg: SVGSVGElement, lanes: number[]): Road {
+/** A straight road with a ruler along its near edge, seen from above the side; `lanes` run from far to near. */
+export function createRoad(svg: SVGSVGElement, lanes: number, screenY: number): Road {
   let lo = 0;
   let hi = 1;
-  const ruler = svgEl('g');
-  const carLayer = svgEl('g');
-  const lastLane = lanes[lanes.length - 1];
-  for (const y of lanes) svg.append(svgEl('line', { class: 'lm-road', x1: ROAD_LEFT - 10, y1: y, x2: ROAD_RIGHT + 10, y2: y }));
-  svg.append(ruler, carLayer);
+  let step = 1;
+  let marks: RoadMark[] = [];
+  let trail: number[] = [];
+  let trailColor = COLORS.a;
+  const cars: Car[] = [];
+  const near = (lanes * LANE_WIDTH) / 2;
+  const laneZ = (lane: number) => -near + (lane + 0.5) * LANE_WIDTH;
+  const X = (x: number): number => ((x - lo) / (hi - lo)) * 2 * HALF_ROAD - HALF_ROAD;
 
-  const toPx = (x: number): number => ROAD_LEFT + ((x - lo) / (hi - lo)) * (ROAD_RIGHT - ROAD_LEFT);
-
-  return {
-    toPx,
-    setRange(newLo, newHi, step) {
-      lo = newLo;
-      hi = newHi;
-      ruler.replaceChildren();
+  const picture = createPicture3d(
+    svg,
+    { cx: 200, cy: screenY, scale: 1, yaw: 0.1, pitch: 0.5 },
+    (view) => {
+      floor(view, -HALF_ROAD - 12, HALF_ROAD + 12, 0, 2 * near, '#475569');
+      for (let lane = 1; lane < lanes; lane += 1) {
+        for (let x = -HALF_ROAD; x < HALF_ROAD; x += 20) view.line([[x, 0, laneZ(lane) - LANE_WIDTH / 2], [x + 10, 0, laneZ(lane) - LANE_WIDTH / 2]], '#e2e8f0', 1.2, { bias: BEHIND / 2 });
+      }
       const first = Math.ceil(lo / step - 1e-9);
       const last = Math.floor(hi / step + 1e-9);
       for (let i = first; i <= last; i += 1) {
         const value = i * step;
-        const px = toPx(value);
-        ruler.append(
-          svgEl('line', { class: 'lm-tick', x1: px, y1: lastLane, x2: px, y2: lastLane + 6 }),
-          svgEl('text', { class: 'lm-muted', x: px, y: lastLane + 17, 'text-anchor': 'middle' }, formatNumber(value, step < 1 ? 1 : 0)),
-        );
+        view.line([[X(value), 0, near - 7], [X(value), 0, near]], '#e2e8f0', 1.2, { bias: BEHIND / 2 });
+        view.label([X(value), -6, near], 'lm-muted', formatNumber(value, step < 1 ? 1 : 0), { dy: 12 });
       }
-      ruler.append(svgEl('text', { class: 'lm-muted', x: ROAD_RIGHT + 10, y: lastLane + 29, 'text-anchor': 'end' }, 'posisi x (m)'));
+      view.label([HALF_ROAD + 10, -6, near], 'lm-muted', 'posisi x (m)', { dy: 24, anchor: 'end' });
+      for (const x of trail) view.ball([X(x), 1, laneZ(lanes - 1) + 11], 2.4, trailColor);
+      for (const mark of marks) {
+        view.line([[X(mark.x), 0, -near], [X(mark.x), 26, -near], [X(mark.x), 26, near], [X(mark.x), 0, near]], mark.color, 1.4, { dash: '3 3' });
+        if (mark.label) view.label([X(mark.x), 26, -near], 'lm-muted', mark.label, { dy: -5, fill: mark.color });
+      }
+      for (const car of cars) {
+        const [x, z] = [X(car.x), laneZ(car.lane)];
+        const k = CAR_SCALE;
+        view.box([x, 8 * k, z], [40 * k, 9 * k, 18 * k], car.color, { bias: 1 });
+        view.box([x - 2 * k, 16 * k, z], [22 * k, 7 * k, 15 * k], '#cbd5e1', { bias: 2 });
+        for (const dx of [-12, 12]) view.wheel([x + dx * k, 4 * k, z + 9 * k], 4.5 * k, 3 * k, '#334155', { bias: 6, turn: -X(car.x) / (4.5 * k) });
+        view.label([x, 20 * k, z], 'lm-strong', car.label, { dy: -5 });
+      }
+    },
+    'lm-halo',
+    { yaw: 0.2, pitch: [0.25, 0.7] },
+  );
+
+  return {
+    setRange(newLo, newHi, newStep) {
+      [lo, hi, step] = [newLo, newHi, newStep];
     },
     addCar(color, label, lane) {
-      const y = lanes[lane];
-      const group = svgEl('g');
-      group.append(
-        svgEl('rect', { x: -CAR_WIDTH / 2, y: -CAR_HEIGHT - 4, width: CAR_WIDTH, height: CAR_HEIGHT, rx: 3, fill: color, stroke: '#0f172a', 'stroke-width': 1 }),
-        svgEl('circle', { class: 'lm-wheel', cx: -CAR_WIDTH / 2 + 6, cy: -2, r: 3.5 }),
-        svgEl('circle', { class: 'lm-wheel', cx: CAR_WIDTH / 2 - 6, cy: -2, r: 3.5 }),
-        svgEl('text', { class: 'lm-strong lm-halo', x: 0, y: -CAR_HEIGHT - 8, 'text-anchor': 'middle' }, label),
-      );
-      group.dataset.baseY = String(y);
-      carLayer.append(group);
-      return { group };
+      const car: Car = { x: 0, color, label, lane };
+      cars.push(car);
+      return car;
     },
     moveCar(car, x) {
-      car.group.setAttribute('transform', `translate(${toPx(x).toFixed(1)},${car.group.dataset.baseY})`);
+      car.x = x;
     },
+    setMarks(next) {
+      marks = next;
+    },
+    setTrail(positions, color) {
+      trail = positions;
+      trailColor = color;
+    },
+    redraw: picture.redraw,
+    resetView: picture.resetView,
   };
 }
 

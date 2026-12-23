@@ -3,7 +3,7 @@
 // wing area S = 16 m^2 and sea-level density (core/physics/aerodynamics.ts). The lift arrow (perpendicular to the wind) and the
 // weight arrow share one scale (3 px per kN, shown by a scale bar); a lift arrow longer than the space is cut and marked.
 // A small C_L-alpha graph shows the chosen point and the 12 degree limit of the linear model. Animated: air parcels flow past a
-// slice of wing drawn at a slant; their paths and relative speeds come from the ideal flow in flow.ts (illustrative), and their
+// turnable 3D slice of wing; their paths and relative speeds come from the ideal flow in flow.ts (illustrative), and their
 // overall pace is proportional to the airspeed.
 import { formatFixed } from '../../../core/format';
 import {
@@ -15,9 +15,11 @@ import {
   liftCoefficient,
   weight,
 } from '../../../core/physics/aerodynamics';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, WING_AREA, addArrow, addText, drawAxes, forceItem, forceText, mountSvg, px, sig3 } from './view';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
+import { COLORS, WING_AREA, addText, drawAxes, forceItem, forceText, mountSvg, px, sig3, stageSpace } from './view';
 import { FLOW_STEP, airfoil, streamline } from './flow';
 
 export interface LiftValues {
@@ -32,10 +34,10 @@ export interface LiftValues {
 const CX = 125; // quarter-chord point of the airfoil (where the forces are drawn)
 const CY = 118;
 const CHORD = 130; // px
-/** Offset of the far end of the wing slice, px. */
-const SPAN = { x: 24, y: -15 };
+/** Drawn length of the wing slice along the span, px. */
+const SPAN = 70;
 /** Air shown from x = -FLOW.before to FLOW.after chords around the quarter-chord point, on lines at these heights (chords). */
-const FLOW = { before: 0.86, after: 1.02, rows: [-0.44, -0.33, -0.22, -0.11, 0, 0.11, 0.22, 0.33, 0.44] };
+const FLOW = { before: 0.74, after: 1.02, rows: [-0.44, -0.33, -0.22, -0.11, 0, 0.11, 0.22, 0.33, 0.44] };
 /** Screen speed of the undisturbed air, chords per second at 1 m/s. */
 const PACE = 0.012;
 /** Distance between two rows of parcels, chords. */
@@ -68,27 +70,71 @@ export function createScene(host: HTMLElement): Scene<LiftValues> {
     'Penampang sayap yang dimiringkan sebesar sudut serang terhadap angin relatif, dengan panah gaya angkat dan berat, serta grafik koefisien gaya angkat terhadap sudut serang',
   );
   const layer = svgEl('g');
-  const parcels = svgEl('g');
   svg.append(layer);
   let readout: Readout;
   let time = 0;
-  let airspeed = 0;
   let paths: [number, number][][] = [];
-  const at = ([x, y]: [number, number], far = 0): string => `${px(CX + x * CHORD + far * SPAN.x)},${px(CY - y * CHORD + far * SPAN.y)}`;
+  let current: { values: LiftValues; r: ReturnType<typeof computeLift> } | null = null;
+  const space = stageSpace(CX, CY, -0.3, 0.3);
+  const picture = createPicture3d(svg, space.camera, (view) => {
+    if (!current) return;
+    drawAir(view, current.values.speed);
+    drawWing(view, (current.values.angle * Math.PI) / 180);
+    drawForces(view, current.r);
+  }, 'ae-halo', { yaw: 0.2, pitch: [0.1, 0.4] });
+  /** Point of the wing section (chords from the quarter-chord point) at `z` px along the span. */
+  const at = ([x, y]: [number, number], z: number): Vec3 => [x * CHORD, y * CHORD, z];
 
-  /** Rows of parcels that left the inlet together: over the wing they get ahead of the ones below it. */
-  function drawParcels(): void {
-    parcels.replaceChildren();
+  /** Paths of the air at the near end of the slice. Rows of parcels left the inlet together: over the wing they get ahead. */
+  function drawAir(view: View3d, airspeed: number): void {
+    const near = SPAN / 2 + 1;
     const shift = (time * airspeed * PACE) % SPACING;
-    paths.forEach((path) => {
+    for (const path of paths) {
+      view.line(path.filter((_, i) => i % 3 === 0).map((p) => at(p, near)), COLORS.wind, 0.8, { opacity: 0.45, bias: 200 });
       for (let travelled = shift; travelled / FLOW_STEP < path.length - 1; travelled += SPACING) {
         const i = Math.floor(travelled / FLOW_STEP);
         const part = travelled / FLOW_STEP - i;
         const [a, b] = [path[i], path[i + 1]];
-        const [cx, cy] = at([a[0] + (b[0] - a[0]) * part, a[1] + (b[1] - a[1]) * part]).split(',');
-        parcels.append(svgEl('circle', { cx, cy, r: 2, fill: '#7dd3fc' }));
+        const [x, y, z] = at([a[0] + (b[0] - a[0]) * part, a[1] + (b[1] - a[1]) * part], near);
+        view.line([[x, y, z], [x + 0.6, y, z]], '#7dd3fc', 4, { bias: 210 }); // a round dot
       }
-    });
+    }
+  }
+
+  function drawWing(view: View3d, alpha: number): void {
+    const near = SPAN / 2;
+    const profile = airfoil(alpha, 32);
+    // upper skin between both ends, then the near end
+    for (let i = 0; i < 16; i += 1) {
+      const lit = 0.65 + 0.45 * Math.max(0, Math.sin((Math.PI * (i + 0.5)) / 16));
+      view.face([at(profile[i], near), at(profile[i + 1], near), at(profile[i + 1], -near), at(profile[i], -near)], shade('#94a3b8', lit));
+    }
+    view.face(profile.map((p) => at(p, near)), '#64748b', { bias: 100, stroke: COLORS.body });
+    // horizontal reference and the chord line, which leans by the angle of attack
+    const reach = [-CHORD / 4 - 22, (3 * CHORD) / 4 + 8];
+    view.line(reach.map((x): Vec3 => [x, 0, near]), COLORS.wind, 1, { opacity: 0.6, bias: 220 });
+    view.line(reach.map((x): Vec3 => [x * Math.cos(alpha), -x * Math.sin(alpha), near]), COLORS.body, 0.8, { dash: '5 3', bias: 220 });
+    if (alpha > 0) {
+      const radius = CHORD / 4 + 16;
+      view.line(Array.from({ length: 7 }, (_, i): Vec3 => [-radius * Math.cos((alpha * i) / 6), radius * Math.sin((alpha * i) / 6), near]), COLORS.curve, 1.2, { bias: 230 });
+    }
+    view.label([(-CHORD / 4) * Math.cos(alpha) + 4, -34, near], 'ae-text', `α = ${formatFixed((alpha * 180) / Math.PI, 0)}°`, { fill: COLORS.curve });
+  }
+
+  /** Lift (perpendicular to the wind: straight up) and weight (down) on one scale, at the quarter chord. */
+  function drawForces(view: View3d, r: ReturnType<typeof computeLift>): void {
+    const near = SPAN / 2 + 2;
+    const liftLen = (r.lift / 1000) * PX_PER_KN;
+    const cut = liftLen > MAX_ARROW;
+    const shown = Math.min(liftLen, MAX_ARROW);
+    view.arrow([0, 0, near], [0, shown, near], COLORS.lift, 5, { bias: 500 });
+    if (cut) for (const y of [0.52, 0.58]) view.line([[-7, MAX_ARROW * y - 3, near], [7, MAX_ARROW * y + 3, near]], '#0b1220', 2.5, { bias: 510 });
+    const labelY = shown > 0.5 ? shown - 10 : 24;
+    view.label([9, labelY, near], 'ae-strong', `L = ${forceText(r.lift)}`, { anchor: 'start', fill: COLORS.lift });
+    if (cut) view.label([9, labelY - 12, near], 'ae-small', '(panah dipotong)', { anchor: 'start' });
+    const weightLen = (r.weight / 1000) * PX_PER_KN;
+    view.arrow([0, 0, near], [0, -weightLen, near], COLORS.weight, 5, { bias: 500 });
+    view.label([9, -Math.max(weightLen + 2, 34), near], 'ae-strong', `W = ${forceText(r.weight)}`, { anchor: 'start', fill: COLORS.weight });
   }
 
   function draw(values: LiftValues, r: ReturnType<typeof computeLift>): void {
@@ -97,50 +143,10 @@ export function createScene(host: HTMLElement): Scene<LiftValues> {
     addText(layer, 'ae-muted', 10, 14, `Sayap S = ${WING_AREA} m², permukaan laut (ρ = ${formatFixed(r.rho, 3)} kg/m³)`);
 
     // relative wind (from the left, horizontal): paths of the air around the wing
-    airspeed = speed;
-    const alpha = (angle * Math.PI) / 180;
-    paths = FLOW.rows.map((y) => streamline(alpha, -FLOW.before, y, FLOW.after).points);
-    for (const path of paths) layer.append(svgEl('polyline', { points: path.map((p) => at(p)).join(' '), fill: 'none', stroke: COLORS.wind, 'stroke-width': 0.8, opacity: 0.45 }));
-    drawParcels();
-    layer.append(parcels);
+    paths = FLOW.rows.map((y) => streamline((angle * Math.PI) / 180, -FLOW.before, y, FLOW.after).points);
+    current = { values, r };
+    picture.redraw();
     addText(layer, 'ae-small', 10, 28, `angin relatif v = ${formatFixed(speed, 0)} m/s →`);
-
-    // horizontal reference and the tilted airfoil with its chord line
-    const le = { x: CX - (CHORD / 4) * Math.cos((angle * Math.PI) / 180), y: CY - (CHORD / 4) * Math.sin((angle * Math.PI) / 180) };
-    layer.append(svgEl('line', { x1: px(CX - CHORD / 4 - 22), x2: px(CX + (3 * CHORD) / 4 + 8), y1: CY, y2: CY, stroke: COLORS.wind, 'stroke-width': 1, opacity: 0.45 }));
-    // slice of wing: far end, skin between both ends, near end
-    const profile = airfoil(alpha);
-    layer.append(svgEl('polygon', { points: profile.map((p) => at(p, 1)).join(' '), fill: '#334155' }));
-    for (let i = 0; i < profile.length - 1; i += 1) {
-      const lit = 0.55 + 0.35 * Math.max(0, Math.sin((2 * Math.PI * (i + 0.5)) / (profile.length - 1)));
-      const tone = Math.round(150 * lit);
-      const fill = `rgb(${tone},${tone + 14},${tone + 34})`;
-      if (i < profile.length / 2) layer.append(svgEl('polygon', { points: [at(profile[i]), at(profile[i + 1]), at(profile[i + 1], 1), at(profile[i], 1)].join(' '), fill, stroke: fill, 'stroke-width': 0.6 }));
-    }
-    const chordLine = svgEl('line', { x1: px(CX - CHORD / 4 - 22), x2: px(CX + (3 * CHORD) / 4 + 8), y1: CY, y2: CY, stroke: COLORS.body, 'stroke-width': 0.8, 'stroke-dasharray': '5 3', transform: `rotate(${angle} ${CX} ${CY})` });
-    layer.append(svgEl('polygon', { points: profile.map((p) => at(p)).join(' '), fill: '#64748b', stroke: COLORS.body, 'stroke-width': 1.2 }), chordLine);
-    if (angle > 0) {
-      const rr = CHORD / 4 + 16;
-      const a = (angle * Math.PI) / 180;
-      layer.append(svgEl('path', { d: `M${px(CX - rr)} ${CY}A${rr} ${rr} 0 0 1 ${px(CX - rr * Math.cos(a))} ${px(CY - rr * Math.sin(a))}`, fill: 'none', stroke: COLORS.curve, 'stroke-width': 1.2 }));
-    }
-    addText(layer, 'ae-text', le.x + 4, CY + 26, `α = ${formatFixed(angle, 0)}°`, 'middle', COLORS.curve);
-
-    // lift (perpendicular to the wind: straight up) and weight (down), one scale
-    const liftLen = (r.lift / 1000) * PX_PER_KN;
-    const cut = liftLen > MAX_ARROW;
-    const shown = Math.min(liftLen, MAX_ARROW);
-    addArrow(layer, CX, CY, CX, CY - shown, COLORS.lift, 5);
-    if (cut) {
-      const yb = CY - MAX_ARROW * 0.55;
-      layer.append(svgEl('path', { d: `M${CX - 7} ${px(yb + 3)}L${CX + 7} ${px(yb - 3)}M${CX - 7} ${px(yb + 8)}L${CX + 7} ${px(yb + 2)}`, stroke: '#0b1220', 'stroke-width': 2.5 }));
-    }
-    const liftLabelY = shown > 0.5 ? CY - shown + 10 : CY - 24;
-    addText(layer, 'ae-strong', CX + 9, liftLabelY, `L = ${forceText(r.lift)}`, 'start', COLORS.lift);
-    if (cut) addText(layer, 'ae-small', CX + 9, liftLabelY + 12, '(panah dipotong)');
-    const weightLen = (r.weight / 1000) * PX_PER_KN;
-    addArrow(layer, CX, CY, CX, CY + weightLen, COLORS.weight, 5);
-    addText(layer, 'ae-strong', CX + 9, Math.max(CY + weightLen + 2, 152), `W = ${forceText(r.weight)}`, 'start', COLORS.weight);
 
     // scale bar
     layer.append(svgEl('line', { x1: 18, x2: 18 + 10 * PX_PER_KN, y1: 196, y2: 196, stroke: COLORS.body, 'stroke-width': 2 }));
@@ -203,12 +209,13 @@ export function createScene(host: HTMLElement): Scene<LiftValues> {
     },
     tick(dt) {
       time += dt;
-      drawParcels();
+      picture.redraw();
       return readout;
     },
     reset() {
       time = 0;
-      drawParcels();
+      picture.resetView();
+      picture.redraw();
     },
     destroy() {
       root.remove();

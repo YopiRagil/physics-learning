@@ -1,9 +1,11 @@
 // Shared drawing helpers for the dispersion scenes (SVG, viewBox 0 0 400 300): the six drawn colours with their screen hex values and
 // Indonesian names, text with subscripts and a halo, lines, angle arcs and number formatting (Indonesian decimals, real minus sign).
+// The 3D pictures place the flat ray diagram of a scene in the plane z = 0 (see flatPlane), so its angles stay true there.
 // Screen angles are in degrees, 0 = to the right and positive = clockwise (down), because the SVG y axis points down.
 import { formatFixed } from '../../../core/format';
 import { COLOURS, refractiveIndex, type ColourId, type Material } from '../../../core/physics/dispersion';
 import { mountSvgRoot, svgEl } from '../../../core/svg';
+import type { Vec3, View3d } from '../../../core/view3d';
 
 /** Screen colour of each wavelength. The hex values are only markers, not a colorimetric rendering. */
 export const HEX: Record<ColourId, string> = {
@@ -36,8 +38,6 @@ const STYLE = `
 .dp-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .dp-tick { stroke: var(--c-stage-muted); stroke-width: 1; opacity: 0.6; fill: none; }
 .dp-ray { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.dp-glass { fill: rgba(148, 197, 253, 0.16); stroke: #bfdbfe; stroke-width: 1.5; stroke-linejoin: round; }
-.dp-arc { fill: none; stroke: var(--c-stage-text); stroke-width: 1.2; }
 `;
 
 const DEG = Math.PI / 180;
@@ -113,16 +113,26 @@ export function pathData(points: Point[]): string {
   return points.map((p, i) => `${i === 0 ? 'M' : 'L'}${px(p.x)} ${px(p.y)}`).join(' ');
 }
 
-/** Arc of a circle around `c` between two screen angles (degrees), as a polyline path. */
-export function arcPath(c: Point, radius: number, from: number, to: number): string {
-  const steps = 32;
-  return pathData(Array.from({ length: steps + 1 }, (_, i) => along(c, from + ((to - from) * i) / steps, radius)));
-}
-
-/** Small arrow head centred on the line at `p`, pointing along the screen angle. */
-export function head(layer: SVGElement, p: Point, angle: number, color: string, size = 5): void {
-  const tip = along(p, angle, size);
-  const a = along(p, angle + 140, size);
-  const b = along(p, angle - 140, size);
-  layer.append(svgEl('polygon', { points: [tip, a, b].map((q) => `${px(q.x)},${px(q.y)}`).join(' '), fill: color }));
+/** Drawing in the plane z = 0 of a 3D view with the points of a flat diagram (stage px, y down) whose point `origin` is the world origin. */
+export function flatPlane(view: View3d, origin: Point) {
+  const at = (p: Point, z = 0): Vec3 => [p.x - origin.x, origin.y - p.y, z];
+  return {
+    at,
+    line(points: Point[], color: string, width: number, dash?: string, opacity?: number): void {
+      view.line(points.map((p) => at(p)), color, width, { bias: 300, dash, opacity });
+    },
+    guide(a: Point, b: Point): void {
+      view.line([at(a), at(b)], '#94a3b8', 1, { bias: 250, dash: '3 3' });
+    },
+    arc(c: Point, radius: number, from: number, to: number, color = '#e2e8f0', width = 1.3): void {
+      view.line(Array.from({ length: 25 }, (_, i) => at(along(c, from + ((to - from) * i) / 24, radius))), color, width, { bias: 310 });
+    },
+    /** Small arrow head on a ray at `p`, pointing along the screen angle. */
+    head(p: Point, angle: number, color: string, size = 5): void {
+      view.face([along(p, angle, size), along(p, angle + 140, size), along(p, angle - 140, size)].map((q) => at(q)), color, { bias: 320 });
+    },
+    label(p: Point, cls: string, text: string, anchor: 'start' | 'middle' | 'end' = 'start', fill?: string): void {
+      view.label(at(p), cls, text, { anchor, fill });
+    },
+  };
 }

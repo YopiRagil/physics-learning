@@ -1,24 +1,22 @@
-// Lanjut level: sampling too slowly makes a different, lower frequency appear.
+// Lanjut level: sampling too slowly makes a different, lower frequency appear. Both signals are ribbons through the sample balls.
 import { aliasFrequency } from '../../../core/physics/signals';
 import { formatNumber } from '../../../core/format';
-import { animatedScene, createKit } from '../../../core/scene-kit';
 import type { Scene } from '../../../core/types';
-import { X, Y, axis, curve } from './plot';
+import { LIMITS, X, Y, curve, ribbon, signalCamera, turnableScene, zeroPlate } from './plot';
 
 export function createScene(host: HTMLElement): Scene<{ signal: number; rate: number }> {
-  const kit = createKit(host, 'Sinyal asli dan sinyal semu hasil pencuplikan yang terlalu lambat');
-  return animatedScene(kit, { signal: 9, rate: 12 }, ({ signal, rate }, time) => {
+  return turnableScene(host, 'Sinyal asli dan sinyal semu hasil pencuplikan yang terlalu lambat', signalCamera(), (view, kit, { signal, rate }, time) => {
     const alias = aliasFrequency(signal, rate);
     const sign = signal - rate * Math.round(signal / rate) < 0 ? -1 : 1;
     const phase = time * 1.5;
     const original = (t: number) => Math.cos(2 * Math.PI * signal * t - phase);
     const seen = (t: number) => Math.cos(2 * Math.PI * alias * t - sign * phase);
     const aliased = rate <= 2 * signal;
-    kit.clear();
-    axis(kit);
-    kit.path(curve(original), '#64748b', 1.5);
-    if (aliased) kit.path(curve(seen), '#f87171', 2);
-    for (let i = 0; i <= rate; i++) kit.circle(X(i / rate), Y(original(i / rate)), 4, '#facc15');
+    zeroPlate(view, 44);
+    ribbon(view, curve(original, 0), 14, '#64748b');
+    if (aliased) ribbon(view, curve(seen, 1), 14, '#f87171', 2.4);
+    for (let i = 0; i <= rate; i++) view.ball([X(i / rate), Y(original(i / rate)), 1], 4, '#facc15', { bias: 40 });
+    view.paint(kit.layer);
     kit.text(200, 270, aliased ? `Terbaca seolah ${formatNumber(alias, 0)} Hz (aliasing)` : 'Cukup cepat: frekuensi asli bisa dikenali', 'k-strong', 'middle');
     kit.text(200, 290, `Syarat: fs lebih dari 2 × ${signal} = ${2 * signal} Hz`, 'k-muted', 'middle');
     return {
@@ -30,5 +28,5 @@ export function createScene(host: HTMLElement): Scene<{ signal: number; rate: nu
       ],
       note: 'Garis merah: sinyal semu yang melewati titik cuplik yang sama.',
     };
-  });
+  }, LIMITS);
 }

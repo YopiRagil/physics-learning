@@ -1,9 +1,13 @@
 // Dasar level: the same 48 water particles as solid, liquid or gas. Positions are an illustration, not to scale.
 import { phaseAt } from '../../../core/physics/states';
-import { createKit } from '../../../core/scene-kit';
+import { stage } from '../../../core/stage3d';
 import type { Readout, Scene } from '../../../core/types';
+import { attachOrbit, type Camera, type Vec3 } from '../../../core/view3d';
 
 const COUNT = 48;
+/** Container, px; the origin is the middle of its floor. */
+const BOX = { width: 200, height: 190, depth: 100 };
+const R = 8; // px, drawn radius of a particle
 const TEXT = {
   padat: { name: 'Padat (es)', arrange: 'Rapat dan teratur', motion: 'Bergetar di tempat' },
   cair: { name: 'Cair (air)', arrange: 'Rapat tetapi tidak teratur', motion: 'Bisa berpindah dan bergeser' },
@@ -18,7 +22,8 @@ const hash = (i: number, k: number): number => {
 const bounce = (v: number): number => 1 - Math.abs((((v % 2) + 2) % 2) - 1);
 
 export function createScene(host: HTMLElement): Scene<{ celsius: number }> {
-  const kit = createKit(host, 'Partikel air di dalam wadah pada suhu terpilih');
+  const camera: Camera = { cx: 200, cy: 236, scale: 1, yaw: -0.3, pitch: 0.25 };
+  const { kit, view, svg } = stage(host, 'Partikel air di dalam wadah pada suhu terpilih', camera);
   let celsius = 25;
   let time = 0;
 
@@ -27,24 +32,35 @@ export function createScene(host: HTMLElement): Scene<{ celsius: number }> {
     const t = TEXT[phase];
     const speed = Math.sqrt((celsius + 273.15) / 300);
     kit.clear();
-    kit.rect(60, 30, 280, 220, 'none', '#94a3b8');
+    const [w, h, d] = [BOX.width / 2, BOX.height, BOX.depth / 2];
+    const corner = (x: number, y: number, z: number): Vec3 => [x * w, y * h, z * d];
+    const ring = (y: number): Vec3[] => [corner(-1, y, -1), corner(1, y, -1), corner(1, y, 1), corner(-1, y, 1), corner(-1, y, -1)];
+    view.face(ring(0), '#334155', { bias: -3000 });
+    view.box([0, h / 2, 0], [BOX.width, h, BOX.depth], '#e2e8f0', { opacity: 0.1, bias: 1000 });
+    for (const y of [0, 1]) view.line(ring(y), '#94a3b8', 1.3, { bias: y ? 1001 : -2999 });
+    for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) view.line([corner(x, 0, z), corner(x, 1, z)], '#94a3b8', 1.3);
     for (let i = 0; i < COUNT; i++) {
-      let x: number;
-      let y: number;
       const wobble = (k: number) => Math.sin(time * 9 * speed + hash(i, k) * 6.28);
+      let place: Vec3;
       if (phase === 'padat') {
-        const amp = 1 + (3 * (celsius + 50)) / 50;
-        x = 128 + (i % 8) * 20 + wobble(1) * amp;
-        y = 135 + Math.floor(i / 8) * 20 + wobble(2) * amp;
+        // a block of 4 x 4 x 3 particles
+        const amp = 0.5 + (1.5 * (celsius + 50)) / 50;
+        place = [(i % 4) * 20 - 30 + wobble(1) * amp, R + 4 + (Math.floor(i / 4) % 4) * 20 + wobble(2) * amp, Math.floor(i / 16) * 20 - 20 + wobble(9) * amp];
       } else if (phase === 'cair') {
-        x = 80 + (i % 12) * 22 + Math.sin(time * speed * 1.5 + hash(i, 3) * 6.28) * 14 + wobble(1) * 2;
-        y = 170 + Math.floor(i / 12) * 20 + Math.cos(time * speed * 1.2 + hash(i, 4) * 6.28) * 10 + wobble(2) * 2;
+        // two loose layers of 8 x 3 particles that slide past each other
+        const drift = (k: number, rate: number) => Math.sin(time * speed * rate + hash(i, k) * 6.28);
+        place = [
+          (i % 8) * 23 - 80.5 + drift(3, 1.5) * 9 + wobble(1) * 2,
+          R + 8 + Math.floor(i / 24) * 21 + drift(4, 1.2) * 6 + wobble(2) * 2,
+          (Math.floor(i / 8) % 3) * 28 - 28 + drift(10, 1.3) * 9,
+        ];
       } else {
-        x = 70 + 260 * bounce(hash(i, 5) * 2 + time * speed * (0.2 + 0.4 * hash(i, 6)));
-        y = 40 + 200 * bounce(hash(i, 7) * 2 + time * speed * (0.2 + 0.4 * hash(i, 8)));
+        const free = (k: number) => bounce(hash(i, k) * 2 + time * speed * (0.2 + 0.4 * hash(i, k + 1)));
+        place = [(w - R) * (2 * free(5) - 1), R + (h - 2 * R) * free(7), (d - R) * (2 * free(11) - 1)];
       }
-      kit.circle(x, y, 8, '#38bdf8', '#e0f2fe');
+      view.ball(place, R, '#38bdf8');
     }
+    view.paint(kit.layer);
     kit.text(200, 20, `${t.name} pada ${celsius} °C`, 'k-strong', 'middle');
     kit.text(200, 272, `${t.arrange}. ${t.motion}.`, 'k-text', 'middle');
     kit.text(200, 290, 'Gambar ilustrasi: ukuran dan jarak partikel tidak sesuai skala.', 'k-muted', 'middle');
@@ -59,6 +75,8 @@ export function createScene(host: HTMLElement): Scene<{ celsius: number }> {
     };
   };
 
+  const orbit = attachOrbit(svg, camera, () => draw(), { pitch: [0.1, 0.32] });
+
   return {
     update(values) {
       celsius = values.celsius;
@@ -70,6 +88,7 @@ export function createScene(host: HTMLElement): Scene<{ celsius: number }> {
     },
     reset() {
       time = 0;
+      orbit.reset();
       draw();
     },
     destroy: kit.destroy,

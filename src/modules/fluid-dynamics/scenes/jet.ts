@@ -4,14 +4,15 @@
 import { STANDARD_GRAVITY } from '../../../core/physics/constants';
 import { jetFallTime, jetRange, torricelliSpeed } from '../../../core/physics/flow';
 import { formatFixed, formatNumber } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { arc, createPicture3d, floor } from '../../../core/picture3d';
 import type { Readout, Scene } from '../../../core/types';
-import { findLiquid, liquidColor, mountSvg } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { findLiquid, glassTank, liquidColor, mountSvg } from './view';
 import type { Liquid } from './view';
 
-const FLOOR_Y = 270;
+// Drawing geometry: world units are px, the floor is at y = 0 and x = 0 is the middle of the stage.
 const PX_PER_M = 100;
-const TANK = { x0: 80, x1: 170 };
+const TANK = { x0: -120, x1: -30, depth: 70, rim: 14 };
 const SPACING = 0.05; // s between drops leaving the hole
 const MIN_DROPS = 6;
 
@@ -57,38 +58,7 @@ export function computeJet({ liquid, height, position }: JetValues): JetResult {
 export function createScene(host: HTMLElement): Scene<JetValues> {
   const { root, svg } = mountSvg(host, 'Tangki berlubang di sisinya dengan pancaran air yang jatuh membentuk parabola');
 
-  const liquidRect = svgEl('rect', { x: TANK.x0, width: TANK.x1 - TANK.x0, 'fill-opacity': 0.35 });
-  const wall = svgEl('path', { class: 'fd-wall' });
-  const surfaceLine = svgEl('line', { class: 'fd-dim' });
-  const hole = svgEl('rect', { fill: '#0b1220', width: 6, height: 8 });
-  const path = svgEl('polyline', { fill: 'none', stroke: 'var(--c-stage-muted)', 'stroke-width': 1, 'stroke-dasharray': '3 3' });
-  const speedArrow = svgEl('polygon', { class: 'fd-arrow' });
-  const depthDim = svgEl('line', { class: 'fd-dim', x1: TANK.x0 - 10, x2: TANK.x0 - 10 });
-  const depthLabel = svgEl('text', { class: 'fd-muted', x: TANK.x0 - 14, 'text-anchor': 'end' });
-  const maxMarker = svgEl('line', { class: 'fd-dim', y1: FLOOR_Y - 12, y2: FLOOR_Y + 6 });
-  const maxLabel = svgEl('text', { class: 'fd-muted', 'text-anchor': 'middle', y: FLOOR_Y + 28 });
-  const heightLabel = svgEl('text', { class: 'fd-text', 'text-anchor': 'middle' });
-  const landing = svgEl('circle', { r: 4, fill: 'var(--c-force)', cy: FLOOR_Y });
-  const landingLabel = svgEl('text', { class: 'fd-strong', 'text-anchor': 'middle', y: FLOOR_Y + 15 });
-  const dots: SVGCircleElement[] = [];
-
-  svg.append(
-    liquidRect,
-    wall,
-    surfaceLine,
-    svgEl('line', { class: 'fd-floor', x1: 20, y1: FLOOR_Y, x2: 395, y2: FLOOR_Y }),
-    path,
-    hole,
-    speedArrow,
-    depthDim,
-    depthLabel,
-    maxMarker,
-    maxLabel,
-    heightLabel,
-    landing,
-    landingLabel,
-  );
-
+  let values: JetValues | null = null;
   let calc: JetResult | null = null;
   let age: number[] = []; // s since each drop left the hole
 
@@ -98,75 +68,49 @@ export function createScene(host: HTMLElement): Scene<JetValues> {
     return calc;
   }
 
-  const holeY = (): number => FLOOR_Y - current().heightAboveFloor * PX_PER_M;
+  /** Place of a drop `t` seconds after it left the hole. */
+  const dropAt = ({ heightAboveFloor, speed }: JetResult, t: number): Vec3 => [
+    TANK.x1 + speed * t * PX_PER_M,
+    (heightAboveFloor - 0.5 * STANDARD_GRAVITY * t * t) * PX_PER_M,
+    0,
+  ];
 
   function seed(): void {
     const calc = current();
     const count = Math.max(MIN_DROPS, Math.round(calc.fallTime / SPACING));
     const spacing = calc.fallTime / count;
     age = Array.from({ length: count }, (_, i) => i * spacing);
-    while (dots.length < count) {
-      const dot = svgEl('circle', { class: 'fd-dot', r: 2.6 });
-      svg.append(dot);
-      dots.push(dot);
-    }
-    dots.forEach((dot, i) => {
-      dot.style.display = i < count ? '' : 'none';
-    });
   }
 
-  function renderDots(): void {
-    const calc = current();
-    const y0 = holeY();
-    age.forEach((t, i) => {
-      dots[i].setAttribute('cx', (TANK.x1 + calc.speed * t * PX_PER_M).toFixed(1));
-      dots[i].setAttribute('cy', (y0 + 0.5 * STANDARD_GRAVITY * t * t * PX_PER_M).toFixed(1));
-    });
-  }
+  const picture = createPicture3d(svg, { cx: 200, cy: 247, scale: 1, yaw: -0.15, pitch: 0.2 }, (view) => {
+    if (!values || !calc) return;
+    const result = calc;
+    const { x0, x1, depth, rim } = TANK;
+    const [middle, front] = [(x0 + x1) / 2, depth / 2];
+    const surface = values.height * PX_PER_M;
+    const hole = dropAt(result, 0);
+    floor(view, -178, 190, 0, 100, '#334155');
+    glassTank(view, [middle, (surface + rim) / 2, 0], [x1 - x0, surface + rim, depth]);
+    view.box([middle, surface / 2, 0], [x1 - x0 - 2, surface, depth - 2], liquidColor(values.liquid), { opacity: 0.45, bias: -1000 });
+    view.label([middle, surface + rim, 0], 'fd-text', `H = ${formatFixed(values.height, 2)} m`, { dy: -14 });
+    view.line([[x0 - 8, surface, front], [x0 - 8, hole[1], front]], '#94a3b8', 1, { dash: '3 3', bias: 400 });
+    view.label([x0 - 8, (surface + hole[1]) / 2, front], 'fd-muted', `h = ${formatFixed(result.depth, 2)} m`, { dx: -5, dy: 4, anchor: 'end' });
 
-  function draw(values: JetValues, calc: JetResult): void {
-    const surfaceY = FLOOR_Y - values.height * PX_PER_M;
-    const y0 = holeY();
-    liquidRect.setAttribute('y', String(surfaceY));
-    liquidRect.setAttribute('height', String(FLOOR_Y - surfaceY));
-    liquidRect.setAttribute('fill', liquidColor(values.liquid));
-    wall.setAttribute('d', `M${TANK.x0},${surfaceY - 14} V${FLOOR_Y} H${TANK.x1} V${surfaceY - 14}`);
-    surfaceLine.setAttribute('x1', String(TANK.x0 + 4));
-    surfaceLine.setAttribute('x2', String(TANK.x1 - 4));
-    surfaceLine.setAttribute('y1', String(surfaceY));
-    surfaceLine.setAttribute('y2', String(surfaceY));
-    hole.setAttribute('x', String(TANK.x1 - 3));
-    hole.setAttribute('y', String(y0 - 4));
+    // the hole in the side wall, the jet and its drops
+    view.face(arc([0, 0, 0], 5).map(([c, s]): Vec3 => [x1, hole[1] + s, c]), '#0b1220', { bias: 420, stroke: '#94a3b8' });
+    view.line(Array.from({ length: 25 }, (_, k) => dropAt(result, (result.fallTime * k) / 24)), liquidColor(values.liquid), 4, { opacity: 0.45, bias: 430 });
+    for (const t of age) view.ball(dropAt(result, t), 3, '#e0f2fe', { bias: 440 });
+    const arrowLength = Math.min(60, result.speed * 9);
+    view.arrow([x1 + 6, hole[1] + 14, 0], [x1 + 6 + arrowLength, hole[1] + 14, 0], '#facc15', 4, { bias: 500 });
 
-    const points: string[] = [];
-    for (let k = 0; k <= 40; k += 1) {
-      const t = (calc.fallTime * k) / 40;
-      points.push(`${(TANK.x1 + calc.speed * t * PX_PER_M).toFixed(1)},${(y0 + 0.5 * STANDARD_GRAVITY * t * t * PX_PER_M).toFixed(1)}`);
-    }
-    path.setAttribute('points', points.join(' '));
-    const arrowLength = Math.min(60, calc.speed * 9);
-    speedArrow.setAttribute('points', arrowPoints(TANK.x1 + 6, y0 - 14, TANK.x1 + 6 + arrowLength, y0 - 14, 4));
-
-    depthDim.setAttribute('y1', String(surfaceY));
-    depthDim.setAttribute('y2', String(y0));
-    depthLabel.setAttribute('y', String((surfaceY + y0) / 2 + 4));
-    depthLabel.textContent = `h = ${formatFixed(calc.depth, 2)} m`;
-
-    const landingX = TANK.x1 + calc.range * PX_PER_M;
-    landing.setAttribute('cx', String(landingX));
-    landingLabel.setAttribute('x', String(Math.min(355, landingX)));
-    landingLabel.textContent = `R = ${formatFixed(calc.range, 2)} m`;
-    const maxX = TANK.x1 + calc.maxRange * PX_PER_M;
-    maxMarker.setAttribute('x1', String(maxX));
-    maxMarker.setAttribute('x2', String(maxX));
-    maxLabel.setAttribute('x', String(Math.min(340, maxX)));
-    maxLabel.textContent = `R terjauh = H = ${formatFixed(calc.maxRange, 2)} m`;
-    heightLabel.setAttribute('x', String((TANK.x0 + TANK.x1) / 2));
-    heightLabel.setAttribute('y', String(surfaceY - 20));
-    heightLabel.textContent = `H = ${formatFixed(values.height, 2)} m`;
-    seed();
-    renderDots();
-  }
+    // where the jet lands, and the farthest it could land from this height
+    const landing: Vec3 = [x1 + result.range * PX_PER_M, 0, 0];
+    view.face(arc(landing, 6, 0, 2 * Math.PI, 'level'), '#facc15', { bias: -900 });
+    const farthest = x1 + result.maxRange * PX_PER_M;
+    view.line([[farthest, 0, -20], [farthest, 0, 20]], '#e2e8f0', 1.5, { dash: '3 3', bias: -900 });
+    view.label([landing[0], 0, 0], 'fd-strong', `R = ${formatFixed(result.range, 2)} m`, { dy: 17 });
+    view.label([farthest, 0, 0], 'fd-muted', `R terjauh = H = ${formatFixed(result.maxRange, 2)} m`, { dy: 31 });
+  }, 'fd-halo', { yaw: 0.2, pitch: [0.1, 0.26] });
 
   function readout(calc: JetResult): Readout {
     return {
@@ -188,19 +132,22 @@ export function createScene(host: HTMLElement): Scene<JetValues> {
 
   return {
     update(next) {
+      values = next;
       calc = computeJet(next);
-      draw(next, calc);
+      seed();
+      picture.redraw();
       return readout(calc);
     },
     tick(dt) {
       const result = current();
       for (let i = 0; i < age.length; i += 1) age[i] = (age[i] + dt) % result.fallTime;
-      renderDots();
+      picture.redraw();
       return readout(result);
     },
     reset() {
       seed();
-      renderDots();
+      picture.resetView();
+      picture.redraw();
     },
     destroy() {
       root.remove();

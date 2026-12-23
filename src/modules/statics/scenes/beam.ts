@@ -5,19 +5,22 @@
 import { formatFixed } from '../../../core/format';
 import { STANDARD_GRAVITY } from '../../../core/physics/constants';
 import { beamReactions } from '../../../core/physics/statics';
+import { BEHIND, createPicture3d, floor } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, createArrow, ground, mountSvg, one, place, px } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, mountSvg, one } from './view';
 
 const BEAM_LENGTH = 4; // m
 const SUPPORT_A = 0.5; // m from the left end
 const SUPPORT_B = 3.5; // m from the left end
-const LEFT_X = 40;
 const PX_PER_M = 80;
-const BEAM_TOP = 130;
-const BEAM_BOTTOM = 142;
 const PX_PER_N = 0.05;
-const DIM_Y = 236;
+// Picture in px; the origin is the middle of the beam's lower face.
+const BEAM = { height: 12, depth: 34 };
+const STAND = 72; // height of a support
+const FRONT = 27; // z of the support forces, just in front of the stands
+const RULER_Z = 42; // z of the distance line on the floor
 
 export interface BeamValues {
   /** kg */
@@ -43,103 +46,74 @@ export function computeBeam({ beamMass, loadMass, position }: BeamValues) {
   };
 }
 
-const xOf = (meters: number) => LEFT_X + meters * PX_PER_M;
+const xOf = (meters: number) => (meters - BEAM_LENGTH / 2) * PX_PER_M;
 
 export function createScene(host: HTMLElement): Scene<BeamValues> {
   const { root, svg } = mountSvg(host, 'Balok di atas dua tumpuan dengan satu beban dan gaya tumpuannya');
-  svg.append(svgEl('text', { class: 'st-muted', x: 10, y: 14 }, 'Balok seragam 4 m di atas dua tumpuan, dengan satu beban'));
-
-  // supports (fixed)
-  for (const [meters, color, name] of [
-    [SUPPORT_A, COLORS.first, 'A'],
-    [SUPPORT_B, COLORS.second, 'B'],
-  ] as const) {
-    const x = xOf(meters);
-    svg.append(svgEl('polygon', { class: 'st-support', points: `${x},${BEAM_BOTTOM} ${x - 10},158 ${x + 10},158` }));
-    ground(svg, x - 18, x + 18, 158);
-    svg.append(svgEl('text', { class: 'st-strong', x: x + (name === 'A' ? -16 : 16), y: 156, 'text-anchor': name === 'A' ? 'end' : 'start', style: `fill:${color}` }, name));
-  }
+  const forceLine = svgEl('text', { class: 'st-strong', x: 10, y: 262 });
+  const torqueLine = svgEl('text', { class: 'st-text', x: 10, y: 277 });
   svg.append(
-    svgEl('rect', { class: 'st-beam', x: LEFT_X, y: BEAM_TOP, width: BEAM_LENGTH * PX_PER_M, height: BEAM_BOTTOM - BEAM_TOP, rx: 2 }),
-  );
-  for (let m = 0.5; m < BEAM_LENGTH; m += 0.5) {
-    svg.append(svgEl('line', { class: 'st-tick', x1: xOf(m), x2: xOf(m), y1: BEAM_TOP + 1, y2: BEAM_TOP + 5 }));
-  }
-
-  const reactionA = createArrow(svg, COLORS.support);
-  const reactionB = createArrow(svg, COLORS.support);
-  const beamWeightArrow = createArrow(svg, COLORS.weight);
-  const loadArrow = createArrow(svg, COLORS.weight);
-  const loadBox = svgEl('rect', { fill: 'var(--c-body-b)', stroke: '#7c2d12', 'stroke-width': 1.5, rx: 2 });
-  svg.append(loadBox);
-  const labelA = svgEl('text', { class: 'st-strong st-halo', 'text-anchor': 'middle', style: `fill:${COLORS.first}` });
-  const labelB = svgEl('text', { class: 'st-strong st-halo', 'text-anchor': 'middle', style: `fill:${COLORS.second}` });
-  const beamWeightLabel = svgEl('text', { class: 'st-text st-halo', 'text-anchor': 'middle' });
-  const loadMassLabel = svgEl('text', { class: 'st-strong st-halo', 'text-anchor': 'middle' });
-  const loadWeightLabel = svgEl('text', { class: 'st-text st-halo', 'text-anchor': 'middle' });
-  const dimLine = svgEl('line', { class: 'st-dim', x1: LEFT_X, y1: DIM_Y, y2: DIM_Y });
-  const dimTickA = svgEl('line', { class: 'st-dim', x1: LEFT_X, x2: LEFT_X, y1: DIM_Y - 4, y2: DIM_Y + 4 });
-  const dimTickB = svgEl('line', { class: 'st-dim', y1: DIM_Y - 4, y2: DIM_Y + 4 });
-  const dimLabel = svgEl('text', { class: 'st-text st-halo', 'text-anchor': 'middle' });
-  const forceLine = svgEl('text', { class: 'st-strong', x: 10, y: 256 });
-  const torqueLine = svgEl('text', { class: 'st-text', x: 10, y: 272 });
-  svg.append(
-    labelA,
-    labelB,
-    beamWeightLabel,
-    loadMassLabel,
-    loadWeightLabel,
-    dimLine,
-    dimTickA,
-    dimTickB,
-    dimLabel,
+    svgEl('text', { class: 'st-muted', x: 10, y: 14 }, 'Balok seragam 4 m di atas dua tumpuan, dengan satu beban'),
     forceLine,
     torqueLine,
-    svgEl('text', { class: 'st-muted', x: 10, y: 290 }, 'Panah hijau: gaya tumpuan. Kuning: berat. Panjang panah sebanding gaya.'),
+    svgEl('text', { class: 'st-muted', x: 10, y: 292 }, 'Panah hijau: gaya tumpuan. Kuning: berat. Panjang panah sebanding gaya.'),
   );
+
+  let values: BeamValues;
+  let forces: ReturnType<typeof computeBeam>;
+
+  const picture = createPicture3d(svg, { cx: 200, cy: 148, scale: 1, yaw: 0.14, pitch: 0.24 }, (view) => {
+    floor(view, -178, 178, -STAND, 100, '#334155', 6);
+    for (const [meters, force, color, name, index] of [
+      [SUPPORT_A, forces.left, COLORS.first, 'A', '₁'],
+      [SUPPORT_B, forces.right, COLORS.second, 'B', '₂'],
+    ] as const) {
+      const x = xOf(meters);
+      view.prism([[x, 0], [x - 15, -STAND], [x + 15, -STAND]], 0, BEAM.depth + 10, '#64748b', { bias: -300 });
+      const length = force * PX_PER_N;
+      view.arrow([x, -length, FRONT], [x, 0, FRONT], COLORS.support, 5, { bias: 500 });
+      const side = name === 'A' ? -1 : 1;
+      // below a short arrow, beside a long one, so it stays clear of the letter A or B and of the distance line
+      const place = length > 40 ? { dx: -8 * side, dy: 2, anchor: side < 0 ? 'start' as const : 'end' as const } : { dy: 13 };
+      view.label([x, -Math.max(length, 20), FRONT], 'st-strong', `N${index} = ${one(force)} N`, { ...place, fill: color });
+      view.label([x + side * 17, -14, 0], 'st-strong', name, { anchor: side < 0 ? 'end' : 'start', fill: color });
+    }
+    view.box([0, BEAM.height / 2, 0], [BEAM_LENGTH * PX_PER_M, BEAM.height, BEAM.depth], '#94a3b8');
+    for (let m = 0.5; m < BEAM_LENGTH; m += 0.5) view.line([[xOf(m), BEAM.height, -BEAM.depth / 2], [xOf(m), BEAM.height, BEAM.depth / 2]], '#fde68a', 0.8, { bias: 1, opacity: 0.7 });
+    const drop = forces.beamWeight * PX_PER_N;
+    view.arrow([0, BEAM.height / 2, FRONT], [0, BEAM.height / 2 - drop, FRONT], COLORS.weight, 5, { bias: 500 });
+    view.label([0, BEAM.height / 2 - drop, FRONT], 'st-text', `Mg = ${one(forces.beamWeight)} N`, { dy: 13 });
+
+    const x = xOf(values.position);
+    if (values.loadMass > 0) {
+      const s = 14 + 0.2 * values.loadMass;
+      const top = BEAM.height + s;
+      const tail: Vec3 = [x, top + forces.loadWeight * PX_PER_N, 0];
+      view.box([x, BEAM.height + s / 2, 0], [s, s, s], '#f97316', { bias: 200 });
+      view.arrow(tail, [x, top, 0], COLORS.weight, 5, { bias: 500 });
+      view.label(tail, 'st-strong', `${formatFixed(values.loadMass, 0)} kg`, { dy: -18 });
+      view.label(tail, 'st-text', `mg = ${one(forces.loadWeight)} N`, { dy: -5 });
+    } else {
+      view.label([x, BEAM.height, 0], 'st-text', 'tanpa beban', { dy: -10 });
+    }
+
+    // distance of the load from the left end, on the floor in front of the beam
+    const left = xOf(0);
+    const mark = (at: number): void => view.line([[at, -STAND, RULER_Z - 6], [at, -STAND, RULER_Z + 6]], '#cbd5e1', 1.4, { bias: BEHIND / 2 });
+    view.line([[left, -STAND, RULER_Z], [x, -STAND, RULER_Z]], '#cbd5e1', 1.4, { bias: BEHIND / 2 });
+    mark(left);
+    mark(x);
+    view.label([(left + x) / 2, -STAND, RULER_Z], 'st-text', `x = ${formatFixed(values.position, 2)} m`, { dy: 14 });
+  }, 'st-halo', { yaw: 0.24, pitch: [0.12, 0.34] });
 
   let readout: Readout;
 
-  function update(values: BeamValues): Readout {
+  function update(next: BeamValues): Readout {
+    values = next;
     const { beamMass, loadMass, position } = values;
     const r = computeBeam(values);
-    const xA = xOf(SUPPORT_A);
-    const xB = xOf(SUPPORT_B);
-    const xLoad = xOf(position);
-
-    const tailA = BEAM_BOTTOM + r.left * PX_PER_N;
-    const tailB = BEAM_BOTTOM + r.right * PX_PER_N;
-    reactionA.set(xA, tailA, xA, BEAM_BOTTOM);
-    reactionB.set(xB, tailB, xB, BEAM_BOTTOM);
-    place(labelA, xA, Math.max(tailA + 13, 174), `N₁ = ${one(r.left)} N`);
-    place(labelB, xB, Math.max(tailB + 13, 174), `N₂ = ${one(r.right)} N`);
-
-    const beamTail = BEAM_BOTTOM + r.beamWeight * PX_PER_N;
-    beamWeightArrow.set(xOf(BEAM_LENGTH / 2), BEAM_BOTTOM, xOf(BEAM_LENGTH / 2), beamTail);
-    place(beamWeightLabel, xOf(BEAM_LENGTH / 2), beamTail + 13, `Mg = ${one(r.beamWeight)} N`);
-
-    if (loadMass > 0) {
-      const s = 14 + 0.2 * loadMass;
-      loadBox.setAttribute('visibility', 'visible');
-      loadBox.setAttribute('x', px(xLoad - s / 2));
-      loadBox.setAttribute('y', px(BEAM_TOP - s));
-      loadBox.setAttribute('width', px(s));
-      loadBox.setAttribute('height', px(s));
-      const tail = BEAM_TOP - s - r.loadWeight * PX_PER_N;
-      loadArrow.set(xLoad, tail, xLoad, BEAM_TOP - s);
-      place(loadMassLabel, xLoad, tail - 18, `${formatFixed(loadMass, 0)} kg`);
-      place(loadWeightLabel, xLoad, tail - 5, `mg = ${one(r.loadWeight)} N`);
-    } else {
-      loadBox.setAttribute('visibility', 'hidden');
-      loadArrow.hide();
-      loadMassLabel.setAttribute('visibility', 'hidden');
-      place(loadWeightLabel, xLoad, BEAM_TOP - 6, 'tanpa beban');
-    }
-
-    dimLine.setAttribute('x2', px(xLoad));
-    dimTickB.setAttribute('x1', px(xLoad));
-    dimTickB.setAttribute('x2', px(xLoad));
-    place(dimLabel, (LEFT_X + xLoad) / 2, DIM_Y - 5, `x = ${formatFixed(position, 2)} m`);
+    forces = r;
+    picture.redraw();
 
     forceLine.textContent = `Gaya: N₁ + N₂ = (M + m) g = ${one(r.totalWeight)} N`;
     torqueLine.textContent = `Torsi terhadap A: N₂ × 3,0 m = ${one(r.torqueAboutA)} N·m = torsi kedua berat`;
@@ -171,7 +145,10 @@ export function createScene(host: HTMLElement): Scene<BeamValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (forces) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

@@ -1,8 +1,12 @@
-// Dasar level: an AC source v = Vmax sin(wt) across one resistor. The screen shows v and i (in phase), the instantaneous
+// Dasar level: an AC source v = Vmax sin(wt) across one resistor. A 3D circuit shows the
+// swinging charges, the present current and the heating of the resistor; the plots show v and i (in phase), the instantaneous
 // power p = v i (never negative, its average is half its peak), and Vrms, Irms and the average power. The cursor sweeps
 // across two periods at a slowed-down rate; the numbers come from core/physics/ac.ts, never from integration.
 import { currentAt, resistorOnly, voltageAt } from '../../../core/physics/ac';
+import { createPicture3d, floor } from '../../../core/picture3d';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3 } from '../../../core/view3d';
+import { drum, wire } from './solids';
 import type { Box } from './view';
 import { COLORS, PERIODS, addLegend, addText, advanceSweep, amps, createCurve, createCursor, createPlot, createTimeAxis, mountSvg, ms, num, sample, slowLine, slowNote } from './view';
 
@@ -12,9 +16,41 @@ export interface ResistorValues {
   resistance: number;
 }
 
-const BOX_V: Box = { x: 50, y: 34, width: 290, height: 100 };
-const BOX_P: Box = { x: 50, y: 162, width: 290, height: 80 };
+const BOX_V: Box = { x: 50, y: 136, width: 290, height: 56 };
+const BOX_P: Box = { x: 50, y: 216, width: 290, height: 42 };
 const MARGIN = 1.12; // the plot range is this much larger than the peak, so the curves do not touch the frame
+
+// circuit on a board, world px: positive current leaves the source at the back, runs right through the resistor and returns in front
+const SOURCE_X = -128;
+const RIGHT_X = 140;
+const BACK_Z = -26;
+const FRONT_Z = 26;
+const WIRE_Y = 5;
+const LOOP: Vec3[] = [[SOURCE_X, WIRE_Y, BACK_Z], [RIGHT_X, WIRE_Y, BACK_Z], [RIGHT_X, WIRE_Y, FRONT_Z], [SOURCE_X, WIRE_Y, FRONT_Z]];
+const SWING = 9; // px, how far the drawn charges swing to either side (not to scale)
+const CHARGES = 22;
+
+/** Point at a distance along the open wire LOOP, px. */
+function onLoop(distance: number): Vec3 {
+  let rest = distance;
+  for (let k = 1; k < LOOP.length; k += 1) {
+    const [a, b] = [LOOP[k - 1], LOOP[k]];
+    const length = Math.hypot(b[0] - a[0], b[2] - a[2]);
+    if (rest <= length || k === LOOP.length - 1) {
+      const f = rest / length;
+      return [a[0] + (b[0] - a[0]) * f, WIRE_Y, a[2] + (b[2] - a[2]) * f];
+    }
+    rest -= length;
+  }
+  return LOOP[0];
+}
+const LOOP_LENGTH = 2 * (RIGHT_X - SOURCE_X) + FRONT_Z - BACK_Z;
+
+/** Dull to bright orange for a share of the peak power from 0 to 1. */
+function glow(share: number): string {
+  const mix = (from: number, to: number) => Math.round(from + (to - from) * share).toString(16).padStart(2, '0');
+  return `#${mix(0x7a, 0xff)}${mix(0x52, 0x8a)}${mix(0x3c, 0x2a)}`;
+}
 
 export function createScene(host: HTMLElement): Scene<ResistorValues> {
   const { root, svg } = mountSvg(host, 'Grafik tegangan, arus, dan daya sesaat pada satu resistor yang dihubungkan ke sumber bolak-balik');
@@ -30,14 +66,36 @@ export function createScene(host: HTMLElement): Scene<ResistorValues> {
   const timeLabel = addText(svg, 'ca-strong', 392, 16, '', 'end');
   addLegend(svg, BOX_V.x, BOX_V.y - 5, [{ text: 'v (V)', color: COLORS.voltage }, { text: 'i (A)', color: COLORS.current }, { text: 'sefase: puncak dan nol bersamaan' }]);
   addLegend(svg, BOX_P.x, BOX_P.y - 5, [{ text: 'p = v · i (W)', color: COLORS.power }, { text: 'tidak pernah negatif' }]);
-  addText(svg, 'ca-muted', 8, 276, 'Kurva i digambar setinggi v (skala sumbu kiri V, sumbu kanan A)');
-  const slowText = addText(svg, 'ca-muted', 8, 290, '');
+  addText(svg, 'ca-muted', 200, 116, 'Panah i: arus sesaat. Resistor makin terang saat dayanya makin besar.', 'middle');
+  addText(svg, 'ca-muted', 8, 283, 'Kurva i digambar setinggi v (skala sumbu kiri V, sumbu kanan A)');
+  const slowText = addText(svg, 'ca-muted', 8, 295, '');
 
   let values!: ResistorValues;
   let calc!: ReturnType<typeof resistorOnly>;
   let omega = 0;
   let u = 0;
   let started = false;
+
+  const picture = createPicture3d(svg, { cx: 200, cy: 76, scale: 1, yaw: 0.05, pitch: 0.55 }, (view) => {
+    const phase = 2 * Math.PI * PERIODS * u;
+    const share = Math.sin(phase); // i / I maks, in phase with v
+    floor(view, -170, 170, 0, 78, '#27405c');
+    wire(view, LOOP);
+    view.box([SOURCE_X, 12, 0], [40, 24, 62], '#334155');
+    view.line(Array.from({ length: 17 }, (_, i): Vec3 => [SOURCE_X - 12 + (24 * i) / 16, 12 + 7 * Math.sin((2 * Math.PI * i) / 16), 31.5]), COLORS.voltage, 2, { bias: 60 });
+    view.label([SOURCE_X, 24, -31], 'ca-text', 'sumber AC', { dy: -5 });
+    drum(view, [-32, 12, BACK_Z], [52, 12, BACK_Z], 10, glow(share * share), { bias: 12 });
+    view.label([10, 24, BACK_Z], 'ca-text', `R = ${num(values.resistance)} Ω`, { dy: -6 });
+    // the charges swing: their displacement is the integral of the current, proportional to 1 - cos(wt)
+    const shift = -SWING * Math.cos(phase);
+    for (let k = 0; k < CHARGES; k += 1) {
+      const p = onLoop(((k + 0.5) * LOOP_LENGTH) / CHARGES + shift);
+      if (p[0] > SOURCE_X + 20) view.ball(p, 3, '#fde68a', { bias: 3 });
+    }
+    // positive current runs to the left in the front wire
+    if (Math.abs(share) > 0.03) view.arrow([10, WIRE_Y + 9, FRONT_Z], [10 - 48 * share, WIRE_Y + 9, FRONT_Z], COLORS.current, 5, { bias: 80 });
+    view.label([10, WIRE_Y, FRONT_Z], 'ca-strong', 'i', { dx: 12 * Math.sign(share || 1), dy: -4, fill: COLORS.current });
+  }, 'ca-halo', { yaw: 0.08, pitch: [0.35, 0.6] });
 
   function readout(): Readout {
     const { vmax, frequency, resistance } = values;
@@ -79,6 +137,7 @@ export function createScene(host: HTMLElement): Scene<ResistorValues> {
     const t = (u * PERIODS) / values.frequency;
     const v = voltageAt(values.vmax, omega, t);
     const i = currentAt(calc.imax, omega, 0, t);
+    picture.redraw();
     cursorV.place(u, [v, i * values.resistance]);
     cursorP.place(u, [v * i]);
     timeLabel.textContent = `t = ${ms(t)} ms`;
@@ -127,6 +186,7 @@ export function createScene(host: HTMLElement): Scene<ResistorValues> {
     reset() {
       u = 0;
       started = false;
+      picture.resetView();
       if (values) draw();
     },
     destroy() {

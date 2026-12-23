@@ -1,5 +1,5 @@
 // Shared drawing helpers for the digital-logic scenes (SVG, viewBox 0 0 400 300): text with subscripts and a halo, wires colored
-// by logic level, bit boxes, small number formatting (Indonesian decimals, real minus sign, three significant digits) and the
+// by logic level (the solid circuit parts are in board.ts), small number formatting (Indonesian decimals, real minus sign, three significant digits) and the
 // Indonesian names of the transistor regions. Everything is positioned from plain numbers so no element can leave the stage.
 import { formatFixed } from '../../../core/format';
 import type { Bit, MosRegion } from '../../../core/physics/digital-logic';
@@ -26,6 +26,7 @@ const STYLE = `
 .dl-strong { fill: var(--c-stage-text); font: 700 12px var(--font-body); }
 .dl-big { fill: var(--c-stage-text); font: 700 14px var(--font-body); }
 .dl-bit { font: 700 11px var(--font-body); }
+.dl-region { font: 700 10px var(--font-body); }
 .dl-warn { fill: #f87171; font: 700 10.5px var(--font-body); }
 .dl-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
 .dl-frame { fill: none; stroke: var(--c-border); stroke-opacity: 0.6; }
@@ -33,9 +34,7 @@ const STYLE = `
 .dl-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .dl-curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .dl-wire { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.dl-gate { fill: rgba(148, 163, 184, 0.14); stroke: #e2e8f0; stroke-width: 2.2; stroke-linejoin: round; }
 .dl-part { fill: none; stroke: #e2e8f0; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
-.dl-box { fill: rgba(148, 163, 184, 0.12); stroke: #e2e8f0; stroke-width: 1.6; }
 .dl-dot { stroke: #0f172a; stroke-width: 1.5; }
 `;
 
@@ -94,24 +93,6 @@ export function pointsAttr(points: Pt[]): string {
 /** Wire colored by its logic level. */
 export function drawWire(layer: SVGElement, points: Pt[], bit: Bit): void {
   layer.append(svgEl('polyline', { class: 'dl-wire', stroke: levelColor(bit), points: pointsAttr(points) }));
-}
-
-/** Small square showing one bit (filled with the level color), centered at (x, y). */
-export function drawBit(layer: SVGElement, x: number, y: number, bit: Bit, size = 16): void {
-  layer.append(
-    svgEl('rect', {
-      x: px(x - size / 2),
-      y: px(y - size / 2),
-      width: size,
-      height: size,
-      rx: 3,
-      fill: levelColor(bit),
-      'fill-opacity': bit === 1 ? 0.9 : 0.35,
-      stroke: levelColor(bit),
-      'stroke-width': 1.2,
-    }),
-    svgEl('text', { class: 'dl-bit', x: px(x), y: px(y + 4), 'text-anchor': 'middle', fill: bit === 1 ? '#0f172a' : '#e2e8f0' }, String(bit)),
-  );
 }
 
 export function dot(layer: SVGElement, x: number, y: number, color: string, r = 4.5): void {

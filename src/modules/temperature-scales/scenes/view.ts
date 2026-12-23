@@ -1,8 +1,10 @@
-// Shared drawing helpers for the temperature scale scenes (SVG, viewBox 0 0 400 300): text with subscripts and a halo, a liquid
+// Shared drawing helpers for the temperature scale scenes (SVG, viewBox 0 0 400 300): text with subscripts and a halo, a 3D
 // thermometer whose column height comes from the Celsius temperature, its tick marks, and number formatting (Indonesian decimals,
 // real minus sign).
 import { formatFixed, formatNumber } from '../../../core/format';
-import { mountSvgRoot, svgEl } from '../../../core/svg';
+import { arc } from '../../../core/picture3d';
+import { mountSvgRoot, setSvgText, svgEl } from '../../../core/svg';
+import type { Camera, PaintOptions, Vec3, View3d } from '../../../core/view3d';
 
 export const COLORS = {
   liquid: '#f87171',
@@ -41,25 +43,52 @@ export function rich(
   content: string,
   anchor: 'start' | 'middle' | 'end' = 'start',
   fill?: string,
-): SVGTextElement {
+): void {
   const attrs: Record<string, string | number> = { class: `${cls} ts-halo`, x: px(x), y: px(y), 'text-anchor': anchor };
   if (fill) attrs.style = `fill:${fill}`;
   const text = svgEl('text', attrs);
-  let lowered = false;
-  content.split(/_\{([^}]*)\}/).forEach((part, i) => {
-    if (i % 2 === 1) {
-      text.append(svgEl('tspan', { 'font-size': '75%', dy: 3 }, part));
-      lowered = true;
-    } else if (part) {
-      // a leading space after a subscript is collapsed by some renderers: replace it by a horizontal shift
-      if (lowered) text.append(svgEl('tspan', { dy: -3, dx: part.startsWith(' ') ? 3 : 0 }, part.trimStart()));
-      else text.append(part);
-      lowered = false;
-    }
-  });
+  setSvgText(text, content);
   layer.append(text);
-  return text;
 }
+
+const GLASS = COLORS.glass;
+type Anchor = 'start' | 'middle' | 'end';
+
+/**
+ * A 3D space that keeps stage positions (viewBox px) for everything in the plane z = 0 in the first view, so flat texts and
+ * graphs still line up with it. (x0, y0) is the point about which the picture turns. The helpers take stage positions.
+ */
+export function stageSpace(x0: number, y0: number, yaw = 0, pitch = 0.2) {
+  const camera: Camera = { cx: x0, cy: y0, scale: 1 / Math.cos(pitch), yaw, pitch };
+  const at = (x: number, y: number, z = 0): Vec3 => [x - x0, y0 - y, z];
+
+  /** Upright round column between two heights. */
+  function column(view: View3d, x: number, bottom: number, top: number, radius: number, color: string, options: PaintOptions & { top?: string } = {}): void {
+    if (bottom - top > 0.05) view.cylinder(at(x, bottom), radius, bottom - top, color, options);
+  }
+
+  /** See-through round vessel, painted over its contents. */
+  function glass(view: View3d, x: number, bottom: number, top: number, radius: number, bias = 200): void {
+    column(view, x, bottom, top, radius, '#e2e8f0', { opacity: 0.14, bias });
+    const [dx, dz] = [radius * Math.cos(camera.yaw), radius * Math.sin(camera.yaw)];
+    for (const side of [1, -1]) view.line([at(x + side * dx, bottom, side * dz), at(x + side * dx, top, side * dz)], GLASS, 1.5, { bias: bias + 1 });
+    view.line(arc(at(x, top), radius, 0, 2 * Math.PI, 'level'), GLASS, 1.3, { bias: bias + 1 });
+    view.line(arc(at(x, bottom), radius, Math.PI - camera.yaw, 2 * Math.PI - camera.yaw, 'level'), GLASS, 1.5, { bias: bias + 1 });
+  }
+
+  /** Straight mark (guide, ruler, dimension) in the plane z = 0, in front of the solids. */
+  function mark(view: View3d, xa: number, ya: number, xb: number, yb: number, color: string, width = 1.2, dash?: string): void {
+    view.line([at(xa, ya), at(xb, yb)], color, width, { bias: 400, dash });
+  }
+
+  function text(view: View3d, cls: string, x: number, y: number, content: string, anchor: Anchor = 'start', fill?: string): void {
+    view.label(at(x, y), cls, content, { anchor, fill });
+  }
+
+  return { camera, at, column, glass, mark, text };
+}
+
+export type StageSpace = ReturnType<typeof stageSpace>;
 
 /** Fixed decimals with a real minus sign. */
 export function fixed(value: number, digits: number): string {
@@ -95,16 +124,15 @@ export function heightOf(scale: HeightScale, celsius: number): number {
   return scale.yMin + ((celsius - scale.min) / (scale.max - scale.min)) * (scale.yMax - scale.yMin);
 }
 
-/** Glass tube with bulb, filled up to the Celsius temperature. */
-export function thermometer(layer: SVGElement, cx: number, scale: HeightScale, celsius: number): void {
+/** Glass tube with bulb on a board, filled up to the Celsius temperature. */
+export function thermometer(view: View3d, space: StageSpace, cx: number, scale: HeightScale, celsius: number): void {
+  const { at, column } = space;
   const top = scale.yMax - 5;
   const bulbY = scale.yMin + 11;
-  const y = heightOf(scale, celsius);
-  layer.append(
-    svgEl('rect', { x: cx - 5, y: px(top), width: 10, height: px(bulbY - top), rx: 5, fill: 'var(--c-stage)', stroke: COLORS.glass, 'stroke-width': 1.3 }),
-    svgEl('circle', { cx, cy: px(bulbY), r: 10, fill: COLORS.liquid, stroke: COLORS.glass, 'stroke-width': 1.3 }),
-    svgEl('rect', { x: cx - 3, y: px(y), width: 6, height: px(bulbY - y), fill: COLORS.liquid }),
-  );
+  view.box(at(cx + 19, (top + bulbY) / 2 + 2, -15), [64, bulbY - top + 24, 8], '#1e3a5f', { bias: -2000 });
+  view.line([at(cx, bulbY), at(cx, heightOf(scale, celsius))], COLORS.liquid, 5, { bias: -10 });
+  view.ball(at(cx, bulbY), 10, COLORS.liquid);
+  column(view, cx, bulbY - 8, top, 5, '#e2e8f0', { opacity: 0.3, bias: 10 });
 }
 
 export interface ScaleMarks {
@@ -117,41 +145,37 @@ export interface ScaleMarks {
   fixedPoints: { reading: number; text: string }[];
 }
 
-/** Scale label on a plain backing, so horizontal guide lines never run through the digits. */
-function scaleLabel(layer: SVGElement, cls: string, x: number, y: number, content: string, fill?: string): void {
-  layer.append(svgEl('rect', { x: x - 1, y: px(y - 6), width: content.length * 6 + 2, height: 12, fill: 'var(--c-stage)' }));
-  rich(layer, cls, x, y + 3.7, content, 'start', fill);
-}
-
 /** Tick marks right of a tube at round readings; labels too close to a fixed point are left out in favour of the fixed point. */
-export function scaleMarks(layer: SVGElement, cx: number, scale: HeightScale, marks: ScaleMarks): void {
+export function scaleMarks(view: View3d, space: StageSpace, cx: number, scale: HeightScale, marks: ScaleMarks): void {
+  const { mark, text } = space;
   const lo = marks.fromCelsius(scale.min);
   const hi = marks.fromCelsius(scale.max);
   const fixedY = marks.fixedPoints.map((p) => heightOf(scale, marks.toCelsius(p.reading)));
   for (let k = Math.ceil(lo / marks.step - 1e-9); k * marks.step <= hi + 1e-9; k++) {
     const y = heightOf(scale, marks.toCelsius(k * marks.step));
-    layer.append(svgEl('line', { class: 'ts-axis', x1: cx + 7, x2: cx + 12, y1: px(y), y2: px(y) }));
-    if (fixedY.every((f) => Math.abs(f - y) >= 12)) scaleLabel(layer, 'ts-muted', cx + 15, y, short(k * marks.step));
+    mark(view, cx + 7, y, cx + 12, y, COLORS.other, 1);
+    if (fixedY.every((f) => Math.abs(f - y) >= 12)) text(view, 'ts-muted', cx + 15, y + 3.7, short(k * marks.step));
   }
   marks.fixedPoints.forEach((p, i) => {
-    layer.append(svgEl('line', { x1: cx + 6, x2: cx + 13, y1: px(fixedY[i]), y2: px(fixedY[i]), stroke: COLORS.fixedPoint, 'stroke-width': 1.8 }));
-    scaleLabel(layer, 'ts-text', cx + 15, fixedY[i], p.text, COLORS.fixedPoint);
+    mark(view, cx + 6, fixedY[i], cx + 13, fixedY[i], COLORS.fixedPoint, 1.8);
+    text(view, 'ts-text', cx + 15, fixedY[i] + 3.7, p.text, 'start', COLORS.fixedPoint);
   });
 }
 
 /** Horizontal guide lines of the two fixed points with their names at the left edge, plus the line at the liquid level. */
-export function guides(layer: SVGElement, scale: HeightScale, x0: number, x1: number, celsius: number, ice: number, boiling: number): void {
+export function guides(view: View3d, space: StageSpace, scale: HeightScale, x0: number, x1: number, celsius: number, ice: number, boiling: number): void {
+  const { mark, text } = space;
   // the liquid level goes first, so the dashed fixed-point lines stay visible on top of it at 0 and 100 deg C
   const level = heightOf(scale, celsius);
-  layer.append(svgEl('line', { stroke: COLORS.level, 'stroke-width': 1.2, x1: x0, x2: x1, y1: px(level), y2: px(level) }));
+  mark(view, x0, level, x1, level, COLORS.level);
   const names: [number, string, string][] = [
     [boiling, 'air', 'mendidih'],
     [ice, 'es', 'melebur'],
   ];
   for (const [t, first, second] of names) {
     const y = heightOf(scale, t);
-    layer.append(svgEl('line', { class: 'ts-guide', stroke: COLORS.fixedPoint, x1: x0, x2: x1, y1: px(y), y2: px(y) }));
-    rich(layer, 'ts-muted', x0 - 4, y - 2, first, 'end', COLORS.fixedPoint);
-    rich(layer, 'ts-muted', x0 - 4, y + 9, second, 'end', COLORS.fixedPoint);
+    mark(view, x0, y, x1, y, COLORS.fixedPoint, 1, '3 3');
+    text(view, 'ts-muted', x0 - 4, y - 2, first, 'end', COLORS.fixedPoint);
+    text(view, 'ts-muted', x0 - 4, y + 9, second, 'end', COLORS.fixedPoint);
   }
 }

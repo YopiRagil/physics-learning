@@ -3,12 +3,12 @@
 // again at a larger angle. M = f_ob / f_ok, length f_ob + f_ok (refractingTelescope). The ray diagram is schematic (the two
 // focal lengths use different horizontal scales and the angles are exaggerated); the lower panel compares the apparent
 // size of the Moon (about 0.5 deg, a rounded value) with the naked eye and through the telescope, beta = M x 0.5 deg
-// (small-angle approximation). Static scene.
+// (small-angle approximation). Static scene; the ray diagram can be turned.
 import { formatNumber } from '../../../core/format';
 import { refractingTelescope } from '../../../core/physics/instruments';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, convexLens, eye, focusMark, mountSvg, ray, setSubText, uprightArrow } from './view';
+import { COLORS, benchPicture, mountSvg, setSubText } from './view';
 
 const AY = 95; // principal axis
 const XOB = 40; // objective
@@ -18,6 +18,7 @@ const Y1 = 16; // px, drawn height of the real image at the focal point (below t
 const OB_HALF = 30;
 const OK_HALF = 45;
 const EYE_X = 378;
+const BENCH_Y = 143; // top of the rail
 const HITS = [-24, 0, 24]; // px, where the three incoming rays meet the objective
 /** Apparent angular diameter of the Moon, degrees (rounded textbook value). */
 const MOON_DEG = 0.5;
@@ -40,17 +41,11 @@ const one = (v: number): string => formatNumber(v, 1);
 
 export function createScene(host: HTMLElement): Scene<TelescopeValues> {
   const { root, svg } = mountSvg(host, 'Teleskop bias Kepler: sinar sejajar dari Bulan, lensa objektif, bayangan di bidang fokus bersama (bidang yang melewati titik fokus), lensa okuler, dan perbandingan ukuran tampak Bulan');
-  const rays = svgEl('g');
-  const shapes = svgEl('g');
   const title = svgEl('text', { class: 'oi-strong oi-halo', x: 10, y: 16 }, 'Teleskop bias (Kepler), penyetelan normal');
   const detail = svgEl('text', { class: 'oi-text oi-halo', x: 10, y: 31 });
   svg.append(
-    svgEl('line', { class: 'oi-axis', x1: 0, y1: AY, x2: 400, y2: AY }),
-    convexLens(XOB, AY, OB_HALF, 5),
-    svgEl('text', { class: 'oi-text oi-halo', x: XOB, y: AY - OB_HALF - 6, 'text-anchor': 'middle' }, 'objektif'),
-    eye(EYE_X, AY),
-    rays, shapes, title, detail,
-    svgEl('text', { class: 'oi-muted', x: 10, y: 187 }, 'Diagram sinar skematis: jarak tidak berskala dan sudut dibesar-besarkan.'),
+    title, detail,
+    svgEl('text', { class: 'oi-muted', x: 10, y: 188 }, 'Diagram sinar skematis: jarak tidak berskala dan sudut dibesar-besarkan.'),
   );
 
   // lower panel: two equal fields of view, Moon diameter proportional to its apparent angle
@@ -64,49 +59,43 @@ export function createScene(host: HTMLElement): Scene<TelescopeValues> {
     nakedMoon, scopeMoon, nakedLabel, scopeLabel,
     svgEl('text', { class: 'oi-muted', x: 200, y: 296, 'text-anchor': 'middle' }, 'Diameter Bulan di gambar sebanding dengan sudut tampaknya.'),
   );
-  const eyepieceLens = svgEl('g');
-  svg.insertBefore(eyepieceLens, rays);
 
   let readout: Readout;
+  let values: TelescopeValues;
 
-  function update(values: TelescopeValues): Readout {
+  const picture = benchPicture(svg, AY, BENCH_Y, (bench, view) => {
     const { objective, eyepiece } = values;
-    const r = computeTelescope(values);
-    rays.replaceChildren();
-    shapes.replaceChildren();
-
     const xF = XOB + objective * K_OB;
     const xE = xF + eyepiece * K_OK;
     const slopeIn = Y1 / (xF - XOB); // downward, parallel incoming rays
     const slopeOut = -Y1 / (xE - xF); // upward, parallel outgoing rays
-    eyepieceLens.replaceChildren(
-      convexLens(xE, AY, OK_HALF, 7),
-      svgEl('text', { class: 'oi-text oi-halo', x: xE, y: AY - OK_HALF - 6, 'text-anchor': 'middle' }, 'okuler'),
-    );
+    bench.rail(34);
+    bench.lens(XOB, OB_HALF, 5, 'objektif');
+    bench.lens(xE, OK_HALF, 7, 'okuler');
+    bench.eye(EYE_X);
     const colors = [COLORS.ray1, COLORS.ray2, COLORS.ray3];
     HITS.forEach((y0, i) => {
       const yLens = AY + y0;
       const yEye = AY + Y1 + (Y1 - y0) * ((xE - xF) / (xF - XOB));
-      ray(rays, colors[i], 4, yLens - slopeIn * (XOB - 4), XOB, yLens);
-      ray(rays, colors[i], XOB, yLens, xE, yEye);
-      ray(rays, colors[i], xE, yEye, 400, yEye + slopeOut * (400 - xE));
+      bench.ray(colors[i], 4, yLens - slopeIn * (XOB - 4), XOB, yLens);
+      bench.ray(colors[i], XOB, yLens, xE, yEye);
+      bench.ray(colors[i], xE, yEye, 400, yEye + slopeOut * (400 - xE));
     });
-    focusMark(shapes, xF, AY, 'F', false);
-    shapes.append(
-      uprightArrow(xF, AY, AY + Y1, COLORS.image),
-      svgEl('text', { class: 'oi-small oi-halo', x: xF - 3, y: 134, 'text-anchor': 'end', fill: COLORS.image }, 'bayangan nyata'),
-      svgEl('text', { class: 'oi-small oi-halo', x: 6, y: 45 }, 'dari Bulan'),
-      // focal lengths and length of the tube
-      svgEl('line', { class: 'oi-dim', x1: XOB, y1: 152, x2: xF, y2: 152 }),
-      setSubText(svgEl('text', { class: 'oi-muted', x: (XOB + xF) / 2, y: 148, 'text-anchor': 'middle' }), `f_ob = ${formatNumber(objective, 0)} cm`),
-      svgEl('line', { class: 'oi-dim', x1: xF, y1: 152, x2: xE, y2: 152 }),
-      setSubText(svgEl('text', { class: 'oi-muted', x: xE + 4, y: 156 }), `f_ok = ${formatNumber(eyepiece, 0)} cm`),
-      svgEl('line', { class: 'oi-dim', x1: XOB, y1: 171, x2: xE, y2: 171 }),
-      svgEl('line', { class: 'oi-axis', x1: XOB, y1: 166, x2: XOB, y2: 176 }),
-      svgEl('line', { class: 'oi-axis', x1: xE, y1: 166, x2: xE, y2: 176 }),
-      svgEl('text', { class: 'oi-muted', x: (XOB + xE) / 2, y: 167, 'text-anchor': 'middle' }, `panjang ${formatNumber(r.lengthCm, 0)} cm`),
-    );
+    bench.focus(xF, 'F', false);
+    bench.standing(xF, AY + Y1, COLORS.image, true);
+    view.label(bench.at(xF, 134), 'oi-small', 'bayangan nyata', { dx: -3, anchor: 'end', fill: COLORS.image });
+    view.label(bench.at(6, 42), 'oi-small', 'dari Bulan', { anchor: 'start' });
+    // focal lengths and length of the tube
+    const [obText, okText] = [`f_ob = ${formatNumber(objective, 0)} cm`, `f_ok = ${formatNumber(eyepiece, 0)} cm`];
+    const wide = xE - XOB > 150; // room for the texts on the lines
+    bench.length(XOB, xF, 157, wide ? obText : '');
+    bench.length(xF, xE, 157, wide ? okText : `${obText}, ${okText}`, 'right');
+    bench.length(XOB, xE, 170, `panjang ${formatNumber(computeTelescope(values).lengthCm, 0)} cm`, wide ? 'on' : 'right');
+  }, 0.12, { yaw: 0.22, pitch: [0.05, 0.17] }); // little room above the panel below
 
+  function describe(): Readout {
+    const { objective, eyepiece } = values;
+    const r = computeTelescope(values);
     const mText = one(r.magnification);
     const moonText = formatNumber(r.moonDeg, 1);
     const betaText = one(r.apparentDeg);
@@ -116,7 +105,7 @@ export function createScene(host: HTMLElement): Scene<TelescopeValues> {
     nakedMoon.setAttribute('r', ((r.moonDeg * VIEW.pxPerDeg) / 2).toFixed(2));
     scopeMoon.setAttribute('r', Math.min(VIEW.r - 1, (r.apparentDeg * VIEW.pxPerDeg) / 2).toFixed(2));
 
-    readout = {
+    return {
       formulaHtml:
         `M = f<sub>ob</sub> / f<sub>ok</sub> = ${formatNumber(objective, 0)} cm / ${formatNumber(eyepiece, 0)} cm = <b>${mText}×</b>,   ` +
         `panjang = f<sub>ob</sub> + f<sub>ok</sub> = <b>${formatNumber(r.lengthCm, 0)} cm</b><br>` +
@@ -137,13 +126,20 @@ export function createScene(host: HTMLElement): Scene<TelescopeValues> {
         'Sudut tampak Bulan 0,5° adalah nilai yang dibulatkan. Lensa tipis ideal.',
       done: true,
     };
-    return readout;
   }
 
   return {
-    update,
+    update(next) {
+      values = next;
+      readout = describe();
+      picture.redraw();
+      return readout;
+    },
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (readout) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

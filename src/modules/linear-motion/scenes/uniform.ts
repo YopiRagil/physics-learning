@@ -7,7 +7,7 @@ import type { Scene } from '../../../core/types';
 import { COLORS, createGraph, createRoad, mountSvg, niceRange, sample } from './view';
 
 export const DURATION = 10; // s
-const LANE_Y = 78;
+const ROAD_Y = 76;
 
 export interface UniformValues {
   velocity: number;
@@ -32,22 +32,14 @@ function direction(velocity: number): string {
 
 export function createScene(host: HTMLElement): Scene<UniformValues> {
   const { root, svg } = mountSvg(host, 'Mobil bergerak lurus dengan kecepatan tetap dan grafik posisi terhadap waktu');
-  const road = createRoad(svg, [LANE_Y]);
-  const startMark = svgEl('line', { x1: 0, x2: 0, y1: LANE_Y - 26, y2: LANE_Y + 6, stroke: 'var(--c-stage-muted)', 'stroke-dasharray': '3 3' });
-  const startLabel = svgEl('text', { class: 'lm-muted', y: LANE_Y - 30, 'text-anchor': 'middle' }, 'x₀');
-  const trail = Array.from({ length: DURATION + 1 }, () => svgEl('circle', { r: 2.5, cy: LANE_Y, fill: COLORS.a, visibility: 'hidden' }));
+  const road = createRoad(svg, 1, ROAD_Y);
   const car = road.addCar(COLORS.a, 'mobil', 0);
   const graph = createGraph(svg, { x: 50, y: 142, width: 320, height: 118, xMax: DURATION, xLabel: 't (s)', yLabel: 'x (m): grafik posisi', color: COLORS.a });
   const timeLabel = svgEl('text', { class: 'lm-strong', x: 390, y: 18, 'text-anchor': 'end' });
   svg.append(
     svgEl('text', { class: 'lm-muted', x: 10, y: 18 }, 'GLB: kecepatan tetap'),
     timeLabel,
-    startMark,
-    startLabel,
-    ...trail,
   );
-  // keep the car above the trail dots and the start mark
-  svg.append(car.group);
 
   let values: UniformValues;
   let t = 0;
@@ -57,14 +49,10 @@ export function createScene(host: HTMLElement): Scene<UniformValues> {
     const time = Math.min(t, DURATION);
     const { x } = uniformMotion(values.x0, values.velocity, time);
     road.moveCar(car, x);
-    const startPx = road.toPx(values.x0);
-    startMark.setAttribute('x1', startPx.toFixed(1));
-    startMark.setAttribute('x2', startPx.toFixed(1));
-    startLabel.setAttribute('x', startPx.toFixed(1));
-    trail.forEach((dot, second) => {
-      dot.setAttribute('cx', road.toPx(uniformMotion(values.x0, values.velocity, second).x).toFixed(1));
-      dot.setAttribute('visibility', second <= time ? 'visible' : 'hidden');
-    });
+    const seconds = Array.from({ length: Math.floor(time) + 1 }, (_, second) => second);
+    road.setMarks([{ x: values.x0, color: '#94a3b8', label: 'x₀' }]);
+    road.setTrail(seconds.map((second) => uniformMotion(values.x0, values.velocity, second).x), COLORS.a);
+    road.redraw();
     graph.setSolid(sample((s) => uniformMotion(values.x0, values.velocity, s).x, time, Math.max(1, Math.round(time * 6))));
     graph.setDot(time, x);
     timeLabel.textContent = `t = ${formatFixed(time, 2)} s`;
@@ -123,6 +111,7 @@ export function createScene(host: HTMLElement): Scene<UniformValues> {
     reset() {
       t = 0;
       done = false;
+      road.resetView();
       if (values) draw();
     },
     destroy() {

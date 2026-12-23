@@ -1,13 +1,17 @@
-// Lanjut level: one gas at two temperatures T1 and T2. Both speed distributions are drawn (each has area 1) and the
+// Lanjut level: one gas at two temperatures T1 and T2. Both speed distributions are drawn as
+// solid 3D shapes, the wider (hotter) one in front (each front side has area 1), and the
 // tail above a threshold speed v0 is shaded under each curve; its area is the fraction of molecules faster than v0.
 // The fraction comes from the closed formula in core/physics/gas.ts. Static scene: it redraws when a slider changes.
 import { formatNumber, formatSci } from '../../../core/format';
 import { GASES, fractionAbove, maxwellDensity, moleculeMass, mostProbableSpeed } from '../../../core/physics/gas';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { PLOT, createPlot, curvePoints, gasLabel, mountSvg, speedAxisMax } from './view';
+import { PLOT, PLOT_CAMERA, PLOT_LIMITS, appendAxisTitles, createPlot, gasLabel, mountSvg, plotRange, speedAxisMax } from './view';
 
 const COLORS = { first: '#38bdf8', second: '#fb923c' };
+const ROW = 14; // px, thickness of each solid
+const GAP = 8; // px between the two solids
 const SPAN_LIMIT = 6; // v0 beyond this many v_mp of the hotter curve is not drawn (it only gets an arrow at the right edge)
 
 /** Slider values of this level (keys are the slider ids in the manifest). */
@@ -66,19 +70,13 @@ function percentValue(fraction: number): string {
 
 export function createScene(host: HTMLElement): Scene<DistributionValues> {
   const { root, svg } = mountSvg(host, 'Dua kurva sebaran laju molekul gas pada dua suhu, dengan daerah ekor di atas laju ambang berarsir');
-  const plot = createPlot(svg);
+  appendAxisTitles(svg);
 
-  const tails = [COLORS.first, COLORS.second].map((color) => svgEl('polygon', { fill: color, 'fill-opacity': 0.4 }));
-  const curves = [COLORS.first, COLORS.second].map((color) => svgEl('polyline', { class: 'gs-curve', stroke: color }));
-  const thresholdLine = svgEl('line', { y1: PLOT.y, y2: PLOT.y + PLOT.height, stroke: 'var(--c-stage-text)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' });
-  plot.append(thresholdLine);
-  tails.forEach((tail) => plot.append(tail));
-  curves.forEach((curve) => plot.append(curve));
-  const thresholdLabel = svgEl('text', { class: 'gs-strong', y: PLOT.y - 6 });
+  const thresholdLabel = svgEl('text', { class: 'gs-strong gs-halo', y: PLOT.y - 6 });
   const title = svgEl('text', { class: 'gs-strong', x: 10, y: 16 });
   const legendHead = svgEl('text', { class: 'gs-muted gs-halo', x: PLOT.x + PLOT.width - 4, y: PLOT.y + 14, 'text-anchor': 'end' }, 'Fraksi molekul dengan laju di atas v₀:');
   const legend = [COLORS.first, COLORS.second].map((color, i) =>
-    svgEl('text', { class: 'gs-strong gs-halo', fill: color, x: PLOT.x + PLOT.width - 4, y: PLOT.y + 30 + i * 15, 'text-anchor': 'end' }),
+    svgEl('text', { class: 'gs-strong gs-halo', style: `fill:${color}`, x: PLOT.x + PLOT.width - 4, y: PLOT.y + 30 + i * 15, 'text-anchor': 'end' }),
   );
   const ratioLine = svgEl('text', { class: 'gs-strong', x: 10, y: 262 });
   const temperatureLine = svgEl('text', { class: 'gs-text', x: 10, y: 277 });
@@ -87,9 +85,30 @@ export function createScene(host: HTMLElement): Scene<DistributionValues> {
     svgEl('text', { class: 'gs-muted', x: 10, y: 292 }, 'Fraksi = luas daerah berarsir di kanan v₀ (luas seluruh kurva = 1).'),
   );
 
+  const picture = createPicture3d(svg, { ...PLOT_CAMERA }, (view) => {
+    const depth = 2 * ROW + GAP;
+    const plot = createPlot(view, plotRange(calc.xMax, calc.peak), depth);
+    plot.axes();
+    const rows = [
+      { temperature: values.temperature1, color: COLORS.first },
+      { temperature: values.temperature2, color: COLORS.second },
+    ].sort((a, b) => a.temperature - b.temperature); // the colder, higher curve stands behind
+    rows.forEach(({ temperature, color }, i) => {
+      const row = { temperature, mass: calc.mass, z: i === 0 ? -ROW - GAP : 0, depth: ROW, color, bias: i === 0 ? -600 : 0 };
+      plot.hump({ ...row, opacity: i === 0 ? 0.75 : 0.6 });
+      plot.hump({ ...row, from: values.threshold, color, bias: row.bias + 100 });
+    });
+    if (!calc.inRange) return;
+    const [x] = plot.at(values.threshold, 0);
+    view.face([[x, 0, 0], [x, PLOT.height, 0], [x, PLOT.height, -depth], [x, 0, -depth]], '#e2e8f0', { opacity: 0.18, bias: 300 });
+    view.line([[x, 0, 0], [x, PLOT.height, 0]], '#e2e8f0', 1.5, { dash: '4 3', bias: 300 });
+  }, 'gs-halo', PLOT_LIMITS);
+
+  let values: DistributionValues;
+  let calc: ReturnType<typeof computeDistribution>;
   let readoutNow: Readout;
 
-  function makeReadout(values: DistributionValues, calc: ReturnType<typeof computeDistribution>): Readout {
+  function makeReadout(): Readout {
     const ratioText = ratioValue(calc.ratio);
     return {
       formulaHtml:
@@ -107,7 +126,7 @@ export function createScene(host: HTMLElement): Scene<DistributionValues> {
         { label: 'Fraksi pada T₂ dibanding fraksi pada T₁', value: ratioText, unit: 'kali' },
       ],
       note:
-        (values.temperature1 === values.temperature2 ? 'Kedua suhu sama, jadi kedua kurva berimpit dan perbandingannya 1. ' : '') +
+        (values.temperature1 === values.temperature2 ? 'Kedua suhu sama, jadi kedua kurva sama persis (digambar satu di belakang yang lain) dan perbandingannya 1. ' : '') +
         (calc.inRange ? '' : 'Laju ambang v₀ berada jauh di kanan daerah yang digambar (panah di tepi kanan); fraksinya tetap dihitung dari rumus. ') +
         'Suhu yang lebih tinggi menggeser puncak ke laju yang lebih besar dan melebarkan kurva (luasnya tetap 1). Fraksi molekul yang melewati laju ambang tinggi berubah jauh lebih besar daripada perbandingan suhunya: perubahannya eksponensial, bukan sebanding. ' +
         'Karena itu laju reaksi dan penguapan sangat peka terhadap suhu. Angka-angka ini hasil model gas ideal; gas nyata menyimpang dari sebaran ini.',
@@ -116,19 +135,15 @@ export function createScene(host: HTMLElement): Scene<DistributionValues> {
   }
 
   return {
-    update(values: DistributionValues): Readout {
-      const calc = computeDistribution(values);
-      plot.setRange(calc.xMax, calc.peak);
+    update(next: DistributionValues): Readout {
+      values = next;
+      calc = computeDistribution(values);
+      picture.redraw();
       const temperatures = [values.temperature1, values.temperature2];
       temperatures.forEach((temperature, i) => {
-        curves[i].setAttribute('points', plot.polyline(curvePoints(temperature, calc.mass, calc.xMax)));
-        tails[i].setAttribute('points', plot.area(temperature, calc.mass, values.threshold, calc.xMax));
         legend[i].textContent = `T${i === 0 ? '₁' : '₂'} = ${formatNumber(temperature, 0)} K: ${percentValue(i === 0 ? calc.first : calc.second)} %`;
       });
-      const lineX = calc.inRange ? plot.px(values.threshold) : PLOT.x + PLOT.width;
-      thresholdLine.setAttribute('x1', lineX.toFixed(1));
-      thresholdLine.setAttribute('x2', lineX.toFixed(1));
-      thresholdLine.setAttribute('visibility', calc.inRange ? 'visible' : 'hidden');
+      const lineX = calc.inRange ? PLOT.x + (values.threshold / calc.xMax) * PLOT.width : PLOT.x + PLOT.width;
       const labelText = `v₀ = ${formatNumber(values.threshold, 0)} m/s`;
       const farRight = lineX > PLOT.x + PLOT.width - 80;
       thresholdLabel.textContent = calc.inRange ? labelText : `${labelText} (di luar grafik) →`;
@@ -137,13 +152,16 @@ export function createScene(host: HTMLElement): Scene<DistributionValues> {
       title.textContent = `${gasLabel(calc.gas)}: sebaran laju pada ${formatNumber(values.temperature1, 0)} K dan ${formatNumber(values.temperature2, 0)} K`;
       ratioLine.textContent = `Fraksi pada T₂ / fraksi pada T₁ = ${ratioValue(calc.ratio)}`;
       temperatureLine.textContent = `Perbandingan suhu T₂ / T₁ = ${formatNumber(values.temperature2 / values.temperature1, 2)}`;
-      readoutNow = makeReadout(values, calc);
+      readoutNow = makeReadout();
       return readoutNow;
     },
     tick(): Readout {
       return readoutNow;
     },
-    reset(): void {},
+    reset(): void {
+      picture.resetView();
+      if (values) picture.redraw();
+    },
     destroy(): void {
       root.remove();
     },

@@ -1,20 +1,31 @@
 // Dasar level: a glowing body and how its radiation is shared between infrared, visible light and ultraviolet.
 import { glowRgb, peakWavelength, shares, totalPower } from '../../../core/physics/blackbody';
 import { formatFixed, formatNumber } from '../../../core/format';
-import { animatedScene, createKit } from '../../../core/scene-kit';
+import { floor } from '../../../core/picture3d';
+import { animatedScene } from '../../../core/scene-kit';
+import { stage } from '../../../core/stage3d';
 import type { Readout, Scene } from '../../../core/types';
+import { attachOrbit, type Camera, type Vec3 } from '../../../core/view3d';
+import { glowBall } from './view';
 
-const CENTRE = { x: 200, y: 112 };
 const RADIUS = 46;
+/** Directions of the drawn waves, spread evenly around the ball; none runs into the stand. */
+const WAVES: { out: Vec3; side: Vec3 }[] = Array.from({ length: 13 }, (_, i) => {
+  const up = 0.9 - (1.45 * i) / 12;
+  const turn = i * 2.4;
+  const flat = Math.sqrt(1 - up * up);
+  return { out: [flat * Math.cos(turn), up, flat * Math.sin(turn)], side: [-up * Math.cos(turn), flat, -up * Math.sin(turn)] };
+});
 /** Below roughly this temperature a body does not glow visibly (Draper point, about 798 K). */
 const VISIBLE_GLOW = 800;
 
 const percent = (share: number): string => (share < 0.0001 ? '< 0,01' : formatFixed(share * 100, share < 0.01 ? 2 : 1));
 
 export function createScene(host: HTMLElement): Scene<{ temperature: number }> {
-  const kit = createKit(host, 'Benda panas yang berpijar dan memancarkan gelombang, dengan bar pembagian inframerah, cahaya tampak, dan ultraungu');
+  const camera: Camera = { cx: 200, cy: 112, scale: 1, yaw: 0, pitch: 0.2 };
+  const { kit, view, svg } = stage(host, 'Bola panas yang berpijar dan memancarkan gelombang ke segala arah, dengan bar pembagian inframerah, cahaya tampak, dan ultraungu', camera);
 
-  return animatedScene(kit, { temperature: 2700 }, ({ temperature: t }, time): Readout => {
+  const scene = animatedScene(kit, { temperature: 2700 }, ({ temperature: t }, time): Readout => {
     const share = shares(t);
     const peak = peakWavelength(t);
     const [r, g, b] = glowRgb(t);
@@ -27,19 +38,20 @@ export function createScene(host: HTMLElement): Scene<{ temperature: number }> {
     const drawn = 9 + 14 * Math.min(1, Math.max(0, Math.log10(peak / 2.9e-7) / 1.3));
 
     kit.clear();
-    for (let i = 0; i < 10; i++) {
-      const angle = (i / 10) * 2 * Math.PI + 0.3;
-      let d = '';
+    floor(view, -120, 120, -76, 90, '#334155');
+    view.cylinder([0, -76, 0], 22, 6, '#64748b', { bias: -900 });
+    view.cylinder([0, -70, 0], 6, 30, '#64748b', { bias: -800 });
+    for (const { out, side } of WAVES) {
+      const path: Vec3[] = [];
       for (let s = 0; s <= 50; s += 2) {
-        const side = 4 * Math.sin(((s - time * 30) / drawn) * 2 * Math.PI);
-        const along = RADIUS + 8 + s;
-        const x = CENTRE.x + along * Math.cos(angle) * 1.25 - side * Math.sin(angle);
-        const y = CENTRE.y + along * Math.sin(angle) * 0.95 + side * Math.cos(angle);
-        d += `${d ? 'L' : 'M'} ${x.toFixed(1)} ${y.toFixed(1)} `;
+        const along = RADIUS + 6 + s;
+        const sway = 4 * Math.sin(((s - time * 30) / drawn) * 2 * Math.PI);
+        path.push([out[0] * along + side[0] * sway, out[1] * along + side[1] * sway, out[2] * along + side[2] * sway]);
       }
-      kit.path(d, wave, 1.5);
+      view.line(path, wave, 1.5);
     }
-    kit.circle(CENTRE.x, CENTRE.y, RADIUS, body, '#64748b');
+    glowBall(view, camera, [0, 0, 0], RADIUS, body);
+    view.paint(kit.layer);
     kit.text(12, 18, `${formatNumber(t, 0)} K`, 'k-strong');
     kit.text(12, 33, `(${formatNumber(t - 273.15, 0)} °C)`, 'k-muted');
 
@@ -67,4 +79,12 @@ export function createScene(host: HTMLElement): Scene<{ temperature: number }> {
       note: 'Berlaku untuk benda hitam ideal. Benda nyata memancar lebih sedikit dan pembagiannya bisa berbeda.',
     };
   });
+  const orbit = attachOrbit(svg, camera, () => void scene.tick(0), { pitch: [0.1, 0.5] });
+  return {
+    ...scene,
+    reset() {
+      orbit.reset();
+      scene.reset();
+    },
+  };
 }

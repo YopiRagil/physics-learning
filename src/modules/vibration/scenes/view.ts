@@ -1,7 +1,8 @@
-// Shared drawing helpers for the vibration scenes (SVG, viewBox 0 0 400 300): a mass on a horizontal spring and small
-// graphs against time. Everything is positioned from plain numbers so no element can leave the stage.
+// Shared drawing helpers for the vibration scenes (SVG, viewBox 0 0 400 300): a 3D mass on a horizontal spring and
+// small flat graphs against time. Everything is positioned from plain numbers so no element can leave the stage.
 // Colors: displacement blue, potential energy light blue, kinetic energy orange, total energy and envelope grey.
 import { formatNumber } from '../../../core/format';
+import { createPicture3d, floor, spring, type Picture3d } from '../../../core/picture3d';
 import { mountSvgRoot, svgEl } from '../../../core/svg';
 
 export const COLORS = { position: '#38bdf8', potential: '#38bdf8', kinetic: '#fb923c', total: '#cbd5e1', envelope: '#a78bfa' };
@@ -11,11 +12,6 @@ const STYLE = `
 .vb-muted { fill: var(--c-stage-muted); font: 10.5px var(--font-body); }
 .vb-strong { fill: var(--c-stage-text); font: 700 12px var(--font-body); }
 .vb-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.vb-floor { stroke: var(--c-ground); stroke-width: 3; }
-.vb-wall { stroke: var(--c-stage-muted); stroke-width: 3; }
-.vb-spring { fill: none; stroke: #e2e8f0; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.vb-block { fill: var(--c-body-b); stroke: #7c2d12; stroke-width: 1.5; }
-.vb-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .vb-tick { stroke: var(--c-stage-muted); stroke-width: 1; }
 .vb-curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .vb-ghost { fill: none; stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 0.55; }
@@ -56,84 +52,46 @@ export function decimalsFor(step: number): number {
   return Math.min(4, Math.max(0, -Math.floor(Math.log10(step) + 1e-9)));
 }
 
-const WALL_X = 26;
-export const EQUILIBRIUM_X = 232; // px of x = 0
-export const PX_PER_M = 400;
-const BLOCK_HEIGHT = 36;
+const WALL_X = -206; // px from x = 0
+const EQUILIBRIUM_X = 232; // screen x of x = 0
+const PX_PER_M = 400;
+const BLOCK = { height: 36, depth: 34 };
+const FLOOR_DEPTH = 60;
 const COILS = 9;
 
-export interface Rig {
-  /** Moves the block to displacement `x` (m); `mass` (kg) sets the block width. */
-  setDisplacement(x: number, mass: number): void;
-  /** Dashed guide lines at ±amplitude (m) with labels. */
-  setAmplitude(amplitude: number, symmetric: boolean): void;
+export interface RigState {
+  /** Displacement of the block, m. */
+  x: number;
+  /** kg; sets the block width. */
+  mass: number;
+  /** Distance of the marked positions from x = 0, m. */
+  amplitude: number;
+  /** Marks at both ±A, or only the start position x₀. */
+  symmetric: boolean;
 }
 
-/** A block on a spring attached to a wall, on a floor at lane `laneY`. */
-export function createRig(svg: SVGSVGElement, laneY: number): Rig {
-  const top = laneY - BLOCK_HEIGHT / 2;
-  const spring = svgEl('polyline', { class: 'vb-spring' });
-  const block = svgEl('rect', { class: 'vb-block', y: top, height: BLOCK_HEIGHT, rx: 3 });
-  const guideZero = svgEl('line', { class: 'vb-guide', x1: EQUILIBRIUM_X, x2: EQUILIBRIUM_X, y1: top - 8, y2: laneY + BLOCK_HEIGHT / 2 + 14 });
-  const guideA = svgEl('line', { class: 'vb-guide' });
-  const guideB = svgEl('line', { class: 'vb-guide' });
-  const labelZero = svgEl('text', { class: 'vb-muted vb-halo', x: EQUILIBRIUM_X, y: laneY + BLOCK_HEIGHT / 2 + 26, 'text-anchor': 'middle' }, 'x = 0');
-  const labelA = svgEl('text', { class: 'vb-muted vb-halo', 'text-anchor': 'middle', y: laneY + BLOCK_HEIGHT / 2 + 26 });
-  const labelB = svgEl('text', { class: 'vb-muted vb-halo', 'text-anchor': 'middle', y: laneY + BLOCK_HEIGHT / 2 + 26 });
-  svg.append(
-    svgEl('line', { class: 'vb-floor', x1: WALL_X, y1: laneY + BLOCK_HEIGHT / 2, x2: 392, y2: laneY + BLOCK_HEIGHT / 2 }),
-    svgEl('line', { class: 'vb-wall', x1: WALL_X, y1: top - 10, x2: WALL_X, y2: laneY + BLOCK_HEIGHT / 2 }),
-    guideZero,
-    guideA,
-    guideB,
-    labelZero,
-    labelA,
-    labelB,
-    spring,
-    block,
-  );
-  return {
-    setAmplitude(amplitude, symmetric) {
-      const right = EQUILIBRIUM_X + amplitude * PX_PER_M;
-      const left = EQUILIBRIUM_X - amplitude * PX_PER_M;
-      guideA.setAttribute('x1', right.toFixed(1));
-      guideA.setAttribute('x2', right.toFixed(1));
-      guideA.setAttribute('y1', String(top - 8));
-      guideA.setAttribute('y2', String(laneY + BLOCK_HEIGHT / 2 + 14));
-      labelA.setAttribute('x', right.toFixed(1));
-      labelA.textContent = symmetric ? '+A' : 'x₀';
-      const crowded = amplitude * PX_PER_M < 24; // the labels would overlap each other and 'x = 0'
-      labelA.setAttribute('visibility', crowded ? 'hidden' : 'visible');
-      guideB.setAttribute('visibility', symmetric ? 'visible' : 'hidden');
-      labelB.setAttribute('visibility', symmetric && !crowded ? 'visible' : 'hidden');
-      guideB.setAttribute('x1', left.toFixed(1));
-      guideB.setAttribute('x2', left.toFixed(1));
-      guideB.setAttribute('y1', String(top - 8));
-      guideB.setAttribute('y2', String(laneY + BLOCK_HEIGHT / 2 + 14));
-      labelB.setAttribute('x', left.toFixed(1));
-      labelB.textContent = '−A';
-    },
-    setDisplacement(x, mass) {
-      const width = 22 + mass * 9; // 0.1 kg -> 23 px, 2 kg -> 40 px
-      const center = EQUILIBRIUM_X + x * PX_PER_M;
-      const leftEdge = center - width / 2;
-      block.setAttribute('x', leftEdge.toFixed(1));
-      block.setAttribute('width', width.toFixed(1));
-      // zigzag from the wall to the block, with straight ends
-      const start = WALL_X;
-      const end = leftEdge;
-      const lead = 10;
-      const points: string[] = [`${start},${laneY}`, `${(start + lead).toFixed(1)},${laneY}`];
-      const coilSpan = end - start - 2 * lead;
-      for (let i = 0; i < COILS; i += 1) {
-        const x0 = start + lead + (coilSpan * (i + 0.25)) / COILS;
-        const x1 = start + lead + (coilSpan * (i + 0.75)) / COILS;
-        points.push(`${x0.toFixed(1)},${laneY - 9}`, `${x1.toFixed(1)},${laneY + 9}`);
-      }
-      points.push(`${(end - lead).toFixed(1)},${laneY}`, `${end.toFixed(1)},${laneY}`);
-      spring.setAttribute('points', points.join(' '));
-    },
-  };
+/** A solid block on a coil spring attached to a wall; the floor is at screen height `floorY`. */
+export function createRig(svg: SVGSVGElement, floorY: number, state: () => RigState): Picture3d {
+  return createPicture3d(svg, { cx: EQUILIBRIUM_X, cy: floorY, scale: 1, yaw: 0.08, pitch: 0.3 }, (view) => {
+    const { x, mass, amplitude, symmetric } = state();
+    const front = FLOOR_DEPTH / 2;
+    floor(view, WALL_X - 8, 158, 0, FLOOR_DEPTH, '#475569');
+    view.box([WALL_X - 4, 23, 0], [8, 46, FLOOR_DEPTH], '#64748b', { bias: -500 });
+    const mark = (at: number, name: string) => {
+      view.line([[at, 0, front], [at, 0, -front], [at, 42, -front]], '#cbd5e1', 1.1, { dash: '3 3', bias: -400 });
+      if (name) view.label([at, -6, front], 'vb-muted', name, { dy: 12 });
+    };
+    const offset = amplitude * PX_PER_M;
+    const crowded = offset < 24; // the labels would overlap each other and 'x = 0'
+    mark(0, 'x = 0');
+    mark(offset, crowded ? '' : symmetric ? '+A' : 'x₀');
+    if (symmetric) mark(-offset, crowded ? '' : '−A');
+    const width = 22 + mass * 9; // 0.1 kg -> 23 px, 2 kg -> 40 px
+    const center = x * PX_PER_M;
+    const middle = BLOCK.height / 2;
+    spring(view, [WALL_X, middle, 0], [center - width / 2, middle, 0], 9, COILS, '#e2e8f0');
+    view.box([center, middle, 0], [width, BLOCK.height, BLOCK.depth], '#f97316');
+  }, 'vb-halo', { yaw: 0.1, pitch: [0.12, 0.36] });
 }
 
 export interface GraphSpec {

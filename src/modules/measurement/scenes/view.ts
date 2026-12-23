@@ -2,6 +2,7 @@
 // from plain numbers so no element can leave the stage. Colors: A / p blue, B / l orange, resultant / result green.
 import { formatFixed } from '../../../core/format';
 import { mountSvgRoot } from '../../../core/svg';
+import type { Vec3, View3d } from '../../../core/view3d';
 
 export const COLORS = { a: '#38bdf8', b: '#fb923c', result: '#4ade80', truth: '#facc15', band: '#a78bfa' };
 
@@ -10,14 +11,25 @@ const STYLE = `
 .ms-muted { fill: var(--c-stage-muted); font: 10.5px var(--font-body); }
 .ms-strong { fill: var(--c-stage-text); font: 700 11.5px var(--font-body); }
 .ms-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.ms-grid { stroke: #1e293b; stroke-width: 1; }
 .ms-axis { stroke: var(--c-stage-muted); stroke-width: 1.2; fill: none; }
 .ms-dash { fill: none; stroke-width: 1.4; stroke-dasharray: 4 3; }
-.ms-thin { fill: none; stroke-width: 1.5; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string) {
   return mountSvgRoot(host, ariaLabel, STYLE);
+}
+
+/** Solid arrow in the plane z, `thick` px deep: a bar with a wedge as its head. Nothing is drawn below 1 px. */
+export function solidArrow(view: View3d, [x0, y0, z]: Vec3, [x1, y1]: Vec3, width: number, thick: number, color: string, bias: number): void {
+  const length = Math.hypot(x1 - x0, y1 - y0);
+  if (length < 1) return;
+  const [ux, uy] = [(x1 - x0) / length, (y1 - y0) / length];
+  const head = Math.min(12, length * 0.6);
+  const [nx, ny] = [x1 - ux * head, y1 - uy * head];
+  const wing = width / 2 + 4;
+  const shaft = length - head;
+  view.box([x0 + (ux * shaft) / 2, y0 + (uy * shaft) / 2, z], [shaft, width, thick], color, { turn: Math.atan2(uy, ux), bias });
+  view.prism([[x1, y1], [nx - uy * wing, ny + ux * wing], [nx + uy * wing, ny - ux * wing]], z, thick, color, { bias: bias + 1 });
 }
 
 export const fmt = (v: number) => v.toFixed(1);

@@ -1,12 +1,11 @@
-// Shared drawing helpers for the Coriolis scenes (SVG, viewBox 0 0 400 300): text with subscripts and a halo, arrows, and
+// Shared drawing helpers for the Coriolis scenes (SVG, viewBox 0 0 400 300): text with subscripts and a halo, and
 // number formatting (Indonesian decimals, real minus sign, a chosen number of significant digits, scientific notation, and the
 // words used for an infinite value at the equator). Positive angular velocity is counter-clockwise seen from above; on screen
 // the y axis points down, so a physics point (x, y) is drawn at (cx + x s, cy - y s).
 import { formatFixed, formatNumber } from '../../../core/format';
-import { arrowPoints, mountSvgRoot, svgEl } from '../../../core/svg';
+import { mountSvgRoot, svgEl } from '../../../core/svg';
 
 export const COLORS = {
-  table: '#1e293b',
   tableEdge: '#64748b',
   spoke: '#475569',
   target: '#f87171',
@@ -30,10 +29,6 @@ const STYLE = `
 .co-small { fill: var(--c-stage-muted); font: 9px var(--font-body); }
 .co-strong { fill: var(--c-stage-text); font: 700 11px var(--font-body); }
 .co-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.co-frame { fill: none; stroke: var(--c-border); stroke-opacity: 0.6; }
-.co-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
-.co-ghost { fill: none; stroke: var(--c-stage-muted); stroke-width: 1.2; stroke-dasharray: 3 3; opacity: 0.7; }
-.co-curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string): { root: HTMLDivElement; svg: SVGSVGElement } {
@@ -41,7 +36,7 @@ export function mountSvg(host: HTMLElement, ariaLabel: string): { root: HTMLDivE
 }
 
 /** SVG number attribute with one decimal. */
-export const px = (value: number): string => value.toFixed(1);
+const px = (value: number): string => value.toFixed(1);
 
 /** Text with subscripts written as "_{...}", drawn with a halo so it stays readable over lines. */
 export function rich(
@@ -69,27 +64,6 @@ export function rich(
   });
   layer.append(text);
   return text;
-}
-
-/** A filled arrow from (x0, y0) to the tip (x1, y1); nothing is drawn for a zero-length arrow. */
-export function arrow(layer: SVGElement, x0: number, y0: number, x1: number, y1: number, color: string, thickness = 3, opacity = 1): void {
-  const points = arrowPoints(x0, y0, x1, y1, thickness);
-  if (points) layer.append(svgEl('polygon', { points, fill: color, opacity }));
-}
-
-/** Path data through screen points; points flagged false break the line (used to clip a curve to a box). */
-export function pathData(points: { x: number; y: number; inside?: boolean }[]): string {
-  let d = '';
-  let pen = false;
-  for (const p of points) {
-    if (p.inside === false) {
-      pen = false;
-      continue;
-    }
-    d += `${pen ? 'L' : 'M'}${px(p.x)} ${px(p.y)} `;
-    pen = true;
-  }
-  return d.trim();
 }
 
 /** Fixed decimals with a real minus sign. */

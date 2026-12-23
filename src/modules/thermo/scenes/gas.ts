@@ -4,12 +4,14 @@
 import { GAS_CONSTANT, gasProcess } from '../../../core/physics/thermo';
 import type { GasKind, GasProcess, GasProcessKind, GasState } from '../../../core/physics/thermo';
 import { formatFixed, formatNumber } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, mountSvg, temperatureColor } from './view';
+import type { View3d } from '../../../core/view3d';
+import { COLORS, mountSvg, stageSpace, temperatureColor } from './view';
 
 const DURATION = 5; // screen seconds for the whole process
-const CYL = { x0: 24, x1: 104, bottom: 196, top: 70 };
+const CYL = { x: 66, radius: 42, bottom: 194, top: 70 };
 const GRAPH = { x0: 218, x1: 388, top: 62, bottom: 190 };
 const SAMPLES = 60;
 const BARS = { zero: 200, max: 150, rows: [246, 265, 284] };
@@ -45,13 +47,6 @@ export function computeGas({ process, gas, moles, temperature, volume, ratio }: 
 export function createScene(host: HTMLElement): Scene<GasValues> {
   const { root, svg } = mountSvg(host, 'Gas ideal dalam silinder dengan piston, diagram tekanan terhadap volume, dan batang usaha, energi dalam, dan kalor');
 
-  const gasRect = svgEl('rect', { x: CYL.x0 + 2, width: CYL.x1 - CYL.x0 - 4 });
-  const piston = svgEl('rect', { x: CYL.x0 + 2, width: CYL.x1 - CYL.x0 - 4, height: 7, fill: '#64748b', stroke: 'var(--c-stage-text)', 'stroke-width': 1 });
-  const rod = svgEl('line', { x1: (CYL.x0 + CYL.x1) / 2, x2: (CYL.x0 + CYL.x1) / 2, stroke: 'var(--c-stage-text)', 'stroke-width': 3 });
-  const weight = svgEl('rect', { x: (CYL.x0 + CYL.x1) / 2 - 16, width: 32, height: 12, rx: 2, fill: '#475569', visibility: 'hidden' });
-  const particles = Array.from({ length: PARTICLES }, () => svgEl('circle', { r: 2.4, fill: '#f8fafc', opacity: 0.85 }));
-  const heatArrow = svgEl('polygon', { fill: COLORS.heat });
-  const heatLabel = svgEl('text', { class: 'th-strong', x: 76, y: 216 });
   const titleLabel = svgEl('text', { class: 'th-strong', x: 10, y: 16 });
   const noteLabel = svgEl('text', { class: 'th-muted', x: 10, y: 30 });
   const tempText = svgEl('text', { class: 'th-strong', x: 390, y: 16, 'text-anchor': 'end' });
@@ -75,11 +70,11 @@ export function createScene(host: HTMLElement): Scene<GasValues> {
   }));
   barLayer.append(...barDefs.flatMap((d) => [d.label, d.rect]));
 
+  const space = stageSpace(CYL.x, 140);
+  const picture = createPicture3d(svg, space.camera, (view) => calc && drawCylinder(view), 'th-halo', { yaw: 1.2, pitch: [0.1, 0.35] });
+
   svg.append(
     titleLabel, noteLabel, tempText, pressText, volText,
-    gasRect, ...particles, piston, rod, weight,
-    svgEl('path', { class: 'th-glass', d: `M ${CYL.x0} ${CYL.top} L ${CYL.x0} ${CYL.bottom} L ${CYL.x1} ${CYL.bottom} L ${CYL.x1} ${CYL.top}` }),
-    heatArrow, heatLabel,
     svgEl('line', { class: 'th-axis', x1: GRAPH.x0, y1: GRAPH.top - 6, x2: GRAPH.x0, y2: GRAPH.bottom }),
     svgEl('line', { class: 'th-axis', x1: GRAPH.x0, y1: GRAPH.bottom, x2: GRAPH.x1 + 4, y2: GRAPH.bottom }),
     svgEl('text', { class: 'th-muted', x: GRAPH.x0 + 4, y: GRAPH.top - 10 }, 'P (kPa)'),
@@ -154,48 +149,43 @@ export function createScene(host: HTMLElement): Scene<GasValues> {
     barScale = maxAbs > 0 ? BARS.max / maxAbs : 0;
     titleLabel.textContent = `Gas ${GAS_NAMES[values.gas as GasKind]}: proses ${PROCESS_NAMES[kind]}`;
     noteLabel.textContent = PROCESS_NOTES[kind];
-    weight.setAttribute('visibility', kind === 'isobaric' ? 'visible' : 'hidden');
+  }
+
+  /** Gas under a round piston; a weight on the rod keeps the pressure constant in the isobaric process. */
+  function drawCylinder(view: View3d): void {
+    const { at, column, glass, text } = space;
+    const { x, radius, bottom } = CYL;
+    const st = calc.stateAt(Math.min(1, t / DURATION));
+    const pistonBottom = bottom - st.V * 1000 * pxPerLiter;
+    const lo = Math.min(calc.start.T, calc.end.T);
+    const hi = Math.max(calc.start.T, calc.end.T);
+    column(view, x, bottom, pistonBottom, radius - 1, hi - lo < 1 ? '#a78bfa' : temperatureColor(st.T, lo, hi), { opacity: 0.5, bias: -500 });
+    const h = Math.max(4, bottom - pistonBottom - 8);
+    for (let k = 0; k < PARTICLES; k += 1) {
+      const wave = (rate: number, start: number) => Math.sin(phase * (rate + 0.12 * k) + k * start);
+      const across = (radius - 6) * wave(1, 2.1);
+      // depth: what the round wall leaves free at this place
+      const deep = Math.sqrt(Math.max(0, (radius - 6) ** 2 - across * across)) * wave(0.8, 3.7);
+      view.ball(at(x + across, pistonBottom + 4 + h * (0.5 + 0.5 * wave(0.9, 1.3)), deep), 2.6, '#f8fafc');
+    }
+    glass(view, x, bottom, CYL.top, radius);
+    const rodTop = Math.max(52, pistonBottom - 7 - (kind === 'isobaric' ? 30 : 26));
+    column(view, x, pistonBottom, pistonBottom - 7, radius - 2, '#94a3b8', { bias: 100 });
+    column(view, x, pistonBottom - 7, rodTop, 2.5, '#e2e8f0', { bias: 110 });
+    if (kind === 'isobaric') column(view, x, rodTop, rodTop - 12, 17, '#64748b', { bias: 300 });
+
+    const least = 1e-9 * Math.max(1, Math.abs(calc.end.heat));
+    if (st.heat > least) view.arrow(at(x, 231), at(x, 208), COLORS.heat, 7, { bias: 500 });
+    else if (st.heat < -least) view.arrow(at(x, 208), at(x, 231), '#38bdf8', 7, { bias: 500 });
+    const heatText = st.heat > least ? 'Q masuk' : st.heat < -least ? 'Q keluar' : kind === 'adiabatic' ? 'Q = 0' : '';
+    if (heatText) text(view, 'th-strong', x + 14, 224, heatText);
   }
 
   function draw(dt = 0): void {
     const s = Math.min(1, t / DURATION);
     const st = calc.stateAt(s);
-    const pistonBottom = CYL.bottom - st.V * 1000 * pxPerLiter;
-    gasRect.setAttribute('y', pistonBottom.toFixed(1));
-    gasRect.setAttribute('height', (CYL.bottom - pistonBottom).toFixed(1));
-    const lo = Math.min(calc.start.T, calc.end.T);
-    const hi = Math.max(calc.start.T, calc.end.T);
-    gasRect.setAttribute('fill', hi - lo < 1 ? '#a78bfa' : temperatureColor(st.T, lo, hi));
-    gasRect.setAttribute('opacity', '0.55');
-    piston.setAttribute('y', (pistonBottom - 7).toFixed(1));
-    const cx = (CYL.x0 + CYL.x1) / 2;
-    const rodTop = Math.max(52, pistonBottom - 7 - (kind === 'isobaric' ? 30 : 26));
-    rod.setAttribute('y1', rodTop.toFixed(1));
-    rod.setAttribute('y2', (pistonBottom - 7).toFixed(1));
-    weight.setAttribute('y', (rodTop - 12).toFixed(1));
-    weight.setAttribute('x', String(cx - 16));
     phase += dt * 6 * Math.sqrt(st.T / calc.start.T);
-    const w = CYL.x1 - CYL.x0 - 12;
-    const h = Math.max(4, CYL.bottom - pistonBottom - 8);
-    particles.forEach((p, k) => {
-      const px = CYL.x0 + 6 + w * (0.5 + 0.5 * Math.sin(phase * (1 + 0.13 * k) + k * 2.1));
-      const py = pistonBottom + 4 + h * (0.5 + 0.5 * Math.sin(phase * (0.9 + 0.11 * k) + k * 1.3));
-      p.setAttribute('cx', px.toFixed(1));
-      p.setAttribute('cy', py.toFixed(1));
-    });
-    if (st.heat > 1e-9 * Math.max(1, Math.abs(calc.end.heat))) {
-      heatArrow.setAttribute('points', arrowPoints(cx, 226, cx, 202, 7));
-      heatArrow.setAttribute('fill', COLORS.heat);
-      heatLabel.textContent = 'Q masuk';
-    } else if (st.heat < -1e-9 * Math.max(1, Math.abs(calc.end.heat))) {
-      heatArrow.setAttribute('points', arrowPoints(cx, 202, cx, 226, 7));
-      heatArrow.setAttribute('fill', '#38bdf8');
-      heatLabel.textContent = 'Q keluar';
-    } else {
-      heatArrow.setAttribute('points', '');
-      heatLabel.textContent = kind === 'adiabatic' ? 'Q = 0' : '';
-    }
-    heatLabel.setAttribute('x', String(cx + 14));
+    picture.redraw();
     tempText.textContent = `T = ${formatFixed(st.T, 1)} K`;
     pressText.textContent = `P = ${formatFixed(st.P / 1000, 1)} kPa`;
     volText.textContent = `V = ${formatFixed(st.V * 1000, 1)} L`;
@@ -298,6 +288,7 @@ export function createScene(host: HTMLElement): Scene<GasValues> {
       t = 0;
       phase = 0;
       done = false;
+      picture.resetView();
       if (calc) draw();
     },
     destroy() {

@@ -24,12 +24,9 @@ const STYLE = `
 .dp-muted { fill: var(--c-stage-muted); font: 10.5px var(--font-body); }
 .dp-strong { fill: var(--c-stage-text); font: 700 11.5px var(--font-body); }
 .dp-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.dp-front { fill: none; stroke: ${COLORS.front}; stroke-width: 1.4; opacity: 0.75; }
 .dp-axis { stroke: var(--c-stage-muted); stroke-width: 1.2; fill: none; }
 .dp-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .dp-panel { fill: none; stroke: var(--c-stage-muted); stroke-width: 1; opacity: 0.6; }
-.dp-wave { fill: none; stroke-width: 1.4; stroke-linejoin: round; }
-.dp-sum { fill: none; stroke: ${COLORS.sum}; stroke-width: 2; stroke-linejoin: round; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string) {

@@ -1,16 +1,20 @@
 // Lanjut level: pick an isotope, a sample mass and a time in half-lives. The scene shows lambda, the starting number of atoms
-// N0, the starting activity A0 = lambda N0, what remains at time t, and the plot of A / A0 = 2^(-t / T) against t / T.
+// N0, the starting activity A0 = lambda N0, what remains at time t, and the plot of A / A0 = 2^(-t / T) against t / T,
+// solid on a board.
 // The molar mass is approximated by the mass number (core/physics/nuclear.ts). Played, the time runs from 0 to the
 // chosen t while 64 sample nuclei decay at random; the numbers follow the running time.
 // This is arithmetic only; the scene makes no claim about radiation safety.
 import { formatNumber, formatSci } from '../../../core/format';
 import { seededRandom } from '../../../core/physics/brownian';
 import { ISOTOPES, SECONDS_PER_YEAR, activity, atomCount, decayConstant, remainingFraction, timeToFraction, type Isotope } from '../../../core/physics/nuclear';
+import { BEHIND, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, bottomTick, frame, leftTick, mountSvg, quantity, type Box } from './view';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
+import { COLORS, balls, emptyPlaces, mountSvg, quantity, type Box } from './view';
 
 const PLOT: Box = { x: 50, y: 36, width: 336, height: 136 };
+const DEPTH = 12; // px, half the depth of the plot
 const X_MAX = 6; // half-lives on the time axis
 /** Half-lives per s while played. */
 const PACE = 0.5;
@@ -75,72 +79,70 @@ function percentValue(fraction: number): string {
 export function createScene(host: HTMLElement): Scene<ActivityValues> {
   const { root, svg } = mountSvg(host, 'Grafik aktivitas relatif terhadap waktu dalam satuan waktu paruh, dengan titik di setiap waktu paruh dan titik pilihan');
   const title = svgEl('text', { class: 'nu-strong', x: 10, y: 16 });
-  const layer = svgEl('g');
+  const nuclei = svgEl('g');
   const lines = [218, 233, 248, 263, 278].map((y, i) => svgEl('text', { class: i === 0 ? 'nu-strong' : 'nu-text', x: 10, y }));
   svg.append(
     title,
-    frame(PLOT),
-    layer,
+    nuclei,
     svgEl('text', { class: 'nu-muted', x: PLOT.x + PLOT.width, y: PLOT.y - 6, 'text-anchor': 'end' }, 'A / A₀ = N / N₀'),
-    svgEl('text', { class: 'nu-muted', x: PLOT.x + PLOT.width / 2, y: PLOT.y + PLOT.height + 27, 'text-anchor': 'middle' }, 't / T½ (waktu dalam waktu paruh)'),
     ...lines,
     svgEl('text', { class: 'nu-muted', x: 10, y: 292 }, 'Hitungan aritmetika saja; bukan panduan keselamatan radiasi.'),
   );
 
-  const px = (halfLives: number): number => PLOT.x + (halfLives / X_MAX) * PLOT.width;
-  const py = (fraction: number): number => PLOT.y + PLOT.height - fraction * PLOT.height;
+  /** World point of a time in half-lives and a fraction, at depth z; the origin is the bottom of the board. */
+  const spot = (halfLives: number, fraction: number, z: number): Vec3 => [PLOT.x + (halfLives / X_MAX) * PLOT.width - 200, fraction * PLOT.height, z];
 
-  function drawPlot(calc: ActivityCalc) {
-    layer.replaceChildren();
-    for (let k = 0; k <= X_MAX; k += 1) layer.append(...bottomTick(PLOT, px(k), String(k)));
-    for (const value of [0, 0.25, 0.5, 0.75, 1]) layer.append(...leftTick(PLOT, py(value), formatNumber(value, 2), value === 0));
-    const points: string[] = [];
-    for (let i = 0; i <= 120; i += 1) {
-      const x = (X_MAX * i) / 120;
-      points.push(`${px(x).toFixed(1)},${py(remainingFraction(1, x)).toFixed(1)}`);
-    }
-    layer.append(svgEl('polyline', { class: 'nu-curve', stroke: COLORS.theory, points: points.join(' ') }));
+  function drawPlot(view: View3d, calc: ActivityCalc) {
+    const [left, right] = [spot(0, 0, 0)[0], spot(X_MAX, 0, 0)[0]];
+    view.box([(left + right) / 2, PLOT.height / 2, -DEPTH - 3], [right - left, PLOT.height, 6], '#1e293b', { bias: BEHIND });
+    view.box([(left + right) / 2, -2, 0], [right - left, 4, 2 * DEPTH], '#475569', { bias: BEHIND / 2 });
     for (let k = 0; k <= X_MAX; k += 1) {
-      const x = px(k);
-      const y = py(remainingFraction(1, k));
-      layer.append(
-        svgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 3, fill: 'var(--c-stage)', stroke: COLORS.theory, 'stroke-width': 1.5 }),
-        svgEl(
-          'text',
-          { class: 'nu-muted nu-halo', x: (k === X_MAX ? x - 5 : x + 5).toFixed(1), y: (y - 6).toFixed(1), 'text-anchor': k === X_MAX ? 'end' : 'start' },
-          FRACTION_LABELS[k],
-        ),
-      );
+      view.line([spot(k, 0, -DEPTH), spot(k, 0, DEPTH)], '#94a3b8', 0.8, { bias: BEHIND / 2 + 1 });
+      view.label(spot(k, 0, DEPTH), 'nu-muted', String(k), { dy: 15 });
     }
-    const cx = px(calc.halfLives);
-    const cy = py(calc.fraction);
-    layer.append(
-      svgEl('line', { x1: cx.toFixed(1), y1: cy.toFixed(1), x2: cx.toFixed(1), y2: PLOT.y + PLOT.height, stroke: COLORS.highlight, 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }),
-      svgEl('line', { x1: PLOT.x, y1: cy.toFixed(1), x2: cx.toFixed(1), y2: cy.toFixed(1), stroke: COLORS.highlight, 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }),
-      svgEl('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: 5.5, fill: COLORS.highlight, stroke: 'var(--c-stage)', 'stroke-width': 1.5 }),
-    );
+    view.label(spot(X_MAX / 2, 0, DEPTH), 'nu-muted', 't / T½ (waktu dalam waktu paruh)', { dy: 28 });
+    for (const value of [0, 0.25, 0.5, 0.75, 1]) {
+      if (value > 0) view.line([spot(0, value, -DEPTH), spot(X_MAX, value, -DEPTH)], '#475569', 0.8, { bias: BEHIND / 2 });
+      view.label(spot(0, value, -DEPTH), 'nu-muted', formatNumber(value, 2), { dx: -4, dy: 3.5, anchor: 'end' });
+    }
+
+    // the curve as a solid band
+    const curve = Array.from({ length: 41 }, (_, i) => (X_MAX * i) / 40);
+    const edge = (x: number, z: number) => spot(x, remainingFraction(1, x), z);
+    curve.slice(1).forEach((x, i) => {
+      const steep = remainingFraction(1, curve[i]);
+      view.face([edge(curve[i], -5), edge(x, -5), edge(x, 5), edge(curve[i], 5)], shade(COLORS.theory, 0.75 - 0.25 * steep));
+    });
+    view.line(curve.map((x) => edge(x, 5)), COLORS.theory, 2.5, { bias: 1000 });
+    for (let k = 0; k <= X_MAX; k += 1) {
+      view.ball(edge(k, 5), 3, COLORS.theory, { bias: 1100 + k });
+      view.label(edge(k, 5), 'nu-muted', FRACTION_LABELS[k], { dx: k === X_MAX ? -5 : 5, dy: -6, anchor: k === X_MAX ? 'end' : 'start' });
+    }
+    view.line([spot(calc.halfLives, calc.fraction, 5), spot(calc.halfLives, 0, 5)], COLORS.highlight, 1.5, { dash: '4 3', bias: 1200 });
+    view.line([spot(0, calc.fraction, 5), spot(calc.halfLives, calc.fraction, 5)], COLORS.highlight, 1.5, { dash: '4 3', bias: 1200 });
+    view.ball(spot(calc.halfLives, calc.fraction, 5), 5.5, COLORS.highlight, { bias: 1300 });
   }
 
-  function drawSample(halfLives: number) {
-    let left = 0;
+  function drawSample(view: View3d, halfLives: number) {
+    const [whole, fresh, gone]: Vec3[][] = [[], [], []];
+    const place = (column: number, row: number): Vec3 => [SAMPLE.x - 200 + column * SAMPLE.step, PLOT.y + PLOT.height - SAMPLE.y - row * SAMPLE.step, 0];
     LIFETIMES.forEach((life, i) => {
-      const intact = life > halfLives;
-      if (intact) left += 1;
-      const fresh = !intact && halfLives > 0 && halfLives - life < FRESH;
-      layer.append(svgEl('circle', {
-        cx: SAMPLE.x + (i % SAMPLE.columns) * SAMPLE.step,
-        cy: SAMPLE.y + Math.floor(i / SAMPLE.columns) * SAMPLE.step,
-        r: fresh ? 5 : 3.8,
-        fill: fresh ? '#ffffff' : intact ? COLORS.theory : 'none',
-        stroke: intact ? 'none' : 'var(--c-stage-muted)',
-        'stroke-opacity': 0.5,
-      }));
+      const group = life > halfLives ? whole : halfLives > 0 && halfLives - life < FRESH ? fresh : gone;
+      group.push(place(i % SAMPLE.columns, Math.floor(i / SAMPLE.columns)));
     });
-    layer.append(
-      svgEl('text', { class: 'nu-muted', x: SAMPLE.x - 10, y: SAMPLE.y + 5, 'text-anchor': 'end' }, `contoh ${SAMPLE.count} inti:`),
-      svgEl('text', { class: 'nu-muted', x: SAMPLE.x - 10, y: SAMPLE.y + 19, 'text-anchor': 'end' }, `tersisa ${left}`),
-    );
+    nuclei.replaceChildren();
+    emptyPlaces(nuclei, view, gone, 3.8, 1);
+    balls(nuclei, view, whole, 4.4, COLORS.theory, 1);
+    balls(nuclei, view, fresh, 5, '#ffffff', 1);
+    view.label(place(0, 0), 'nu-muted', `contoh ${SAMPLE.count} inti:`, { dx: -10, dy: 5, anchor: 'end' });
+    view.label(place(0, 0), 'nu-muted', `tersisa ${whole.length}`, { dx: -10, dy: 19, anchor: 'end' });
   }
+
+  let shown: ActivityCalc;
+  const picture = createPicture3d(svg, { cx: 200, cy: PLOT.y + PLOT.height, scale: 1, yaw: 0.1, pitch: 0.15 }, (view) => {
+    drawPlot(view, shown);
+    drawSample(view, shown.halfLives);
+  }, 'nu-halo', { yaw: 0.1, pitch: [0.1, 0.24] });
 
   let chosen: ActivityValues;
   let time: number | null = null; // s since Mulai; null shows the chosen time
@@ -151,8 +153,8 @@ export function createScene(host: HTMLElement): Scene<ActivityValues> {
     const calc = computeActivity({ ...chosen, halfLives: now });
     const { isotope, unit } = calc;
     title.textContent = `${isotope.name} (${isotope.symbol}): aktivitas terhadap waktu`;
-    drawPlot(calc);
-    drawSample(now);
+    shown = calc;
+    picture.redraw();
     lines[0].textContent = `${isotope.symbol} · T½ = ${isotope.halfLifeText} · massa ${formatNumber(calc.mass, 0)} mg`;
     lines[1].textContent = `λ = ${formatSci(calc.lambda, 2)} 1/s,  N₀ = ${formatSci(calc.atoms, 2)} atom`;
     lines[2].textContent = `A₀ = λN₀ = ${quantity(calc.startActivity)} Bq`;
@@ -195,6 +197,7 @@ export function createScene(host: HTMLElement): Scene<ActivityValues> {
     },
     reset(): void {
       time = null;
+      picture.resetView();
       if (chosen) render();
     },
     destroy(): void {

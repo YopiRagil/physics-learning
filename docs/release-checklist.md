@@ -2134,3 +2134,21 @@ Berlaku untuk 109 tingkat dengan `animated: false` (`src/core/sweep.ts`). Mulai 
 | Ulang di tengah putaran | kembali ke nilai sebelum diputar |
 | Menggeser slider yang sedang bergerak | putaran berhenti, nilai mengikuti pelajar |
 | Menggeser slider lain | putaran terus berjalan |
+
+## Semua tingkat menjadi 3D (2026-12-23)
+
+Desain: `docs/specs/2026-12-23-modules-3d-design.md`. Semua 333 tingkat kini bisa diputar (237 diubah pada pekerjaan ini). Hanya gambar dan beberapa kalimat penjelas gambar yang berubah: di 3.876 kombinasi slider, angka dan rumus identik dengan sebelumnya (dijalankan tanpa browser, waktu berjalan ikut dibandingkan). Catatan simulasi berubah kalimatnya di empat tingkat: tata surya Dasar, gas Lanjut, medan magnet Menengah, dan Mach Dasar.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| Geser gambar ke samping | benda berputar; teks dan grafik tetap di depan dan terbaca |
+| Ulang | arah pandang dan gerak kembali ke awal |
+| Newton Lanjut: 4 kg, 2 kg, μ = 0,20, Mulai | balok dan beban bergerak sama jauh, katrol ikut berputar |
+| Momentum Menengah: nilai awal | bola berpisah 90,0° |
+| Medan magnet Menengah: θ = 90° | arus ke bawah, B ke kanan, panah gaya F ke arah kita |
+| Magnetisme Dasar: elektron | berputar searah jarum jam, F menuju pusat lingkaran |
+| Gelombang EM Menengah | E ke atas dan B ke depan pada saat yang sama, rambat ke kanan |
+| Dispersi Lanjut: h = 10° | merah di sisi luar pelangi utama, ungu di sisi luar pelangi kedua |
+
+- [ ] Uji beberapa modul di ponsel sungguhan (geser, kelancaran animasi).
+- [ ] Pemeriksa fisika membaca kalimat yang disesuaikan (daftar modul di spec).

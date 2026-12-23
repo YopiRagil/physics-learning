@@ -5,8 +5,11 @@
 // direction in space. All numbers come from core/physics/ac.ts (steady state), never from integration.
 import { currentAt, seriesRlc, voltageAt } from '../../../core/physics/ac';
 import type { SeriesRlc } from '../../../core/physics/ac';
-import { arrowPoints, subLabel, svgEl } from '../../../core/svg';
+import { arc, around, createPicture3d } from '../../../core/picture3d';
+import { subLabel, svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3 } from '../../../core/view3d';
+import { coil, drum, wire } from './solids';
 import type { Box } from './view';
 import { COLORS, PERIODS, addLegend, addText, advanceSweep, ampText, createCurve, createCursor, createPlot, createTimeAxis, mountSvg, ms, num, sample, signed, slowLine, slowNote } from './view';
 
@@ -19,9 +22,9 @@ export interface RlcValues {
 }
 
 const CX = 96;
-const CY = 130;
-const RADIUS = 72; // px of the longest voltage phasor
-const CURRENT_ARROW = 30; // px: the current phasor is in amperes, so its length is not on the voltage scale
+const CY = 100;
+const RADIUS = 58; // px of the longest voltage phasor
+const CURRENT_ARROW = 26; // px: the current phasor is in amperes, so its length is not on the voltage scale
 const F_MAX = 300; // Hz, right end of the resonance plot (the top of the frequency slider)
 const BOX_F: Box = { x: 252, y: 44, width: 138, height: 90 };
 const BOX_W: Box = { x: 252, y: 194, width: 138, height: 56 };
@@ -40,21 +43,6 @@ export function createScene(host: HTMLElement): Scene<RlcValues> {
   svg.append(f0Line);
   const cursorF = createCursor(svg, plotF, [COLORS.power]);
   const cursorW = createCursor(svg, plotW, [COLORS.voltage, COLORS.current]);
-
-  // Phasor diagram: a faint reference circle and axes, then the arrows (current last, so it stays visible on top of V_R).
-  svg.append(
-    svgEl('circle', { class: 'ca-ref', cx: CX, cy: CY, r: RADIUS }),
-    svgEl('line', { class: 'ca-tick', x1: CX - RADIUS - 6, x2: CX + RADIUS + 6, y1: CY, y2: CY }),
-    svgEl('line', { class: 'ca-tick', x1: CX, x2: CX, y1: CY - RADIUS - 6, y2: CY + RADIUS + 6 }),
-  );
-  const net = svgEl('line', { class: 'ca-dash', stroke: 'var(--c-stage-muted)' });
-  const arrow = (color: string) => svgEl('polygon', { class: 'ca-arrow', fill: color });
-  const arrowR = arrow(COLORS.resistor);
-  const arrowL = arrow(COLORS.inductor);
-  const arrowC = arrow(COLORS.capacitor);
-  const arrowV = arrow(COLORS.voltage);
-  const arrowI = arrow(COLORS.current);
-  svg.append(net, arrowI, arrowR, arrowL, arrowC, arrowV);
 
   addText(svg, 'ca-strong', 8, 14, 'Diagram fasor');
   const timeLabel = addText(svg, 'ca-strong', 392, 14, '', 'end');
@@ -85,6 +73,39 @@ export function createScene(host: HTMLElement): Scene<RlcValues> {
   let calc!: SeriesRlc;
   let u = 0;
   let started = false;
+
+  // Phasors on a solid dial, turning counter-clockwise, and the series circuit below it. V_R, V_L and V_C have the colours of
+  // their components. The current arrow is drawn last, so it stays visible on top of V_R.
+  const picture = createPicture3d(svg, { cx: CX, cy: CY, scale: 1, yaw: 0.2, pitch: 0.15 }, (view) => {
+    const theta = calc.omega * ((u * PERIODS) / values.frequency); // angle of the source voltage phasor
+    const current = theta - calc.phi; // V_R and i share this angle
+    const k = RADIUS / Math.max(values.vmax, calc.vr, calc.vl, calc.vc);
+    const tip = (length: number, angle: number, z = 1): Vec3 => around([0, 0, z], length, angle);
+    drum(view, [0, 0, -10], [0, 0, 0], RADIUS + 6, '#26364d', { bias: -200, parts: 40 });
+    view.line(arc([0, 0, 1], RADIUS), '#94a3b8', 1, { dash: '3 4', bias: -100 });
+    view.line([[-RADIUS - 5, 0, 1], [RADIUS + 5, 0, 1]], '#94a3b8', 1, { opacity: 0.5, bias: -100 });
+    view.line([[0, -RADIUS - 5, 1], [0, RADIUS + 5, 1]], '#94a3b8', 1, { opacity: 0.5, bias: -100 });
+    view.line([tip(calc.vr * k, current), tip(values.vmax * k, theta)], '#cbd5e1', 1.5, { dash: '5 3', bias: 5 });
+    const phasor = (length: number, angle: number, color: string, thickness: number, bias: number) =>
+      view.arrow([0, 0, 1], tip(length, angle), color, thickness, { bias });
+    phasor(calc.vr * k, current, COLORS.resistor, 4, 20);
+    phasor(calc.vl * k, current + Math.PI / 2, COLORS.inductor, 4, 21);
+    phasor(calc.vc * k, current - Math.PI / 2, COLORS.capacitor, 4, 22);
+    phasor(values.vmax * k, theta, COLORS.voltage, 5, 23);
+    phasor(CURRENT_ARROW, current, COLORS.current, 2.5, 24);
+
+    const [high, low] = [-82, -108];
+    wire(view, [[-12, low, 0], [-70, low, 0], [-70, high, 0], [-54, high, 0]]);
+    wire(view, [[-26, high, 0], [-14, high, 0]]);
+    wire(view, [[18, high, 0], [40, high, 0]]);
+    wire(view, [[48, high, 0], [70, high, 0], [70, low, 0], [12, low, 0]]);
+    drum(view, [-54, high, 0], [-26, high, 0], 6, COLORS.resistor);
+    coil(view, [-14, high, 0], [18, high, 0], 6.5, 6, COLORS.inductor, 2);
+    for (const x of [40, 48]) view.box([x, high, 0], [2.5, 16, 16], COLORS.capacitor);
+    view.box([0, low, 0], [26, 15, 16], '#334155');
+    view.label([0, low, 8], 'ca-strong', '~', { dy: 4, fill: COLORS.voltage });
+    for (const [x, name] of [[-40, 'R'], [2, 'L'], [44, 'C']] as const) view.label([x, high, 0], 'ca-muted', name, { dy: 17 });
+  }, 'ca-halo', { yaw: 0.5, pitch: [0.1, 0.45] });
 
   const phiDegrees = (): number => (calc.phi * 180) / Math.PI;
   function phaseWord(): string {
@@ -150,30 +171,9 @@ export function createScene(host: HTMLElement): Scene<RlcValues> {
     };
   }
 
-  /** Screen point at distance `length` px from the center in direction `angle` (rad, counterclockwise, y up). */
-  const tip = (length: number, angle: number): [number, number] => [CX + length * Math.cos(angle), CY - length * Math.sin(angle)];
-  function setArrow(el: SVGPolygonElement, length: number, angle: number, thickness: number): void {
-    const [x, y] = tip(length, angle);
-    el.setAttribute('points', arrowPoints(CX, CY, x, y, thickness));
-  }
-
   function draw(): void {
-    const { frequency, vmax } = values;
-    const t = (u * PERIODS) / frequency;
-    const theta = calc.omega * t; // angle of the source voltage phasor
-    const current = theta - calc.phi; // V_R and i share this angle
-    const k = RADIUS / Math.max(vmax, calc.vr, calc.vl, calc.vc);
-    setArrow(arrowR, calc.vr * k, current, 4);
-    setArrow(arrowL, calc.vl * k, current + Math.PI / 2, 4);
-    setArrow(arrowC, calc.vc * k, current - Math.PI / 2, 4);
-    setArrow(arrowV, vmax * k, theta, 5);
-    setArrow(arrowI, CURRENT_ARROW, current, 2.5);
-    const [x1, y1] = tip(calc.vr * k, current);
-    const [x2, y2] = tip(vmax * k, theta);
-    net.setAttribute('x1', x1.toFixed(1));
-    net.setAttribute('y1', y1.toFixed(1));
-    net.setAttribute('x2', x2.toFixed(1));
-    net.setAttribute('y2', y2.toFixed(1));
+    const t = (u * PERIODS) / values.frequency;
+    picture.redraw();
     cursorW.place(u, [voltageAt(1, calc.omega, t), currentAt(1, calc.omega, calc.phi, t)]);
     timeLabel.textContent = `t = ${ms(t)} ms`;
   }
@@ -226,6 +226,7 @@ export function createScene(host: HTMLElement): Scene<RlcValues> {
     reset() {
       u = 0;
       started = false;
+      picture.resetView();
       if (values) draw();
     },
     destroy() {
