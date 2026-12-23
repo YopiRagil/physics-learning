@@ -1,17 +1,18 @@
 // Dasar level: adding two vectors A and B (forces in N) given by magnitude and direction. A and B are drawn from the
 // origin, the dashed copies close the parallelogram (equivalently: B placed at the tip of A), and the resultant R runs from
 // the origin to the opposite corner. A table lists the x and y components: R's components are the sums of A's and B's.
-// Static scene; the drawing scale adapts so the largest of |A|, |B| and |R| fits the plot.
+// The arrows are solids in front of an upright 3D board. Static scene; the drawing scale adapts so the largest of |A|, |B| and |R| fits the plot.
 import { formatFixed } from '../../../core/format';
 import { addVectors, components } from '../../../core/physics/measurement';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { arc, BEHIND, createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, fmt, mountSvg } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, mountSvg, solidArrow } from './view';
 
-const OX = 135;
-const OY = 155;
 const HALF = 118; // half side of the square plot, px
-const REACH = 110; // px for the longest vector
+const REACH = 108; // px for the longest vector
+const LIFT = 7; // px, the arrows float this far in front of the board
 
 export interface VectorValues {
   /** N */
@@ -29,6 +30,9 @@ function displayAngle(angle: number): number {
   return Number(angle.toFixed(1)) >= 360 ? 0 : angle;
 }
 
+/** Grid spacing of 1, 2 or 5 N, so that lines stay at least 8 px apart. */
+const gridStep = (scale: number): number => [1, 2, 5].find((s) => s * scale >= 8) ?? 5;
+
 /** Pure physics for this scene: components and resultant in N, angle in degrees. */
 export function computeVector({ a, angleA, b, angleB }: VectorValues) {
   const u = components(a, angleA);
@@ -39,32 +43,67 @@ export function computeVector({ a, angleA, b, angleB }: VectorValues) {
 
 export function createScene(host: HTMLElement): Scene<VectorValues> {
   const { root, svg } = mountSvg(host, 'Dua vektor A dan B dijumlahkan dengan metode jajaran genjang; resultan R dan komponennya');
-  const grid = svgEl('g');
-  svg.append(
-    grid,
-    svgEl('line', { class: 'ms-axis', x1: OX - HALF, x2: OX + HALF, y1: OY, y2: OY }),
-    svgEl('line', { class: 'ms-axis', x1: OX, x2: OX, y1: OY - HALF, y2: OY + HALF }),
-    svgEl('text', { class: 'ms-muted', x: OX + HALF - 2, y: OY + 14, 'text-anchor': 'end' }, 'x'),
-    svgEl('text', { class: 'ms-muted', x: OX + 6, y: OY - HALF + 9 }, 'y'),
-  );
   const scaleText = svgEl('text', { class: 'ms-muted', x: 10, y: 293 });
   svg.append(scaleText, svgEl('text', { class: 'ms-muted', x: 10, y: 14 }, 'Putus-putus: sisi jajaran genjang (B di ujung A)'));
 
-  // projections of R onto the axes, parallelogram sides, angle arc, then the three arrows on top
-  const projX = svgEl('line', { class: 'ms-dash', stroke: COLORS.result, 'stroke-width': 1 });
-  const projY = svgEl('line', { class: 'ms-dash', stroke: COLORS.result, 'stroke-width': 1 });
-  const sideB = svgEl('line', { class: 'ms-dash', stroke: COLORS.b });
-  const sideA = svgEl('line', { class: 'ms-dash', stroke: COLORS.a });
-  const arc = svgEl('path', { class: 'ms-thin', stroke: COLORS.result });
-  const arrowA = svgEl('polygon', { fill: COLORS.a });
-  const arrowB = svgEl('polygon', { fill: COLORS.b });
-  const arrowR = svgEl('polygon', { fill: COLORS.result });
-  const labelA = svgEl('text', { class: 'ms-strong ms-halo', fill: COLORS.a, 'text-anchor': 'middle' }, 'A');
-  const labelB = svgEl('text', { class: 'ms-strong ms-halo', fill: COLORS.b, 'text-anchor': 'middle' }, 'B');
-  const labelR = svgEl('text', { class: 'ms-strong ms-halo', fill: COLORS.result, 'text-anchor': 'middle' }, 'R');
-  const labelTheta = svgEl('text', { class: 'ms-text ms-halo', 'text-anchor': 'middle' }, 'θ');
-  for (const el of [labelA, labelB, labelR]) el.style.fill = el.getAttribute('fill') ?? '';
-  svg.append(projX, projY, sideB, sideA, arc, arrowA, arrowB, arrowR, labelTheta, labelA, labelB, labelR);
+  const picture = createPicture3d(svg, { cx: 135, cy: 153, scale: 1, yaw: 0.2, pitch: 0.16 }, (view) => {
+    const c = computeVector(values);
+    const scale = Math.min(40, REACH / Math.max(values.a, values.b, c.r.magnitude));
+    const on = (x: number, y: number, z = LIFT): Vec3 => [x, y, z];
+
+    // board with a grid every `step` N
+    view.box([0, 0, -4], [2 * HALF, 2 * HALF, 8], '#1e293b', { bias: BEHIND });
+    const step = gridStep(scale);
+    const lines = Math.floor(HALF / (step * scale));
+    for (let i = -lines; i <= lines; i += 1) {
+      const d = i * step * scale;
+      const [color, width] = i === 0 ? ['#94a3b8', 1.2] as const : ['#334155', 0.9] as const;
+      const bias = i === 0 ? BEHIND / 3 : BEHIND / 2;
+      view.line([on(d, -HALF, 0), on(d, HALF, 0)], color, width, { bias });
+      view.line([on(-HALF, d, 0), on(HALF, d, 0)], color, width, { bias });
+    }
+    view.label(on(HALF, 0, 0), 'ms-muted', 'x', { dx: -7, dy: 13 });
+    view.label(on(0, HALF, 0), 'ms-muted', 'y', { dx: 8, dy: 11 });
+
+    const origin = on(0, 0);
+    const [tipA, tipB, tipR] = [c.u, c.v, c.r].map(({ x, y }) => on(x * scale, y * scale));
+    // projections of R onto the axes, parallelogram sides, angle arc, then the three arrows on top
+    if (c.defined) {
+      view.line([tipR, on(tipR[0], 0)], COLORS.result, 1, { dash: '4 3' });
+      view.line([tipR, on(0, tipR[1])], COLORS.result, 1, { dash: '4 3' });
+    }
+    view.line([tipA, tipR], COLORS.b, 1.6, { dash: '4 3', bias: 5 });
+    view.line([tipB, tipR], COLORS.a, 1.6, { dash: '4 3', bias: 5 });
+    const theta = (c.r.angle * Math.PI) / 180;
+    if (c.defined && c.r.angle >= 0.5) view.line(arc(origin, 20, 0, theta), COLORS.result, 1.5, { bias: 6 });
+    solidArrow(view, origin, tipA, 5, 6, COLORS.a, 100);
+    solidArrow(view, origin, tipB, 5, 6, COLORS.b, 200);
+    if (c.defined) solidArrow(view, origin, tipR, 5, 6, COLORS.result, 300);
+    view.wheel(on(0, 0, LIFT / 2), 6, LIFT + 6, '#94a3b8', { bias: 400 });
+
+    // labels: each tries spots along its arrow (beside the middle, beside three quarters, past the tip) and takes the
+    // first that keeps clear of the labels already placed, else the one with the most room
+    const placed: number[][] = [];
+    const room = (q: number[]) => Math.min(Infinity, ...placed.map((o) => Math.max(Math.abs(q[0] - o[0]) / 12, Math.abs(q[1] - o[1]) / 13)));
+    const place = (name: string, [x, y]: Vec3, side: number, fill: string) => {
+      const len = Math.hypot(x, y) || 1;
+      const ux = x / len, uy = y / len;
+      const spot = (f: number, s: number) => [f * x - s * uy * 13, f * y + s * ux * 13];
+      const options = [spot(0.5, side), spot(0.5, -side), spot(0.8, side), spot(0.8, -side), [x + ux * 13, y + uy * 13]];
+      const chosen = options.find((q) => room(q) >= 1) ?? options.reduce((best, q) => (room(q) > room(best) ? q : best));
+      placed.push(chosen);
+      view.label(on(chosen[0], chosen[1]), 'ms-strong', name, { dy: 4, fill });
+    };
+    place('A', tipA, 1, COLORS.a);
+    place('B', tipB, -1, COLORS.b);
+    if (!c.defined) return;
+    place('R', tipR, 1, COLORS.result);
+    // theta's label on the bisector of the arc, moved outwards until it clears the A, B and R labels (else hidden)
+    const spot = [30, 46, 62]
+      .map((rad) => [rad * Math.cos(theta / 2), rad * Math.sin(theta / 2)])
+      .find((q) => placed.every((o) => Math.abs(q[0] - o[0]) > 13 || Math.abs(q[1] - o[1]) > 13));
+    if (spot && c.r.angle >= 0.5) view.label(on(spot[0], spot[1]), 'ms-text', 'θ', { dy: 4 });
+  }, 'ms-halo', { yaw: 0.8, pitch: [0.1, 0.8] });
 
   // right column: component table and the resultant
   const COL = 266;
@@ -94,90 +133,16 @@ export function createScene(host: HTMLElement): Scene<VectorValues> {
   const sumText2 = svgEl('text', { class: 'ms-muted', x: COL, y: 250 });
   svg.append(magText, angleText, sumText, sumText2);
 
+  let values: VectorValues;
   let readout: Readout;
 
-  function update(values: VectorValues): Readout {
+  function update(next: VectorValues): Readout {
+    values = next;
+    picture.redraw();
     const { a, angleA, b, angleB } = values;
     const c = computeVector(values);
-    const extent = Math.max(a, b, c.r.magnitude);
-    const scale = Math.min(40, REACH / extent);
-    const px = (x: number) => OX + x * scale;
-    const py = (y: number) => OY - y * scale;
-
-    // grid every 1, 2 or 5 N so lines stay at least 8 px apart
-    const step = [1, 2, 5].find((s) => s * scale >= 8) ?? 5;
-    grid.replaceChildren();
-    const lines = Math.floor(HALF / (step * scale));
-    for (let i = -lines; i <= lines; i += 1) {
-      if (i === 0) continue;
-      const d = i * step * scale;
-      grid.append(
-        svgEl('line', { class: 'ms-grid', x1: OX + d, x2: OX + d, y1: OY - HALF, y2: OY + HALF }),
-        svgEl('line', { class: 'ms-grid', x1: OX - HALF, x2: OX + HALF, y1: OY + d, y2: OY + d }),
-      );
-    }
-    scaleText.textContent = `1 kotak = ${step} N`;
-
-    const ax = px(c.u.x), ay = py(c.u.y);
-    const bx = px(c.v.x), by = py(c.v.y);
-    const rx = px(c.r.x), ry = py(c.r.y);
-    arrowA.setAttribute('points', arrowPoints(OX, OY, ax, ay, 4));
-    arrowB.setAttribute('points', arrowPoints(OX, OY, bx, by, 4));
-    for (const [el, x1, y1] of [[sideB, ax, ay], [sideA, bx, by]] as const) {
-      el.setAttribute('x1', fmt(x1));
-      el.setAttribute('y1', fmt(y1));
-      el.setAttribute('x2', fmt(rx));
-      el.setAttribute('y2', fmt(ry));
-    }
-
-    // labels: each tries spots along its arrow (beside the middle, beside three quarters, past the tip) and takes the
-    // first that keeps clear of the labels already placed, else the one with the most room
-    const placed: number[][] = [];
-    const room = (q: number[]) => Math.min(Infinity, ...placed.map((o) => Math.max(Math.abs(q[0] - o[0]) / 12, Math.abs(q[1] - o[1]) / 13)));
-    const place = (el: SVGTextElement, x: number, y: number, side: number) => {
-      const len = Math.hypot(x, y) || 1;
-      const ux = x / len, uy = y / len;
-      const spot = (f: number, s: number) => [px(f * x) - s * uy * 12, py(f * y) - s * ux * 12];
-      const options = [spot(0.5, side), spot(0.5, -side), spot(0.8, side), spot(0.8, -side), [px(x) + ux * 13, py(y) - uy * 13]];
-      const chosen = options.find((q) => room(q) >= 1) ?? options.reduce((best, q) => (room(q) > room(best) ? q : best));
-      placed.push(chosen);
-      el.setAttribute('x', fmt(chosen[0]));
-      el.setAttribute('y', fmt(chosen[1] + 4));
-    };
-    place(labelA, c.u.x, c.u.y, 1);
-    place(labelB, c.v.x, c.v.y, -1);
-
-    const visible = c.defined ? 'visible' : 'hidden';
-    for (const el of [arrowR, labelR, projX, projY, arc, labelTheta]) el.setAttribute('visibility', visible);
-    if (c.defined) {
-      arrowR.setAttribute('points', arrowPoints(OX, OY, rx, ry, 5));
-      place(labelR, c.r.x, c.r.y, 1);
-      projX.setAttribute('x1', fmt(rx));
-      projX.setAttribute('y1', fmt(ry));
-      projX.setAttribute('x2', fmt(rx));
-      projX.setAttribute('y2', fmt(OY));
-      projY.setAttribute('x1', fmt(rx));
-      projY.setAttribute('y1', fmt(ry));
-      projY.setAttribute('x2', fmt(OX));
-      projY.setAttribute('y2', fmt(ry));
-      const radius = 20;
-      const theta = (c.r.angle * Math.PI) / 180;
-      const endX = OX + radius * Math.cos(theta);
-      const endY = OY - radius * Math.sin(theta);
-      const large = c.r.angle > 180 ? 1 : 0;
-      arc.setAttribute('d', c.r.angle < 0.5 ? '' : `M ${OX + radius} ${OY} A ${radius} ${radius} 0 ${large} 0 ${fmt(endX)} ${fmt(endY)}`);
-      // theta's label on the bisector of the arc, moved outwards until it clears the A, B and R labels (else hidden)
-      const mid = theta / 2;
-      const taken = [labelA, labelB, labelR].map((el) => [Number(el.getAttribute('x')), Number(el.getAttribute('y')) - 4]);
-      const spot = [30, 46, 62]
-        .map((rad) => [OX + rad * Math.cos(mid), OY - rad * Math.sin(mid)])
-        .find((q) => taken.every((t) => Math.abs(q[0] - t[0]) > 13 || Math.abs(q[1] - t[1]) > 13));
-      if (spot) {
-        labelTheta.setAttribute('x', fmt(spot[0]));
-        labelTheta.setAttribute('y', fmt(spot[1] + 4));
-      }
-      labelTheta.setAttribute('visibility', c.r.angle < 0.5 || !spot ? 'hidden' : 'visible');
-    }
+    const scale = Math.min(40, REACH / Math.max(a, b, c.r.magnitude));
+    scaleText.textContent = `1 kotak = ${gridStep(scale)} N`;
 
     const comps = [c.u, c.v, c.r];
     rows.forEach((row, i) => {
@@ -218,7 +183,10 @@ export function createScene(host: HTMLElement): Scene<VectorValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (values) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

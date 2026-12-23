@@ -179,7 +179,7 @@ export function createScene(host: HTMLElement): Scene<SeasonsValues> {
           (polar === 'malam polar'
             ? 'Malam polar: Matahari tidak terbit sepanjang hari itu. Bila tingginya negatif, Matahari berada di bawah ufuk. '
             : '') +
-          'Penampang melalui kedua kutub dan arah Matahari, jadi sumbu di sana tampak miring sebesar δ. Kemiringan sumbu yang sebenarnya tetap 23,44°. ' +
+          'Gambar Bumi memperlihatkan kedua kutub dan arah Matahari sekaligus, jadi sumbu di sana tampak miring sebesar δ. Kemiringan sumbu yang sebenarnya tetap 23,44°. ' +
           // the series peaks slightly above the tilt; explain it on the days when the screen shows more than 23.44
           (declination >= AXIAL_TILT + 0.005
             ? 'Karena rumusnya pendekatan, δ pada 21 sampai 23 Juni terbaca 23,45° sampai 23,46°, sedikit di atas kemiringan sumbu 23,44°. '

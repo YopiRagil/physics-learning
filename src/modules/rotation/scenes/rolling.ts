@@ -1,13 +1,15 @@
 // Lanjut level: four bodies (a frictionless slider, a solid sphere, a solid cylinder and a ring) are released together
 // from rest at the top of an incline. Rolling without slipping gives a = g sin(theta) / (1 + k) with k = I / (M R^2),
-// so only the shape decides the order. The lanes show the distance along the incline (not the incline itself); the
-// rolling bodies turn by position / radius. Positions come from core/physics/rotation.ts (closed formulas).
+// so only the shape decides the order. The incline is drawn in 3D at its real angle with four lanes side by side; the
+// rolling bodies turn by drawn distance / drawn radius. Positions come from core/physics/rotation.ts (closed formulas).
 import { formatFixed, formatNumber } from '../../../core/format';
-import { INERTIA_FACTOR, rolling } from '../../../core/physics/rotation';
+import { rolling } from '../../../core/physics/rotation';
 import type { Roller } from '../../../core/physics/rotation';
+import { arc, BEHIND, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, createRotor, mountSvg, playbackRate, rateNote } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, drawBody, mountSvg, playbackRate, rateNote } from './view';
 
 /** Shortest real time of a run: faster runs are played in slow motion. */
 const MIN_REAL_SECONDS = 5;
@@ -19,13 +21,12 @@ const RADIUS_MIN = 0.05;
 const RADIUS_MAX = 0.3;
 
 // Drawing geometry (viewBox 0 0 400 300).
-const START_X = 72;
-const FINISH_X = 332;
-const LANE_HEIGHT = 34;
-const LANE_CENTERS = [112, 148, 184, 220];
+const SLOPE = 200; // px, drawn length of the incline
+const LANE_WIDTH = 40;
+const DEPTH = LANE_WIDTH * 4;
+const BODY_WIDTH = 14; // px, along the axle
 const PX_MIN = 8;
 const PX_MAX = 16;
-const INSET = { x: 14, base: 78, hypotenuse: 74 };
 
 interface Lane {
   roller: Roller;
@@ -57,46 +58,56 @@ export function computeRolling({ angle, length }: RollingValues) {
 export function createScene(host: HTMLElement): Scene<RollingValues> {
   const { root, svg } = mountSvg(host, 'Perlombaan menuruni bidang miring: benda yang meluncur, bola, silinder, dan cincin dilepas bersamaan');
   const timeLabel = svgEl('text', { class: 'ro-strong', x: 390, y: 18, 'text-anchor': 'end' });
-  const incline = svgEl('polygon', { fill: 'var(--c-ground)', stroke: 'var(--c-stage-muted)', 'stroke-width': 1 });
-  const inclineArc = svgEl('path', { fill: 'none', stroke: 'var(--c-stage-muted)', 'stroke-width': 1 });
-  const inclineLabel = svgEl('text', { class: 'ro-muted' });
-  const info = [
-    svgEl('text', { class: 'ro-text', x: 150, y: 36 }),
-    svgEl('text', { class: 'ro-text', x: 150, y: 51 }),
-    svgEl('text', { class: 'ro-text', x: 150, y: 66 }),
-    svgEl('text', { class: 'ro-muted', x: 150, y: 80 }, '(r hanya ukuran gambar)'),
-  ];
-  const orderLabel = svgEl('text', { class: 'ro-strong', x: 200, y: 262, 'text-anchor': 'middle' });
+  const info = [36, 51, 66].map((y) => svgEl('text', { class: 'ro-text', x: 390, y, 'text-anchor': 'end' }));
+  const orderLabel = svgEl('text', { class: 'ro-strong', x: 200, y: 268, 'text-anchor': 'middle' });
   svg.append(
     svgEl('text', { class: 'ro-muted', x: 10, y: 18 }, 'Lomba menuruni bidang miring'),
     timeLabel,
-    incline,
-    inclineArc,
-    inclineLabel,
     ...info,
-    svgEl('text', { class: 'ro-muted', x: START_X, y: 92, 'text-anchor': 'middle' }, 'Start'),
-    svgEl('text', { class: 'ro-muted', x: FINISH_X, y: 92, 'text-anchor': 'middle' }, 'Finis'),
+    svgEl('text', { class: 'ro-muted', x: 390, y: 80, 'text-anchor': 'end' }, '(r hanya ukuran gambar)'),
     orderLabel,
-    svgEl('text', { class: 'ro-muted', x: 200, y: 282, 'text-anchor': 'middle' }, 'Massa dan jari-jari tidak memengaruhi urutan: hanya bentuk (k).'),
+    svgEl('text', { class: 'ro-muted', x: 200, y: 286, 'text-anchor': 'middle' }, 'Massa dan jari-jari tidak memengaruhi urutan: hanya bentuk (k).'),
   );
 
-  const lanes = LANES.map((lane, i) => {
-    const y = LANE_CENTERS[i];
-    const color = COLORS[lane.roller];
-    svg.append(
-      svgEl('rect', { x: START_X, y: y - LANE_HEIGHT / 2, width: FINISH_X - START_X, height: LANE_HEIGHT, fill: 'none', stroke: 'var(--c-border)', 'stroke-opacity': 0.5 }),
-      svgEl('text', { class: 'ro-strong', x: 8, y: y - 1, style: `fill:${color}` }, lane.name),
-      svgEl('text', { class: 'ro-muted', x: 8, y: y + 12 }, lane.k),
-    );
-    const rotor = lane.roller === 'meluncur' ? null : createRotor(svg, 1);
-    const block = lane.roller === 'meluncur' ? svgEl('rect', { class: 'ro-outline', fill: color, rx: 2 }) : null;
-    if (block) svg.append(block);
-    const timeText = svgEl('text', { class: 'ro-strong', x: FINISH_X + 6, y: y - 1 });
-    const rankText = svgEl('text', { class: 'ro-muted', x: FINISH_X + 6, y: y + 12 });
-    svg.append(timeText, rankText);
-    return { lane, rotor, block, timeText, rankText, y };
-  });
-  svg.append(svgEl('line', { class: 'ro-guide', x1: START_X, y1: 95, x2: START_X, y2: 237 }), svgEl('line', { class: 'ro-guide', x1: FINISH_X, y1: 95, x2: FINISH_X, y2: 237 }));
+  const picture = createPicture3d(svg, { cx: 204, cy: 207, scale: 1, yaw: 0.14, pitch: 0.56 }, (view) => {
+    const time = Math.min(t, calc.slowest);
+    const theta = (values.angle * Math.PI) / 180;
+    const [c, s] = [Math.cos(theta), Math.sin(theta)];
+    const [run, height] = [SLOPE * c, SLOPE * s];
+    /** Point at `along` px down the slope and `up` px off its surface, in the lane depth z. */
+    const on = (along: number, up: number, z: number): Vec3 => [along * c + up * s - run / 2, height - along * s + up * c, z];
+    view.prism([[-run / 2, 0], [run / 2, 0], [-run / 2, height]], 0, DEPTH, '#475569', { bias: BEHIND });
+    const across = (along: number, color: string, width: number, dash?: string) =>
+      view.line([on(along, 0.5, -DEPTH / 2), on(along, 0.5, DEPTH / 2)], color, width, { bias: BEHIND / 2, dash });
+    across(2, '#e2e8f0', 1.5, '3 3');
+    across(SLOPE - 2, '#e2e8f0', 1.5, '3 3');
+    for (let i = 1; i < 4; i += 1) view.line([on(0, 0.5, i * LANE_WIDTH - DEPTH / 2), on(SLOPE, 0.5, i * LANE_WIDTH - DEPTH / 2)], '#94a3b8', 0.8, { bias: BEHIND / 2 });
+    view.label(on(0, 0, -DEPTH / 2), 'ro-muted', 'Start', { dx: -6, dy: -7, anchor: 'end' });
+    view.label(on(SLOPE, 0, -DEPTH / 2), 'ro-muted', 'Finis', { dx: 6, dy: -7, anchor: 'start' });
+    const foot: Vec3 = [run / 2, 0, DEPTH / 2];
+    view.line(arc(foot, 34, Math.PI - theta, Math.PI), '#e2e8f0', 1.2);
+    view.label(foot, 'ro-text', `θ = ${formatNumber(values.angle, 0)}°`, { dx: -30, dy: 13 });
+
+    const trackStart = pxRadius + 2;
+    const trackLength = SLOPE - 2 * trackStart;
+    calc.racers.forEach(({ lane, motion }, i) => {
+      const z = (i - 1.5) * LANE_WIDTH;
+      const moved = (trackLength * motion.position(time)) / values.length; // px along the slope
+      const middle = on(trackStart + moved, pxRadius, z);
+      const color = COLORS[lane.roller];
+      const arrived = time >= motion.time;
+      if (lane.roller === 'meluncur') {
+        view.box(middle, [2 * pxRadius, 2 * pxRadius, BODY_WIDTH], color, { turn: -theta });
+      } else {
+        const speed = arrived ? 0 : motion.acceleration * time; // m/s along the incline
+        // rolling without slipping in drawing scale: angle = drawn distance / drawn radius, so the picture never skids
+        const trail = Math.min(1, 0.05 * ((speed * trackLength) / values.length / pxRadius) * rate);
+        drawBody(view, lane.roller, middle, pxRadius, BODY_WIDTH, -theta - moved / pxRadius, -trail, color);
+      }
+      view.label(on(0, 0, z), 'ro-strong', `${lane.name}, ${lane.k}`, { dx: -8, dy: 4, anchor: 'end', fill: color });
+      if (arrived) view.label(on(SLOPE, 0, z), 'ro-strong', `${formatFixed(motion.time, 2)} s, ke-${calc.order.findIndex((o) => o.lane === lane) + 1}`, { dx: 18, dy: 4, anchor: 'start' });
+    });
+  }, 'ro-halo', { yaw: 0.7, pitch: [0.25, 0.8] });
 
   let values: RollingValues;
   let calc: ReturnType<typeof computeRolling>;
@@ -105,54 +116,9 @@ export function createScene(host: HTMLElement): Scene<RollingValues> {
   let done = false;
   let pxRadius = PX_MIN;
 
-  function drawIncline() {
-    const theta = (values.angle * Math.PI) / 180;
-    const dx = INSET.hypotenuse * Math.cos(theta);
-    const dy = INSET.hypotenuse * Math.sin(theta);
-    const bottom = { x: INSET.x + dx, y: INSET.base };
-    incline.setAttribute('points', `${INSET.x},${(INSET.base - dy).toFixed(1)} ${bottom.x.toFixed(1)},${INSET.base} ${INSET.x},${INSET.base}`);
-    const arcRadius = 22;
-    // arc at the bottom vertex between the base (pointing left) and the slope (pointing up-left)
-    const start = { x: bottom.x - arcRadius, y: INSET.base };
-    const end = { x: bottom.x - arcRadius * Math.cos(theta), y: INSET.base - arcRadius * Math.sin(theta) };
-    inclineArc.setAttribute('d', `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} A ${arcRadius} ${arcRadius} 0 0 1 ${end.x.toFixed(1)} ${end.y.toFixed(1)}`);
-    inclineLabel.setAttribute('x', (bottom.x + 4).toFixed(1));
-    inclineLabel.setAttribute('y', String(INSET.base - 2));
-    inclineLabel.textContent = `${formatNumber(values.angle, 0)}°`;
-  }
-
   function draw() {
     const time = Math.min(t, calc.slowest);
-    const trackStart = START_X + pxRadius + 2;
-    const trackEnd = FINISH_X - pxRadius - 2;
-    calc.racers.forEach((racer, i) => {
-      const view = lanes[i];
-      const position = racer.motion.position(time);
-      const x = trackStart + ((trackEnd - trackStart) * position) / values.length;
-      const arrived = time >= racer.motion.time;
-      if (view.rotor) {
-        const speed = arrived ? 0 : racer.motion.acceleration * time; // m/s along the incline
-        const pxPerMetre = (trackEnd - trackStart) / values.length;
-        // rolling without slipping in drawing scale: angle = drawn distance / drawn radius, so the picture never skids
-        const trail = Math.min(1, 0.05 * ((speed * pxPerMetre) / pxRadius) * rate);
-        view.rotor.setPosition(x, view.y);
-        view.rotor.setAngle((x - trackStart) / pxRadius, trail);
-      }
-      if (view.block) {
-        view.block.setAttribute('x', (x - pxRadius).toFixed(1));
-        view.block.setAttribute('y', (view.y - pxRadius).toFixed(1));
-        view.block.setAttribute('width', (2 * pxRadius).toFixed(1));
-        view.block.setAttribute('height', (2 * pxRadius).toFixed(1));
-      }
-      if (arrived) {
-        const rank = calc.order.findIndex((o) => o === racer) + 1;
-        view.timeText.textContent = `${formatFixed(racer.motion.time, 2)} s`;
-        view.rankText.textContent = `ke-${rank}`;
-      } else {
-        view.timeText.textContent = '';
-        view.rankText.textContent = '';
-      }
-    });
+    picture.redraw();
     timeLabel.textContent = `t = ${formatFixed(time, 2)} s`;
     orderLabel.textContent = time >= calc.slowest ? `Urutan tiba: ${calc.order.map((o) => o.lane.name).join(' → ')}` : '';
   }
@@ -193,10 +159,6 @@ export function createScene(host: HTMLElement): Scene<RollingValues> {
     calc = computeRolling(values);
     rate = playbackRate(calc.slowest, MIN_REAL_SECONDS);
     pxRadius = PX_MIN + ((values.radius - RADIUS_MIN) / (RADIUS_MAX - RADIUS_MIN)) * (PX_MAX - PX_MIN);
-    lanes.forEach((view) => {
-      if (view.rotor) view.rotor.configure(view.lane.roller as 'cincin' | 'silinder' | 'bola', pxRadius, COLORS[view.lane.roller]);
-    });
-    drawIncline();
     info[0].textContent = `Sudut bidang θ = ${formatNumber(values.angle, 0)}°`;
     info[1].textContent = `Panjang bidang L = ${formatFixed(values.length, 1)} m`;
     info[2].textContent = `Jari-jari r = ${formatFixed(values.radius, 2)} m`;
@@ -221,6 +183,7 @@ export function createScene(host: HTMLElement): Scene<RollingValues> {
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (values) draw();
     },
     destroy() {

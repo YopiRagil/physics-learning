@@ -1,13 +1,15 @@
 // Menengah level: a ring, disc, sphere or rod at rest is turned by a constant torque about its symmetry axis (the rod: about
 // its centre, perpendicular to its length). alpha = tau / I, omega = alpha t, theta = alpha t^2 / 2, L = I omega and
-// Ek = I omega^2 / 2 = tau theta. Values come from core/physics/rotation.ts; the drawn angle is spin(...).angle folded
-// into one turn, so the picture is exact at any speed.
+// Ek = I omega^2 / 2 = tau theta. Values come from core/physics/rotation.ts; the drawn angle is spin(...).angle, so the
+// picture is exact at any speed. The body sits on the axle of a small stand.
 import { formatFixed } from '../../../core/format';
 import { spin } from '../../../core/physics/rotation';
 import type { Shape } from '../../../core/physics/rotation';
+import { arc, around, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Scene } from '../../../core/types';
-import { COLORS, createGraph, createRotor, mountSvg, niceRange, playbackRate, rateNote, sample } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, createGraph, drawBody, mountSvg, niceRange, playbackRate, rateNote, sample } from './view';
 
 /** The run lasts until the body has turned this many times, so the picture always shows a few clear turns. */
 export const TURNS = 5;
@@ -19,10 +21,13 @@ const RADIUS_MIN = 0.1;
 const RADIUS_MAX = 0.5;
 
 // Drawing geometry (viewBox 0 0 400 300).
-const CENTER = { x: 92, y: 102 };
-const PX_MIN = 26;
-const PX_MAX = 60;
+const CENTER = { x: 92, y: 100 };
+const PX_MIN = 24;
+const PX_MAX = 52;
 const ARC_GAP = 9;
+const WIDTH = 18; // px, thickness of the body along the axle
+const STAND_Z = -26;
+const BASE_Y = -60;
 
 export interface SpinValues {
   shape: Shape;
@@ -43,15 +48,29 @@ export function computeSpin({ shape, mass, radius, torque }: SpinValues) {
 
 export function createScene(host: HTMLElement): Scene<SpinValues> {
   const { root, svg } = mountSvg(host, 'Benda berputar dari diam oleh torsi tetap, dengan grafik kecepatan sudut terhadap waktu');
-  const rotor = createRotor(svg, -1);
   const timeLabel = svgEl('text', { class: 'ro-strong', x: 390, y: 18, 'text-anchor': 'end' });
-  const arc = svgEl('polyline', { fill: 'none', stroke: 'var(--c-stage-muted)', 'stroke-width': 1.5, 'stroke-linecap': 'round' });
-  const arcHead = svgEl('polygon', { fill: 'var(--c-stage-muted)' });
-  const reference = svgEl('line', { class: 'ro-guide' });
   const lines = Array.from({ length: 7 }, (_, i) => svgEl('text', { class: i === 0 || i === 5 ? 'ro-strong' : 'ro-text', x: 184, y: 40 + 15 * i }));
   const graph = createGraph(svg, { x: 52, y: 192, width: 326, height: 72, yLabel: 'Kecepatan sudut ω (rad/s)' });
   const omegaCurve = graph.addCurve(COLORS.omega);
-  svg.append(svgEl('text', { class: 'ro-muted', x: 10, y: 18 }, 'Benda berputar oleh torsi tetap (tampak dari arah sumbu)'), timeLabel, arc, arcHead, reference, ...lines);
+  svg.append(svgEl('text', { class: 'ro-muted', x: 10, y: 18 }, 'Benda pada poros diputar oleh torsi tetap'), timeLabel, ...lines);
+
+  const picture = createPicture3d(svg, { cx: CENTER.x, cy: CENTER.y, scale: 1, yaw: 0.28, pitch: 0.2 }, (view) => {
+    const s = at(Math.min(t, calc.duration));
+    const radius = pxRadius();
+    // stand: base, post and the axle through the body
+    view.box([0, BASE_Y - 3, -10], [84, 6, 44], '#475569', { bias: -200 });
+    view.box([0, BASE_Y / 2 + 3, STAND_Z], [10, 6 - BASE_Y, 8], '#64748b', { bias: -100 });
+    view.line([[0, 0, STAND_Z], [0, 0, -WIDTH / 2]], '#cbd5e1', 6, { bias: -50 });
+    const trail = Math.min(1, 0.05 * s.omega * rate); // longer when the body turns faster on the screen
+    drawBody(view, values.shape, [0, 0, 0], radius, WIDTH, s.angle, trail, COLORS[values.shape]);
+    const front = values.shape === 'bola' ? radius : WIDTH / 2;
+    view.ball([0, 0, front], 3.5, '#94a3b8', { bias: 150 });
+    view.line([[0, 0, front], [radius + 5, 0, front]], '#94a3b8', 1, { dash: '3 3', bias: 60 });
+    // curved arrow outside the body: counter-clockwise, the way it turns
+    const middle: Vec3 = [0, 0, 0];
+    view.line(arc(middle, radius + ARC_GAP, 0.26, 1.8), '#94a3b8', 1.5, { bias: 200 });
+    view.arrow(around(middle, radius + ARC_GAP, 1.75), around(middle, radius + ARC_GAP, 2), '#94a3b8', 1.5, { bias: 200 });
+  }, 'ro-halo', { yaw: 0.9, pitch: [0.1, 0.8] });
 
   let values: SpinValues;
   let calc: ReturnType<typeof computeSpin>;
@@ -62,29 +81,11 @@ export function createScene(host: HTMLElement): Scene<SpinValues> {
   const at = (time: number) => spin(values.shape, values.mass, values.radius, values.torque, time);
   const pxRadius = (): number => PX_MIN + ((values.radius - RADIUS_MIN) / (RADIUS_MAX - RADIUS_MIN)) * (PX_MAX - PX_MIN);
 
-  /** Curved arrow just outside the body showing the direction of the turn (counter-clockwise on the screen). */
-  function drawDirection(radiusPx: number) {
-    const r = radiusPx + ARC_GAP;
-    const points: string[] = [];
-    for (let deg = -15; deg >= -105; deg -= 7.5) {
-      const a = (deg * Math.PI) / 180;
-      points.push(`${(CENTER.x + r * Math.cos(a)).toFixed(1)},${(CENTER.y + r * Math.sin(a)).toFixed(1)}`);
-    }
-    arc.setAttribute('points', points.join(' '));
-    const a = (-105 * Math.PI) / 180;
-    const tip = { x: CENTER.x + r * Math.cos(a), y: CENTER.y + r * Math.sin(a) };
-    const dir = { x: Math.sin(a), y: -Math.cos(a) }; // direction of travel for a decreasing angle
-    const side = { x: -dir.y, y: dir.x };
-    const head = (p: number, q: number) => `${(tip.x + dir.x * p + side.x * q).toFixed(1)},${(tip.y + dir.y * p + side.y * q).toFixed(1)}`;
-    arcHead.setAttribute('points', `${head(7, 0)} ${head(-2, 4.5)} ${head(-2, -4.5)}`);
-  }
-
   function draw() {
     const time = Math.min(t, calc.duration);
     const s = at(time);
     const { shape, mass, radius, torque } = values;
-    const trail = Math.min(1, 0.05 * s.omega * rate); // faint copies of the marker behind it, longer when it turns faster on the screen
-    rotor.setAngle(s.angle, trail);
+    picture.redraw();
     omegaCurve.setSolid(sample((u) => at(u).omega, time, Math.max(1, Math.round(time * 30))));
     omegaCurve.setDot(time, s.omega);
     timeLabel.textContent = `t = ${formatFixed(time, 2)} s`;
@@ -137,14 +138,6 @@ export function createScene(host: HTMLElement): Scene<SpinValues> {
   function layout() {
     calc = computeSpin(values);
     rate = playbackRate(calc.duration, MIN_REAL_SECONDS);
-    const px = pxRadius();
-    rotor.configure(values.shape, px, COLORS[values.shape]);
-    rotor.setPosition(CENTER.x, CENTER.y);
-    reference.setAttribute('x1', String(CENTER.x));
-    reference.setAttribute('y1', String(CENTER.y));
-    reference.setAttribute('x2', (CENTER.x + px + 5).toFixed(1));
-    reference.setAttribute('y2', String(CENTER.y));
-    drawDirection(px);
     graph.setXMax(calc.duration);
     const omegaMax = calc.final.omega;
     const range = niceRange([0, omegaMax], omegaMax * 0.5);
@@ -171,6 +164,7 @@ export function createScene(host: HTMLElement): Scene<SpinValues> {
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (values) draw();
     },
     destroy() {

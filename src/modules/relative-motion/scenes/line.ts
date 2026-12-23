@@ -1,15 +1,15 @@
 // Dasar level: two cars on one straight road, A behind B by a fixed gap of 100 m. Top panel: velocities seen from the ground.
 // Bottom panel: the same situation seen from car B, where B is at rest and A moves with v_AB = v_A - v_B
-// (core/physics/relative-motion.ts). Animated 3D view with a fixed camera (yaw 0, so lengths along the road are to scale): both
-// panels show the same moment. In the top one the posts stand still, in the bottom one B stands still and the posts move by.
+// (core/physics/relative-motion.ts). Animated 3D view; dragging turns both panels together (lengths along the road stay to
+// scale with each other). Both panels show the same moment. In the top one the posts stand still, in the bottom one B stands still and the posts move by.
 // The run ends when the cars meet or when they are too far apart to draw; long runs play faster. Arrow lengths are proportional
 // (2 px per m/s, the same in both panels).
 import { relativeVelocity1D, timeToMeet } from '../../../core/physics/relative-motion';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { addCar, createView3d, type Camera } from '../../../core/view3d';
+import { addCar, attachOrbit, createView3d, type Camera, type Vec3, type View3d } from '../../../core/view3d';
 import { formatFixed, formatNumber } from '../../../core/format';
-import { COLORS, createArrow, mountSvg, placeSubLabel, sig3, signedInt } from './view';
+import { COLORS, drawText, mountSvg, placeSubLabel, sig3, signedInt } from './view';
 
 export const GAP = 100; // m, fixed by the spec
 const B_X = 320; // where B is drawn at the start
@@ -20,6 +20,7 @@ const LONGEST = 8; // s on screen until the cars meet
 const NEVER = 10; // s shown when they never meet
 const POST_EVERY = 50; // m
 const ROAD_HALF = 24;
+const ROAD_X = 260; // px, half of the drawn road, wider than the stage so that a turned road still fills it
 const PX_PER_MS = 2; // arrow length: 2 px per m/s (v_AB ranges from -30 to 60 m/s -> -60 to 120 px)
 
 export interface LineValues {
@@ -51,33 +52,24 @@ function runTime(relative: number, time: number | null): { end: number; rate: nu
 }
 
 interface Panel {
-  camera: Camera;
+  view: View3d;
   stage: SVGGElement;
-  arrowA: ReturnType<typeof createArrow>;
-  arrowB: ReturnType<typeof createArrow>;
-  labelA: SVGTextElement;
-  labelB: SVGTextElement;
 }
 
 export function createScene(host: HTMLElement): Scene<LineValues> {
   const { root, svg } = mountSvg(host, 'Dua mobil di jalan lurus, dilihat dari tanah dan dilihat dari mobil B, dengan panah kecepatan');
   svg.append(svgEl('text', { class: 'rm-muted', x: 10, y: 14 }, 'A semula 100 m di belakang B; + ke kanan'));
 
-  function panel(title: string, titleY: number, roadY: number): Panel {
+  const camera: Camera = { cx: 200, cy: 94, scale: 1, yaw: 0.1, pitch: 0.42 };
+  const lowerCamera: Camera = { ...camera, cy: 210 };
+  function panel(title: string, titleY: number, own: Camera): Panel {
     const stage = svgEl('g');
     svg.append(stage, svgEl('text', { class: 'rm-strong rm-halo', x: 10, y: titleY }, title));
-    const arrowA = createArrow(svg, COLORS.a);
-    const arrowB = createArrow(svg, COLORS.b);
-    const labelA = svgEl('text', { class: 'rm-strong rm-halo' });
-    const labelB = svgEl('text', { class: 'rm-strong rm-halo' });
-    svg.append(labelA, labelB);
-    return { camera: { cx: 0, cy: roadY, scale: 1, yaw: 0, pitch: 0.42 }, stage, arrowA, arrowB, labelA, labelB };
+    return { view: createView3d(own, drawText), stage };
   }
-
-  const drawText = (layer: SVGElement, cls: string, x: number, y: number, content: string, anchor = 'start') =>
-    layer.append(svgEl('text', { class: `${cls} rm-halo`, x, y, 'text-anchor': anchor }, content));
-  const ground = panel('Dilihat dari tanah (orang di tepi jalan)', 36, 92);
-  const fromB = panel('Dilihat dari mobil B (B dianggap diam)', 150, 206);
+  const ground = panel('Dilihat dari tanah (orang di tepi jalan)', 31, camera);
+  const fromB = panel('Dilihat dari mobil B (B dianggap diam)', 148, lowerCamera);
+  const orbit = attachOrbit(svg, camera, () => draw(), { yaw: 0.13, pitch: [0.3, 0.5] });
   const summary = svgEl('text', { class: 'rm-strong' });
   const detail = svgEl('text', { class: 'rm-muted', x: 200, y: 286, 'text-anchor': 'middle' });
   const clock = svgEl('text', { class: 'rm-muted', x: 390, y: 14, 'text-anchor': 'end' });
@@ -88,43 +80,42 @@ export function createScene(host: HTMLElement): Scene<LineValues> {
   let current: LineValues;
   let elapsed = 0; // s of real time
 
-  /** Draws one panel: cars at screen positions xa and xb, posts of the ground shifted so that metre 0 is at `origin`. */
-  function drawPanel(p: Panel, xa: number, xb: number, origin: number, scale: number, vA: number, vB: number, subA: string, subB: string): void {
-    p.stage.replaceChildren();
-    const view = createView3d(p.camera, drawText);
-    view.face([[0, 0, -ROAD_HALF], [400, 0, -ROAD_HALF], [400, 0, ROAD_HALF], [0, 0, ROAD_HALF]], '#334155', { bias: -500 });
+  /** Draws one panel: cars at xa and xb (px from the left of the stage), posts of the ground shifted so that metre 0 is at `origin`. */
+  function drawPanel({ view, stage }: Panel, xa: number, xb: number, origin: number, scale: number, vA: number, vB: number, subA: string, subB: string): void {
+    stage.replaceChildren();
+    const on = (x: number, y: number, z: number): Vec3 => [x - 200, y, z];
+    view.box([0, -3, 0], [2 * ROAD_X, 6, 2 * ROAD_HALF], '#334155', { bias: -500 });
     const step = POST_EVERY * scale;
     for (let n = Math.ceil((10 - origin) / step); origin + n * step <= 390; n += 1) {
       const x = origin + n * step;
-      view.box([x, 9, -ROAD_HALF - 4], [3, 18, 3], '#94a3b8', { bias: -300 });
-      view.label([x, 0, ROAD_HALF], 'rm-muted', `${formatNumber(n * POST_EVERY, 0)} m`, { dy: 12 });
+      view.box(on(x, 9, -ROAD_HALF - 4), [3, 18, 3], '#94a3b8', { bias: -300 });
+      view.label(on(x, 0, ROAD_HALF), 'rm-muted', `${formatNumber(n * POST_EVERY, 0)} m`, { dy: 13 });
       // lane dashes move with the ground
-      for (let k = 0; k < 4; k += 1) view.line([[x + (k * step) / 4, 0.2, 0], [x + ((k + 0.5) * step) / 4, 0.2, 0]], '#94a3b8', 1.2, { bias: -400 });
+      for (let k = 0; k < 4; k += 1) view.line([on(x + (k * step) / 4, 0.2, 0), on(x + ((k + 0.5) * step) / 4, 0.2, 0)], '#94a3b8', 1.2, { bias: -400 });
     }
-    addCar(view, xb, -11, COLORS.b, current.speedB < 0 ? -1 : 1);
-    addCar(view, xa, 11, COLORS.a);
-    view.label([xa, 8, 19], 'rm-strong', 'A', { dy: 3 });
-    view.label([xb, 8, -3], 'rm-strong', 'B', { dy: 3 });
-    // the present gap
-    const y = p.camera.cy + 36;
-    p.stage.append(svgEl('line', { class: 'rm-guide', x1: xa, x2: xb, y1: y, y2: y }));
-    for (const x of [xa, xb]) p.stage.append(svgEl('line', { class: 'rm-guide', x1: x, x2: x, y1: y - 5, y2: y + 5 }));
-    view.paint(p.stage);
+    addCar(view, xb - 200, -11, COLORS.b, current.speedB < 0 ? -1 : 1);
+    addCar(view, xa - 200, 11, COLORS.a);
+    view.label(on(xa, 8, 19), 'rm-strong', 'A', { dy: 3 });
+    view.label(on(xb, 8, -3), 'rm-strong', 'B', { dy: 3 });
+    // the present gap, marked on the ground before the road
+    const near = ROAD_HALF + 42;
+    view.line([on(xa, 0, near), on(xb, 0, near)], '#94a3b8', 1, { dash: '3 3' });
+    for (const x of [xa, xb]) view.line([on(x, 0, near - 10), on(x, 0, near + 10)], '#94a3b8', 1);
     const gap = GAP + (current.speedB - current.speedA) * elapsed;
-    const text = `jarak ${formatFixed(Math.max(0, gap), 0)} m`;
-    drawText(p.stage, 'rm-muted', Math.min(355, Math.max(45, (xa + xb) / 2)), y + 13, text, 'middle');
+    view.label(on((xa + xb) / 2, 0, near), 'rm-muted', `jarak ${formatFixed(Math.max(0, gap), 0)} m`, { dy: 12 });
 
-    const arrowY = p.camera.cy - 32;
-    const labelY = p.camera.cy - 44;
-    const drawnA = p.arrowA.set(xa, arrowY, xa + vA * PX_PER_MS, arrowY);
-    const drawnB = p.arrowB.set(xb, arrowY - 5, xb + vB * PX_PER_MS, arrowY - 5);
-    placeSubLabel(p.labelA, 'v', subA, drawnA ? ` = ${signedInt(vA)} m/s` : ' = 0 (diam)', 80, labelY, 4, 196);
-    placeSubLabel(p.labelB, 'v', subB, drawnB ? ` = ${signedInt(vB)} m/s` : ' = 0 (diam)', 320, labelY, 204, 396);
-    p.labelA.style.fill = COLORS.a;
-    p.labelB.style.fill = COLORS.b;
+    // velocity arrows over the cars; their labels keep their places so that they never meet
+    const arrow = (x: number, height: number, v: number, color: string) => view.arrow(on(x, height, 0), on(x + v * PX_PER_MS, height, 0), color, 4, { bias: 500 });
+    arrow(xa, 32, vA, COLORS.a);
+    arrow(xb, 37, vB, COLORS.b);
+    const speedText = (sub: string, v: number) => `v_{${sub}} = ${v === 0 ? '0 (diam)' : `${signedInt(v)} m/s`}`;
+    view.label(on(80, 48, 0), 'rm-strong', speedText(subA, vA), { fill: COLORS.a });
+    view.label(on(320, 48, 0), 'rm-strong', speedText(subB, vB), { fill: COLORS.b });
+    view.paint(stage);
   }
 
   function draw(): void {
+    Object.assign(lowerCamera, { yaw: camera.yaw, pitch: camera.pitch });
     const { speedA, speedB } = current;
     const { relative, time } = computeLine(current);
     const { rate } = runTime(relative, time);
@@ -198,6 +189,8 @@ export function createScene(host: HTMLElement): Scene<LineValues> {
     },
     reset() {
       elapsed = 0;
+      orbit.reset();
+      if (current) draw();
     },
     destroy() {
       root.remove();

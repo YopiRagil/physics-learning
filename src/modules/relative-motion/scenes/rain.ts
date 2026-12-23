@@ -1,28 +1,32 @@
-// Lanjut level: rain seen from the ground and from inside a moving car (side view, the car drives to the right). The rain
+// Lanjut level: rain seen from the ground and from inside a moving car (3D, nearly from the side; the car drives to the right). The rain
 // falls at a steady speed and is blown along the road by the wind; relative to the car its velocity is
 // (wind - car, -rain) (core/physics/relative-motion.ts). Animated: the streaks move along their
 // velocity in each frame (3.3 px per m/s, three times slower than reality); on the left the car drives through the picture, on
 // the right the car stands still and the road passes under it; in the vector diagram the arrows are proportional (4 px per m/s).
 import { formatFixed } from '../../../core/format';
 import { rainSeenFromCar } from '../../../core/physics/relative-motion';
+import { arc } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { addCar, createView3d } from '../../../core/view3d';
-import { COLORS, createArrow, mountSvg, placeLabel, placeSubLabel, setLine, show, sig3, signedInt } from './view';
+import { addCar, attachOrbit, createView3d, type Camera, type Vec3 } from '../../../core/view3d';
+import { COLORS, createArrow, drawText, mountSvg, placeSubLabel, show, sig3, signedInt } from './view';
 
 const PANELS = [
   { x0: 10, x1: 195 },
   { x0: 205, x1: 390 },
 ];
 const PANEL_TOP = 24;
-const GROUND_Y = 168;
+const PANEL_BOTTOM = 178;
+const GROUND_Y = 162; // middle of the road
+const ROAD_X = 150; // px, half of the drawn road, wider than a panel so that a turned road still fills it
 const STREAK_LEN = 16;
 const PACE = 3.3; // px per m, for every m/s
 const ROWS = 5;
 const ROW_GAP = 20;
 const COLS = 7;
 const COL_GAP = 23;
-const RAIN_TOP = 52;
+const RAIN_LOW = 14; // px above the road
+const KEY = { foot: 40, length: 64 }; // the highlighted streak ends here, just over the car
 const DASH_GAP = 37;
 const ORIGIN = { x: 330, y: 204 };
 const DIAGRAM = 4; // px per m/s
@@ -52,42 +56,22 @@ export const tiltText = (tiltDeg: number): string => formatFixed(Math.abs(tiltDe
 
 export function createScene(host: HTMLElement): Scene<RainValues> {
   const { root, svg } = mountSvg(host, 'Hujan dilihat dari tanah dan dari dalam mobil yang bergerak, dengan diagram vektor kecepatan relatif');
-  svg.append(svgEl('text', { class: 'rm-muted', x: 10, y: 14 }, 'Tampak samping. Mobil melaju ke kanan; angin + berarti searah mobil.'));
+  svg.append(svgEl('text', { class: 'rm-muted', x: 10, y: 14 }, 'Mobil melaju ke kanan; angin + berarti searah mobil.'));
 
-  const streakSets: SVGLineElement[][] = [];
-  const panelStages: SVGSVGElement[] = [];
-  PANELS.forEach((p, i) => {
+  const camera: Camera = { cx: 0, cy: GROUND_Y, scale: 1, yaw: 0.16, pitch: 0.22 };
+  const panels = PANELS.map(({ x0, x1 }, i) => {
+    const [width, height] = [x1 - x0, PANEL_BOTTOM - PANEL_TOP];
+    // a nested viewport clips the road, the rain and the car at the edges of the panel
+    const stage = svgEl('svg', { x: x0 + 1, y: PANEL_TOP + 1, width: width - 2, height: height - 2, viewBox: `${x0 + 1} ${PANEL_TOP + 1} ${width - 2} ${height - 2}` });
     svg.append(
-      svgEl('rect', { class: 'rm-frame', x: p.x0, y: PANEL_TOP, width: p.x1 - p.x0, height: GROUND_Y + 10 - PANEL_TOP, rx: 4 }),
-      svgEl('text', { class: 'rm-strong', x: p.x0 + 8, y: PANEL_TOP + 14 }, i === 0 ? 'Dilihat dari tanah' : 'Dilihat dari dalam mobil'),
+      stage,
+      svgEl('rect', { class: 'rm-frame', x: x0, y: PANEL_TOP, width, height, rx: 4 }),
+      svgEl('text', { class: 'rm-strong rm-halo', x: x0 + 8, y: PANEL_TOP + 14 }, i === 0 ? 'Dilihat dari tanah' : 'Dilihat dari dalam mobil'),
     );
-    const streaks: SVGLineElement[] = [];
-    for (let row = 0; row < ROWS; row += 1) {
-      for (let col = 0; col < COLS; col += 1) {
-        const line = svgEl('line', { class: 'rm-streak' });
-        line.dataset.cx = String(col * COL_GAP + (row % 2) * (COL_GAP / 2));
-        line.dataset.cy = String(row * ROW_GAP);
-        streaks.push(line);
-      }
-    }
-    // a nested viewport clips the road and the car at the edges of the panel
-    const stage = svgEl('svg', { x: p.x0 + 1, y: PANEL_TOP, width: p.x1 - p.x0 - 2, height: GROUND_Y + 9 - PANEL_TOP, viewBox: `${p.x0 + 1} ${PANEL_TOP} ${p.x1 - p.x0 - 2} ${GROUND_Y + 9 - PANEL_TOP}` });
-    svg.append(stage, ...streaks);
-    streakSets.push(streaks);
-    panelStages.push(stage);
+    const own: Camera = { ...camera, cx: (x0 + x1) / 2 };
+    return { stage, camera: own, view: createView3d(own, drawText) };
   });
-
-  // ground panel: car velocity arrow and caption
-  const carArrow = createArrow(svg, COLORS.b, 4);
-  const carLabel = svgEl('text', { class: 'rm-strong rm-halo' });
-  svg.append(carLabel);
-  // car panel: vertical reference, highlighted streak, angle arc and caption
-  const midX = (PANELS[1].x0 + PANELS[1].x1) / 2;
-  const refLine = svgEl('line', { class: 'rm-guide', x1: midX, x2: midX, y1: 44, y2: 130 });
-  const keyStreak = svgEl('line', { stroke: COLORS.relative, 'stroke-width': 2.5, 'stroke-linecap': 'round' });
-  const arc = svgEl('path', { class: 'rm-arc' });
-  const tiltLabel = svgEl('text', { class: 'rm-strong rm-halo' });
-  svg.append(refLine, keyStreak, arc, tiltLabel);
+  const orbit = attachOrbit(svg, camera, () => drawMotion(), { yaw: 0.6, pitch: [0.1, 0.7] });
 
   // vector diagram
   svg.append(
@@ -109,45 +93,69 @@ export function createScene(host: HTMLElement): Scene<RainValues> {
   let current: RainValues;
   let time = 0;
 
-  function drawStreaks(panel: number, vx: number, vy: number) {
+  /** Streaks in a block of air as deep as the road, moving along and pointing along the velocity (vx, vy). */
+  function drawStreaks(panel: number, vx: number, vy: number): void {
+    const { view } = panels[panel];
     const speed = Math.hypot(vx, vy);
-    const ux = vx / speed;
-    const uy = -vy / speed; // screen y points down
+    const [ux, uy] = [(vx / speed) * STREAK_LEN / 2, (vy / speed) * STREAK_LEN / 2];
     const width = COLS * COL_GAP;
     const height = ROWS * ROW_GAP;
     const wrap = (value: number, size: number) => ((value % size) + size) % size;
-    for (const line of streakSets[panel]) {
-      const cx = PANELS[panel].x0 + 12 + wrap(Number(line.dataset.cx) + vx * PACE * time, width);
-      const cy = RAIN_TOP + wrap(Number(line.dataset.cy) - vy * PACE * time, height);
-      setLine(line, cx - (ux * STREAK_LEN) / 2, cy - (uy * STREAK_LEN) / 2, cx + (ux * STREAK_LEN) / 2, cy + (uy * STREAK_LEN) / 2);
+    for (let i = 0; i < ROWS * COLS; i += 1) {
+      const [row, col] = [Math.floor(i / COLS), i % COLS];
+      const x = wrap(col * COL_GAP + (row % 2) * (COL_GAP / 2) + vx * PACE * time, width) - width / 2;
+      const y = RAIN_LOW + wrap(-row * ROW_GAP + vy * PACE * time, height);
+      const z = (((i * 3) % 5) - 2) * 10;
+      view.line([[x - ux, y - uy, z], [x + ux, y + uy, z]], '#93c5fd', 1.4, { opacity: 0.85 });
     }
   }
 
-  /** Road, lane dashes and car of one panel; the ground is shifted by `shift` px and the car stands at `carX`. */
+  /** Road, roadside posts, lane dashes and car of one panel; the ground is shifted by `shift` px and the car stands at `carX`. */
   function drawRoad(panel: number, shift: number, carX: number): void {
-    const { x0, x1 } = PANELS[panel];
-    const view = createView3d({ cx: 0, cy: GROUND_Y - 1, scale: 1, yaw: 0, pitch: 0.4 }, () => undefined);
-    view.face([[x0, 0, -20], [x1, 0, -20], [x1, 0, 22], [x0, 0, 22]], '#334155', { bias: -500 });
-    const first = x0 - DASH_GAP + (((shift % DASH_GAP) + DASH_GAP) % DASH_GAP);
-    for (let x = first; x < x1; x += DASH_GAP) view.line([[x, 0.2, 17], [x + DASH_GAP / 2, 0.2, 17]], '#94a3b8', 1.4, { bias: -400 });
+    const { view } = panels[panel];
+    view.box([0, -3, 0], [2 * ROAD_X, 6, 48], '#334155', { bias: -500 });
+    const spacing = 2 * DASH_GAP;
+    const first = -ROAD_X + (((shift % spacing) + spacing) % spacing);
+    for (let x = first; x < ROAD_X - DASH_GAP; x += DASH_GAP) view.line([[x, 0.2, 17], [x + DASH_GAP / 2, 0.2, 17]], '#94a3b8', 1.4, { bias: -400 });
+    for (let x = first; x < ROAD_X; x += spacing) view.box([x, 8, -28], [3, 16, 3], '#94a3b8', { bias: -300 });
     addCar(view, carX, 0, COLORS.b);
-    panelStages[panel].replaceChildren();
-    view.paint(panelStages[panel]);
+  }
+
+  /** In the car panel: a vertical reference, one highlighted streak that ends at its foot, and the angle between them. */
+  function drawTilt(): void {
+    const { view } = panels[1];
+    const { relativeVelocity, relativeSpeed, tiltDeg } = computeRain(current).relative;
+    const foot: Vec3 = [0, KEY.foot, 0];
+    const back = KEY.length / relativeSpeed;
+    view.line([foot, [0, KEY.foot + 78, 0]], '#94a3b8', 1, { dash: '3 3', bias: 300 });
+    view.line([[-relativeVelocity.x * back, KEY.foot - relativeVelocity.y * back, 0], foot], COLORS.relative, 2.5, { bias: 320 });
+    // from straight up to the direction the rain comes from
+    const tilt = (tiltDeg * Math.PI) / 180;
+    if (Math.abs(tiltDeg) >= 0.5) view.line(arc(foot, 30, Math.PI / 2, Math.PI / 2 - tilt), COLORS.relative, 1.2, { bias: 310 });
+    const caption = Math.abs(tiltDeg) < 1e-9 ? 'hujan tegak (0°)' : `${tiltText(tiltDeg)}° ${directionText(tiltDeg)}`;
+    view.label(foot, 'rm-strong', caption, { dy: 13 });
   }
 
   function drawMotion(): void {
+    const { car } = current;
     const { ground, relative } = computeRain(current);
+    for (const p of panels) {
+      Object.assign(p.camera, { yaw: camera.yaw, pitch: camera.pitch });
+      p.stage.replaceChildren();
+    }
     drawStreaks(0, ground.relativeVelocity.x, ground.relativeVelocity.y);
     drawStreaks(1, relative.relativeVelocity.x, relative.relativeVelocity.y);
     // the car starts in the middle of the left panel and comes back on the left after leaving on the right
-    const { x0, x1 } = PANELS[0];
-    const lap = x1 - x0 + 60;
-    const travelled = current.car * PACE * time;
-    const carX = x0 - 30 + (((x1 - x0) / 2 + 30 + travelled) % lap);
+    const half = (PANELS[0].x1 - PANELS[0].x0) / 2 + 40;
+    const travelled = car * PACE * time;
+    const carX = ((half + travelled) % (2 * half)) - half;
     drawRoad(0, 0, carX);
-    drawRoad(1, -travelled, (PANELS[1].x0 + PANELS[1].x1) / 2);
-    const from = Math.max(x0 + 2, carX - 8);
-    carArrow.set(from, 136, Math.max(from, Math.min(x1 - 2, carX - 8 + current.car * 2)), 136);
+    drawRoad(1, -travelled, 0);
+    drawTilt();
+    const { view } = panels[0];
+    view.arrow([carX - 8, 28, 0], [carX - 8 + car * 2, 28, 0], COLORS.b, 4, { bias: 500 });
+    view.label([0, 42, 0], 'rm-strong', `v_{mobil} = ${car > 0 ? `${signedInt(car)} m/s` : '0 (diam)'}`);
+    for (const p of panels) p.view.paint(p.stage);
   }
 
   function update(values: RainValues): Readout {
@@ -157,32 +165,7 @@ export function createScene(host: HTMLElement): Scene<RainValues> {
     current = values;
     drawMotion();
 
-    // ground panel: the car moves
-    const gx = (PANELS[0].x0 + PANELS[0].x1) / 2;
-    placeSubLabel(carLabel, 'v', 'mobil', car > 0 ? ` = ${signedInt(car)} m/s` : ' = 0 (diam)', gx, 128, PANELS[0].x0 + 2, PANELS[0].x1 - 2);
-
-    // car panel: one highlighted streak through the reference line, ending at its foot
     const speed = relative.relativeSpeed;
-    const ux = rel.x / speed;
-    const uy = -rel.y / speed;
-    const footY = 122;
-    const len = 64;
-    setLine(keyStreak, midX - ux * len, footY - uy * len, midX, footY);
-    const tiltRad = (relative.tiltDeg * Math.PI) / 180;
-    const hasTilt = Math.abs(relative.tiltDeg) >= 0.5;
-    if (hasTilt) {
-      // arc of radius 30 around the foot, from straight up to the direction the rain comes from
-      const r = 30;
-      const sx = midX;
-      const sy = footY - r;
-      const ex = midX + r * Math.sin(tiltRad);
-      const ey = footY - r * Math.cos(tiltRad);
-      arc.setAttribute('d', `M ${sx} ${sy.toFixed(1)} A ${r} ${r} 0 0 ${tiltRad > 0 ? 1 : 0} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
-    }
-    show(arc, hasTilt);
-    const caption = Math.abs(relative.tiltDeg) < 1e-9 ? 'hujan tegak (0°)' : `${tiltText(relative.tiltDeg)}° ${directionText(relative.tiltDeg)}`;
-    placeLabel(tiltLabel, caption, midX, 140, true, PANELS[1].x0 + 2, PANELS[1].x1 - 2);
-
     // vector diagram: rain (ground) from the origin, minus the car velocity from its tip, relative from the origin
     const rainEnd = { x: ORIGIN.x + wind * DIAGRAM, y: ORIGIN.y + rain * DIAGRAM };
     const relEnd = { x: ORIGIN.x + rel.x * DIAGRAM, y: ORIGIN.y - rel.y * DIAGRAM };
@@ -229,6 +212,8 @@ export function createScene(host: HTMLElement): Scene<RainValues> {
     },
     reset() {
       time = 0;
+      orbit.reset();
+      if (current) drawMotion();
     },
     destroy() {
       root.remove();
