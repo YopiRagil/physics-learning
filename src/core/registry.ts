@@ -676,6 +676,48 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Temukan planet dari cahaya bintang yang meredup dan bintang yang bergoyang, lalu cari zona yang memungkinkan air cair.',
     load: () => import('@/modules/exoplanet/manifest'),
   },
+  {
+    id: 'shadow',
+    title: 'Bayangan dan Kamera Lubang Jarum',
+    summary: 'Geser bola di depan lampu, lihat bayangan yang tepinya kabur, dan buat kamera dari kotak berlubang kecil.',
+    load: () => import('@/modules/shadow/manifest'),
+  },
+  {
+    id: 'mirror',
+    title: 'Cermin Datar dan Periskop',
+    summary: 'Berjalan ke arah cermin, lipat gandakan benda dengan dua cermin, dan mengintip melewati tembok.',
+    load: () => import('@/modules/mirror/manifest'),
+  },
+  {
+    id: 'pressure',
+    title: 'Tekanan Zat Padat',
+    summary: 'Bandingkan hak runcing dengan sepatu salju, tekan paku ke papan, dan atur tekanan ban di tanah lembek.',
+    load: () => import('@/modules/pressure/manifest'),
+  },
+  {
+    id: 'friction',
+    title: 'Gesekan: Rem, Ban, dan Pelumas',
+    summary: 'Rem sepeda di aspal dan di es, lihat titik sentuh yang sebenarnya, dan apungkan logam di atas oli.',
+    load: () => import('@/modules/friction/manifest'),
+  },
+  {
+    id: 'ship',
+    title: 'Kapal dan Kapal Selam',
+    summary: 'Muat tongkang sampai hampir tenggelam, selamkan kapal selam dengan air, dan cari kapal yang tidak mudah terbalik.',
+    load: () => import('@/modules/ship/manifest'),
+  },
+  {
+    id: 'weather',
+    title: 'Siklus Air dan Angin',
+    summary: 'Ikuti air dari laut ke gunung, lihat angin berbalik saat malam, dan bandingkan hujan di hutan dan di kota.',
+    load: () => import('@/modules/weather/manifest'),
+  },
+  {
+    id: 'bicycle',
+    title: 'Sepeda dan Roda Gigi',
+    summary: 'Ganti gir depan dan belakang, taklukkan tanjakan, dan lihat ke mana tenagamu pergi.',
+    load: () => import('@/modules/bicycle/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
