@@ -814,6 +814,24 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Bandingkan ukuran dan gravitasi planet, rancang planet yang bisa menahan udara, dan cari celah di sabuk asteroid.',
     load: () => import('@/modules/planets/manifest'),
   },
+  {
+    id: 'tectonics',
+    title: 'Lempeng Tektonik dan Gunung Api',
+    summary: 'Gerakkan lempeng selama jutaan tahun, bandingkan laju tiga jenis lava, dan lihat mengapa ada magma yang meledak.',
+    load: () => import('@/modules/tectonics/manifest'),
+  },
+  {
+    id: 'calendar',
+    title: 'Kalender: Matahari dan Bulan',
+    summary: 'Cari tahu mengapa ada tahun kabisat, mengapa Ramadan maju tiap tahun, dan mengapa 19 tahun itu istimewa.',
+    load: () => import('@/modules/calendar/manifest'),
+  },
+  {
+    id: 'insulation',
+    title: 'Termos dan Isolasi Panas',
+    summary: 'Jaga minuman tetap panas, pilih jendela yang menahan kalor, dan temukan lapisan yang justru membuang panas.',
+    load: () => import('@/modules/insulation/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

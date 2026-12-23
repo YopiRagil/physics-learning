@@ -2274,6 +2274,38 @@ Nilai acuan dari `src/core/physics/planets.ts`.
 
 - [ ] Pemeriksa fisika memeriksa keselamatan kendaraan, berat semu, serta planet dan asteroid (`reviewed` masih false), termasuk nilai contoh dan patokan yang tercatat di spec masing-masing.
 
+### 4dq. Lempeng tektonik dan gunung api (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/tectonics.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 60 mm/tahun, 10 juta tahun | 600 km; 4,2 m dalam 70 tahun |
+| **Menengah:** 5°, 1 m, basal / andesit | 27,7 / 0,73 km/jam |
+| **Lanjut:** riolit, air 4% | gelembung 4,19 km; pecah 458 m; mengembang 454 kali |
+
+### 4dr. Kalender (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/calendar.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 100 tahun tanpa kabisat | bergeser 24 hari |
+| **Menengah:** 1 Ramadan 1447 H | sekitar 18 Feb 2026 (tabular) |
+| **Lanjut:** 19 tahun | 235 bulan; meleset 0,09 hari; 7 bulan sisipan |
+
+### 4ds. Termos dan isolasi panas (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/insulation.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 1 liter, 95 °C, ruang 28 °C, 12 jam | termos hampa 70 °C; botol 28 °C |
+| **Menengah:** udara 12 mm, kaca biasa, luar 34 °C | U 3,15; 31 W/m² |
+| **Lanjut:** pipa 2 mm, lapisan 5 mm, k 0,2, h 10 | 15,3 W/m; jari-jari kritis 20 mm |
+
+- [ ] Pemeriksa fisika memeriksa lempeng tektonik, kalender, dan isolasi panas (`reviewed` masih false), termasuk nilai contoh yang tercatat di spec masing-masing.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).
