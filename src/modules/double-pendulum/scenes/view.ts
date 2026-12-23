@@ -1,11 +1,12 @@
 // Shared helpers for the double pendulum scenes (SVG, viewBox 0 0 400 300): cached trajectories, playback in real time that stops
-// at 30 s, drawing of a pendulum with its trail, and number formatting. Physics y points down, like the SVG y axis.
+// at 30 s, the 3D picture of a pendulum on its stand with its trail, and number formatting. Physics y points down, world y up.
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
 import { positions, simulate } from '../../../core/physics/double-pendulum';
 import type { Params, State } from '../../../core/physics/double-pendulum';
-import { createKit } from '../../../core/scene-kit';
+import { stage } from '../../../core/stage3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import { attachOrbit, type Camera, type OrbitLimits, type Vec3, type View3d } from '../../../core/view3d';
 
 export const DURATION = 30; // s
 export const SAMPLE = 0.02; // s
@@ -22,21 +23,19 @@ export const COLORS = {
   total: '#4ade80',
 };
 
-const STYLE = `
-.dpe-rod { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.dpe-trail { fill: none; stroke-width: 1; stroke-linejoin: round; opacity: 0.35; }
-.dpe-recent { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; opacity: 0.9; }
-.dpe-guide { fill: none; stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; }
-.dpe-curve { fill: none; stroke-width: 1.8; stroke-linejoin: round; }
-`;
+const STYLE = '.dpe-curve { fill: none; stroke-width: 1.8; stroke-linejoin: round; }';
 
-export type Kit = ReturnType<typeof createKit>;
-
-export function mountKit(host: HTMLElement, ariaLabel: string): Kit {
-  const kit = createKit(host, ariaLabel);
+/** The kit for texts and graphs, the 3D view, and the turning of the picture (playedScene connects the redraw). */
+export function mountStage(host: HTMLElement, ariaLabel: string, camera: Camera, limits: OrbitLimits) {
+  const { kit, view, svg } = stage(host, ariaLabel, camera);
   kit.layer.before(svgEl('style', {}, STYLE));
-  return kit;
+  const turning = { redraw: (): void => {} };
+  const orbit = attachOrbit(svg, camera, () => turning.redraw(), limits);
+  return { kit, view, camera, turning, resetView: orbit.reset };
 }
+
+export type Stage = ReturnType<typeof mountStage>;
+export type Kit = Stage['kit'];
 
 export const radians = (degrees: number): number => (degrees * Math.PI) / 180;
 
@@ -91,13 +90,14 @@ export function runAt(p: Params, start: State, time: number): Run {
 }
 
 /** Scene that plays from 0 to 30 s in real time, starts again when a slider changes, and reports done at the end. */
-export function playedScene<V>(kit: Kit, initial: V, draw: (values: V, time: number) => Readout): Scene<V> {
+export function playedScene<V>({ kit, turning, resetView }: Stage, initial: V, draw: (values: V, time: number) => Readout): Scene<V> {
   let values = initial;
   let time = 0;
   const render = (): Readout => {
     kit.clear();
     return { ...draw(values, time), done: time >= DURATION };
   };
+  turning.redraw = () => void render();
   return {
     update(next) {
       values = next;
@@ -110,30 +110,41 @@ export function playedScene<V>(kit: Kit, initial: V, draw: (values: V, time: num
     },
     reset() {
       time = 0;
+      resetView();
       render();
     },
     destroy: kit.destroy,
   };
 }
 
+/** The pivot is the origin of the world; lengths are px. */
 export interface Frame {
-  x: number;
-  y: number;
   /** Pixels per metre. */
   scale: number;
+  /** Plane in which the pendulum swings; 0 by default. */
+  z?: number;
+  /** Paint order of a pendulum in front of another one. */
+  bias?: number;
 }
 
-const point = (frame: Frame, p: { x: number; y: number }): string =>
-  `${(frame.x + p.x * frame.scale).toFixed(1)},${(frame.y + p.y * frame.scale).toFixed(1)}`;
+/** World point of a position in metres (physics y points down). */
+export const place = ({ scale, z = 0 }: Frame, p: { x: number; y: number }): Vec3 => [p.x * scale, -p.y * scale, z];
+
+/** Post behind the pendulum with an axle through the pivot, on a foot `drop` px below the pivot. */
+export function drawStand(view: View3d, drop: number, reach: number): void {
+  const back = -24;
+  view.box([0, -drop - 4, back + 12], [104, 8, 58], '#334155', { bias: -3000 });
+  view.box([0, (8 - drop) / 2, back], [9, drop + 8, 8], '#64748b', { bias: -2000 });
+  view.line([[0, 0, back], [0, 0, reach]], '#94a3b8', 5, { bias: -1000 });
+}
 
 /** Path of the lower bob: the last `recent` seconds bright, and everything before that faint when `full` is set. */
-export function drawTrail(kit: Kit, frame: Frame, p: Params, run: Run, color: string, recent: number, full: boolean): void {
+export function drawTrail(view: View3d, frame: Frame, p: Params, run: Run, color: string, recent: number, full: boolean): void {
   if (run.index < 1) return;
   const split = Math.max(0, run.index - Math.round(recent / SAMPLE));
-  const points = (from: number, to: number): string[] => run.states.slice(from, to + 1).map((s) => point(frame, positions(p, s)[1]));
-  if (full && split > 0) kit.layer.append(svgEl('polyline', { class: 'dpe-trail', points: points(0, split).join(' '), stroke: color }));
-  const tip = point(frame, positions(p, run.shown)[1]);
-  kit.layer.append(svgEl('polyline', { class: 'dpe-recent', points: [...points(split, run.index), tip].join(' '), stroke: color }));
+  const points = (from: number, to: number): Vec3[] => run.states.slice(from, to + 1).map((s) => place(frame, positions(p, s)[1]));
+  if (full && split > 0) view.line(points(0, split), color, 1, { opacity: 0.35, bias: -500 });
+  view.line([...points(split, run.index), place(frame, positions(p, run.shown)[1])], color, 2, { opacity: 0.9, bias: -400 });
 }
 
 export interface Look {
@@ -144,15 +155,22 @@ export interface Look {
   radius2: number;
 }
 
-export function drawPendulum(kit: Kit, frame: Frame, p: Params, state: State, look: Look): void {
-  const [first, second] = positions(p, state);
-  const points = [`${frame.x},${frame.y}`, point(frame, first), point(frame, second)].join(' ');
-  kit.layer.append(svgEl('polyline', { class: 'dpe-rod', points, stroke: look.rod }));
-  drawDot(kit, frame.x, frame.y, 3, '#94a3b8');
-  drawDot(kit, frame.x + first.x * frame.scale, frame.y + first.y * frame.scale, look.radius1, look.upper);
-  drawDot(kit, frame.x + second.x * frame.scale, frame.y + second.y * frame.scale, look.radius2, look.lower);
+export function drawPendulum(view: View3d, frame: Frame, p: Params, state: State, look: Look): void {
+  const [first, second] = positions(p, state).map((position) => place(frame, position));
+  const { z = 0, bias = 0 } = frame;
+  const pivot: Vec3 = [0, 0, z];
+  const rod = (from: Vec3, to: Vec3): void => {
+    const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+    view.box([from[0] + dx / 2, from[1] + dy / 2, z], [Math.hypot(dx, dy), 4, 4], look.rod, { turn: Math.atan2(dy, dx), bias });
+  };
+  rod(pivot, first);
+  rod(first, second);
+  view.ball(pivot, 3.5, '#94a3b8', { bias: bias + 20 });
+  view.ball(first, look.radius1, look.upper, { bias: bias + 20 });
+  view.ball(second, look.radius2, look.lower, { bias: bias + 30 });
 }
 
+/** Dot of a legend, flat on the stage. */
 export function drawDot(kit: Kit, x: number, y: number, r: number, fill: string): void {
   kit.layer.append(svgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(1), fill, stroke: '#0b1220', 'stroke-width': 1 }));
 }

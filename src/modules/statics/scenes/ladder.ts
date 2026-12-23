@@ -6,15 +6,20 @@
 import { formatFixed } from '../../../core/format';
 import { STANDARD_GRAVITY } from '../../../core/physics/constants';
 import { ladderForces } from '../../../core/physics/statics';
+import { arc, createPicture3d, floor } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, createArrow, ground, mountSvg, one, place, px, wall } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, mountSvg, one } from './view';
 
 const LADDER_LENGTH = 4; // m (drawing only; the forces do not depend on the length)
-const WALL_X = 330;
-const FLOOR_Y = 250;
 const PX_PER_M = 50;
 const PX_PER_N = 0.05;
+// Picture in px; the origin is where the wall meets the floor, the ladder leans to the right.
+const WALL = { height: 218, thickness: 16, depth: 80 };
+const RAIL = { apart: 26, size: 4 }; // the two side rails of the ladder
+const RUNGS = 7;
+const FRONT = RAIL.apart / 2 + 16; // z of the forces, just in front of the ladder
 
 export interface LadderValues {
   /** degrees above the floor */
@@ -39,30 +44,6 @@ export function computeLadder({ angle, ladderMass, personMass, position }: Ladde
 export function createScene(host: HTMLElement): Scene<LadderValues> {
   const { root, svg } = mountSvg(host, 'Tangga bersandar pada dinding licin dengan gaya-gaya yang bekerja padanya');
   svg.append(svgEl('text', { class: 'st-muted', x: 10, y: 14 }, 'Tangga 4 m pada dinding licin dan lantai kasar'));
-  ground(svg, 120, WALL_X, FLOOR_Y);
-  wall(svg, WALL_X, 20, FLOOR_Y);
-
-  const arc = svgEl('path', { class: 'st-arc' });
-  const theta = svgEl('text', { class: 'st-text', 'text-anchor': 'middle' }, 'θ');
-  const ladder = svgEl('line', { class: 'st-ladder' });
-  const rungs = svgEl('g');
-  svg.append(arc, theta, rungs, ladder);
-  const body = svgEl('line', { class: 'st-person' });
-  const head = svgEl('circle', { class: 'st-head', r: 5 });
-  svg.append(body, head);
-
-  const floorArrow = createArrow(svg, COLORS.support);
-  const frictionArrow = createArrow(svg, COLORS.friction);
-  const wallArrow = createArrow(svg, COLORS.support);
-  const ladderWeightArrow = createArrow(svg, COLORS.weight);
-  const personArrow = createArrow(svg, COLORS.weight);
-  const floorLabel = svgEl('text', { class: 'st-strong st-halo', style: `fill:${COLORS.support}` }, 'N');
-  const frictionLabel = svgEl('text', { class: 'st-strong st-halo', 'text-anchor': 'middle', style: `fill:${COLORS.friction}` }, 'f');
-  const wallLabel = svgEl('text', { class: 'st-strong st-halo', style: `fill:${COLORS.support}` }, 'F dinding');
-  const ladderWeightLabel = svgEl('text', { class: 'st-text st-halo' }, 'Mg');
-  const personLabel = svgEl('text', { class: 'st-text st-halo', 'text-anchor': 'end' }, 'mg');
-  svg.append(floorLabel, frictionLabel, wallLabel, ladderWeightLabel, personLabel);
-
   const lineN = svgEl('text', { class: 'st-strong', x: 10, y: 32, style: `fill:${COLORS.support}` });
   const lineF = svgEl('text', { class: 'st-strong', x: 10, y: 48 });
   const lineMu = svgEl('text', { class: 'st-strong', x: 10, y: 64 });
@@ -78,74 +59,62 @@ export function createScene(host: HTMLElement): Scene<LadderValues> {
     svgEl('text', { class: 'st-muted', x: 10, y: 295 }, 'Hijau: gaya normal. Ungu: gesek. Kuning: berat. Panjang sebanding gaya.'),
   );
 
-  let readout: Readout;
+  let values: LadderValues;
+  let forces: ReturnType<typeof computeLadder>;
 
-  function update(values: LadderValues): Readout {
-    const { angle, ladderMass, personMass, position } = values;
-    const r = computeLadder(values);
-    const rad = (angle * Math.PI) / 180;
-    const cos = Math.cos(rad);
-    const sin = Math.sin(rad);
+  const picture = createPicture3d(svg, { cx: 330, cy: 244, scale: 1, yaw: 0.2, pitch: 0.16 }, (view) => {
+    const rad = (values.angle * Math.PI) / 180;
+    const [cos, sin] = [Math.cos(rad), Math.sin(rad)];
     const span = LADDER_LENGTH * PX_PER_M;
-    const footX = WALL_X - span * cos;
-    const topY = FLOOR_Y - span * sin;
-    const at = (s: number) => ({ x: footX + s * span * cos, y: FLOOR_Y - s * span * sin });
+    const footX = -span * cos;
+    /** Point at the fraction `s` of the ladder, counted from its foot. */
+    const at = (s: number, z = 0): Vec3 => [footX + s * span * cos, s * span * sin, z];
+    floor(view, -226, WALL.thickness, 0, WALL.depth, '#475569');
+    view.box([WALL.thickness / 2, WALL.height / 2, 0], [WALL.thickness, WALL.height, WALL.depth], '#64748b', { bias: -900 });
 
-    ladder.setAttribute('x1', px(footX));
-    ladder.setAttribute('y1', px(FLOOR_Y));
-    ladder.setAttribute('x2', px(WALL_X));
-    ladder.setAttribute('y2', px(topY));
-    rungs.replaceChildren();
-    for (let i = 1; i < 8; i += 1) {
-      const p = at(i / 8);
-      // short tick perpendicular to the ladder
-      rungs.append(svgEl('line', { class: 'st-rung', x1: px(p.x - 6 * sin), y1: px(p.y - 6 * cos), x2: px(p.x + 6 * sin), y2: px(p.y + 6 * cos) }));
+    for (const z of [-RAIL.apart / 2, RAIL.apart / 2]) {
+      const [x, y] = at(0.5);
+      view.box([x, y, z], [span, RAIL.size, RAIL.size], '#e2e8f0', { turn: rad, bias: z < 0 ? -200 : 100 });
     }
-    const radius = 24;
-    arc.setAttribute('d', `M ${px(footX + radius)} ${FLOOR_Y} A ${radius} ${radius} 0 0 0 ${px(footX + radius * cos)} ${px(FLOOR_Y - radius * sin)}`);
-    const half = rad / 2;
-    place(theta, footX + 33 * Math.cos(half), FLOOR_Y - 33 * Math.sin(half) + 4, 'θ');
+    for (let i = 1; i <= RUNGS; i += 1) view.line([at(i / (RUNGS + 1), -RAIL.apart / 2), at(i / (RUNGS + 1), RAIL.apart / 2)], '#cbd5e1', 2.6, { bias: -100 });
+    const [foot, top, middle] = [at(0, FRONT), at(1, FRONT), at(0.5, FRONT)];
+    view.line(arc(foot, 24, 0, rad), '#94a3b8', 1.4, { bias: 300 });
+    view.label([foot[0] + 34 * Math.cos(rad / 2), 34 * Math.sin(rad / 2), FRONT], 'st-text', 'θ', { dy: 4 });
 
     // floor normal (up) and friction (toward the wall) at the foot
-    const nTip = FLOOR_Y - r.floorNormal * PX_PER_N;
-    floorArrow.set(footX, FLOOR_Y, footX, nTip);
-    place(floorLabel, footX + 6, Math.min(nTip + 10, 238), 'N');
-    const fLen = r.friction * PX_PER_N;
-    frictionArrow.set(footX, FLOOR_Y, footX + fLen, FLOOR_Y);
-    place(frictionLabel, footX + Math.max(fLen / 2, 6), FLOOR_Y + 19, 'f');
+    const normal = forces.floorNormal * PX_PER_N;
+    const friction = forces.friction * PX_PER_N;
+    view.arrow(foot, [foot[0], normal, FRONT], COLORS.support, 5, { bias: 500 });
+    view.label([foot[0], Math.max(normal, 22), FRONT], 'st-strong', 'N', { dx: -8, dy: 10, anchor: 'end', fill: COLORS.support });
+    view.arrow(foot, [foot[0] + friction, 0, FRONT], COLORS.friction, 5, { bias: 501 });
+    view.label([foot[0] + Math.max(friction / 2, 6), 0, FRONT], 'st-strong', 'f', { dy: 16, fill: COLORS.friction });
+    // the smooth wall pushes horizontally, away from the wall
+    view.arrow(top, [-forces.wall * PX_PER_N, top[1], FRONT], COLORS.support, 5, { bias: 500 });
+    view.label([WALL.thickness, top[1], FRONT], 'st-strong', 'F dinding', { dx: 2, dy: 4, anchor: 'start', fill: COLORS.support });
+    const drop = forces.ladderWeight * PX_PER_N;
+    view.arrow(middle, [middle[0], middle[1] - drop, FRONT], COLORS.weight, 5, { bias: 500 });
+    view.label([middle[0], middle[1] - drop, FRONT], 'st-text', 'Mg', { dx: 8, dy: 4, anchor: 'start' });
 
-    // smooth wall pushes horizontally, away from the wall
-    wallArrow.set(WALL_X, topY, WALL_X - r.wall * PX_PER_N, topY);
-    // label outside the wall, beside the arrow tail, so it never meets the ladder or the person
-    place(wallLabel, WALL_X + 11, topY + 4, 'F dinding');
-
-    // ladder weight at its middle
-    const mid = at(0.5);
-    const mgLen = r.ladderWeight * PX_PER_N;
-    ladderWeightArrow.set(mid.x, mid.y, mid.x, mid.y + mgLen);
-    place(ladderWeightLabel, mid.x + 7, mid.y + mgLen + 2, 'Mg');
-
-    // person: body above the rung, the weight it puts on the ladder drawn exactly on the contact point (its line of action sets the lever arm)
-    if (personMass > 0) {
-      const p = at(position);
-      const bx = p.x;
-      body.setAttribute('visibility', 'visible');
-      head.setAttribute('visibility', 'visible');
-      body.setAttribute('x1', px(bx));
-      body.setAttribute('x2', px(bx));
-      body.setAttribute('y1', px(p.y));
-      body.setAttribute('y2', px(p.y - 20));
-      head.setAttribute('cx', px(bx));
-      head.setAttribute('cy', px(p.y - 26));
-      const len = r.personWeight * PX_PER_N;
-      personArrow.set(bx, p.y - len, bx, p.y);
-      place(personLabel, bx - 7, p.y - len / 2 + 4, 'mg');
-    } else {
-      body.setAttribute('visibility', 'hidden');
-      head.setAttribute('visibility', 'hidden');
-      personArrow.hide();
-      personLabel.setAttribute('visibility', 'hidden');
+    // person on a rung; the arrow tip is the contact point, whose line of action sets the lever arm
+    if (values.personMass > 0) {
+      const [x, y] = at(values.position);
+      for (const z of [-5, 5]) view.box([x, y + 8, z], [6, 16, 6], '#1d4ed8', { bias: 200 });
+      view.box([x, y + 23, 0], [10, 15, 18], '#f97316', { bias: 210 });
+      view.ball([x, y + 37, 0], 6.5, '#fdba74', { bias: 220 });
+      const push = forces.personWeight * PX_PER_N;
+      view.arrow([x, y + push, FRONT], [x, y, FRONT], COLORS.weight, 5, { bias: 500 });
+      view.label([x, y + push / 2, FRONT], 'st-text', 'mg', { dx: -10, dy: 4, anchor: 'end' });
     }
+  }, 'st-halo', { yaw: 0.3, pitch: [0.1, 0.26] });
+
+  let readout: Readout;
+
+  function update(next: LadderValues): Readout {
+    values = next;
+    const { angle, ladderMass, personMass, position } = values;
+    const r = computeLadder(values);
+    forces = r;
+    picture.redraw();
 
     const tooRough = r.minFriction > 1;
     lineN.textContent = `N lantai = (M + m) g = ${one(r.floorNormal)} N`;
@@ -182,7 +151,10 @@ export function createScene(host: HTMLElement): Scene<LadderValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (forces) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

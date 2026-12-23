@@ -4,19 +4,17 @@
 // drawn wire length is fixed (it stands for L) and the drawn thickness is proportional to the diameter.
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
 import { MATERIALS, energyDensity, strain, stress, wireArea, wireExtension, wireSpringConstant } from '../../../core/physics/elasticity';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { ceiling, createDim, mountSvg, niceFloor, prefixed, sig3, withPrefix } from './view';
+import { COLORS, beside, ceiling, dimension, mountSvg, niceFloor, prefixed, restLine, sig3, withPrefix } from './view';
 
-const CEILING_Y = 30;
-const WIRE_X = 90;
-const WIRE_TOP = 40;
+const CLAMP = 10; // px between the ceiling and the top of the free wire
 const DRAW_LEN = 130; // px for the unstretched wire, whatever L is
-const REST_Y = WIRE_TOP + DRAW_LEN;
 const MAX_EXT_PX = 40; // largest drawn extension
-const BLOCK_W = 44;
-const BLOCK_H = 28;
+const BLOCK = { width: 44, height: 28, depth: 32 };
 const COLUMN_X = 168;
+const SECTION = { x: 186, y: 98, length: 24 }; // the cut piece of wire, px on the stage
 const WIRE_COLORS: Record<string, string> = { steel: '#94a3b8', copper: '#f59e0b', brass: '#eab308', aluminium: '#cbd5e1' };
 
 export interface WireValues {
@@ -53,59 +51,61 @@ export function computeWire({ material, length, diameter, force }: WireValues) {
   };
 }
 
-const fmt = (v: number) => v.toFixed(1);
-
 export function createScene(host: HTMLElement): Scene<WireValues> {
   const { root, svg } = mountSvg(host, 'Kawat dijepit di atas dan ditarik gaya di bawah; pertambahan panjangnya digambar diperbesar');
   svg.append(svgEl('text', { class: 'el-muted', x: 10, y: 12 }, 'Kawat ditarik (gambar diperbesar)'));
-  ceiling(svg, 55, 125, CEILING_Y);
   svg.append(
-    svgEl('rect', { x: WIRE_X - 12, y: CEILING_Y, width: 24, height: WIRE_TOP - CEILING_Y, fill: '#64748b' }),
-    svgEl('line', { class: 'el-guide', x1: 40, x2: 112, y1: REST_Y, y2: REST_Y }),
-    svgEl('text', { class: 'el-muted el-halo', x: 80, y: REST_Y - 4, 'text-anchor': 'end' }, 'panjang awal'),
     svgEl('text', { class: 'el-muted', x: 10, y: 272 }, 'Panjang gambar kawat tetap (tidak berskala).'),
     svgEl('text', { class: 'el-muted', x: 10, y: 290 }, 'Hanya rentang elastis yang dimodelkan.'),
   );
-  const wire = svgEl('line', { x1: WIRE_X, x2: WIRE_X, y1: WIRE_TOP, 'stroke-linecap': 'butt' });
-  const block = svgEl('rect', { class: 'el-block', x: WIRE_X - BLOCK_W / 2, width: BLOCK_W, height: BLOCK_H, rx: 3 });
-  const forceLabel = svgEl('text', { class: 'el-strong', x: WIRE_X, 'text-anchor': 'middle' });
-  const dim = createDim(svg);
-  const dimLabel = svgEl('text', { class: 'el-strong el-halo', x: 128 }, 'ΔL');
-  svg.append(wire, block, forceLabel, dimLabel);
 
   // right column: material, size, cross-section, stress, strain and the magnification statement
   const materialText = svgEl('text', { class: 'el-strong', x: COLUMN_X, y: 40 });
   const sizeText = svgEl('text', { class: 'el-text', x: COLUMN_X, y: 58 });
-  const section = svgEl('circle', { cx: 186, cy: 98, fill: '#94a3b8', stroke: '#e2e8f0', 'stroke-width': 1 });
   const areaTitle = svgEl('text', { class: 'el-muted', x: 206, y: 94 }, 'Penampang');
   const areaText = svgEl('text', { class: 'el-text', x: 206, y: 108 });
   const sigmaText = svgEl('text', { class: 'el-text', x: COLUMN_X, y: 144 });
   const epsilonText = svgEl('text', { class: 'el-text', x: COLUMN_X, y: 160 });
   const magText = svgEl('text', { class: 'el-strong', x: COLUMN_X, y: 204 });
   const realText = svgEl('text', { class: 'el-text', x: COLUMN_X, y: 220 });
-  svg.append(materialText, sizeText, section, areaTitle, areaText, sigmaText, epsilonText, magText, realText);
+  svg.append(materialText, sizeText, areaTitle, areaText, sigmaText, epsilonText, magText, realText);
+
+  let values: WireValues;
+
+  // the origin is on the ceiling above the wire
+  const picture = createPicture3d(svg, { cx: 90, cy: 37, scale: 1, yaw: 0.3, pitch: 0.18 }, (view) => {
+    const { diameter, force, length } = values;
+    const r = computeWire(values);
+    const color = WIRE_COLORS[r.material.id] ?? '#cbd5e1';
+    const rest = -CLAMP - DRAW_LEN;
+    const end = rest - r.extension * (r.magnification / length) * DRAW_LEN;
+    ceiling(view, 80);
+    view.box([0, -CLAMP / 2, 0], [24, CLAMP, 24], '#94a3b8', { bias: 20 });
+    restLine(view, -50, 22, rest);
+    view.label([-10, rest, 0], 'el-muted', 'panjang awal', { dy: -4, anchor: 'end' });
+    view.cylinder([0, end, 0], diameter, -CLAMP - end, color);
+    view.box([0, end - BLOCK.height / 2, 0], [BLOCK.width, BLOCK.height, BLOCK.depth], COLORS.block, { bias: 50 });
+    view.label([0, end - BLOCK.height, BLOCK.depth / 2], 'el-strong', `F = ${formatFixed(force, 0)} N`, { dy: 15 });
+    dimension(view, 32, rest, end);
+    view.label([32, (rest + end) / 2, 0], 'el-strong', 'ΔL', { dx: 7, dy: 4, anchor: 'start' });
+    // a short piece of the wire, larger, cut to show its cross-section
+    const { cx, cy } = picture.camera;
+    const [x, y, z] = beside(picture.camera, SECTION.x - cx, cy - SECTION.y);
+    const rim = Array.from({ length: 24 }, (_, i): [number, number] => [x + 4 * diameter * Math.cos((i * Math.PI) / 12), y + 4 * diameter * Math.sin((i * Math.PI) / 12)]);
+    view.prism(rim, z, SECTION.length, color);
+  }, 'el-halo', { yaw: 0.3, pitch: [0.1, 0.3] });
 
   let readout: Readout;
 
-  function update(values: WireValues): Readout {
+  function update(next: WireValues): Readout {
+    values = next;
     const { length, diameter, force } = values;
     const r = computeWire(values);
+    picture.redraw();
     const modulusGpa = r.material.youngModulus / 1e9;
-    const extPx = r.extension * (r.magnification / length) * DRAW_LEN;
-    const endY = REST_Y + extPx;
-
-    wire.setAttribute('y2', fmt(endY));
-    wire.setAttribute('stroke', WIRE_COLORS[r.material.id] ?? '#cbd5e1');
-    wire.setAttribute('stroke-width', fmt(2 * diameter));
-    block.setAttribute('y', fmt(endY));
-    forceLabel.setAttribute('y', fmt(endY + BLOCK_H + 14));
-    forceLabel.textContent = `F = ${formatFixed(force, 0)} N`;
-    dim.set(122, REST_Y, endY);
-    dimLabel.setAttribute('y', fmt((REST_Y + endY) / 2 + 4));
 
     materialText.textContent = `${r.material.name} (E = ${formatFixed(modulusGpa, 0)} GPa)`;
     sizeText.textContent = `L = ${formatFixed(length, 1)} m, d = ${formatFixed(diameter, 1)} mm`;
-    section.setAttribute('r', fmt(4 * diameter));
     areaText.textContent = `A = ${sig3(r.area * 1e6)} mm²`;
     sigmaText.textContent = `σ = F / A = ${sig3(r.sigma / 1e6)} MPa`;
     epsilonText.textContent = `ε = ΔL / L = ${formatSci(r.epsilon, 2)}`;
@@ -144,7 +144,10 @@ export function createScene(host: HTMLElement): Scene<WireValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (values) picture.redraw();
+    },
     destroy() {
       root.remove();
     },
