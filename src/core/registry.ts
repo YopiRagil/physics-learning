@@ -538,6 +538,78 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Dinginkan udara sampai uapnya mengembun, cari titik embun di gelas dingin, dan ikuti udara lembap melewati gunung.',
     load: () => import('@/modules/humidity/manifest'),
   },
+  {
+    id: 'air-drag',
+    title: 'Jatuh dan Terbang di Udara',
+    summary: 'Jatuhkan bola di udara dan di ruang hampa, terjun dengan parasut, dan lihat udara mengubah lintasan bola yang dilempar.',
+    load: () => import('@/modules/air-drag/manifest'),
+  },
+  {
+    id: 'electric-motor',
+    title: 'Motor Listrik',
+    summary: 'Angkat beban dengan motor, lihat mengapa arusnya melonjak saat dinyalakan, dan pahami medan berputar motor tiga fase.',
+    load: () => import('@/modules/electric-motor/manifest'),
+  },
+  {
+    id: 'roller-coaster',
+    title: 'Fisika Roller Coaster',
+    summary: 'Turuni bukit, lewati loop tanpa jatuh, dan cari tahu mengapa loop roller coaster berbentuk tetesan air.',
+    load: () => import('@/modules/roller-coaster/manifest'),
+  },
+  {
+    id: 'eddy-current',
+    title: 'Arus Pusar dan Rem Magnet',
+    summary: 'Jatuhkan magnet di pipa tembaga, hentikan ayunan tanpa sentuhan, dan rem kereta dengan arus di dalam logam.',
+    load: () => import('@/modules/eddy-current/manifest'),
+  },
+  {
+    id: 'solar-cell',
+    title: 'Sel Surya',
+    summary: 'Miringkan panel ke matahari, lihat foton membebaskan elektron, dan cari titik daya terbesar panel surya.',
+    load: () => import('@/modules/solar-cell/manifest'),
+  },
+  {
+    id: 'balloon',
+    title: 'Balon Udara dan Balon Cuaca',
+    summary: 'Terbangkan balon udara panas, cari ketinggian tertingginya, lalu ikuti balon cuaca sampai pecah di stratosfer.',
+    load: () => import('@/modules/balloon/manifest'),
+  },
+  {
+    id: 'water-waves',
+    title: 'Ombak dan Tsunami',
+    summary: 'Lihat tsunami melambat dan meninggi menuju pantai, air yang berputar di bawah ombak, dan ombak yang membelok lalu pecah.',
+    load: () => import('@/modules/water-waves/manifest'),
+  },
+  {
+    id: 'magnetic-resonance',
+    title: 'Resonansi Magnetik (MRI)',
+    summary: 'Rebahkan magnet kecil proton dengan gelombang radio, dengarkan sinyalnya melemah, lalu susun gambarnya seperti pada mesin MRI.',
+    load: () => import('@/modules/magnetic-resonance/manifest'),
+  },
+  {
+    id: 'superconductor',
+    title: 'Superkonduktor',
+    summary: 'Dinginkan pelat sampai magnet melayang, lihat medan terdorong keluar dari logam, dan ukur medan yang sangat lemah dengan cincin kuantum.',
+    load: () => import('@/modules/superconductor/manifest'),
+  },
+  {
+    id: 'fusion',
+    title: 'Fusi Nuklir dan Tokamak',
+    summary: 'Dekatkan dua inti sampai menembus dinding tolakannya, kurung plasma dengan medan magnet, dan cari syarat agar fusi menyala sendiri.',
+    load: () => import('@/modules/fusion/manifest'),
+  },
+  {
+    id: 'gravitational-wave',
+    title: 'Gelombang Gravitasi',
+    summary: 'Lihat dua lubang hitam mengirim riak ruang, berpilin sampai bergabung, dan diukur oleh detektor berbentuk L.',
+    load: () => import('@/modules/gravitational-wave/manifest'),
+  },
+  {
+    id: 'loudspeaker',
+    title: 'Pengeras Suara dan Mikrofon',
+    summary: 'Buka pengeras suara, lihat arus menggerakkan corongnya, cari resonansinya, dan dengar mengapa nada tinggi hanya mengarah ke depan.',
+    load: () => import('@/modules/loudspeaker/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

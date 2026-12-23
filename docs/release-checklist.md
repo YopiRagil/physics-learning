@@ -1750,6 +1750,146 @@ Nilai acuan dari `src/core/physics/humidity.ts`.
 
 - [ ] Pemeriksa fisika memeriksa giroskop dan kelembapan (`reviewed` masih false), termasuk rumus tekanan uap jenuh terhadap dokumen resmi WMO-No. 8.
 
+### 4bw. Jatuh dan terbang di udara (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/air-drag.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 0,45 kg, 22 cm, 50 m | v_t 20,08 m/s; 3,86 s dan 19,18 m/s di udara; 3,19 s dan 31,32 m/s di ruang hampa |
+| **Dasar:** 5 kg / 0,05 kg (lainnya sama) | 3,25 s / 7,94 s dengan v_t 6,69 m/s |
+| **Menengah:** 80 kg, 3.000 m, buka 1.000 m, 25 m² | terbesar 59,6 m/s; buka 38,1 s; 5,5 g; mendarat 5,81 m/s; 200 s |
+| **Menengah:** parasut 50 m² | mendarat 4,12 m/s |
+| **Lanjut:** 25 m/s, 45°: tenis meja / sepak bola / peluru | 11,38 / 30,62 / 62,34 m; tanpa udara 63,73 m; sudut terbaik 33,1 / 39,5 / 44,9° |
+
+### 4bx. Motor listrik (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/electric-motor.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 24 V, 4 kg | 3,27 A; 1,18 m/s; 78,5 = 46,4 + 32,1 W; 59,1%; terberat 9,8 kg |
+| **Dasar:** 24 V, 8 kg / 10 kg | 0,37 m/s, 18,3% / macet, 8,00 A |
+| **Menengah:** 24 V, 3 Ω, 1 N·m | arus 8,00 menjadi 1,67 A; GGL balik 19,00 V; 31,7 rad/s; 79,2% |
+| **Lanjut:** 50 Hz, slip 4% | 3.000 dan 2.880 rpm; rotor 2,00 Hz; medan gabungan tetap 1,50 B₁ |
+| **Lanjut:** satu fase | medan bolak-balik 0 sampai 1 B₁, rotor diam |
+
+- [ ] Pemeriksa fisika memeriksa hambatan udara dan motor listrik (`reviewed` masih false), termasuk koefisien hambat parasut 1,5 dan ukuran bola yang belum dicocokkan dengan sumber resmi.
+
+### 4by. Fisika roller coaster (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/roller-coaster.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 30 m, 20 m, μ 0,02 | 12,87 m/s di puncak kedua; terbesar 23,95 m/s; panas akhir 14,7 kJ; sampai ujung 12,3 s |
+| **Dasar:** kedua bukit 30 m, μ 0,02 | tidak sampai, terjebak di lembah |
+| **Menengah:** h 25 m, R 8 m, 500 kg | batas 20,0 m; 13,29 m/s dan 6,1 kN di puncak; 35,5 kN di dasar |
+| **Menengah:** h 12 m, R 8 m | lepas pada 10,7 m |
+| **Lanjut:** H 20 m, 25 m/s | terbesar: tetesan 5,01 g, lingkaran 7,37 g; di puncak 2,76 dan 1,37 g |
+
+### 4bz. Arus pusar dan rem magnet (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/eddy-current.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** tembaga 2 mm, 0,5 m | 6,7 cm/s; 7,44 s; plastik 0,32 s |
+| **Dasar:** aluminium / kuningan (lainnya sama) | 4,69 s / 1,97 s |
+| **Menengah:** 0,2 T, 40°, utuh / bersisir | energi 1% pada 1,35 s / lebih dari 12 s |
+| **Lanjut:** aluminium 5 mm, 0,4 T, 30 m/s | v_k 8,59 m/s; 25,46 kN; 13,48 kN saat mulai; 3,44 s; 51,1 m |
+
+### 4ca. Sel surya (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/solar-cell.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 4 m², 20%, mendatar / mengikuti matahari | 5,29 / 7,29 kWh; terbesar 758 W |
+| **Menengah:** silikon, 600 nm, 600 W/m² | 2,07 eV; 29,0 mA/cm²; 54%; batas 1.107 nm |
+| **Menengah:** silikon, 1.200 nm | tidak ada arus |
+| **Lanjut:** 1.000 W/m², 25 °C | 8,52 A; 37,20 V; 263,7 W; 3,99 Ω; FF 0,832 |
+| **Lanjut:** 1.000 W/m², 60 °C | 226,3 W |
+
+- [ ] Pemeriksa fisika memeriksa roller coaster, arus pusar, dan sel surya (`reviewed` masih false), termasuk rumus kelajuan kritis rem magnet dan perkiraan redaman pelat yang belum dicocokkan dengan sumber.
+
+### 4cb. Balon udara dan balon cuaca (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/balloon.ts`. Atmosfer standar: 22.632 Pa pada 11 km, 5.474,9 Pa pada 20 km, 868,02 Pa pada 32 km.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 90 °C, 2.800 m³, 600 kg | daya angkat 708 kg; 185 m setelah 60 s; suhu paling rendah 76 °C |
+| **Menengah:** 90 °C, 600 kg, tanah 15 °C / 0 °C / 25 °C | 5.343 m / 7.474 m / tidak terbang |
+| **Lanjut:** helium 1,5 m, 1 kg, pecah 7 m | 1,87 kg; 32,6 km; 96 menit; 4,1 lalu 8,8 m/s; 102 kali |
+
+### 4cc. Ombak dan tsunami (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/water-waves.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 4.000 m, 0,5 m, 20 menit | 713 km/jam; 238 km; 57 menit; 36 km/jam dan 2,24 m di air 10 m |
+| **Menengah:** T 6 s, h 20 m / 2 m | λ 55,0 m; 9,17 m/s / 25,6 m; 4,26 m/s |
+| **Lanjut:** 35°, 9 s, 1,5 m | pecah di air 2,01 m, tinggi 1,73 m, sudut 10,3° |
+
+### 4cd. Resonansi magnetik (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/magnetic-resonance.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 1,5 T / 3 T | 63,87 / 127,73 MHz; 4,9 / 9,9 tiap sejuta; rebah 90° dalam 0,59 ms |
+| **Dasar:** radio meleset 5% | rebah paling jauh 0,015° |
+| **Menengah:** materi putih, 90° | 32,9% setelah 100 ms; 47,3% setelah 500 ms |
+| **Lanjut:** 5 mT/m, 2 ms, 4 cm | 8,52 kHz; 2,35 mm |
+
+- [ ] Pemeriksa fisika memeriksa balon, ombak dan tsunami, dan resonansi magnetik (`reviewed` masih false), termasuk nilai T₁ dan T₂, batas pecah Miche, dan kalimat tentang tsunami dan pemeriksaan medis.
+
+### 4ce. Superkonduktor (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/superconductor.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** YBCO, nitrogen, magnet 5 mm | melayang, tengah magnet 13,1 mm, celah 10,6 mm |
+| **Dasar:** niobium, nitrogen | tidak melayang |
+| **Menengah:** timbal 4,2 K | medan kritis 52,7 mT; mulai ditembus 35,1 mT; pada 45 mT di dalam 29,6 mT |
+| **Lanjut:** 20 µm, 1 µT, 22 µA | periode 5,17 µT; 0,19 Φ₀; 14,6 µV |
+
+### 4cf. Fusi nuklir dan tokamak (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/fusion.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** D + T, 20 keV | 72 fm; 1 dari 2.200; 232 juta K; 880 kali |
+| **Menengah:** 10 keV, 5 T, deuteron / elektron / inti helium | 4,1 / 0,067 / 53,9 mm |
+| **Lanjut:** 10 keV, 10²⁰, 2 s | 673 MW; 134 MW; Q 8,2; pada 3 s Q 44,9 |
+
+### 4cg. Gelombang gravitasi (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/gravitational-wave.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 36 + 29, 1.000 km, 440 Mpc | 29,6 Hz; h 6,7 × 10⁻²² |
+| **Menengah:** 36 + 29 dari 35 Hz | massa kicau 28,1; 190 ms; orbit terakhir 576 km, 68 Hz |
+| **Menengah:** 1,4 + 1,4 dari 24 Hz | 97 s |
+| **Lanjut:** h 10⁻²¹, 4 km, dari atas / φ 45° / θ 90° | 4 × 10⁻¹⁸ m / 0 / setengahnya |
+
+### 4ch. Pengeras suara dan mikrofon (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/loudspeaker.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** kuat 5, 1 T, 200 Hz / mikrofon | 6,0 N dan 317 µm / 60 mV |
+| **Menengah:** 12 g, 1.000 N/m, 6 T m | 45,9 Hz; Q 0,49; 83 dB pada resonansi; 89 dB pada 500 Hz |
+| **Lanjut:** 13 cm, 5 kHz, 30° | −12,6 dB; −6 dB pada 22°; senyap pada 40° |
+
+- [ ] Pemeriksa fisika memeriksa superkonduktor, fusi, gelombang gravitasi, dan pengeras suara (`reviewed` masih false), termasuk rumus yang tidak ditemukan di halaman sumber (tercatat di spec masing-masing).
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).
