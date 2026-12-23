@@ -5,16 +5,19 @@
 import { formatFixed, formatNumber } from '../../../core/format';
 import { STANDARD_GRAVITY } from '../../../core/physics/constants';
 import { capillaryHeight } from '../../../core/physics/surface';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { LIQUID_COLORS, addText, createDim, findLiquid, mountSvg, pointsAttr, sampleRange, sig3 } from './view';
+import { LIQUID_COLORS, addText, findLiquid, mountSvg, pointsAttr, sampleRange, sig3, stageSpace } from './view';
 
 const PX_PER_MM = 2;
 const SURFACE_Y = 215;
-const DISH = { x0: 24, x1: 216, bottom: 286 };
+const DISH = { radius: 84, bottom: 276, rim: 192 };
 const TUBE_X = 112;
 const TUBE_TOP = 40;
-const TUBE_BOTTOM = 278;
+const TUBE_BOTTOM = 266;
+const MARK = '#94a3b8';
+const DIM = '#facc15';
 // slider range of r in mm, and the graph axes (h from -30 to 80 mm covers every setting: -28.0 to 74.4 mm)
 const R_MIN = 0.2;
 const R_MAX = 2;
@@ -43,33 +46,51 @@ export function createScene(host: HTMLElement): Scene<CapillaryValues> {
   const { root, svg } = mountSvg(host, 'Pipa kapiler kaca dicelupkan ke cairan dan grafik tinggi kapiler terhadap jari-jari pipa');
   const caption = addText(svg, 'sf-muted', 10, 14, '');
 
-  // dish with liquid; the tube interior is redrawn on top
-  const pool = svgEl('rect', { x: DISH.x0, y: SURFACE_Y, width: DISH.x1 - DISH.x0, height: DISH.bottom - SURFACE_Y, opacity: 0.55 });
-  const tubeAir = svgEl('rect', { class: 'sf-air', y: TUBE_TOP, height: TUBE_BOTTOM - TUBE_TOP });
-  const column = svgEl('path', { opacity: 0.75 });
-  const tubeWalls = svgEl('path', { class: 'sf-glass' });
-  svg.append(
-    pool,
-    svgEl('polyline', { class: 'sf-glass', points: `${DISH.x0},${SURFACE_Y - 30} ${DISH.x0},${DISH.bottom} ${DISH.x1},${DISH.bottom} ${DISH.x1},${SURFACE_Y - 30}` }),
-    tubeAir,
-    column,
-    tubeWalls,
-    svgEl('line', { class: 'sf-guide', x1: DISH.x0, x2: DISH.x1, y1: SURFACE_Y, y2: SURFACE_Y }),
-  );
-  addText(svg, 'sf-muted', DISH.x0 + 4, SURFACE_Y - 5, 'permukaan luar');
+  const space = stageSpace(TUBE_X, 170, 0, 0.16);
+  let shown: { color: string; radius: number; hMm: number; rising: boolean } | null = null;
+  const picture = createPicture3d(svg, space.camera, (view) => {
+    if (!shown) return;
+    const { column, glass, mark, text } = space;
+    const { color, hMm, rising } = shown;
+    const w = 3 + shown.radius * 4; // inner radius, px (not to scale)
+    const level = SURFACE_Y - hMm * PX_PER_MM;
+    const m = w * 0.5; // meniscus depth, px (schematic)
 
-  // height scale bar: 1 cm
-  svg.append(
-    svgEl('line', { class: 'sf-axis', x1: 36, x2: 36, y1: 60, y2: 60 + 10 * PX_PER_MM }),
-    svgEl('line', { class: 'sf-axis', x1: 32, x2: 40, y1: 60, y2: 60 }),
-    svgEl('line', { class: 'sf-axis', x1: 32, x2: 40, y1: 60 + 10 * PX_PER_MM, y2: 60 + 10 * PX_PER_MM }),
-  );
-  addText(svg, 'sf-muted', 44, 74, '1 cm');
-  addText(svg, 'sf-muted', 30, 46, 'skala tinggi:');
+    // dish with liquid, then the tube: its inside is dark where the liquid stands lower than outside
+    column(view, TUBE_X, DISH.bottom, SURFACE_Y, DISH.radius, color, { opacity: 0.5, bias: -500 });
+    column(view, TUBE_X, TUBE_BOTTOM, SURFACE_Y, w, '#1e293b', { bias: -300 });
+    if (rising) {
+      // the middle of the surface sits at the level; the liquid climbs a little higher along the glass
+      column(view, TUBE_X, TUBE_BOTTOM, level, w, color, { bias: -200 });
+      column(view, TUBE_X, level, level - m, w, color, { opacity: 0.45, bias: -190 });
+    } else {
+      // a dome whose top sits at the level
+      const steps = 4;
+      column(view, TUBE_X, TUBE_BOTTOM, level + m, w, color, { bias: -200 });
+      for (let i = 1; i <= steps; i += 1) {
+        const [low, high] = [(i - 1) / steps, i / steps];
+        column(view, TUBE_X, level + m * (1 - low), level + m * (1 - high), w * Math.sqrt(1 - high * high * 0.9), color, { bias: -200 + i });
+      }
+    }
+    glass(view, TUBE_X, TUBE_BOTTOM, TUBE_TOP, w, 0);
+    glass(view, TUBE_X, DISH.bottom, DISH.rim, DISH.radius);
+    mark(view, TUBE_X - DISH.radius, SURFACE_Y, TUBE_X + DISH.radius, SURFACE_Y, MARK, 1, '3 3');
+    text(view, 'sf-muted', TUBE_X - DISH.radius + 4, SURFACE_Y - 5, 'permukaan luar');
 
-  const dim = createDim(svg);
-  const hLabel = addText(svg, 'sf-strong', 0, 0, '');
-  const dirLabel = addText(svg, 'sf-text', 0, 0, '');
+    // height scale bar: 1 cm
+    mark(view, 36, 60, 36, 60 + 10 * PX_PER_MM, MARK);
+    for (const y of [60, 60 + 10 * PX_PER_MM]) mark(view, 32, y, 40, y, MARK);
+    text(view, 'sf-muted', 44, 74, '1 cm');
+    text(view, 'sf-muted', 10, 46, 'skala tinggi:');
+
+    const dimX = TUBE_X + w + 12;
+    mark(view, dimX, SURFACE_Y, dimX, level, DIM, 1.5);
+    for (const y of [SURFACE_Y, level]) mark(view, dimX - 4, y, dimX + 4, y, DIM, 1.5);
+    const mid = (SURFACE_Y + level) / 2;
+    const labelY = rising ? Math.min(mid, SURFACE_Y - 22) : Math.max(mid, SURFACE_Y + 18);
+    text(view, 'sf-strong', dimX + 8, labelY, `h = ${sig3(hMm)} mm`);
+    text(view, 'sf-text', dimX + 8, labelY + 14, rising ? 'naik' : 'turun');
+  }, 'sf-halo', { yaw: 0.5, pitch: [0.1, 0.35] });
 
   // graph of h against r
   const { x0, x1, y0, y1 } = GRAPH;
@@ -96,33 +117,9 @@ export function createScene(host: HTMLElement): Scene<CapillaryValues> {
     const { data, height } = computeCapillary(values);
     const color = LIQUID_COLORS[data.id];
     const hMm = height * 1000;
-    const w = 3 + values.radius * 4; // inner half-width, px (not to scale)
-    const level = SURFACE_Y - hMm * PX_PER_MM;
-    const xl = TUBE_X - w;
-    const xr = TUBE_X + w;
-    const m = w * 0.5; // meniscus depth, px (schematic)
-
-    pool.setAttribute('fill', color);
-    column.setAttribute('fill', color);
-    tubeAir.setAttribute('x', fmt(xl));
-    tubeAir.setAttribute('width', fmt(2 * w));
-    // the column ends in a meniscus whose lowest (water) or highest (mercury) point sits exactly at the level
     const rising = Math.cos((data.contactAngle * Math.PI) / 180) > 0;
-    const edge = rising ? level - m : level + m;
-    const control = rising ? level + m : level - m;
-    column.setAttribute('d', `M ${fmt(xl)} ${TUBE_BOTTOM} L ${fmt(xl)} ${fmt(edge)} Q ${TUBE_X} ${fmt(control)} ${fmt(xr)} ${fmt(edge)} L ${fmt(xr)} ${TUBE_BOTTOM} Z`);
-    tubeWalls.setAttribute('d', `M ${fmt(xl)} ${TUBE_TOP} L ${fmt(xl)} ${TUBE_BOTTOM} M ${fmt(xr)} ${TUBE_TOP} L ${fmt(xr)} ${TUBE_BOTTOM}`);
-
-    const dimX = xr + 12;
-    dim.set(dimX, SURFACE_Y, level);
-    const mid = (SURFACE_Y + level) / 2;
-    const labelY = rising ? Math.min(mid, SURFACE_Y - 22) : Math.max(mid, SURFACE_Y + 18);
-    hLabel.setAttribute('x', fmt(dimX + 8));
-    hLabel.setAttribute('y', fmt(labelY));
-    hLabel.textContent = `h = ${sig3(hMm)} mm`;
-    dirLabel.setAttribute('x', fmt(dimX + 8));
-    dirLabel.setAttribute('y', fmt(labelY + 14));
-    dirLabel.textContent = rising ? 'naik' : 'turun';
+    shown = { color, radius: values.radius, hMm, rising };
+    picture.redraw();
     caption.textContent = `Pipa kaca bersih di dalam ${data.name.toLowerCase()} (r = ${formatFixed(values.radius, 1)} mm)`;
 
     curve.setAttribute('stroke', color);
@@ -159,7 +156,10 @@ export function createScene(host: HTMLElement): Scene<CapillaryValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      picture.redraw();
+    },
     destroy() {
       root.remove();
     },

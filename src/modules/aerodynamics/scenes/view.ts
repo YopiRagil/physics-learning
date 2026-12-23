@@ -1,8 +1,9 @@
-// Shared drawing helpers for the aerodynamics scenes (SVG, viewBox 0 0 400 300): text with a halo, arrows, simple graph axes
+// Shared drawing helpers for the aerodynamics scenes (SVG, viewBox 0 0 400 300): text with a halo, a 3D space, simple graph axes
 // with "nice" tick steps, and number formatting (three significant digits, Indonesian decimals, real minus sign, kN from 1000 N).
 // Everything is positioned from plain numbers so no element can leave the stage.
 import { formatFixed } from '../../../core/format';
-import { arrowPoints, mountSvgRoot, svgEl } from '../../../core/svg';
+import { mountSvgRoot, svgEl } from '../../../core/svg';
+import { shade, type Camera, type PaintOptions, type Vec3, type View3d } from '../../../core/view3d';
 
 export const COLORS = {
   lift: '#34d399',
@@ -57,10 +58,31 @@ export function addText(
   return text;
 }
 
-/** A filled arrow from (x0, y0) to the tip (x1, y1) with a thin outline; nothing is drawn for a zero-length arrow. */
-export function addArrow(layer: SVGElement, x0: number, y0: number, x1: number, y1: number, color: string, thickness = 4): void {
-  const points = arrowPoints(x0, y0, x1, y1, thickness);
-  if (points) layer.append(svgEl('polygon', { points, fill: color, stroke: '#0f172a', 'stroke-width': 0.6, 'stroke-linejoin': 'round' }));
+/**
+ * A 3D space that keeps stage positions (viewBox px) for everything in the plane z = 0 in the first view, so flat texts and
+ * graphs still line up with it. (x0, y0) is the point about which the picture turns.
+ */
+export function stageSpace(x0: number, y0: number, yaw: number, pitch: number) {
+  const camera: Camera = { cx: x0, cy: y0, scale: 1 / Math.cos(pitch), yaw, pitch };
+  return { camera, at: (x: number, y: number, z = 0): Vec3 => [x - x0, y0 - y, z] };
+}
+
+/**
+ * Solid (or, with an opacity, see-through) body of revolution about an axis through `center`. The profile lists the place along
+ * the axis and the radius there, px. Long strips keep the number of shapes small.
+ */
+export function revolve(view: View3d, center: Vec3, axis: 'x' | 'y', profile: [along: number, radius: number][], color: string, options: PaintOptions = {}): void {
+  const strips = 16;
+  const point = ([along, radius]: [number, number], angle: number): Vec3 => {
+    const [c, s] = [radius * Math.cos(angle), radius * Math.sin(angle)];
+    return axis === 'y' ? [center[0] + c, center[1] + along, center[2] + s] : [center[0] + along, center[1] + s, center[2] + c];
+  };
+  for (let i = 0; i < strips; i += 1) {
+    const [a0, a1] = [(2 * Math.PI * i) / strips, (2 * Math.PI * (i + 1)) / strips];
+    // light from above and the left
+    const light = axis === 'y' ? 0.8 - 0.3 * Math.cos((a0 + a1) / 2) : 0.8 + 0.35 * Math.sin((a0 + a1) / 2);
+    view.face([...profile.map((p) => point(p, a0)), ...profile.map((p) => point(p, a1)).reverse()], shade(color, light), options);
+  }
 }
 
 /** Below this magnitude a computed value is shown as 0. */

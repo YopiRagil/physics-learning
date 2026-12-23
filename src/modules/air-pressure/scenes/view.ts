@@ -1,8 +1,10 @@
 // Shared drawing helpers for the air pressure scenes (SVG, viewBox 0 0 400 300): liquids with their names and colours, text with
-// subscripts and a halo, arrows, dimension lines, and number formatting (Indonesian decimals, real minus sign).
+// subscripts and a halo, a 3D space with glass tubes and dimension lines, and number formatting (Indonesian decimals, real minus sign).
 import { DENSITY, type LiquidKey } from '../../../core/physics/air-pressure';
 import { formatFixed } from '../../../core/format';
-import { arrowPoints, mountSvgRoot, svgEl } from '../../../core/svg';
+import { arc } from '../../../core/picture3d';
+import { mountSvgRoot, setSvgText, svgEl } from '../../../core/svg';
+import type { Camera, PaintOptions, Vec3, View3d } from '../../../core/view3d';
 
 export interface LiquidInfo {
   name: string;
@@ -26,6 +28,7 @@ export const COLORS = {
   air: '#fb923c',
   gas: '#a78bfa',
   level: '#4ade80',
+  mark: '#94a3b8',
 };
 
 const STYLE = `
@@ -33,18 +36,58 @@ const STYLE = `
 .ap-muted { fill: var(--c-stage-muted); font: 10px var(--font-body); }
 .ap-strong { fill: var(--c-stage-text); font: 700 12px var(--font-body); }
 .ap-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.ap-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
-.ap-level { stroke: ${COLORS.level}; stroke-width: 1.2; stroke-dasharray: 5 3; fill: none; }
-.ap-dim { stroke: var(--c-stage-muted); stroke-width: 1.2; fill: none; }
-.ap-glass { stroke: var(--c-stage-text); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string): { root: HTMLDivElement; svg: SVGSVGElement } {
   return mountSvgRoot(host, ariaLabel, STYLE);
 }
 
+const GLASS = '#cbd5e1';
+type Anchor = 'start' | 'middle' | 'end';
+
+/**
+ * A 3D space that keeps stage positions (viewBox px) for everything in the plane z = 0 in the first view, so flat texts and
+ * graphs still line up with it. (x0, y0) is the point about which the picture turns. The helpers take stage positions.
+ */
+export function stageSpace(x0: number, y0: number, yaw = 0, pitch = 0.2) {
+  const camera: Camera = { cx: x0, cy: y0, scale: 1 / Math.cos(pitch), yaw, pitch };
+  const at = (x: number, y: number, z = 0): Vec3 => [x - x0, y0 - y, z];
+
+  /** Upright round column between two heights. */
+  function column(view: View3d, x: number, bottom: number, top: number, radius: number, color: string, options: PaintOptions & { top?: string } = {}): void {
+    if (bottom - top > 0.05) view.cylinder(at(x, bottom), radius, bottom - top, color, options);
+  }
+
+  /** See-through round vessel, painted over its contents. */
+  function glass(view: View3d, x: number, bottom: number, top: number, radius: number, bias = 200): void {
+    column(view, x, bottom, top, radius, '#e2e8f0', { opacity: 0.14, bias });
+    const [dx, dz] = [radius * Math.cos(camera.yaw), radius * Math.sin(camera.yaw)];
+    for (const side of [1, -1]) view.line([at(x + side * dx, bottom, side * dz), at(x + side * dx, top, side * dz)], GLASS, 1.5, { bias: bias + 1 });
+    view.line(arc(at(x, top), radius, 0, 2 * Math.PI, 'level'), GLASS, 1.3, { bias: bias + 1 });
+    view.line(arc(at(x, bottom), radius, Math.PI - camera.yaw, 2 * Math.PI - camera.yaw, 'level'), GLASS, 1.5, { bias: bias + 1 });
+  }
+
+  /** Straight mark (guide, ruler, dimension) in the plane z = 0, in front of the solids. */
+  function mark(view: View3d, xa: number, ya: number, xb: number, yb: number, color: string, width = 1.2, dash?: string): void {
+    view.line([at(xa, ya), at(xb, yb)], color, width, { bias: 400, dash });
+  }
+
+  function text(view: View3d, cls: string, x: number, y: number, content: string, anchor: Anchor = 'start', fill?: string): void {
+    view.label(at(x, y), cls, content, { anchor, fill });
+  }
+
+  /** Vertical dimension line with end ticks (no label). */
+  function dimension(view: View3d, x: number, y1: number, y2: number): void {
+    mark(view, x, y1, x, y2, COLORS.mark);
+    mark(view, x - 3, y1, x + 3, y1, COLORS.mark);
+    mark(view, x - 3, y2, x + 3, y2, COLORS.mark);
+  }
+
+  return { camera, at, column, glass, mark, text, dimension };
+}
+
 /** SVG number attribute with one decimal. */
-export const px = (value: number): string => value.toFixed(1);
+const px = (value: number): string => value.toFixed(1);
 
 /** Text with subscripts written as "_{...}", drawn with a halo so it stays readable over lines. */
 export function rich(
@@ -59,44 +102,8 @@ export function rich(
   const attrs: Record<string, string | number> = { class: `${cls} ap-halo`, x: px(x), y: px(y), 'text-anchor': anchor };
   if (fill) attrs.style = `fill:${fill}`;
   const text = svgEl('text', attrs);
-  let lowered = false;
-  content.split(/_\{([^}]*)\}/).forEach((part, i) => {
-    if (i % 2 === 1) {
-      text.append(svgEl('tspan', { 'font-size': '75%', dy: 3 }, part));
-      lowered = true;
-    } else if (part) {
-      // a leading space after a subscript would be collapsed by some renderers: keep it as a no-break space
-      if (lowered) text.append(svgEl('tspan', { dy: -3 }, part.replace(/^ /, '\u00a0')));
-      else text.append(part);
-      lowered = false;
-    }
-  });
+  setSvgText(text, content);
   layer.append(text);
-}
-
-/** A filled arrow from (x0, y0) to its tip at (x1, y1). */
-export function arrow(layer: SVGElement, x0: number, y0: number, x1: number, y1: number, color: string, thickness = 3): void {
-  const points = arrowPoints(x0, y0, x1, y1, thickness);
-  if (points) layer.append(svgEl('polygon', { points, fill: color }));
-}
-
-export function line(layer: SVGElement, cls: string, x1: number, y1: number, x2: number, y2: number): void {
-  layer.append(svgEl('line', { class: cls, x1: px(x1), y1: px(y1), x2: px(x2), y2: px(y2) }));
-}
-
-export function rect(layer: SVGElement, x: number, y: number, width: number, height: number, fill: string): void {
-  layer.append(svgEl('rect', { x: px(x), y: px(y), width: px(width), height: px(Math.max(0, height)), fill }));
-}
-
-export function path(layer: SVGElement, cls: string, d: string): void {
-  layer.append(svgEl('path', { class: cls, d }));
-}
-
-/** Vertical dimension line with end ticks (no label). */
-export function dimension(layer: SVGElement, x: number, y1: number, y2: number): void {
-  line(layer, 'ap-dim', x, y1, x, y2);
-  line(layer, 'ap-dim', x - 3, y1, x + 3, y1);
-  line(layer, 'ap-dim', x - 3, y2, x + 3, y2);
 }
 
 /** Fixed decimals with a real minus sign. */

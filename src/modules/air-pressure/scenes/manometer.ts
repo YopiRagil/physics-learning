@@ -4,9 +4,11 @@
 // core/physics/air-pressure.ts. Static scene.
 import { manometerDifference } from '../../../core/physics/air-pressure';
 import type { LiquidKey } from '../../../core/physics/air-pressure';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, LIQUIDS, ROUNDING_NOTE, arrow, dimension, fixed, line, liquidOf, mountSvg, path, px, rich } from './view';
+import type { View3d } from '../../../core/view3d';
+import { COLORS, LIQUIDS, ROUNDING_NOTE, fixed, liquidOf, mountSvg, rich, stageSpace } from './view';
 
 export interface ManometerValues {
   /** Absolute gas pressure, kPa. */
@@ -22,13 +24,15 @@ const MAX_GAUGE_KPA = 35;
 /** Drawing height of the largest difference, px. */
 const MAX_PX = 144;
 const MID_Y = 164;
-const LEFT = { x0: 132, x1: 152 };
-const RIGHT = { x0: 206, x1: 226 };
+/** Middle of each arm, and their radius. */
+const LEFT_X = 142;
+const RIGHT_X = 216;
+const ARM_R = 10;
 const OPEN_TOP = 78;
 const BEND_Y = 243;
 const BOTTOM_Y = 260;
-const TANK = { x0: 16, x1: 104, y0: 44, y1: 104 };
-const PIPE = { y0: 62, y1: 78 };
+const TANK = { x: 60, r: 42, y0: 46, y1: 108 };
+const PIPE = { y0: 60, y1: 76 };
 /** Length of the scale bar, m. */
 const BAR: Record<LiquidKey, { length: number; label: string }> = {
   mercury: { length: 0.1, label: '10 cm' },
@@ -43,6 +47,9 @@ export function createScene(host: HTMLElement): Scene<ManometerValues> {
   );
   const layer = svgEl('g');
   svg.append(layer);
+  const space = stageSpace(200, 160);
+  let paint: (view: View3d) => void = () => {};
+  const picture = createPicture3d(svg, space.camera, (view) => paint(view), 'ap-halo', { yaw: 0.3, pitch: [0.1, 0.26] });
   let readout: Readout;
 
   return {
@@ -64,69 +71,59 @@ export function createScene(host: HTMLElement): Scene<ManometerValues> {
 
       layer.replaceChildren();
 
-      // ---- gas in the tank, the pipe and the left arm
-      layer.append(
-        svgEl('rect', { x: TANK.x0, y: TANK.y0, width: TANK.x1 - TANK.x0, height: TANK.y1 - TANK.y0, rx: 10, fill: COLORS.gas, 'fill-opacity': 0.3 }),
-        svgEl('path', {
-          d: `M${TANK.x1},${PIPE.y0} H${LEFT.x1} V${px(gasY)} H${LEFT.x0} V${PIPE.y1} H${TANK.x1} Z`,
-          fill: COLORS.gas,
-          'fill-opacity': 0.3,
-        }),
-      );
+      paint = (view) => {
+        const { at, column, glass, mark, text, dimension } = space;
+        // ---- gas in the tank, the pipe and the left arm
+        const pipe = PIPE.y1 - PIPE.y0;
+        const pipeY = (PIPE.y0 + PIPE.y1) / 2;
+        column(view, TANK.x, TANK.y1, TANK.y0, TANK.r, COLORS.gas, { opacity: 0.5 });
+        glass(view, TANK.x, TANK.y1, TANK.y0, TANK.r, 150);
+        view.box(at((TANK.x + TANK.r + LEFT_X) / 2, pipeY), [LEFT_X - TANK.x - TANK.r, pipe, pipe], COLORS.gas, { opacity: 0.6, bias: -100 });
+        column(view, LEFT_X, gasY, PIPE.y0, ARM_R, COLORS.gas, { opacity: 0.5 });
 
-      // ---- liquid
-      layer.append(
-        svgEl('path', {
-          d: `M${LEFT.x0},${px(gasY)} V${BOTTOM_Y} H${RIGHT.x1} V${px(openY)} H${RIGHT.x0} V${BEND_Y} H${LEFT.x1} V${px(gasY)} Z`,
-          fill: liquid.color,
-        }),
-      );
+        // ---- liquid and glass
+        const bend = BOTTOM_Y - BEND_Y;
+        view.box(at((LEFT_X + RIGHT_X) / 2, BOTTOM_Y - bend / 2), [RIGHT_X - LEFT_X, bend, bend], liquid.color, { bias: -100 });
+        column(view, LEFT_X, BOTTOM_Y, gasY, ARM_R, liquid.color);
+        column(view, RIGHT_X, BOTTOM_Y, openY, ARM_R, liquid.color);
+        glass(view, LEFT_X, BOTTOM_Y, PIPE.y0, ARM_R);
+        glass(view, RIGHT_X, BOTTOM_Y, OPEN_TOP, ARM_R);
+        text(view, 'ap-text', TANK.x, 80, 'gas', 'middle');
+        text(view, 'ap-strong', TANK.x, 97, `${gas} kPa`, 'middle', COLORS.gas);
+        text(view, 'ap-muted', LEFT_X - ARM_R - 8, BOTTOM_Y - 2, 'kaki gas', 'end');
+        text(view, 'ap-muted', RIGHT_X + ARM_R + 8, BOTTOM_Y - 2, 'kaki terbuka');
 
-      // ---- glass and tank wall (one outline, open to the pipe)
-      path(
-        layer,
-        'ap-glass',
-        `M${TANK.x1},${PIPE.y0} V${TANK.y0 + 10} Q${TANK.x1},${TANK.y0} ${TANK.x1 - 10},${TANK.y0} H${TANK.x0 + 10} Q${TANK.x0},${TANK.y0} ${TANK.x0},${TANK.y0 + 10} ` +
-          `V${TANK.y1 - 10} Q${TANK.x0},${TANK.y1} ${TANK.x0 + 10},${TANK.y1} H${TANK.x1 - 10} Q${TANK.x1},${TANK.y1} ${TANK.x1},${TANK.y1 - 10} V${PIPE.y1} ` +
-          `H${LEFT.x0} V${BOTTOM_Y} H${RIGHT.x1} V${OPEN_TOP}`,
-      );
-      path(layer, 'ap-glass', `M${TANK.x1},${PIPE.y0} H${LEFT.x1} V${BEND_Y} H${RIGHT.x0} V${OPEN_TOP}`);
-      const tankX = (TANK.x0 + TANK.x1) / 2;
-      rich(layer, 'ap-text', tankX, 70, 'gas', 'middle');
-      rich(layer, 'ap-strong', tankX, 88, `${gas} kPa`, 'middle', COLORS.gas);
-      rich(layer, 'ap-muted', LEFT.x0 - 8, BOTTOM_Y - 2, 'kaki gas', 'end');
-      rich(layer, 'ap-muted', RIGHT.x1 + 8, BOTTOM_Y - 2, 'kaki terbuka');
+        // ---- atmosphere on the open arm
+        view.arrow(at(RIGHT_X, 44), at(RIGHT_X, OPEN_TOP - 4), COLORS.air, 4, { bias: 500 });
+        text(view, 'ap-text', RIGHT_X + 14, 50, 'udara luar');
+        text(view, 'ap-strong', RIGHT_X + 14, 66, `${atm} kPa`, 'start', COLORS.air);
 
-      // ---- atmosphere on the open arm
-      const openX = (RIGHT.x0 + RIGHT.x1) / 2;
-      arrow(layer, openX, 46, openX, OPEN_TOP - 4, COLORS.air, 4);
-      rich(layer, 'ap-text', openX + 14, 50, 'udara luar');
-      rich(layer, 'ap-strong', openX + 14, 66, `${atm} kPa`, 'start', COLORS.air);
-
-      // ---- height difference
-      if (gauge === 0) {
-        line(layer, 'ap-level', LEFT.x0 - 10, MID_Y, RIGHT.x1 + 16, MID_Y);
-        rich(layer, 'ap-strong', RIGHT.x1 + 22, MID_Y, 'Δh = 0 m', 'start', COLORS.level);
-        rich(layer, 'ap-muted', RIGHT.x1 + 22, MID_Y + 13, 'sama tinggi');
-      } else {
-        const dimX = RIGHT.x1 + 14;
-        line(layer, 'ap-level', LEFT.x0 - 10, gasY, dimX + 6, gasY);
-        line(layer, 'ap-level', RIGHT.x0 - 10, openY, dimX + 6, openY);
-        dimension(layer, dimX, Math.min(gasY, openY), Math.max(gasY, openY));
-        rich(layer, 'ap-strong', dimX + 10, MID_Y, `Δh = ${dhText} m`, 'start', COLORS.level);
-        const lines = ['permukaan kaki terbuka', gauge > 0 ? 'lebih tinggi' : 'lebih rendah'];
-        if (mercury) lines.unshift(`(${fixed(dh * 1000, 1)} mm)`);
-        lines.forEach((text, i) => rich(layer, 'ap-muted', dimX + 10, MID_Y + 13 + i * 12, text));
-      }
+        // ---- height difference
+        const [from, to] = [LEFT_X - ARM_R - 10, RIGHT_X + ARM_R];
+        if (gauge === 0) {
+          mark(view, from, MID_Y, to + 16, MID_Y, COLORS.level, 1.2, '5 3');
+          text(view, 'ap-strong', to + 22, MID_Y, 'Δh = 0 m', 'start', COLORS.level);
+          text(view, 'ap-muted', to + 22, MID_Y + 13, 'sama tinggi');
+        } else {
+          const dimX = to + 14;
+          mark(view, from, gasY, dimX + 6, gasY, COLORS.level, 1.2, '5 3');
+          mark(view, RIGHT_X - ARM_R - 10, openY, dimX + 6, openY, COLORS.level, 1.2, '5 3');
+          dimension(view, dimX, Math.min(gasY, openY), Math.max(gasY, openY));
+          text(view, 'ap-strong', dimX + 10, MID_Y, `Δh = ${dhText} m`, 'start', COLORS.level);
+          const lines = ['permukaan kaki terbuka', gauge > 0 ? 'lebih tinggi' : 'lebih rendah'];
+          if (mercury) lines.unshift(`(${fixed(dh * 1000, 1)} mm)`);
+          lines.forEach((content, i) => text(view, 'ap-muted', dimX + 10, MID_Y + 13 + i * 12, content));
+        }
+        const bar = BAR[key];
+        dimension(view, 346, 254 - bar.length * scale, 254);
+        text(view, 'ap-muted', 353, 254 - (bar.length * scale) / 2 + 3.5, bar.label);
+      };
+      picture.redraw();
 
       // ---- result and scale bar
       rich(layer, 'ap-strong', 8, 17, `Tekanan ukur gas: ${gaugeText} kPa`);
       rich(layer, 'ap-text', 392, 17, liquid.name, 'end', liquid.color);
-      const bar = BAR[key];
-      dimension(layer, 346, 254 - bar.length * scale, 254);
-      rich(layer, 'ap-muted', 353, 254 - (bar.length * scale) / 2 + 3.5, bar.label);
-
-      rich(layer, 'ap-muted', 8, 279, `Skala gambar untuk ${liquid.name}: garis ukur kanan bawah = ${bar.label}.`);
+      rich(layer, 'ap-muted', 8, 279, `Skala gambar untuk ${liquid.name}: garis ukur kanan bawah = ${BAR[key].label}.`);
       rich(layer, 'ap-muted', 8, 293, `Δh terbesar (selisih tekanan ${MAX_GAUGE_KPA} kPa) = ${fixed(largest, digits)} m. Skala tiap zat cair berbeda.`);
 
       const paren = (text: string) => (gauge < 0 ? `(${text})` : text);
@@ -155,7 +152,10 @@ export function createScene(host: HTMLElement): Scene<ManometerValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      picture.redraw();
+    },
     destroy() {
       root.remove();
     },

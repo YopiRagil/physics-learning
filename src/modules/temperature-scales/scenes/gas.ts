@@ -8,9 +8,11 @@ import {
   gasPressureSlope,
   gasThermometerCelsius,
 } from '../../../core/physics/temperature-scales';
+import { arc, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, fixed, mountSvg, px, rich, sig } from './view';
+import type { View3d } from '../../../core/view3d';
+import { COLORS, fixed, mountSvg, px, rich, sig, stageSpace } from './view';
 
 export interface GasValues {
   /** Pressure at 0 deg C, kPa. */
@@ -24,7 +26,7 @@ const CHART = { x0: 164, x1: 368, y0: 200, y1: 30, tMin: -300, tMax: 350, pMax: 
 const LOWEST_CELSIUS = -250;
 const REFERENCE_P0 = [50, 100, 150];
 const BULB = { x: 66, y: 148, r: 40 };
-/** Fixed gas particles in the bulb (offsets from its centre): the amount of gas does not change. */
+/** Fixed gas particles in the bulb (offsets from its centre, seen from the front): the amount of gas does not change. */
 const PARTICLES: [number, number][] = [
   [0, -4], [-15, -17], [13, -20], [-25, 2], [23, -3], [-11, 14], [10, 12], [-3, 29], [-21, 20], [22, 19], [-2, -30], [27, -17],
 ];
@@ -39,6 +41,9 @@ export function createScene(host: HTMLElement): Scene<GasValues> {
   );
   const layer = svgEl('g');
   svg.append(layer);
+  const space = stageSpace(BULB.x, 120, -0.1);
+  let paint: (view: View3d) => void = () => {};
+  const picture = createPicture3d(svg, space.camera, (view) => paint(view), 'ts-halo', { yaw: 1.2, pitch: [0.1, 0.8] });
   let readout: Readout;
 
   return {
@@ -50,14 +55,22 @@ export function createScene(host: HTMLElement): Scene<GasValues> {
       layer.replaceChildren();
 
       // ---- gas bulb with pressure reading
+      paint = (view) => {
+        const { at, column, text } = space;
+        const neck = BULB.y - BULB.r + 2;
+        view.box(at(BULB.x, 35), [92, 26, 22], '#334155', { bias: 100 });
+        column(view, BULB.x, neck, 48, 5, COLORS.glass, { opacity: 0.5 });
+        view.ball(at(BULB.x, BULB.y), BULB.r, COLORS.custom, { opacity: 0.25, bias: -200 });
+        view.line(arc(at(BULB.x, BULB.y), BULB.r, 0, 2 * Math.PI, 'level'), COLORS.glass, 0.8, { opacity: 0.4, bias: -100 });
+        PARTICLES.forEach(([dx, dy], i) => {
+          // the particles fill the ball: every other one sits in the back half
+          const z = (i % 2 ? -0.75 : 0.75) * Math.sqrt(Math.max(0, 36 * 36 - dx * dx - dy * dy));
+          view.ball(at(BULB.x + dx, BULB.y + dy, z), 2.6, COLORS.custom);
+        });
+        text(view, 'ts-strong', BULB.x, 40, `${kPa(p)} kPa`, 'middle', COLORS.line);
+      };
+      picture.redraw();
       rich(layer, 'ts-muted', BULB.x, 14, 'Penunjuk tekanan', 'middle');
-      layer.append(
-        svgEl('rect', { x: BULB.x - 4, y: 48, width: 8, height: BULB.y - BULB.r - 46, fill: 'none', stroke: COLORS.glass, 'stroke-width': 1.5 }),
-        svgEl('rect', { x: BULB.x - 46, y: 22, width: 92, height: 26, rx: 5, fill: 'var(--c-stage)', stroke: COLORS.glass, 'stroke-width': 1.5 }),
-        svgEl('circle', { cx: BULB.x, cy: BULB.y, r: BULB.r, fill: COLORS.custom, 'fill-opacity': 0.15, stroke: COLORS.glass, 'stroke-width': 2 }),
-      );
-      for (const [dx, dy] of PARTICLES) layer.append(svgEl('circle', { cx: BULB.x + dx, cy: BULB.y + dy, r: 2.4, fill: COLORS.custom }));
-      rich(layer, 'ts-strong', BULB.x, 39, `${kPa(p)} kPa`, 'middle', COLORS.line);
       rich(layer, 'ts-muted', BULB.x, 204, 'volume dan', 'middle');
       rich(layer, 'ts-muted', BULB.x, 216, 'jumlah gas tetap', 'middle');
 
@@ -133,7 +146,10 @@ export function createScene(host: HTMLElement): Scene<GasValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      picture.redraw();
+    },
     destroy() {
       root.remove();
     },

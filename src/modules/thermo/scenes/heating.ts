@@ -6,12 +6,15 @@ import {
 } from '../../../core/physics/thermo';
 import type { HeatingCurve, HeatingStage, HeatingStageId } from '../../../core/physics/thermo';
 import { formatFixed, formatNumber } from '../../../core/format';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, mountSvg } from './view';
+import type { Vec3, View3d } from '../../../core/view3d';
+import { COLORS, mountSvg, stageSpace } from './view';
 
-const BEAKER = { x0: 16, x1: 100, bottom: 200, height: 104 };
-const THERMO = { x: 118, top: 80, bottom: 196, min: -40, max: 160 };
+const BEAKER = { x: 58, radius: 40, bottom: 188, height: 96 };
+const BURNER_Y = 215; // foot of the burner and of the stand
+const THERMO = { x: 130, top: 78, bottom: 188, min: -40, max: 160 };
 const GRAPH = { x0: 196, x1: 388, bottom: 200, top: 48, tMin: -40, tMax: 160 };
 const LIST_Y = 238;
 const STAGE_BASE = 1.2; // screen seconds every stage gets at least
@@ -47,12 +50,6 @@ function stageFormula(stage: HeatingStage): string {
 export function createScene(host: HTMLElement): Scene<HeatingValues> {
   const { root, svg } = mountSvg(host, 'Es dipanaskan menjadi air lalu uap, dengan grafik suhu terhadap kalor yang diberikan');
 
-  const iceRect = svgEl('rect', { fill: COLORS.ice, opacity: 0.9, stroke: '#7dd3fc', 'stroke-width': 1 });
-  const waterRect = svgEl('rect', { fill: COLORS.water, opacity: 0.8 });
-  const steamLayer = svgEl('g');
-  const bubbles = svgEl('g');
-  const flame = svgEl('polygon', { fill: '#f97316', points: '' });
-  const mercury = svgEl('rect', { x: THERMO.x, width: 8, fill: '#ef4444' });
   const tempLabel = svgEl('text', { class: 'th-strong', x: 14, y: 40 });
   const phaseLabel = svgEl('text', { class: 'th-text', x: 14, y: 58 });
   const heatLabel = svgEl('text', { class: 'th-strong', x: 390, y: 16, 'text-anchor': 'end' });
@@ -65,26 +62,12 @@ export function createScene(host: HTMLElement): Scene<HeatingValues> {
   const yOf = (temp: number): number => GRAPH.bottom - ((temp - GRAPH.tMin) / (GRAPH.tMax - GRAPH.tMin)) * (GRAPH.bottom - GRAPH.top);
   const thermoY = (temp: number): number => THERMO.bottom - ((Math.min(THERMO.max, Math.max(THERMO.min, temp)) - THERMO.min) / (THERMO.max - THERMO.min)) * (THERMO.bottom - THERMO.top);
 
-  // Deterministic steam positions so the picture does not jump.
-  const steamDots = Array.from({ length: 14 }, (_, k) => svgEl('circle', {
-    cx: BEAKER.x0 + 8 + ((k * 37) % 68),
-    cy: Math.max(74, BEAKER.bottom - 8 - ((k * 53) % (BEAKER.height + 30))),
-    r: 3 + (k % 3),
-    fill: COLORS.steam,
-    opacity: 0,
-  }));
-  steamLayer.append(...steamDots);
+  const space = stageSpace(76, 150);
+  const picture = createPicture3d(svg, space.camera, (view) => curve && drawBeaker(view), 'th-halo', { yaw: 0.8, pitch: [0.1, 0.35] });
 
   svg.append(
     svgEl('text', { class: 'th-muted', x: 14, y: 16 }, 'Memanaskan es pada tekanan 1 atm'),
     heatLabel, tempLabel, phaseLabel,
-    iceRect, waterRect, bubbles, steamLayer,
-    svgEl('path', { class: 'th-glass', d: `M ${BEAKER.x0} ${BEAKER.bottom - BEAKER.height - 6} L ${BEAKER.x0} ${BEAKER.bottom} L ${BEAKER.x1} ${BEAKER.bottom} L ${BEAKER.x1} ${BEAKER.bottom - BEAKER.height - 6}` }),
-    flame,
-    svgEl('rect', { x: 36, y: BEAKER.bottom + 20, width: 44, height: 6, rx: 2, fill: '#475569' }),
-    svgEl('rect', { x: THERMO.x - 2, y: THERMO.top, width: 12, height: THERMO.bottom - THERMO.top, rx: 6, fill: 'none', stroke: 'var(--c-stage-text)', 'stroke-width': 1.5 }),
-    svgEl('circle', { cx: THERMO.x + 4, cy: THERMO.bottom + 3, r: 8, fill: '#ef4444', stroke: 'var(--c-stage-text)', 'stroke-width': 1.5 }),
-    mercury,
     svgEl('line', { class: 'th-axis', x1: GRAPH.x0, y1: GRAPH.top - 6, x2: GRAPH.x0, y2: GRAPH.bottom }),
     svgEl('line', { class: 'th-axis', x1: GRAPH.x0, y1: GRAPH.bottom, x2: GRAPH.x1 + 4, y2: GRAPH.bottom }),
     svgEl('line', { class: 'th-dim', x1: GRAPH.x0, y1: yOf(MELTING_POINT), x2: GRAPH.x1, y2: yOf(MELTING_POINT) }),
@@ -142,45 +125,71 @@ export function createScene(host: HTMLElement): Scene<HeatingValues> {
       svgEl('text', { class: 'th-muted', x: GRAPH.x0, y: GRAPH.bottom + 12, 'text-anchor': 'middle' }, '0'),
       svgEl('text', { class: 'th-muted', x: GRAPH.x1, y: GRAPH.bottom + 12, 'text-anchor': 'end' }, formatNumber(curve.totalHeat / 1000, 1)),
     );
-    // Beaker walls are static; the contents are drawn by draw().
+  }
+
+  /** Beaker on a stand over the burner, with the thermometer beside it. */
+  function drawBeaker(view: View3d): void {
+    const { at, column, glass } = space;
+    const { x, radius, bottom, height } = BEAKER;
+    const s = heatingState(curve, heatAt(t));
+    const id = curve.stages[s.stageIndex].id;
+    const iceFrac = id === 'ice' ? 1 : id === 'melt' ? 1 - s.melted : 0;
+    const waterFrac = id === 'ice' ? 0 : id === 'melt' ? s.melted : id === 'water' ? 1 : id === 'boil' ? 1 - s.boiled : 0;
+    const steamFrac = id === 'boil' ? s.boiled : id === 'steam' ? 1 : 0;
+    const waterH = waterFrac * height;
+    /** Fixed scattered place inside the beaker, as an offset from its axis. */
+    const spot = (k: number, reach: number): [number, number] => {
+      const r = reach * Math.sqrt((k * 0.754878 + 0.2) % 1);
+      return [r * Math.cos(k * 2.399963), r * Math.sin(k * 2.399963)];
+    };
+    column(view, x, bottom, bottom - waterH, radius - 1, COLORS.water, { opacity: 0.7, bias: -400 });
+    column(view, x, bottom - waterH, bottom - waterH - iceFrac * height, radius - 3, COLORS.ice, { top: '#f0f9ff', bias: -300 });
+    if (id === 'boil' && waterH > 6) {
+      for (let k = 0; k < 8; k += 1) {
+        const [dx, dz] = spot(k, radius - 8);
+        view.ball(at(x + dx, bottom - 4 - ((t * 1.3 + k * 0.37) % 1) * Math.max(0, waterH - 8), dz), 3, '#e0f2fe', { opacity: 0.6 });
+      }
+    }
+    if (steamFrac > 0) {
+      for (let k = 0; k < 14; k += 1) {
+        const [dx, dz] = spot(k, radius - 6);
+        const y = Math.max(74, bottom - 8 - ((k * 53) % (height + 26)));
+        view.ball(at(x + dx, y, dz), 3 + (k % 3), COLORS.steam, { opacity: 0.25 + 0.55 * steamFrac * (1 - (k % 4) * 0.15) });
+      }
+    }
+    glass(view, x, bottom, bottom - height - 6, radius);
+
+    // stand, burner and flame
+    view.cylinder(at(x, bottom + 3), radius + 4, 3, '#64748b', { bias: -1000 });
+    for (const k of [0, 1, 2]) {
+      const angle = Math.PI / 2 + (k * 2 * Math.PI) / 3;
+      const [dx, dz] = [(radius - 2) * Math.cos(angle), (radius - 2) * Math.sin(angle)];
+      view.line([at(x + dx, bottom + 3, dz), at(x + dx, BURNER_Y, dz)], '#64748b', 2.5, { bias: dz > 0 ? -900 : -2000 });
+    }
+    view.cylinder(at(x, BURNER_Y), 16, 6, '#475569', { bias: -1500 });
+    if (t > 0 && t < totalTime) {
+      const pulse = 1 + 0.18 * Math.sin(t * 14);
+      for (const [dx, dz, size] of [[-7, -3, 15], [7, -3, 16], [0, 5, 18]]) {
+        const tip = at(x + dx, BURNER_Y - 6 - size * pulse, dz);
+        for (const [ax, az] of [[4, 0], [0, 4]]) {
+          const foot = (side: number): Vec3 => at(x + dx + side * ax, BURNER_Y - 6, dz + side * az);
+          view.face([foot(-1), tip, foot(1)], '#f97316', { bias: -1400 });
+        }
+      }
+    }
+
+    // thermometer
+    const bulbY = THERMO.bottom + 3;
+    view.line([at(THERMO.x, bulbY), at(THERMO.x, thermoY(s.temp))], '#ef4444', 6, { bias: -10 });
+    view.ball(at(THERMO.x, bulbY), 8, '#ef4444');
+    glass(view, THERMO.x, THERMO.bottom, THERMO.top, 6, 10);
   }
 
   function draw(): void {
     const q = heatAt(t);
     const s = heatingState(curve, q);
     const id = curve.stages[s.stageIndex].id;
-    const iceFrac = id === 'ice' ? 1 : id === 'melt' ? 1 - s.melted : 0;
-    const waterFrac = id === 'ice' ? 0 : id === 'melt' ? s.melted : id === 'water' ? 1 : id === 'boil' ? 1 - s.boiled : 0;
-    const steamFrac = id === 'boil' ? s.boiled : id === 'steam' ? 1 : 0;
-    const innerX = BEAKER.x0 + 2;
-    const innerW = BEAKER.x1 - BEAKER.x0 - 4;
-    const waterH = waterFrac * BEAKER.height;
-    const iceH = iceFrac * BEAKER.height;
-    waterRect.setAttribute('x', String(innerX));
-    waterRect.setAttribute('width', String(innerW));
-    waterRect.setAttribute('y', (BEAKER.bottom - waterH).toFixed(1));
-    waterRect.setAttribute('height', waterH.toFixed(1));
-    iceRect.setAttribute('x', String(innerX));
-    iceRect.setAttribute('width', String(innerW));
-    iceRect.setAttribute('y', (BEAKER.bottom - waterH - iceH).toFixed(1));
-    iceRect.setAttribute('height', Math.max(0, iceH).toFixed(1));
-    steamDots.forEach((dotEl, k) => {
-      dotEl.setAttribute('opacity', steamFrac > 0 ? (0.25 + 0.55 * steamFrac * (1 - (k % 4) * 0.15)).toFixed(2) : '0');
-    });
-    bubbles.replaceChildren();
-    if (id === 'boil' && waterH > 6) {
-      for (let k = 0; k < 6; k += 1) {
-        const phase = (t * 1.3 + k * 0.37) % 1;
-        bubbles.append(svgEl('circle', { cx: innerX + 10 + k * 13, cy: (BEAKER.bottom - 4 - phase * Math.max(0, waterH - 8)).toFixed(1), r: 2.5, fill: 'none', stroke: '#e0f2fe', 'stroke-width': 1.2 }));
-      }
-    }
-    const lit = t > 0 && t < totalTime;
-    const pulse = 1 + 0.18 * Math.sin(t * 14);
-    flame.setAttribute('points', lit ? `58,${BEAKER.bottom + 20} 46,${BEAKER.bottom + 20} 52,${BEAKER.bottom + 20 - 18 * pulse} 58,${BEAKER.bottom + 20 - 6} 64,${BEAKER.bottom + 20 - 20 * pulse} 70,${BEAKER.bottom + 20}` : '');
-    const top = thermoY(s.temp);
-    mercury.setAttribute('y', top.toFixed(1));
-    mercury.setAttribute('height', (THERMO.bottom - top + 2).toFixed(1));
-    mercury.setAttribute('x', String(THERMO.x));
+    picture.redraw();
     tempLabel.textContent = `T = ${formatFixed(s.temp, 1)} °C`;
     phaseLabel.textContent = ({ ice: 'Es', melt: 'Es melebur menjadi air', water: 'Air', boil: 'Air mendidih menjadi uap', steam: 'Uap' } as Record<HeatingStageId, string>)[id];
     heatLabel.textContent = `Q = ${formatFixed(q / 1000, 1)} kJ`;
@@ -260,6 +269,7 @@ export function createScene(host: HTMLElement): Scene<HeatingValues> {
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (curve) draw();
     },
     destroy() {

@@ -1,6 +1,6 @@
 // Menengah level: air drag and the terminal speed of a body dropped from rest at sea level. F = q C_d A with A = pi D^2 / 4;
 // terminal speed v_t = sqrt(2 m g / (rho C_d A)); v(t) = v_t tanh(g t / v_t); time to reach 95 % of v_t; Reynolds number at
-// v_t and the module's rule of thumb for the constant drag coefficient (core/physics/aerodynamics.ts). The body silhouette is
+// v_t and the module's rule of thumb for the constant drag coefficient (core/physics/aerodynamics.ts). The body is a 3D solid
 // drawn to scale (1.5 px per cm) with its weight and drag arrows. The v(t) graph rises to the dashed terminal speed, with t95
 // marked. Animated: the body falls from rest past marks in the still air while the drag arrow grows as (v / v_t)^2 and a point
 // runs along the graph; before it is played the picture shows the balance at terminal speed.
@@ -17,10 +17,12 @@ import {
   timeToFraction,
   weight,
 } from '../../../core/physics/aerodynamics';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Regime } from '../../../core/physics/aerodynamics';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, addArrow, addText, drawAxes, forceItem, forceText, mountSvg, niceStep, px, sci3, sig3, tickText } from './view';
+import type { View3d } from '../../../core/view3d';
+import { COLORS, addText, drawAxes, forceItem, forceText, mountSvg, niceStep, px, revolve, sci3, sig3, stageSpace, tickText } from './view';
 
 export interface DragValues {
   /** 'sphere' | 'disc' | 'teardrop' */
@@ -39,7 +41,7 @@ export const SOUND_SPEED = 340;
 const BODY = { x: 75, y: 125 };
 const PX_PER_CM = 1.5;
 const RUN = 8; // s on screen for the whole graph
-const AIR = { x0: 6, x1: 168, y0: 22, y1: 212 };
+const AIR = { x0: 22, x1: 128, depth: 80, y0: 34, y1: 212 };
 const GRAPH = { x0: 200, x1: 385, y0: 44, y1: 190 };
 const SHORT: Record<string, string> = { sphere: 'Bola', disc: 'Cakram datar', teardrop: 'Bentuk tetesan' };
 
@@ -97,47 +99,38 @@ export function createScene(host: HTMLElement): Scene<DragValues> {
     'Benda jatuh dengan panah berat dan gaya hambat udara, serta grafik laju terhadap waktu yang naik menuju laju terminal',
   );
   const layer = svgEl('g');
-  const ball = svgEl('radialGradient', { id: 'ae-ball', cx: '35%', cy: '30%', r: '75%' });
-  ball.append(svgEl('stop', { offset: '0', 'stop-color': '#cbd5e1' }), svgEl('stop', { offset: '1', 'stop-color': '#475569' }));
-  const defs = svgEl('defs');
-  defs.append(ball);
-  svg.append(defs, layer);
+  svg.append(layer);
+  const space = stageSpace(BODY.x, BODY.y, 0, 0.2);
+  let paint: (view: View3d) => void = () => {};
+  const picture = createPicture3d(svg, space.camera, (view) => paint(view), 'ae-halo', { yaw: 0.7, pitch: [0.1, 0.35] });
   let readout: Readout;
   let current: DragValues;
   /** Seconds on screen since the release; null before the run: the picture shows the terminal state. */
   let time: number | null = null;
 
-  /** Draws the body silhouette to scale and returns its half height in px. */
-  function drawBody(shape: string, diameter: number): number {
-    const w = diameter * PX_PER_CM;
-    const style = { fill: 'url(#ae-ball)', stroke: COLORS.body, 'stroke-width': 1.2 };
+  /** Draws the body to scale and returns its half height in px. */
+  function drawBody(view: View3d, shape: string, diameter: number): number {
+    const r = (diameter * PX_PER_CM) / 2;
+    const center = space.at(BODY.x, BODY.y);
     if (shape === 'sphere') {
-      layer.append(svgEl('circle', { cx: BODY.x, cy: BODY.y, r: px(w / 2), ...style }));
-      return w / 2;
+      view.ball(center, r, '#94a3b8');
+      return r;
     }
     if (shape === 'disc') {
-      // seen slightly from above: an ellipse with a rim
-      const h = Math.max(2, w * 0.08);
-      const ry = w * 0.14;
-      layer.append(
-        svgEl('path', { d: `M${px(BODY.x - w / 2)} ${px(BODY.y - h / 2)}v${px(h)}A${px(w / 2)} ${px(ry)} 0 0 0 ${px(BODY.x + w / 2)} ${px(BODY.y + h / 2)}v${px(-h)}Z`, fill: '#475569', stroke: COLORS.body, 'stroke-width': 1 }),
-        svgEl('ellipse', { cx: BODY.x, cy: px(BODY.y - h / 2), rx: px(w / 2), ry: px(ry), ...style }),
-      );
-      return h / 2 + ry;
+      const h = Math.max(2, r * 0.16);
+      view.cylinder([center[0], center[1] - h / 2, center[2]], r, h, '#94a3b8');
+      return h / 2 + r * 0.28;
     }
     // teardrop falling nose first: round nose at the bottom, tapered tail at the top; length 1.6 D
-    const len = 1.6 * w;
-    const r = w / 2;
-    const bottom = BODY.y + len / 2;
-    const top = BODY.y - len / 2;
-    const cy = bottom - r;
-    layer.append(
-      svgEl('path', {
-        d: `M${px(BODY.x)} ${px(top)}C${px(BODY.x + r * 0.35)} ${px(top + (cy - top) * 0.45)} ${px(BODY.x + r)} ${px(cy - r * 0.9)} ${px(BODY.x + r)} ${px(cy)}A${px(r)} ${px(r)} 0 0 1 ${px(BODY.x - r)} ${px(cy)}C${px(BODY.x - r)} ${px(cy - r * 0.9)} ${px(BODY.x - r * 0.35)} ${px(top + (cy - top) * 0.45)} ${px(BODY.x)} ${px(top)}Z`,
-        ...style,
-      }),
-    );
-    return len / 2;
+    const half = 1.6 * r;
+    const middle = -half + r; // height of the widest place
+    const nose = Array.from({ length: 7 }, (_, i): [number, number] => {
+      const angle = (Math.PI / 2) * (i / 6);
+      return [middle - r * Math.cos(angle), r * Math.sin(angle)];
+    });
+    const tail = [0.2, 0.4, 0.6, 0.8, 1].map((u): [number, number] => [middle + u * (half - middle), r * (1 - u) * (1 + 0.8 * u)]);
+    revolve(view, center, 'y', [...nose, ...tail], '#94a3b8');
+    return half;
   }
 
   function draw(values: DragValues, r: ReturnType<typeof computeDrag>): void {
@@ -158,21 +151,30 @@ export function createScene(host: HTMLElement): Scene<DragValues> {
     const mark = niceStep(total, 25);
     const pxPerM = 30 / mark;
     const middle = (AIR.y0 + AIR.y1) / 2;
-    for (let k = Math.ceil(fallen / mark - 3.2); k <= fallen / mark + 3.2; k += 1) {
-      const y = middle + (k * mark - fallen) * pxPerM;
-      if (k < 0 || y < AIR.y0 + 4 || y > AIR.y1) continue;
-      layer.append(svgEl('line', { x1: AIR.x0, x2: AIR.x1, y1: px(y), y2: px(y), stroke: COLORS.wind, 'stroke-width': 0.8, opacity: 0.3 }));
-      if (now !== null) addText(layer, 'ae-small', AIR.x1, y - 2, `${tickText(k * mark)} m`, 'end');
-    }
+    const level = (k: number) => middle + (k * mark - fallen) * pxPerM;
+    const levels = Array.from({ length: 9 }, (_, i) => Math.round(fallen / mark) - 4 + i).filter((k) => k >= 0 && level(k) >= AIR.y0 && level(k) <= AIR.y1);
 
-    // body with its forces; at terminal speed drag (up) equals weight (down)
-    const half = drawBody(shape, diameter);
-    const len = Math.max(45, half + 16);
-    const up = len * (force / r.weight);
-    addArrow(layer, BODY.x, BODY.y, BODY.x, BODY.y - up, COLORS.drag, 5);
-    addArrow(layer, BODY.x, BODY.y, BODY.x, BODY.y + len, COLORS.weight, 5);
-    addText(layer, 'ae-strong', BODY.x, BODY.y - Math.max(up, half) - 5, `F_hambat = ${forceText(force)}`, 'middle', COLORS.drag);
-    addText(layer, 'ae-strong', BODY.x, BODY.y + len + 13, `W = mg = ${forceText(r.weight)}`, 'middle', COLORS.weight);
+    paint = (view) => {
+      const { at } = space;
+      const z = AIR.depth / 2;
+      for (const k of levels) {
+        const y = level(k);
+        const frame = [at(AIR.x0, y, -z), at(AIR.x1, y, -z), at(AIR.x1, y, z), at(AIR.x0, y, z), at(AIR.x0, y, -z)];
+        view.line(frame, COLORS.wind, 0.8, { opacity: 0.35, bias: -500 });
+        if (now !== null) view.label(at(AIR.x1, y), 'ae-small', `${tickText(k * mark)} m`, { dx: 5, dy: 3, anchor: 'start' });
+      }
+
+      // body with its forces; at terminal speed drag (up) equals weight (down)
+      const half = drawBody(view, shape, diameter);
+      const len = Math.max(45, half + 16);
+      const up = len * (force / r.weight);
+      const center = at(BODY.x, BODY.y);
+      view.arrow(center, at(BODY.x, BODY.y - up), COLORS.drag, 5, { bias: 500 });
+      view.arrow(center, at(BODY.x, BODY.y + len), COLORS.weight, 5, { bias: 500 });
+      view.label(at(BODY.x, BODY.y - Math.max(up, half)), 'ae-strong', `F_hambat = ${forceText(force)}`, { dy: -5, fill: COLORS.drag });
+      view.label(at(BODY.x, BODY.y + len), 'ae-strong', `W = mg = ${forceText(r.weight)}`, { dy: 13, fill: COLORS.weight });
+    };
+    picture.redraw();
     addText(layer, 'ae-text', 10, 28, now === null ? 'pada laju terminal' : `t = ${sig3(now)} s; v = ${sig3(speed)} m/s`);
 
     // scale bar (10 cm)
@@ -253,6 +255,7 @@ export function createScene(host: HTMLElement): Scene<DragValues> {
     },
     reset() {
       time = null;
+      picture.resetView();
       if (current) draw(current, computeDrag(current));
     },
     destroy() {

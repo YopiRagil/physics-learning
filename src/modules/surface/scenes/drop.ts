@@ -4,17 +4,20 @@
 // the bubble a sliding-wire frame illustrates the film force F = 2 gamma L with L = 0.1 m.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { bubblePressure, dropPressure, filmForce } from '../../../core/physics/surface';
+import { arc, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, LIQUID_COLORS, addText, createArrow, findLiquid, mountSvg, pointsAttr, sampleRange, sig, sig3 } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, LIQUID_COLORS, addText, findLiquid, mountSvg, pointsAttr, sampleRange, sig, sig3, stageSpace } from './view';
 
 const PX_PER_MM = 10;
-const CENTER = { x: 118, y: 150 };
+const CENTER = { x: 112, y: 134 };
+const BENCH_Y = 206; // top of the slab under the drop
 const R_MIN = 0.5;
 const R_MAX = 5;
 const WIRE_LENGTH = 0.1; // m, the sliding wire of the illustration
 const GRAPH = { x0: 276, x1: 384, y0: 44, y1: 140 };
-const FRAME = { x0: 240, x1: 360, top: 196, bottom: 262, wire: 322 };
+const FRAME = { x0: 240, x1: 360, top: 208, bottom: 262, wire: 322 };
 
 export interface DropValues {
   /** 'drop' | 'bubble' */
@@ -48,15 +51,45 @@ export function createScene(host: HTMLElement): Scene<DropValues> {
   const caption = addText(svg, 'sf-muted', 10, 14, '');
   addText(svg, 'sf-text', 14, 46, 'di luar: P₀');
 
-  const dropFill = svgEl('circle', { cx: CENTER.x, cy: CENTER.y });
-  const outer = svgEl('circle', { cx: CENTER.x, cy: CENTER.y, fill: 'none', 'stroke-width': 1.6 });
-  const inner = svgEl('circle', { cx: CENTER.x, cy: CENTER.y, fill: 'none', 'stroke-width': 1.6 });
-  const shine = svgEl('ellipse', { fill: '#ffffff', opacity: 0.35 });
-  svg.append(dropFill, outer, inner, shine);
-  const leader = svgEl('line', { class: 'sf-guide', x1: CENTER.x, y1: CENTER.y, x2: CENTER.x, y2: 222 });
-  svg.append(leader, svgEl('circle', { cx: CENTER.x, cy: CENTER.y, r: 2, fill: 'var(--c-stage-text)' }));
-  addText(svg, 'sf-text', CENTER.x, 236, 'di dalam: P₀ + ΔP', 'middle');
-  const surfaceLabel = addText(svg, 'sf-muted', CENTER.x, 250, '', 'middle');
+  addText(svg, 'sf-text', CENTER.x, 240, 'di dalam: P₀ + ΔP', 'middle');
+  const surfaceLabel = addText(svg, 'sf-muted', CENTER.x, 254, '', 'middle');
+
+  const space = stageSpace(200, 150);
+  let shown: { color: string; bubble: boolean; radius: number } | null = null;
+  const picture = createPicture3d(svg, space.camera, (view) => {
+    if (!shown) return;
+    const { at, text } = space;
+    const { color, bubble } = shown;
+    const r = shown.radius * PX_PER_MM;
+    const center = at(CENTER.x, CENTER.y);
+    view.box(at(CENTER.x, BENCH_Y + 4), [150, 8, 90], '#334155', { bias: -2000 });
+    view.face(arc(at(CENTER.x, BENCH_Y), r, 0, 2 * Math.PI, 'level'), '#0b1220', { opacity: 0.45, bias: -1000 });
+
+    // the drop is one filled ball; the bubble is a film with an outer and an inner surface
+    view.ball(center, r, color, { opacity: bubble ? 0.3 : 0.9 });
+    if (bubble) view.ball(center, Math.max(1, r - 2.5), color, { opacity: 0.25, bias: 1 });
+    const circles: Vec3[][] = [
+      arc(center, r, 0, 2 * Math.PI, 'level'),
+      arc([0, 0, 0], r).map(([c, s]): Vec3 => [center[0], center[1] + s, center[2] + c]),
+      arc(center, r),
+    ];
+    for (const circle of circles) view.line(circle, '#f8fafc', 0.8, { opacity: 0.4, bias: 10 });
+    view.line([center, [center[0] + r, center[1], center[2]]], '#f8fafc', 1.5, { bias: 20 });
+    view.ball(center, 2, '#f8fafc', { bias: 30 });
+    text(view, 'sf-strong', CENTER.x + r + 6, CENTER.y + 4, 'R');
+
+    // sliding wire on a soap film, only for the bubble
+    if (!bubble) return;
+    const { x0, x1, top, bottom, wire } = FRAME;
+    const middle = (top + bottom) / 2;
+    view.face([at(x0, top), at(wire, top), at(wire, bottom), at(x0, bottom)], color, { opacity: 0.3, bias: -100 });
+    for (const y of [top, bottom]) view.box(at((x0 + x1) / 2, y), [x1 - x0, 4, 4], '#94a3b8');
+    view.box(at(x0, middle), [4, bottom - top + 4, 4], '#94a3b8');
+    view.box(at(wire, middle, 4), [4, bottom - top + 14, 4], '#fb923c', { bias: 20 });
+    view.arrow(at(wire - 3, middle, 4), at(wire - 45, middle, 4), COLORS.drag, 4, { bias: 100 });
+    text(view, 'sf-text', wire + 7, middle + 4, 'L = 0,1 m');
+  }, 'sf-halo', { yaw: 0.25, pitch: [0.1, 0.28] });
+
   // scale bar: 2 mm
   svg.append(
     svgEl('line', { class: 'sf-axis', x1: 20, x2: 20 + 2 * PX_PER_MM, y1: 276, y2: 276 }),
@@ -80,20 +113,11 @@ export function createScene(host: HTMLElement): Scene<DropValues> {
   const dot = svgEl('circle', { r: 4.5, fill: '#fb923c', stroke: '#7c2d12', 'stroke-width': 1 });
   svg.append(ticks, curve, dot);
 
-  // lower right: the sliding-wire frame (bubble) or a comparison text (drop)
+  // lower right: texts of the sliding-wire frame (bubble) or a comparison text (drop)
   const frameLayer = svgEl('g');
-  const { x0: fx0, x1: fx1, top, bottom, wire } = FRAME;
-  const film = svgEl('rect', { x: fx0, y: top, width: wire - fx0, height: bottom - top, opacity: 0.25 });
-  frameLayer.append(
-    film,
-    svgEl('polyline', { class: 'sf-wire', points: `${fx1},${top} ${fx0},${top} ${fx0},${bottom} ${fx1},${bottom}` }),
-    svgEl('line', { class: 'sf-wire', x1: wire, x2: wire, y1: top - 6, y2: bottom + 6, stroke: '#fb923c' }),
-  );
   svg.append(frameLayer);
-  const setForceArrow = createArrow(frameLayer, COLORS.drag, 4);
-  addText(frameLayer, 'sf-muted', fx0, top - 12, 'Kawat geser (ilustrasi)');
-  addText(frameLayer, 'sf-text', wire + 6, (top + bottom) / 2 + 4, 'L = 0,1 m');
-  const forceLabel = addText(frameLayer, 'sf-strong', fx0, bottom + 24, '');
+  addText(frameLayer, 'sf-muted', FRAME.x0, FRAME.top - 14, 'Kawat geser (ilustrasi)');
+  const forceLabel = addText(frameLayer, 'sf-strong', FRAME.x0, FRAME.bottom + 24, '');
   const compareLayer = svgEl('g');
   svg.append(compareLayer);
   const compareLines = [0, 1, 2, 3].map((i) => addText(compareLayer, i === 1 ? 'sf-strong' : 'sf-muted', 236, 196 + i * 16, ''));
@@ -104,21 +128,9 @@ export function createScene(host: HTMLElement): Scene<DropValues> {
     const result = computeDrop(values);
     const { data, bubble, pressure } = result;
     const color = LIQUID_COLORS[data.id];
-    const rPx = values.radius * PX_PER_MM;
 
-    dropFill.setAttribute('r', fmt(rPx));
-    dropFill.setAttribute('fill', color);
-    dropFill.setAttribute('opacity', bubble ? '0.1' : '0.7');
-    outer.setAttribute('r', fmt(rPx));
-    outer.setAttribute('stroke', color);
-    inner.setAttribute('r', fmt(Math.max(1, rPx - 2.5)));
-    inner.setAttribute('stroke', color);
-    inner.setAttribute('visibility', bubble ? 'visible' : 'hidden');
-    shine.setAttribute('cx', fmt(CENTER.x - rPx * 0.4));
-    shine.setAttribute('cy', fmt(CENTER.y - rPx * 0.45));
-    shine.setAttribute('rx', fmt(rPx * 0.22));
-    shine.setAttribute('ry', fmt(rPx * 0.14));
-    leader.setAttribute('y1', fmt(CENTER.y));
+    shown = { color, bubble, radius: values.radius };
+    picture.redraw();
     surfaceLabel.textContent = bubble ? '(selaput tipis: 2 permukaan)' : '(1 permukaan)';
     caption.textContent = bubble
       ? `Gelembung sabun (γ ${data.name.toLowerCase()} secara skematis), R = ${formatFixed(values.radius, 1)} mm`
@@ -137,11 +149,8 @@ export function createScene(host: HTMLElement): Scene<DropValues> {
     dot.setAttribute('cx', fmt(gx(values.radius)));
     dot.setAttribute('cy', fmt(gy(pressure)));
 
-    // display (not visibility) so the arrow inside, which sets its own visibility, hides with its layer
     frameLayer.setAttribute('display', bubble ? 'inline' : 'none');
     compareLayer.setAttribute('display', bubble ? 'none' : 'inline');
-    film.setAttribute('fill', color);
-    setForceArrow(wire - 2, (top + bottom) / 2, wire - 44, (top + bottom) / 2);
     forceLabel.textContent = `F = 2 γ L = ${sig(result.force, 4)} N`;
     compareLines[0].textContent = 'Gelembung sabun, R sama:';
     compareLines[1].textContent = `ΔP = 4 γ / R = ${sig(result.bubblePressure, 4)} Pa`;
@@ -174,7 +183,10 @@ export function createScene(host: HTMLElement): Scene<DropValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      picture.redraw();
+    },
     destroy() {
       root.remove();
     },

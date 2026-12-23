@@ -6,18 +6,19 @@
 import { formatFixed, formatNumber } from '../../../core/format';
 import { STANDARD_GRAVITY } from '../../../core/physics/constants';
 import { reynoldsNumber, stokesSpeedAt, stokesTimeConstant, terminalSpeed } from '../../../core/physics/surface';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import {
-  COLORS, FLUID_COLORS, SPHERE_COLORS, addText, createArrow, dimensionless, findFluid, findSphere, mountSvg, pointsAttr,
-  prefixOf, prefixed, sampleRange, sig3, withPrefix,
+  COLORS, FLUID_COLORS, SPHERE_COLORS, addText, dimensionless, findFluid, findSphere, mountSvg, pointsAttr,
+  prefixOf, prefixed, sampleRange, sig3, stageSpace, withPrefix,
 } from './view';
 
 const RUN_TAUS = 5;
 const REAL_SECONDS = 10; // real seconds a full run takes on screen
 const MARKERS = [1, 3, 5];
-const TUBE = { x0: 30, x1: 110, top: 36, bottom: 290 };
-const BALL_X = (TUBE.x0 + TUBE.x1) / 2;
+const BALL_X = 70;
+const TUBE = { radius: 42, top: 40, bottom: 284 };
 const BALL_START = 70;
 const BALL_END = 236;
 const ARROW_MAX = 48; // px for the weight
@@ -61,19 +62,22 @@ export function createScene(host: HTMLElement): Scene<StokesValues> {
   const caption = addText(svg, 'sf-muted', 10, 14, '');
   const timeLabel = addText(svg, 'sf-strong', 392, 14, '', 'end');
 
-  // tube of fluid
-  const fluidRect = svgEl('rect', { x: TUBE.x0, y: TUBE.top + 8, width: TUBE.x1 - TUBE.x0, height: TUBE.bottom - TUBE.top - 8, opacity: 0.3 });
-  svg.append(
-    fluidRect,
-    svgEl('polyline', { class: 'sf-glass', points: `${TUBE.x0},${TUBE.top} ${TUBE.x0},${TUBE.bottom} ${TUBE.x1},${TUBE.bottom} ${TUBE.x1},${TUBE.top}` }),
-  );
-  const ball = svgEl('circle', { cx: BALL_X, stroke: '#0f172a', 'stroke-width': 1 });
-  svg.append(ball);
-  const arrows = svgEl('g');
-  svg.append(arrows);
-  const setWeight = createArrow(arrows, COLORS.weight, 4);
-  const setBuoyancy = createArrow(arrows, COLORS.buoyancy, 4);
-  const setDrag = createArrow(arrows, COLORS.drag, 4);
+  const space = stageSpace(BALL_X, 165);
+  const picture = createPicture3d(svg, space.camera, (view) => {
+    if (!values) return;
+    const { at, column, glass } = space;
+    const { s, f } = model;
+    const { u, ratio } = progress();
+    column(view, BALL_X, TUBE.bottom, TUBE.top + 12, TUBE.radius, FLUID_COLORS[f.id], { opacity: 0.35, bias: -300 });
+    glass(view, BALL_X, TUBE.bottom, TUBE.top, TUBE.radius);
+    const y = BALL_START + fallFraction(u) * (BALL_END - BALL_START);
+    view.ball(at(BALL_X, y), 4 + values.radius * 1.6, SPHERE_COLORS[s.id]);
+    const buoyFraction = f.density / s.density;
+    const force = (x: number, length: number, color: string) => view.arrow(at(x, y), at(x, y + length), color, 4, { bias: 500 });
+    force(BALL_X, ARROW_MAX, COLORS.weight);
+    force(BALL_X - 14, -ARROW_MAX * buoyFraction, COLORS.buoyancy);
+    force(BALL_X + 14, -ARROW_MAX * (1 - buoyFraction) * ratio, COLORS.drag);
+  }, 'sf-halo', { yaw: 1.2, pitch: [0.1, 0.4] });
 
   // graph of v(t), time in units of the run (5 tau)
   const { x0, x1, y0, y1 } = GRAPH;
@@ -119,21 +123,21 @@ export function createScene(host: HTMLElement): Scene<StokesValues> {
   let done = false;
   let rate = 1;
 
-  function draw(): void {
+  /** Time in s, the part of the run that has passed and v / v_t. */
+  function progress() {
     const { terminal, tau } = model;
     const time = Math.min(t, RUN_TAUS * tau);
-    const u = time / (RUN_TAUS * tau);
-    const ratio = stokesSpeedAt(terminal, tau, time) / terminal;
+    return { time, u: time / (RUN_TAUS * tau), ratio: stokesSpeedAt(terminal, tau, time) / terminal };
+  }
+
+  function draw(): void {
+    const { terminal, tau } = model;
+    const { time, u, ratio } = progress();
     const count = Math.max(1, Math.round(u * 100));
     solid.setAttribute('points', pointsAttr(sampleRange((s) => stokesSpeedAt(terminal, tau, s * RUN_TAUS * tau) / terminal, 0, u, count), gx, gy));
     dot.setAttribute('cx', fmt(gx(u)));
     dot.setAttribute('cy', fmt(gy(ratio)));
-    const y = BALL_START + fallFraction(u) * (BALL_END - BALL_START);
-    ball.setAttribute('cy', fmt(y));
-    const buoyFraction = model.f.density / model.s.density;
-    setWeight(BALL_X, y, BALL_X, y + ARROW_MAX);
-    setBuoyancy(BALL_X - 14, y, BALL_X - 14, y - ARROW_MAX * buoyFraction);
-    setDrag(BALL_X + 14, y, BALL_X + 14, y - ARROW_MAX * (1 - buoyFraction) * ratio);
+    picture.redraw();
     timeLabel.textContent = `t = ${prefixed(time, 's')}`;
   }
 
@@ -142,9 +146,6 @@ export function createScene(host: HTMLElement): Scene<StokesValues> {
     const { s, f, terminal, tau, reynolds } = model;
     const valid = reynolds <= 1;
     rate = (RUN_TAUS * tau) / REAL_SECONDS;
-    fluidRect.setAttribute('fill', FLUID_COLORS[f.id]);
-    ball.setAttribute('r', fmt(4 + values.radius * 1.6));
-    ball.setAttribute('fill', SPHERE_COLORS[s.id]);
     caption.textContent = `Bola ${s.name.toLowerCase()} r = ${formatFixed(values.radius, 1)} mm di dalam ${f.name.toLowerCase()}`;
     const [factor, prefix] = prefixOf(terminal);
     vTitle.textContent = `v (${prefix}m/s)${valid ? '' : ' — hasil rumus saja'}`;
@@ -226,6 +227,7 @@ export function createScene(host: HTMLElement): Scene<StokesValues> {
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (values) draw();
     },
     destroy() {
