@@ -40,7 +40,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'listrik-magnet',
     title: 'Listrik dan magnet',
     blurb: 'Muatan, medan, dan induksi.',
-    moduleIds: ['electroscope', 'electrostatics', 'lightning', 'electric-potential', 'circuits', 'electric-meters', 'battery', 'capacitor', 'magnetism', 'magnetic-field', 'electromagnet', 'ferromagnet', 'eddy-current', 'induction-cooker', 'superconductor', 'charged-particle', 'aurora', 'hall-effect', 'inductor', 'ac', 'transformer', 'electric-motor', 'loudspeaker', 'household-electricity', 'energy-sources', 'em', 'microwave', 'modulation', 'digital-signal'],
+    moduleIds: ['electroscope', 'electrostatics', 'lightning', 'electric-potential', 'circuits', 'electric-meters', 'battery', 'capacitor', 'magnetism', 'magnetic-field', 'electromagnet', 'ferromagnet', 'eddy-current', 'induction-cooker', 'superconductor', 'charged-particle', 'aurora', 'hall-effect', 'inductor', 'ac', 'transformer', 'electric-motor', 'loudspeaker', 'household-electricity', 'lamps', 'energy-sources', 'em', 'microwave', 'modulation', 'digital-signal'],
   },
   {
     id: 'modern',
@@ -125,6 +125,7 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   'phase-diagram': ['states-of-matter'],
   pumps: ['air-pressure', 'fluid-dynamics'],
   'induction-cooker': ['eddy-current'],
+  lamps: ['household-electricity', 'color-light'],
   superconductor: ['magnetism', 'eddy-current'],
   fusion: ['nuclear', 'charged-particle', 'tunneling'],
   'gravitational-wave': ['gravity', 'relativity', 'black-hole'],

@@ -2338,6 +2338,18 @@ Nilai acuan dari `src/core/physics/induction-cooker.ts`.
 
 - [ ] Pemeriksa fisika memeriksa panci presto dan diagram fase, pompa dan sifon, serta kompor induksi (`reviewed` masih false), termasuk nilai contoh yang tercatat di spec masing-masing.
 
+### 4dw. Lampu (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/lamps.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 800 lumen, 6 jam/hari, Rp1.500 | LED 8 W, Rp26.280 setahun; pijar 67 W, Rp219.000 |
+| **Menengah:** 220 V / 240 V | 720 / 968 lumen; umur 1.000 / 249 jam |
+| **Lanjut:** fosfor 91%, merah 40%, keping 60% | putih 3.200 K; 158 lm/W |
+
+- [ ] Pemeriksa fisika memeriksa modul lampu (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).

@@ -79,6 +79,7 @@ export const MODULE_CARDS: Record<string, ModuleCard> = {
   'phase-diagram': { hook: 'Mengapa panci presto memasak lebih cepat?', icon: p('M4 10h16v10H4zM6 10a6 3 0 0 1 12 0M12 7V4M2 13h2M20 13h2M9 3.5c0-1 1-1 1-2M14 3.5c0-1 1-1 1-2') },
   pumps: { hook: 'Mengapa pompa isap tidak bisa mengangkat air lebih dari 10 m?', icon: p('M9 8h6v13H9zM12 8V4M12 4l8 2M9 11H5v3M4 17v2') },
   'induction-cooker': { hook: 'Bagaimana kompor tanpa api memanaskan panci?', icon: p('M5 5h12v8H5zM17 7h4M3 16h18M6 19c1-1.5 2-1.5 3 0s2 1.5 3 0 2-1.5 3 0 2 1.5 3 0') },
+  lamps: { hook: 'Mengapa LED 8 watt seterang bohlam 67 watt?', icon: p('M9 18h6M10 21h4M9 18c0-3-3-4.5-3-8.5a6 6 0 0 1 12 0c0 4-3 5.5-3 8.5M12 14v-4M10 9l2 2 2-2') },
   superconductor: { hook: 'Mengapa magnet bisa melayang di atas pelat dingin?', icon: p('M8.5 4h7v5h-7zM12 4v5M4 16h16v4H4zM6 13c2-2 10-2 12 0') },
   fusion: { hook: 'Bagaimana meniru Matahari di Bumi?', icon: p('M3 12c0-3 4-5 9-5s9 2 9 5-4 5-9 5-9-2-9-5zM8.5 11.5c1 1.4 6 1.4 7 0') + dot(5.5, 12, 1.2) + dot(18.5, 12, 1.2) },
   'gravitational-wave': { hook: 'Bagaimana mendengar dua lubang hitam bertabrakan?', icon: dot(10, 12, 1.8) + dot(14, 12, 1.8) + p('M7 7.5a6.5 6.5 0 0 0 0 9M17 7.5a6.5 6.5 0 0 1 0 9M4 5a10 10 0 0 0 0 14M20 5a10 10 0 0 1 0 14') },

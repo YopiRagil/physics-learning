@@ -60,6 +60,7 @@ export const GLOSSARY: Record<string, string> = {
   'phase-diagram': 'panci presto pressure cooker titik didih tekanan uap katup diagram fase titik tripel titik kritis superkritis sublimasi es kering karbon dioksida Clapeyron',
   pumps: 'pompa isap sumur sedotan sifon selang tekanan atmosfer kavitasi pompa sentrifugal kurva pompa debit tinggi tekan hukum afinitas pompa celup',
   'induction-cooker': 'kompor induksi arus pusar efek kulit kedalaman kulit hambatan permukaan panci aluminium pengisian nirkabel wireless charging Qi kopling faktor kualitas resonansi',
+  lamps: 'lampu pijar bohlam halogen lampu hemat energi neon LED lumen efikasi wolfram filamen fosfor rugi Stokes suhu warna putih hangat putih dingin kelvin',
   superconductor: 'superkonduktor suhu kritis hambatan nol efek Meissner magnet melayang levitasi YBCO niobium nitrogen cair helium medan kritis SQUID sambungan Josephson kuantum fluks',
   fusion: 'fusi nuklir tokamak plasma deuterium tritium ITER dinding Coulomb faktor Gamow efek terowongan kriteria Lawson hasil kali tiga jari-jari Larmor donat menyala sendiri',
   'gravitational-wave': 'gelombang gravitasi LIGO lubang hitam bintang neutron regangan ruang waktu massa kicau chirp interferometer relativitas umum GW150914',

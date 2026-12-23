@@ -850,6 +850,12 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Panaskan panci dengan medan magnet, cari tahu mengapa panci aluminium ditolak, dan isi ponsel tanpa kabel.',
     load: () => import('@/modules/induction-cooker/manifest'),
   },
+  {
+    id: 'lamps',
+    title: 'Lampu: Pijar sampai LED',
+    summary: 'Bandingkan biaya empat jenis lampu, naikkan tegangan kawat pijar, dan racik cahaya putih dari LED biru.',
+    load: () => import('@/modules/lamps/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
