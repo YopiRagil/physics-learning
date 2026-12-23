@@ -2,7 +2,8 @@
 import { formatFixed, formatNumber } from '../../../core/format';
 import { halfPowerLength, outputPower } from '../../../core/physics/fiber';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, createFiberKit, powerParts, powerText, sig } from './view';
+import { attachOrbit, type Camera } from '../../../core/view3d';
+import { COLORS, createFiberKit, powerParts, powerText, ring, rodWall, sig } from './view';
 
 interface Values {
   window: string;
@@ -23,10 +24,18 @@ const Y1 = 118;
 /** Below this output (mW) the note says that practically nothing arrives. */
 const NEGLIGIBLE_MW = 1e-12;
 
+/** Radius of the drawn fibre, px, and number of pieces with their own brightness. */
+const RADIUS = 8;
+const CELLS = 40;
+
 const toX = (km: number): number => X0 + (km / MAX_KM) * (X1 - X0);
 
 export function createScene(host: HTMLElement): Scene<Values> {
-  const kit = createFiberKit(host, 'Grafik daya cahaya terhadap panjang serat untuk tiga panjang gelombang');
+  // the middle of the length axis is world x = 0; almost no turn, so the fibre stays on the scale of the graph below it
+  const camera: Camera = { cx: (X0 + X1) / 2, cy: 58, scale: 1, yaw: 0.05, pitch: 0.3 };
+  const kit = createFiberKit(host, 'Serat yang makin redup dan grafik daya cahaya terhadap panjang serat untuk tiga panjang gelombang', camera);
+  const { view } = kit;
+  const orbit = attachOrbit(kit.svg, camera, () => draw(), { yaw: 0.07, pitch: [0.1, 0.5] });
   let values: Values = { window: '0.2', length: 50, power: 1 };
 
   const draw = (): Readout => {
@@ -52,17 +61,21 @@ export function createScene(host: HTMLElement): Scene<Values> {
     kit.text(200, 18, `masuk ${formatNumber(power, 1)} mW → keluar ${powerText(out)}`, 'k-strong', 'middle');
     kit.text(200, 35, `${active.name}, panjang ${length} km, rugi ${formatNumber(loss, 2)} dB`, 'k-text', 'middle');
 
-    // Fibre strip on the same length scale as the graph; brightness follows the remaining power.
+    // Fibre on the same length scale as the graph, from the lamp to the detector; brightness follows the remaining power.
     const end = toX(length);
-    kit.rect(X0, 48, X1 - X0, 16, 'rgba(148,163,184,0.12)', 'none', 0);
-    const cells = 60;
-    const cell = (end - X0) / cells;
-    for (let i = 0; i < cells; i++) {
-      const share = outputPower(1, alpha, (length * (i + 0.5)) / cells);
-      kit.cell(X0 + i * cell, 48, cell, 16, `rgba(250,204,21,${share.toFixed(3)})`);
+    const world = (x: number): number => x - (X0 + X1) / 2;
+    rodWall(view, world(X0), world(X1), RADIUS, '#334155', 0.45, -500, -Math.PI / 2, Math.PI / 2, 5);
+    const cell = (end - X0) / CELLS;
+    for (let i = 0; i < CELLS; i++) {
+      const share = outputPower(1, alpha, (length * (i + 0.5)) / CELLS);
+      const mix = [[30, 250], [41, 204], [59, 21]].map(([dark, light]) => Math.round(dark + (light - dark) * share).toString(16).padStart(2, '0')).join('');
+      rodWall(view, world(X0 + i * cell), world(X0 + (i + 1) * cell), RADIUS, `#${mix}`, 1, 0, -Math.PI / 2, Math.PI / 2, 4);
     }
-    kit.rect(X0, 48, end - X0, 16, 'none', COLORS.edge, 0);
-    kit.text(X0, 77, 'serat: makin redup, makin kecil dayanya', 'k-muted');
+    view.line(ring(world(end), RADIUS), COLORS.edge, 1.2, { bias: 50 });
+    view.box([world(X0) - 14, 0, 0], [28, 22, 22], '#94a3b8', { bias: 60 });
+    view.box([world(end) + 5, 0, 0], [10, 22, 22], active.color, { bias: 60 });
+    view.paint(kit.layer);
+    kit.text(X0, 84, 'serat dari lampu ke detektor: makin redup, makin kecil dayanya', 'k-muted');
 
     kit.line(X0, Y1, X0, Y0, '#94a3b8', 1);
     kit.line(X0, Y0, X1, Y0, '#94a3b8', 1);
@@ -119,7 +132,10 @@ export function createScene(host: HTMLElement): Scene<Values> {
       return draw();
     },
     tick: draw,
-    reset: () => void draw(),
+    reset() {
+      orbit.reset();
+      draw();
+    },
     destroy: kit.destroy,
   };
 }

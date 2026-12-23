@@ -1,26 +1,27 @@
 // Dasar level: a sound source and an observer move along the line joining them in still air. The observer receives
 // f' = f (v + vo) / (v - vs) (positive vs: source moving toward the observer; positive vo: observer moving toward the source).
-// Animated 3D view of the ground plane at a slant: the wavefronts are spheres, drawn where they cut that plane, so they look like
-// ellipses; along the line of motion lengths are not foreshortened. The picture is schematic (not to scale): one front leaves
+// 3D view: the wavefronts are spheres, drawn where they cut the level plane through the source and the observer. Two of them also show
+// the half that rises above the plane. The picture is schematic (not to scale): one front leaves
 // the source every EMIT seconds and stays centred on its place of emission, so the spacing ratio ahead/behind equals
 // (v - vs) / (v + vs) exactly, and the observer meets fronts at the rate f'/f relative to the source.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { dopplerFrequency, wavelengthAhead } from '../../../core/physics/doppler';
-import { arrowPoints, subLabel, svgEl } from '../../../core/svg';
+import { BEHIND, createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, SOUND_SPEED, SOUND_SPEED_TEXT, fmt, mountSvg, plain, signed } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, SOUND_SPEED, SOUND_SPEED_TEXT, mountSvg, plain, signed } from './view';
 
-const AXIS_Y = 118;
+const AXIS_Y = 118; // screen height of the line of motion
+const PLANE = { x: 192, z: 96 }; // half sizes of the drawn part of the level plane, px
 const SOURCE_X = 150; // at the start
 const OBSERVER_X = 350;
 const OBSERVER_X_LEAVING = 285; // starts closer when it moves away, so the run is long enough
 const WAVE_PX = 48; // drawn speed of sound, px/s (schematic)
 const EMIT = 1 / 3; // s between two drawn fronts
 const REACH = 290; // px, largest drawn front
-const TILT = 0.36; // vertical squeeze of the ground plane
 const LONGEST = 9; // s
 const FLASH = 0.16; // s, the observer lights up when a front arrives
-const ARROW_Y = 102;
 const ARROW_PX_PER_MS = 0.4; // 100 m/s -> 40 px
 
 export interface MovingValues {
@@ -47,54 +48,71 @@ export function createScene(host: HTMLElement): Scene<MovingValues> {
   const { root, svg } = mountSvg(host, 'Muka gelombang bunyi dari sumber yang bergerak menuju atau menjauhi pengamat');
   svg.append(
     svgEl('text', { class: 'dp-muted', x: 10, y: 14 }, 'Satu garis lurus, udara diam'),
-    svgEl('line', { class: 'dp-guide', x1: 20, x2: 384, y1: AXIS_Y, y2: AXIS_Y }),
   );
 
-  // a nested viewport keeps the large fronts inside the picture area
-  const field = svgEl('svg', { x: 0, y: 22, width: 400, height: 190, viewBox: '0 22 400 190' });
-  svg.append(field);
-  const sourceGroup = svgEl('g');
-  const observerGroup = svgEl('g');
-  const flash = svgEl('circle', { cx: 0, cy: AXIS_Y, r: 17, fill: '#facc15', opacity: 0 });
-  sourceGroup.append(
-    svgEl('ellipse', { cx: 0, cy: AXIS_Y + 9, rx: 11, ry: 3.5, fill: '#020617', opacity: 0.5 }),
-    svgEl('circle', { cx: 0, cy: AXIS_Y, r: 8, fill: COLORS.source, stroke: '#7c2d12', 'stroke-width': 1.2 }),
-    svgEl('circle', { cx: -2.5, cy: AXIS_Y - 3, r: 2.6, fill: '#ffffff', opacity: 0.6 }),
-    svgEl('text', { class: 'dp-text dp-halo', x: 0, y: AXIS_Y + 26, 'text-anchor': 'middle' }, 'Sumber'),
-  );
-  observerGroup.append(
-    flash,
-    svgEl('ellipse', { cx: 0, cy: AXIS_Y + 15, rx: 10, ry: 3, fill: '#020617', opacity: 0.5 }),
-    svgEl('rect', { x: -6, y: AXIS_Y - 1, width: 12, height: 15, rx: 4, fill: COLORS.observer, stroke: '#0c4a6e', 'stroke-width': 1.2 }),
-    svgEl('circle', { cx: 0, cy: AXIS_Y - 8, r: 6, fill: COLORS.observer, stroke: '#0c4a6e', 'stroke-width': 1.2 }),
-    svgEl('text', { class: 'dp-text dp-halo', x: 0, y: AXIS_Y + 30, 'text-anchor': 'middle' }, 'Pengamat'),
-  );
-
-  const sourceArrow = svgEl('polygon', { fill: COLORS.source });
-  const observerArrow = svgEl('polygon', { fill: COLORS.observer });
-  svg.append(
-    sourceArrow,
-    observerArrow,
-    sourceGroup,
-    observerGroup,
-  );
-  const sourceLabel = subLabel('v', 's', { class: 'dp-strong dp-halo', x: SOURCE_X, y: 83, 'text-anchor': 'middle' });
-  const observerLabel = subLabel('v', 'o', { class: 'dp-strong dp-halo', x: OBSERVER_X - 6, y: 83, 'text-anchor': 'middle' });
   const leftLabel = svgEl('text', { class: 'dp-text', x: 10, y: 228 });
   const rightLabel = svgEl('text', { class: 'dp-text', x: 390, y: 228, 'text-anchor': 'end' });
-  const heard = svgEl('text', { class: 'dp-strong', x: 200, y: 250, 'text-anchor': 'middle' });
+  const heardLabel = svgEl('text', { class: 'dp-strong', x: 200, y: 250, 'text-anchor': 'middle' });
   svg.append(
-    sourceLabel,
-    observerLabel,
     leftLabel,
     rightLabel,
-    heard,
+    heardLabel,
     svgEl('text', { class: 'dp-muted', x: 200, y: 270, 'text-anchor': 'middle' }, `v = ${SOUND_SPEED_TEXT} m/s (udara 20 °C). Tanda +: bergerak menuju yang lain.`),
-    svgEl('text', { class: 'dp-muted', x: 200, y: 288, 'text-anchor': 'middle' }, 'Lingkaran: muka gelombang, skematis (tidak berskala), dilihat miring.'),
+    svgEl('text', { class: 'dp-muted', x: 200, y: 288, 'text-anchor': 'middle' }, 'Lingkaran: muka gelombang, skematis (tidak berskala).'),
   );
 
   const counter = svgEl('text', { class: 'dp-muted', x: 390, y: 14, 'text-anchor': 'end' });
   svg.append(counter);
+
+  const picture = createPicture3d(svg, { cx: 200, cy: AXIS_Y, scale: 1, yaw: 0, pitch: 0.5 }, (view) => {
+    const { source, observer, observerStart } = motion();
+    const xs = SOURCE_X + source * time - 200;
+    const xo = observerStart + observer * time - 200;
+    const { x: wide, z: deep } = PLANE;
+    view.face([[-wide, 0, deep], [wide, 0, deep], [wide, 0, -deep], [-wide, 0, -deep]], '#1e293b', { opacity: 0.7, bias: BEHIND });
+    view.line([[-wide, 0, 0], [wide, 0, 0]], '#94a3b8', 1, { dash: '3 3', bias: BEHIND / 2 });
+
+    // fronts left at t = k EMIT, also before the start, so the wave already fills the picture
+    for (let k = Math.floor(time / EMIT); (time - k * EMIT) * WAVE_PX <= REACH; k -= 1) {
+      const center = SOURCE_X + source * k * EMIT - 200;
+      const radius = (time - k * EMIT) * WAVE_PX;
+      if (radius < 1) continue;
+      const opacity = 0.9 - (0.65 * radius) / REACH;
+      let piece: Vec3[] = [];
+      const flush = () => {
+        view.line(piece, COLORS.front, 1.5, { opacity, bias: BEHIND / 3 });
+        piece = [];
+      };
+      for (let i = 0; i <= 96; i += 1) {
+        const angle = (2 * Math.PI * i) / 96;
+        const point: Vec3 = [center + radius * Math.cos(angle), 0, radius * Math.sin(angle)];
+        if (Math.abs(point[0]) <= wide && Math.abs(point[2]) <= deep) piece.push(point);
+        else flush();
+      }
+      flush();
+      // the upper half of the small spheres: a see-through dome with its two main arcs
+      if (radius > 42 || k % 2 !== 0) continue;
+      const half = Array.from({ length: 17 }, (_, i) => (Math.PI * i) / 16);
+      const { yaw, pitch } = picture.camera;
+      const outline = half.map((a): Vec3 => [center + radius * Math.cos(a) * Math.cos(yaw), (radius * Math.sin(a)) / Math.cos(pitch), radius * Math.cos(a) * Math.sin(yaw)]);
+      view.face(outline, COLORS.front, { opacity: 0.1 });
+      view.line(half.map((a): Vec3 => [center + radius * Math.cos(a), radius * Math.sin(a), 0]), COLORS.front, 1, { opacity: opacity * 0.6 });
+      view.line(half.map((a): Vec3 => [center, radius * Math.sin(a), radius * Math.cos(a)]), COLORS.front, 1, { opacity: opacity * 0.6 });
+    }
+
+    view.ball([xs, 0, 0], 9, COLORS.source, { bias: 100 });
+    view.label([xs, 0, 0], 'dp-text', 'Sumber', { dy: 23 });
+    if (heard().sinceArrival < FLASH && time > 0) view.ball([xo, 16, 0], 22, '#facc15', { opacity: 0.45, bias: 90 });
+    view.cylinder([xo, 0, 0], 7, 22, COLORS.observer, { bias: 100 });
+    view.ball([xo, 29, 0], 7, '#fcd9b6', { bias: 110 });
+    view.label([xo, 0, 0], 'dp-text', 'Pengamat', { dy: 20 });
+    view.arrow([xs, 18, 0], [xs + current.sourceSpeed * ARROW_PX_PER_MS, 18, 0], COLORS.source, 5, { bias: 200 });
+    view.arrow([xo, 48, 0], [xo - current.observerSpeed * ARROW_PX_PER_MS, 48, 0], COLORS.observer, 5, { bias: 200 });
+    const speedText = (speed: number) => (speed === 0 ? '0 m/s (diam)' : `${plain(speed)} m/s`);
+    // close together, the label of the source moves to its left so it does not run into the observer
+    view.label([xs, 18, 0], 'dp-strong', `v_s = ${speedText(current.sourceSpeed)}`, xo - xs < 130 ? { dx: 12, dy: -9, anchor: 'end' } : { dy: -9 });
+    view.label([xo, 48, 0], 'dp-strong', `v_o = ${speedText(current.observerSpeed)}`, { dy: -9 });
+  }, 'dp-halo', { yaw: 0.35, pitch: [0.3, 0.62] });
 
   let readout: Readout;
   let current: MovingValues;
@@ -115,48 +133,21 @@ export function createScene(host: HTMLElement): Scene<MovingValues> {
     return time >= LONGEST || xo - xs < 45 || xs < 22 || xo > 372;
   }
 
-  function drawMotion(): void {
+  /** Number of the front now at the observer, and the time since the last one arrived, s on screen. */
+  function heard() {
     const { source, observer, observerStart } = motion();
-    const xs = SOURCE_X + source * time;
-    const xo = observerStart + observer * time;
-    field.replaceChildren();
-    // fronts left at t = k EMIT, also before the start, so the wave already fills the picture
-    for (let k = Math.floor(time / EMIT); (time - k * EMIT) * WAVE_PX <= REACH; k -= 1) {
-      const age = time - k * EMIT;
-      const center = SOURCE_X + source * k * EMIT;
-      const radius = age * WAVE_PX;
-      field.append(svgEl('ellipse', { class: 'dp-front', cx: fmt(center), cy: AXIS_Y, rx: fmt(radius), ry: fmt(radius * TILT), style: `opacity:${(0.9 - (0.65 * radius) / REACH).toFixed(2)}` }));
-    }
-    // number of the front now at the observer: emitted at te with SOURCE_X + source te + c (t - te) = observer place at t
+    // emitted at te with SOURCE_X + source te + c (t - te) = observer place at t
     const heardFront = (at: number) => (SOURCE_X + WAVE_PX * at - (observerStart + observer * at)) / (WAVE_PX - source) / EMIT;
     const front = heardFront(time);
-    const met = Math.floor(front) - Math.floor(heardFront(0));
-    const sinceArrival = ((front - Math.floor(front)) * EMIT * (WAVE_PX - source)) / (WAVE_PX - observer);
-    const lit = sinceArrival < FLASH;
-    flash.setAttribute('opacity', lit && time > 0 ? '0.55' : '0');
-    sourceGroup.setAttribute('transform', `translate(${fmt(xs)} 0)`);
-    observerGroup.setAttribute('transform', `translate(${fmt(xo)} 0)`);
-    setArrow(sourceArrow, xs, xs + current.sourceSpeed * ARROW_PX_PER_MS);
-    setArrow(observerArrow, xo, xo - current.observerSpeed * ARROW_PX_PER_MS, ARROW_Y - 8);
-    // the speed labels follow, kept on the stage and apart from each other
-    const left = Math.min(330, Math.max(62, xs));
-    sourceLabel.setAttribute('x', fmt(left));
-    observerLabel.setAttribute('x', fmt(Math.min(338, Math.max(62, xo - 6))));
-    observerLabel.setAttribute('y', xo - xs < 125 ? '66' : '83');
-    counter.textContent = time > 0 ? `dipancarkan ${Math.floor(time / EMIT + 1e-9)}, diterima ${met}` : 'Muka gelombang bunyi';
+    return {
+      met: Math.floor(front) - Math.floor(heardFront(0)),
+      sinceArrival: ((front - Math.floor(front)) * EMIT * (WAVE_PX - source)) / (WAVE_PX - observer),
+    };
   }
 
-  function setSpeedLabel(label: SVGTextElement, speed: number) {
-    // keep the "v" and its subscript tspan, replace the tail
-    while (label.childNodes.length > 2) label.lastChild?.remove();
-    const tail = speed === 0 ? '\u00a0= 0 m/s (diam)' : `\u00a0= ${plain(speed)} m/s`;
-    label.append(svgEl('tspan', { dy: -3 }, tail));
-  }
-
-  function setArrow(arrow: SVGPolygonElement, x0: number, x1: number, y = ARROW_Y) {
-    const points = arrowPoints(x0, y, x1, y, 5);
-    arrow.setAttribute('points', points);
-    arrow.setAttribute('visibility', points ? 'visible' : 'hidden');
+  function drawMotion(): void {
+    picture.redraw();
+    counter.textContent = time > 0 ? `dipancarkan ${Math.floor(time / EMIT + 1e-9)}, diterima ${heard().met}` : 'Muka gelombang bunyi';
   }
 
   function update(values: MovingValues): Readout {
@@ -166,8 +157,6 @@ export function createScene(host: HTMLElement): Scene<MovingValues> {
     current = values;
     time = 0;
     drawMotion();
-    setSpeedLabel(sourceLabel, sourceSpeed);
-    setSpeedLabel(observerLabel, observerSpeed);
     leftLabel.textContent = `← kiri: λ = ${formatFixed(wavelengthLeft, 3)} m`;
     rightLabel.textContent = `ke arah pengamat: λ = ${formatFixed(wavelengthRight, 3)} m →`;
 
@@ -175,7 +164,7 @@ export function createScene(host: HTMLElement): Scene<MovingValues> {
     const shift = received - frequency;
     const pitch =
       Math.abs(shift) < 0.05 ? 'sama dengan' : shift > 0 ? 'lebih tinggi dari' : 'lebih rendah dari';
-    heard.textContent = `Terdengar f′ = ${receivedText} Hz (${pitch} f)`;
+    heardLabel.textContent = `Terdengar f′ = ${receivedText} Hz (${pitch} f)`;
 
     readout = {
       formulaHtml:
@@ -206,6 +195,8 @@ export function createScene(host: HTMLElement): Scene<MovingValues> {
     },
     reset() {
       time = 0;
+      picture.resetView();
+      if (current) drawMotion();
     },
     destroy() {
       root.remove();

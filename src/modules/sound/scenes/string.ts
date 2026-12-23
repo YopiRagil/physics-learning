@@ -4,13 +4,14 @@
 import { stringHarmonic, stringWaveSpeed } from '../../../core/physics/sound';
 import type { StringHarmonic } from '../../../core/physics/sound';
 import { formatFixed, formatNumber } from '../../../core/format';
+import { arc, BEHIND, createPicture3d, floor } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, mountSvg } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, measure, mountSvg } from './view';
 
-const X0 = 44;
-const X1 = 356;
-const CY = 140;
+const HALF = 156; // px, half of the drawn length
+const BOARD = -64; // px, top of the sound box below the string
 const AMP = 50; // px at an antinode
 const SLOWDOWN = 500; // screen seconds per real second
 const SAMPLES = 160;
@@ -35,33 +36,13 @@ export function computeString({ length, tension, density, harmonic }: StringValu
 export function createScene(host: HTMLElement): Scene<StringValues> {
   const { root, svg } = mountSvg(host, 'Gelombang berdiri pada dawai yang kedua ujungnya terikat, dengan simpul dan perut');
 
-  const string = svgEl('polyline', { fill: 'none', stroke: COLORS.string, 'stroke-width': 3, 'stroke-linejoin': 'round' });
-  const envelopeTop = svgEl('polyline', { class: 'sd-dim' });
-  const envelopeBottom = svgEl('polyline', { class: 'sd-dim' });
-  const marks = svgEl('g');
   const timeLabel = svgEl('text', { class: 'sd-strong', x: 390, y: 18, 'text-anchor': 'end' });
-  const slowLabel = svgEl('text', { class: 'sd-muted', x: 390, y: 33, 'text-anchor': 'end' });
-  const lengthLabel = svgEl('text', { class: 'sd-strong', x: (X0 + X1) / 2, y: 214, 'text-anchor': 'middle' });
-  const halfLabel = svgEl('text', { class: 'sd-strong sd-halo', 'text-anchor': 'middle', y: 240 });
-  const halfLine = svgEl('line', { stroke: 'var(--c-stage-text)', 'stroke-width': 2, y1: 230, y2: 230 });
-  const halfTickA = svgEl('line', { stroke: 'var(--c-stage-text)', 'stroke-width': 2, y1: 225, y2: 235 });
-  const halfTickB = svgEl('line', { stroke: 'var(--c-stage-text)', 'stroke-width': 2, y1: 225, y2: 235 });
+  const slowLabel = svgEl('text', { class: 'sd-muted', x: 390, y: 33, 'text-anchor': 'end' }, `waktu sebenarnya t, gerak diperlambat ${SLOWDOWN} kali`);
 
   svg.append(
     svgEl('text', { class: 'sd-muted', x: 10, y: 18 }, 'Dawai terikat di kedua ujung'),
     timeLabel,
     slowLabel,
-    svgEl('rect', { x: X0 - 8, y: CY - 24, width: 8, height: 48, fill: '#475569' }),
-    svgEl('rect', { x: X1, y: CY - 24, width: 8, height: 48, fill: '#475569' }),
-    svgEl('line', { class: 'sd-axis', x1: X0, y1: CY, x2: X1, y2: CY }),
-    envelopeTop, envelopeBottom,
-    string,
-    marks,
-    svgEl('line', { class: 'sd-dim', x1: X0, y1: 196, x2: X1, y2: 196 }),
-    svgEl('line', { stroke: 'var(--c-stage-text)', 'stroke-width': 2, x1: X0, y1: 191, x2: X0, y2: 201 }),
-    svgEl('line', { stroke: 'var(--c-stage-text)', 'stroke-width': 2, x1: X1, y1: 191, x2: X1, y2: 201 }),
-    lengthLabel,
-    halfLine, halfTickA, halfTickB, halfLabel,
     svgEl('circle', { cx: 16, cy: 276, r: 4.5, fill: COLORS.node }),
     svgEl('text', { class: 'sd-muted', x: 26, y: 280 }, 'simpul (tidak bergerak)'),
     svgEl('circle', { cx: 160, cy: 276, r: 4.5, fill: 'none', stroke: COLORS.antinode, 'stroke-width': 2 }),
@@ -69,51 +50,39 @@ export function createScene(host: HTMLElement): Scene<StringValues> {
     svgEl('text', { class: 'sd-muted', x: 390, y: 294, 'text-anchor': 'end' }, 'simpangan digambar jauh lebih besar dari aslinya'),
   );
 
+  const picture = createPicture3d(svg, { cx: 200, cy: 113, scale: 1, yaw: 0.14, pitch: 0.26 }, (view) => {
+    const n = values.harmonic;
+    const shape = (s: number): number => AMP * Math.sin(n * Math.PI * s);
+    const string = (scale: number): Vec3[] => Array.from({ length: SAMPLES + 1 }, (_, i): Vec3 => [xOf(i / SAMPLES), scale * shape(i / SAMPLES), 0]);
+    floor(view, -HALF - 14, HALF + 14, BOARD, 64, '#92400e', 0, 16);
+    for (const side of [-1, 1]) view.box([side * (HALF + 5), (12 + BOARD) / 2, 0], [10, 12 - BOARD, 30], '#64748b', { bias: -60 });
+    view.line([[-HALF, 0, 0], [HALF, 0, 0]], '#64748b', 1, { bias: -50 });
+    for (const side of [-1, 1]) view.line(string(side), '#94a3b8', 1, { dash: '3 3', bias: -40 });
+    view.line([[-HALF, BOARD, 0], [HALF, BOARD, 0]], '#451a03', 3, { bias: BEHIND / 2 }); // shadow
+    const now = string(Math.cos(phase));
+    view.line(now, '#0c4a6e', 4.5);
+    view.line(now, COLORS.string, 3, { bias: 0.1 });
+    view.line(now.map(([x, y, z]): Vec3 => [x, y + 0.8, z]), '#ffffff', 0.8, { bias: 0.2, opacity: 0.7 });
+    for (let j = 0; j <= n; j += 1) view.ball([xOf(j / n), 0, 0], 4.5, COLORS.node, { bias: 40 });
+    for (let j = 0; j < n; j += 1) view.line(arc([xOf((j + 0.5) / n), j % 2 === 0 ? AMP : -AMP, 0], 4.5), COLORS.antinode, 2, { bias: 40 });
+    const front = 36;
+    measure(view, -HALF, HALF, BOARD - 24, front, '#94a3b8', '3 3');
+    view.label([0, BOARD - 24, front], 'sd-strong', `L = ${formatFixed(values.length, 2)} m`, { dy: 4 });
+    measure(view, -HALF, xOf(1 / n), BOARD - 42, front);
+    view.label([-HALF, BOARD - 42, front], 'sd-strong', `λ/2 = ${formatFixed(calc.wavelength / 2, 3)} m`, { dy: 19, anchor: 'start' });
+  }, 'sd-halo', { yaw: 0.22, pitch: [0.1, 0.36] });
+
   // Assigned by the first update(), before anything is drawn.
   let values!: StringValues;
   let calc!: StringResult;
   let phase = 0;
   let elapsed = 0;
 
-  const xOf = (s: number): number => X0 + s * (X1 - X0);
-
-  function drawStatic(): void {
-    const n = values.harmonic;
-    const top: string[] = [];
-    const bottom: string[] = [];
-    for (let i = 0; i <= SAMPLES; i += 1) {
-      const s = i / SAMPLES;
-      const amp = AMP * Math.sin(n * Math.PI * s);
-      top.push(`${xOf(s).toFixed(1)},${(CY - amp).toFixed(1)}`);
-      bottom.push(`${xOf(s).toFixed(1)},${(CY + amp).toFixed(1)}`);
-    }
-    envelopeTop.setAttribute('points', top.join(' '));
-    envelopeBottom.setAttribute('points', bottom.join(' '));
-    marks.replaceChildren();
-    for (let j = 0; j <= n; j += 1) marks.append(svgEl('circle', { cx: xOf(j / n).toFixed(1), cy: CY, r: 4.5, fill: COLORS.node, stroke: '#0b1220', 'stroke-width': 1 }));
-    for (let j = 0; j < n; j += 1) marks.append(svgEl('circle', { cx: xOf((j + 0.5) / n).toFixed(1), cy: (CY - AMP).toFixed(1) , r: 4.5, fill: 'none', stroke: COLORS.antinode, 'stroke-width': 2, transform: j % 2 === 0 ? '' : `translate(0 ${2 * AMP})` }));
-    lengthLabel.textContent = `L = ${formatFixed(values.length, 2)} m`;
-    const half = (X1 - X0) / n;
-    halfLine.setAttribute('x1', String(X0));
-    halfLine.setAttribute('x2', String(X0 + half));
-    halfTickA.setAttribute('x1', String(X0));
-    halfTickA.setAttribute('x2', String(X0));
-    halfTickB.setAttribute('x1', String(X0 + half));
-    halfTickB.setAttribute('x2', String(X0 + half));
-    halfLabel.setAttribute('x', String(X0 + half / 2));
-    halfLabel.textContent = `λ/2 = ${formatFixed(calc.wavelength / 2, 3)} m`;
-    slowLabel.textContent = `waktu sebenarnya t, gerak diperlambat ${SLOWDOWN} kali`;
-  }
+  /** World x of the part s (0..1) of the string. */
+  const xOf = (s: number): number => HALF * (2 * s - 1);
 
   function draw(): void {
-    const n = values.harmonic;
-    const points: string[] = [];
-    const c = Math.cos(phase);
-    for (let i = 0; i <= SAMPLES; i += 1) {
-      const s = i / SAMPLES;
-      points.push(`${xOf(s).toFixed(1)},${(CY - AMP * Math.sin(n * Math.PI * s) * c).toFixed(1)}`);
-    }
-    string.setAttribute('points', points.join(' '));
+    picture.redraw();
     timeLabel.textContent = `t = ${formatFixed((elapsed / SLOWDOWN) * 1000, 2)} ms`;
   }
 
@@ -144,7 +113,6 @@ export function createScene(host: HTMLElement): Scene<StringValues> {
     update(next: StringValues) {
       values = next;
       calc = computeString(values);
-      drawStatic();
       draw();
       return readout();
     },
@@ -157,6 +125,7 @@ export function createScene(host: HTMLElement): Scene<StringValues> {
     reset() {
       phase = 0;
       elapsed = 0;
+      picture.resetView();
       if (calc) draw();
     },
     destroy() {

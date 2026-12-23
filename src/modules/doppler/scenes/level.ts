@@ -4,17 +4,19 @@
 // strings. The distance is drawn on a logarithmic scale (1 m to 100 m); the level meter on the right spans 40 to 140 dB.
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
 import { REFERENCE_INTENSITY, combinedLevel, pointIntensity, soundLevel } from '../../../core/physics/doppler';
+import { arc, BEHIND, createPicture3d, floor } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3 } from '../../../core/view3d';
 import { COLORS, fmt, mountSvg } from './view';
 
-const AXIS_Y = 150;
-const SOURCE_X = 45;
-const LOG_X0 = 95; // x of r = 1 m
-const LOG_PX_PER_DECADE = 95; // r = 100 m at x = 285
+/** World px: the sources are at height 0, the picture is centred between them and the 100 m mark. */
+const FLOOR = -62;
+const SOURCE_X = -124;
+const LOG_X0 = -74; // r = 1 m
+const LOG_PX_PER_DECADE = 95; // r = 100 m at x = 116
 const METER = { x: 336, width: 22, top: 48, bottom: 250, min: 40, max: 140 };
 const ARC_HALF_ANGLE = (15 * Math.PI) / 180;
-const DIST_AXIS_Y = 235;
 
 export interface LevelValues {
   /** W per source, as a string from a choice slider */
@@ -56,18 +58,8 @@ export function createScene(host: HTMLElement): Scene<LevelValues> {
   const { root, svg } = mountSvg(host, 'Sumber bunyi titik, jarak ke pendengar, dan alat ukur taraf intensitas');
   svg.append(
     svgEl('text', { class: 'dp-muted', x: 10, y: 14 }, 'Sumber titik memancar ke segala arah'),
-    svgEl('line', { class: 'dp-guide', x1: SOURCE_X, x2: LOG_X0 + 2 * LOG_PX_PER_DECADE, y1: AXIS_Y, y2: AXIS_Y }),
   );
-  // logarithmic distance ticks
-  for (const [r, text] of [[1, '1'], [10, '10'], [100, '100 m']] as const) {
-    const x = LOG_X0 + Math.log10(r) * LOG_PX_PER_DECADE;
-    svg.append(
-      svgEl('line', { class: 'dp-axis', x1: x, x2: x, y1: DIST_AXIS_Y - 3, y2: DIST_AXIS_Y + 3 }),
-      svgEl('text', { class: 'dp-muted', x, y: 250, 'text-anchor': 'middle' }, text),
-    );
-  }
   svg.append(
-    svgEl('line', { class: 'dp-axis', x1: LOG_X0, x2: LOG_X0 + 2 * LOG_PX_PER_DECADE, y1: DIST_AXIS_Y, y2: DIST_AXIS_Y }),
     svgEl('text', { class: 'dp-muted', x: 10, y: 270 }, 'Jarak r digambar dengan skala logaritmik.'),
   );
 
@@ -87,50 +79,56 @@ export function createScene(host: HTMLElement): Scene<LevelValues> {
   const singleMark = svgEl('line', { x1: x - 5, x2: x + width, stroke: COLORS.observer, 'stroke-width': 2 });
   const meterValue = svgEl('text', { class: 'dp-strong', x: x + width / 2, y: 40, 'text-anchor': 'middle' });
 
-  const sourceGroup = svgEl('g');
-  const sourceLabel = svgEl('text', { class: 'dp-text dp-halo', x: SOURCE_X, y: 104, 'text-anchor': 'middle' });
-  const arc = svgEl('path', { class: 'dp-front' });
-  const observer = svgEl('circle', { cy: AXIS_Y, r: 6, fill: COLORS.observer, stroke: '#0c4a6e', 'stroke-width': 1.2 });
-  const distanceLabel = svgEl('text', { class: 'dp-strong dp-halo', y: DIST_AXIS_Y - 9, 'text-anchor': 'middle' });
-  const dropLine = svgEl('line', { class: 'dp-guide', y1: AXIS_Y + 7, y2: DIST_AXIS_Y - 22 });
-  const distanceMark = svgEl('polygon', { fill: COLORS.observer });
   const intensityText = svgEl('text', { class: 'dp-text', x: 10, y: 288 });
-  svg.append(fill, singleMark, meterValue, arc, sourceGroup, sourceLabel, observer, dropLine, distanceMark, distanceLabel, intensityText);
+  svg.append(fill, singleMark, meterValue, intensityText);
 
+  const picture = createPicture3d(svg, { cx: 166, cy: 128, scale: 1, yaw: 0.14, pitch: 0.34 }, (view) => {
+    const { count, power, distance } = shown;
+    const ox = LOG_X0 + Math.log10(distance) * LOG_PX_PER_DECADE;
+    const front = 40;
+    floor(view, -146, 136, FLOOR, 84, '#334155');
+    view.line([[LOG_X0, FLOOR, front - 8], [LOG_X0 + 2 * LOG_PX_PER_DECADE, FLOOR, front - 8]], '#cbd5e1', 1.5, { bias: BEHIND / 2 });
+    for (const [r, text] of [[1, '1'], [10, '10'], [100, '100 m']] as const) {
+      const at = LOG_X0 + Math.log10(r) * LOG_PX_PER_DECADE;
+      view.line([[at, FLOOR, front - 13], [at, FLOOR, front - 3]], '#cbd5e1', 1.5, { bias: BEHIND / 2 });
+      view.label([at, FLOOR - 6, front + 2], 'dp-muted', text, { dy: 13 });
+    }
+
+    // up to 10 sources in two columns of five, on a small table
+    view.box([SOURCE_X, (FLOOR - 7) / 2, 0], [30, -FLOOR - 7, 64], '#475569', { bias: -60 });
+    for (let i = 0; i < count; i += 1) view.ball([SOURCE_X - 6 + (i % 2) * 12, 0, (Math.floor(i / 2) - (count > 2 ? 2 : 0)) * 12], 5.5, COLORS.source);
+    view.label([SOURCE_X, 5, -24], 'dp-text', `${count} × ${formatNumber(power, 2)} W`, { dy: -12 });
+    view.line([[SOURCE_X, 0, 0], [ox, 0, 0]], '#94a3b8', 1, { dash: '3 3' });
+
+    // piece of the sphere of radius r on which the sound of the sources has spread out
+    const radius = ox - SOURCE_X;
+    const patch = (up: number, side: number): Vec3 => {
+      const [a, b] = [up * ARC_HALF_ANGLE, side * ARC_HALF_ANGLE];
+      return [SOURCE_X + radius * Math.cos(a) * Math.cos(b), radius * Math.sin(a), radius * Math.cos(a) * Math.sin(b)];
+    };
+    const steps = Array.from({ length: 9 }, (_, i) => i / 4 - 1);
+    const edge = [...steps.map((u) => patch(1, u)), ...steps.map((u) => patch(-u, 1)), ...steps.map((u) => patch(-1, -u)), ...steps.map((u) => patch(u, -1))];
+    view.face(edge, COLORS.front, { opacity: 0.18, bias: -20 });
+    for (const u of [-1, -0.5, 0, 0.5, 1]) {
+      view.line(steps.map((w) => patch(u, w)), COLORS.front, 1.2, { opacity: 0.75, bias: -19 });
+      view.line(steps.map((w) => patch(w, u)), COLORS.front, 1.2, { opacity: 0.75, bias: -19 });
+    }
+
+    // the listener, with the ears at the height of the sources
+    view.cylinder([ox, FLOOR, 0], 8, -FLOOR - 8, COLORS.observer);
+    view.ball([ox, 0, 0], 8, '#fcd9b6', { bias: 20 });
+    view.line(arc([ox, FLOOR, front - 8], 4, 0, 2 * Math.PI, 'level'), COLORS.observer, 3, { bias: BEHIND / 3 });
+    view.line([[ox, FLOOR, 8], [ox, FLOOR, front - 8]], COLORS.observer, 1.2, { dash: '3 3', bias: BEHIND / 3 });
+    view.label([ox, 8, 0], 'dp-strong', `r = ${formatNumber(distance, 0)} m`, { dy: -10 });
+  }, 'dp-halo', { yaw: 0.35, pitch: [0.1, 0.6] });
+
+  let shown: ReturnType<typeof computeLevel>;
   let readout: Readout;
 
   function update(values: LevelValues): Readout {
-    const { power, distance, count, single, total, singleLevel, totalLevel, gain, doubledLevel } = computeLevel(values);
-
-    // sources: up to 10 dots in two columns of five
-    sourceGroup.replaceChildren();
-    for (let i = 0; i < count; i += 1) {
-      const column = i % 2;
-      const row = Math.floor(i / 2);
-      sourceGroup.append(
-        svgEl('circle', {
-          cx: SOURCE_X - 6 + column * 12,
-          cy: AXIS_Y - 28 + row * 14,
-          r: 5,
-          fill: COLORS.source,
-          stroke: '#7c2d12',
-          'stroke-width': 1,
-        }),
-      );
-    }
-    sourceLabel.textContent = `${count} × ${formatNumber(power, 2)} W`;
-
-    const ox = LOG_X0 + Math.log10(distance) * LOG_PX_PER_DECADE;
-    const radius = ox - SOURCE_X;
-    const dx = radius * Math.cos(ARC_HALF_ANGLE);
-    const dy = radius * Math.sin(ARC_HALF_ANGLE);
-    arc.setAttribute('d', `M ${fmt(SOURCE_X + dx)} ${fmt(AXIS_Y - dy)} A ${fmt(radius)} ${fmt(radius)} 0 0 1 ${fmt(SOURCE_X + dx)} ${fmt(AXIS_Y + dy)}`);
-    observer.setAttribute('cx', fmt(ox));
-    distanceLabel.setAttribute('x', fmt(ox));
-    dropLine.setAttribute('x1', fmt(ox));
-    dropLine.setAttribute('x2', fmt(ox));
-    distanceMark.setAttribute('points', `${fmt(ox)},${DIST_AXIS_Y} ${fmt(ox - 4)},${DIST_AXIS_Y - 6} ${fmt(ox + 4)},${DIST_AXIS_Y - 6}`);
-    distanceLabel.textContent = `r = ${formatNumber(distance, 0)} m`;
+    shown = computeLevel(values);
+    const { power, distance, count, single, total, singleLevel, totalLevel, gain, doubledLevel } = shown;
+    picture.redraw();
 
     fill.setAttribute('y', fmt(meterY(totalLevel)));
     fill.setAttribute('height', fmt(Math.max(0, bottom - 1 - meterY(totalLevel))));
@@ -167,7 +165,10 @@ export function createScene(host: HTMLElement): Scene<LevelValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (shown) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

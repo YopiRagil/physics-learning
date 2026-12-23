@@ -1,5 +1,7 @@
 // Scene root and shared styles for the three optics scenes (SVG, viewBox 0 0 400 300).
+import { BEHIND } from '../../../core/picture3d';
 import { mountSvgRoot } from '../../../core/svg';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
 
 export const COLORS = {
   incident: '#facc15',
@@ -18,8 +20,6 @@ const STYLE = `
 .op-text { fill: var(--c-stage-text); font: 12px var(--font-body); }
 .op-muted { fill: var(--c-stage-muted); font: 10.5px var(--font-body); }
 .op-strong { fill: var(--c-stage-text); font: 700 12px var(--font-body); }
-.op-axis { stroke: var(--c-stage-muted); stroke-width: 1; fill: none; }
-.op-dim { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 4 3; fill: none; }
 .op-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
 `;
 
@@ -32,11 +32,24 @@ export interface Vec {
   y: number;
 }
 
-/** SVG arc path of radius r around (cx, cy) from unit vector a to unit vector b (the smaller angle between them). */
-export function arcBetween(cx: number, cy: number, r: number, a: Vec, b: Vec): string {
-  const sweep = a.x * b.y - a.y * b.x > 0 ? 1 : 0;
-  const f = (n: number): string => n.toFixed(1);
-  return `M ${f(cx + a.x * r)} ${f(cy + a.y * r)} A ${r} ${r} 0 0 ${sweep} ${f(cx + b.x * r)} ${f(cy + b.y * r)}`;
+/** Light beam between two points of the plane z = 0: a soft glow and a bright core. */
+export function beam(view: View3d, from: Vec, to: Vec, color: string, dash?: string): void {
+  const path: Vec3[] = [[from.x, from.y, 0], [to.x, to.y, 0]];
+  if (!dash) view.line(path, color, 5, { opacity: 0.25, bias: 300 });
+  view.line(path, color, 1.8, { bias: 301, dash, opacity: dash ? 0.8 : undefined });
+}
+
+/** See-through solid made by moving the outline (counter-clockwise, in the xy plane) along z: far face, side walls, near face. */
+export function glassSolid(view: View3d, outline: Vec[], depth: number, color: string, opacity: number, edge = color): void {
+  const half = depth / 2;
+  const at = ({ x, y }: Vec, z: number): Vec3 => [x, y, z];
+  view.face(outline.map((p) => at(p, -half)), color, { opacity, bias: BEHIND, stroke: edge });
+  outline.forEach((p, i) => {
+    const q = outline[(i + 1) % outline.length];
+    const light = 0.8 + 0.4 * (Math.abs(q.x - p.x) / (Math.hypot(q.x - p.x, q.y - p.y) || 1));
+    view.face([at(p, half), at(q, half), at(q, -half), at(p, -half)], shade(color, light), { opacity, bias: BEHIND / 2 });
+  });
+  view.face(outline.map((p) => at(p, half)), color, { opacity: opacity * 0.6, bias: BEHIND / 4, stroke: edge });
 }
 
 /**

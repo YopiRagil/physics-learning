@@ -64,7 +64,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Membaca simulasi',
       body: [
-        'Garis tebal mendatar adalah batas udara (atas) dan medium (bawah, berwarna). Garis putus-putus tegak adalah normal. Sinar kuning adalah sinar datang, merah muda adalah sinar pantul, dan biru adalah sinar bias. Busur menandai ketiga sudut, dan nilainya tertulis di pojok kanan atas. Tebal dan kecerahan sinar tidak menunjukkan intensitas cahaya. Pada kenyataannya, pada sudut datang kecil sebagian besar cahaya masuk ke medium dan hanya sedikit dipantulkan; makin besar sudut datang (mendekati sejajar permukaan), makin besar bagian cahaya yang dipantulkan.',
+        'Permukaan atas balok adalah batas udara (atas) dan medium (balok berwarna); garis putih di atasnya menandai bidang tempat ketiga sinar berada. Garis putus-putus tegak adalah normal. Sinar kuning adalah sinar datang, merah muda adalah sinar pantul, dan biru adalah sinar bias. Busur menandai ketiga sudut, dan nilainya tertulis di pojok kanan atas. Tebal dan kecerahan sinar tidak menunjukkan intensitas cahaya. Pada kenyataannya, pada sudut datang kecil sebagian besar cahaya masuk ke medium dan hanya sedikit dipantulkan; makin besar sudut datang (mendekati sejajar permukaan), makin besar bagian cahaya yang dipantulkan.',
       ],
     },
     {
@@ -220,7 +220,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Membaca simulasi',
       body: [
-        'Lensa atau cermin berada di tengah (garis tebal), sumbu utama mendatar, dan cahaya datang dari kiri. Anak panah putih adalah benda dan anak panah oranye adalah bayangan: penuh bila nyata dan transparan putus-putus bila maya. Tanda F dan F′ pada lensa adalah titik fokus; pada cermin, F adalah fokus dan C adalah titik pusat kelengkungan (jaraknya 2f dari cermin). Sinar berwarna kuning, hijau, dan merah muda adalah sinar ①, ②, dan ③; garis putus-putus adalah perpanjangan sinar ke belakang untuk bayangan maya. Cermin digambar sebagai garis lengkung kecil untuk skema: kelengkungan gambar tidak sama dengan jari-jari sebenarnya (2f), dan pemantulan dihitung pada bidang tegak di tengah. Skala gambar 6 piksel per cm dan bagian di luar panggung dipotong; bila bayangan terlalu jauh, ia tidak digambar dan angkanya tetap dihitung.',
+        'Lensa atau cermin berada di tengah, sumbu utama mendatar, dan cahaya datang dari kiri. Anak panah putih adalah benda dan anak panah oranye adalah bayangan: pejal bila nyata dan transparan bila maya. Tanda F dan F′ pada lensa adalah titik fokus; pada cermin, F adalah fokus dan C adalah titik pusat kelengkungan (jaraknya 2f dari cermin). Sinar berwarna kuning, hijau, dan merah muda adalah sinar ①, ②, dan ③; garis putus-putus adalah perpanjangan sinar ke belakang untuk bayangan maya. Lengkung cermin hanya skema: kelengkungan gambar tidak sama dengan jari-jari sebenarnya (2f), dan pemantulan dihitung pada bidang tegak di tengah. Skala gambar 6 piksel per cm dan bagian di luar panggung dipotong; bila bayangan terlalu jauh, ia tidak digambar dan angkanya tetap dihitung.',
       ],
     },
     {

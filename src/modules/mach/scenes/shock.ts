@@ -1,13 +1,15 @@
-// Lanjut level: a normal shock in an ideal gas. Top: the flow in the frame of the shock; columns of dots are packed closer behind the
+// Lanjut level: a normal shock in an ideal gas. Top: the flow through a duct in 3D, in the frame of the shock; columns of dots are packed closer behind the
 // shock by exactly rho2/rho1 and the arrows are shorter by the same factor (mass conservation: rho1 u1 = rho2 u2). Played, the columns flow through the
 // shock at those speeds and wobble by an amount that grows with sqrt(T) (the wobble is illustrative). Bottom: p2/p1,
 // rho2/rho1 with its limit, T2/T1 and M2 against M1 on fixed axes, with the chosen point. Every number comes from normalShock() and
 // densityLimit() in core/physics/mach.ts.
 import { densityLimit, normalShock, type NormalShock } from '../../../core/physics/mach';
 import { formatNumber } from '../../../core/format';
+import { BEHIND, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, arrow, cleanMach, fixed, line, mountSvg, px, rich, sig4 } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, cleanMach, fixed, line, mountSvg, px, rich, sig4 } from './view';
 
 export interface ShockValues {
   /** Upstream Mach number. */
@@ -16,9 +18,10 @@ export interface ShockValues {
   gamma: string;
 }
 
-const FLOW = { x: 8, y: 36, width: 384, height: 46, shockX: 200 };
-const PLOT_Y = 138;
-const PLOT_H = 104;
+/** Duct in 3D, px: half length, half height and half depth around the shock in the middle; `y` is the screen height of its axis. */
+const FLOW = { y: 66, half: 184, up: 20, deep: 17 };
+const PLOT_Y = 146;
+const PLOT_H = 96;
 const PLOT_W = 98;
 const M_MIN = 1;
 const M_MAX = 5;
@@ -39,6 +42,41 @@ export function createScene(host: HTMLElement): Scene<ShockValues> {
   const { root, svg } = mountSvg(host, 'Aliran gas melewati gelombang kejut tegak, dan grafik perbandingan tekanan, massa jenis, suhu, serta bilangan Mach di belakang kejut terhadap M1');
   const layer = svgEl('g');
   svg.append(layer);
+  const flow = createPicture3d(svg, { cx: 200, cy: FLOW.y, scale: 1, yaw: 0.1, pitch: 0.32 }, (view) => {
+    const { half, up, deep } = FLOW;
+    const mach = cleanMach(values.mach);
+    const shock = normalShock(mach, Number(values.gamma));
+    const none = mach === 1;
+    // floor and far wall of the duct, and the edges of its near side
+    view.face([[-half, -up, -deep], [half, -up, -deep], [half, up, -deep], [-half, up, -deep]], '#1e293b', { bias: BEHIND });
+    view.face([[-half, -up, deep], [half, -up, deep], [half, -up, -deep], [-half, -up, -deep]], '#334155', { bias: BEHIND });
+    for (const [y, z] of [[up, deep], [up, -deep], [-up, deep]]) view.line([[-half, y, z], [half, y, z]], '#64748b', 1, { bias: BEHIND / 2 });
+    for (const x of [-half, half]) view.line([[x, -up, deep], [x, up, deep], [x, up, -deep], [x, -up, -deep], [x, -up, deep]], '#64748b', 1, { bias: BEHIND / 2 });
+
+    // one column is four dots around the axis
+    const dots = (cx: number, column: number, wobble: number) => {
+      [[13, -9], [6, 9], [-6, -9], [-13, 9]].forEach(([y, z], row) => {
+        const angle = column * 2.4 + row * 1.7;
+        const jx = time ? wobble * Math.sin(time * 17 + angle) : 0;
+        const jy = time ? wobble * Math.cos(time * 23 + angle * 1.3) : 0;
+        const dot: Vec3 = [Math.min(half - 2, Math.max(2 - half, cx + jx)), y + jy, z];
+        view.line([dot, dot], COLORS.density, 3.4);
+      });
+    };
+    // `moved` columns have crossed the shock since the start; the same number crosses per second on both sides
+    const moved = 0.5 + (time * FLOW_SPEED) / DOT_SPACING;
+    const part = moved % 1;
+    const crossed = Math.floor(moved);
+    for (let k = 1; (k - part) * DOT_SPACING < half - 3; k += 1) dots(-(k - part) * DOT_SPACING, k + crossed, WOBBLE);
+    const packed = DOT_SPACING / shock.density;
+    for (let k = 0; 3 + (k + part) * packed < half - 3; k += 1) dots(3 + (k + part) * packed, crossed - k, WOBBLE * Math.sqrt(shock.temperature));
+    view.arrow([-150, 0, 0], [-150 + ARROW_LENGTH, 0, 0], COLORS.machAfter, 3, { bias: 100 });
+    view.arrow([50, 0, 0], [50 + ARROW_LENGTH / shock.density, 0, 0], COLORS.machAfter, 3, { bias: 100 });
+
+    const wall: Vec3[] = [[0, -up - 3, deep + 3], [0, up + 3, deep + 3], [0, up + 3, -deep - 3], [0, -up - 3, -deep - 3]];
+    if (!none) view.face(wall, COLORS.shock, { opacity: 0.45, bias: 60 });
+    view.line([...wall, wall[0]], COLORS.shock, none ? 1.2 : 2.4, { bias: 61, dash: none ? '3 3' : undefined });
+  }, 'mc-halo', { yaw: 0.1, pitch: [0.12, 0.42] });
   let readout: Readout;
   let values: ShockValues;
   let time: number = 0; // s since Mulai
@@ -84,41 +122,20 @@ export function createScene(host: HTMLElement): Scene<ShockValues> {
     layer.replaceChildren();
 
     // flow through the shock
-    const { x, y, width, height, shockX } = FLOW;
+    flow.redraw();
+    const [x, width] = [8, 384];
     rich(layer, 'mc-strong', x, 14, `1: sebelum, M_{1} = ${m1}`);
     rich(layer, 'mc-small', x, 28, none ? 'tepat di laju bunyi' : 'supersonik');
     rich(layer, 'mc-strong', x + width, 14, `2: sesudah, M_{2} = ${m2}`, 'end', COLORS.machAfter);
     rich(layer, 'mc-small', x + width, 28, none ? 'tidak berubah' : 'subsonik, lebih rapat dan panas', 'end');
-    layer.append(svgEl('rect', { class: 'mc-frame', x, y, width, height }));
-    const dots = (cx: number, column: number, wobble: number) => {
-      [7, 15, 31, 39].forEach((dy, row) => {
-        const phase = column * 2.4 + row * 1.7;
-        const jx = wobble * Math.sin(time * 17 + phase);
-        const jy = wobble * Math.cos(time * 23 + phase * 1.3);
-        layer.append(svgEl('circle', { cx: px(Math.min(x + width - 2, Math.max(x + 2, cx + (time ? jx : 0)))), cy: px(y + dy + (time ? jy : 0)), r: 1.5, fill: COLORS.density }));
-      });
-    };
-    // `moved` columns have crossed the shock since the start; the same number crosses per second on both sides
-    const moved = 0.5 + (time * FLOW_SPEED) / DOT_SPACING;
-    const part = moved % 1;
-    const crossed = Math.floor(moved);
-    for (let k = 1; shockX - (k - part) * DOT_SPACING > x + 3; k += 1) dots(shockX - (k - part) * DOT_SPACING, k + crossed, WOBBLE);
-    const packed = DOT_SPACING / shock.density;
-    for (let k = 0; shockX + 3 + (k + part) * packed < x + width - 3; k += 1) dots(shockX + 3 + (k + part) * packed, crossed - k, WOBBLE * Math.sqrt(shock.temperature));
-    const midY = y + height / 2;
-    arrow(layer, 50, midY, 50 + ARROW_LENGTH, midY, COLORS.machAfter, 3);
-    arrow(layer, 250, midY, 250 + ARROW_LENGTH / shock.density, midY, COLORS.machAfter, 3);
-    layer.append(
-      svgEl('line', { x1: shockX, x2: shockX, y1: y - 6, y2: y + height + 4, stroke: COLORS.shock, 'stroke-width': none ? 1.2 : 4, 'stroke-dasharray': none ? '3 3' : 'none' }),
-    );
-    rich(layer, 'mc-small', shockX, y + height + 14, none ? 'tidak ada lompatan pada M_{1} = 1' : 'muka kejut (diam); gas mengalir ke kanan', 'middle', COLORS.shock);
+    rich(layer, 'mc-small', 200, 107, none ? 'tidak ada lompatan pada M_{1} = 1' : 'muka kejut (diam); gas mengalir ke kanan', 'middle', COLORS.shock);
 
     // graphs
     const [xa, xb, xc] = [28, 160, 294];
-    rich(layer, 'mc-strong', xa, 130, `p_{2}/p_{1} = ${p}`, 'start', COLORS.pressure);
-    rich(layer, 'mc-strong', xb, 116, `ρ_{2}/ρ_{1} = ${rho}`, 'start', COLORS.density);
-    rich(layer, 'mc-strong', xb, 130, `T_{2}/T_{1} = ${temp}`, 'start', COLORS.temperature);
-    rich(layer, 'mc-strong', xc, 130, `M_{2} = ${m2}`, 'start', COLORS.machAfter);
+    rich(layer, 'mc-strong', xa, 139, `p_{2}/p_{1} = ${p}`, 'start', COLORS.pressure);
+    rich(layer, 'mc-strong', xb, 126, `ρ_{2}/ρ_{1} = ${rho}`, 'start', COLORS.density);
+    rich(layer, 'mc-strong', xb, 139, `T_{2}/T_{1} = ${temp}`, 'start', COLORS.temperature);
+    rich(layer, 'mc-strong', xc, 139, `M_{2} = ${m2}`, 'start', COLORS.machAfter);
     plot(xa, 35, [0, 10, 20, 30], [{ color: COLORS.pressure, pick: (s) => s.pressure }], mach, gamma);
     plot(xb, 10, [0, 2, 4, 6, 8, 10], [
       { color: COLORS.density, dot: 5.5, pick: (s) => s.density },
@@ -160,6 +177,7 @@ export function createScene(host: HTMLElement): Scene<ShockValues> {
     },
     reset() {
       time = 0;
+      flow.resetView();
       if (values) render();
     },
     destroy() {
