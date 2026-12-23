@@ -3,13 +3,15 @@
 import { acceleration, kinematics, timeToTravel } from '../../../core/physics/newton';
 import { STANDARD_GRAVITY } from '../../../core/physics/constants';
 import { formatFixed, formatNumber } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { BEHIND, createPicture3d, floor, forceArrow } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Scene } from '../../../core/types';
-import { mountSvg } from './view';
+import { COLORS, mountSvg } from './view';
 
 export const TRACK_M = 5; // distance the block may travel before the run ends
-const FLOOR_Y = 215;
-const START_X = 120; // left edge of the block at s = 0
+const FLOOR_Y = 212; // screen height of the floor
+const START_X = -80; // left edge of the block at s = 0, px from the middle
+const DEPTH = 40; // px, block and hand
 const PX_PER_M = 30;
 const BLOCK_H = 40;
 const HAND_W = 14;
@@ -31,45 +33,39 @@ export interface PushValues {
 export function createScene(host: HTMLElement): Scene<PushValues> {
   const { root, svg } = mountSvg(host, 'Balok didorong di lantai licin dengan panah gaya pada balok dan pada tangan');
 
-  const block = svgEl('rect', { class: 'nw-block', y: FLOOR_Y - BLOCK_H, height: BLOCK_H, rx: 3 });
-  const hand = svgEl('rect', { y: FLOOR_Y - BLOCK_H + 3, width: HAND_W, height: BLOCK_H - 6, rx: 3, fill: '#fde68a', stroke: '#92400e', 'stroke-width': 1.2 });
-  const pushArrow = svgEl('polygon', { class: 'nw-applied' });
-  const reactionArrow = svgEl('polygon', { class: 'nw-applied', 'fill-opacity': 0.75 });
-  const pushLabel = svgEl('text', { class: 'nw-strong', 'text-anchor': 'middle' }, 'F');
-  const reactionLabel = svgEl('text', { class: 'nw-strong', 'text-anchor': 'middle' }, 'F′');
-  const weightArrow = svgEl('polygon', { class: 'nw-weight' });
-  const normalArrow = svgEl('polygon', { class: 'nw-normal' });
-  const weightLabel = svgEl('text', { class: 'nw-strong', 'text-anchor': 'middle' }, 'W');
-  const normalLabel = svgEl('text', { class: 'nw-strong', 'text-anchor': 'middle' }, 'N');
-  const velocityLabel = svgEl('text', { class: 'nw-text', 'text-anchor': 'middle' });
   const timeLabel = svgEl('text', { class: 'nw-strong', x: 390, y: 18, 'text-anchor': 'end' });
-
-  const ruler = svgEl('g');
-  for (let k = 0; k <= TRACK_M; k += 1) {
-    const x = START_X + k * PX_PER_M;
-    ruler.append(svgEl('line', { class: 'nw-tick', x1: x, y1: 262, x2: x, y2: 268 }));
-    if (k % 2 === 0) ruler.append(svgEl('text', { class: 'nw-muted', x, y: 280, 'text-anchor': 'middle' }, `${k} m`));
-  }
-
   svg.append(
     svgEl('text', { class: 'nw-muted', x: 10, y: 18 }, 'Lantai licin (tanpa gesekan)'),
     timeLabel,
-    svgEl('line', { class: 'nw-floor', x1: 20, y1: FLOOR_Y, x2: 392, y2: FLOOR_Y }),
-    ruler,
-    svgEl('line', { class: 'nw-tick', x1: START_X, y1: 268, x2: START_X + TRACK_M * PX_PER_M, y2: 268 }),
     svgEl('text', { class: 'nw-muted', x: 200, y: 296, 'text-anchor': 'middle' }, 'F: tangan pada balok. F′: balok pada tangan.'),
-    hand,
-    block,
-    velocityLabel,
-    weightArrow,
-    normalArrow,
-    weightLabel,
-    normalLabel,
-    pushArrow,
-    reactionArrow,
-    pushLabel,
-    reactionLabel,
   );
+  const picture = createPicture3d(svg, { cx: 200, cy: FLOOR_Y, scale: 1, yaw: 0.2, pitch: 0.35 }, (view) => {
+    const { v, s } = readState();
+    const width = 44 + 3 * values.mass;
+    const x = START_X + s * PX_PER_M;
+    const middle = x + width / 2;
+    const half = BLOCK_H / 2;
+    floor(view, -180, 192, 0, 96, COLORS.ground);
+    for (let k = 0; k <= TRACK_M; k += 1) {
+      const mark = START_X + k * PX_PER_M;
+      view.line([[mark, 0, 40], [mark, 0, 48]], '#e2e8f0', 1.2, { bias: BEHIND / 2 });
+      if (k % 2 === 0) view.label([mark, -6, 48], 'nw-muted', `${k} m`, { dy: 13 });
+    }
+    view.box([middle, half, 0], [width, BLOCK_H, DEPTH], COLORS.block);
+    // Like a free-body diagram: F starts at the block's center, F′ at the center of the hand.
+    if (values.force > 0) {
+      const length = values.force * FORCE_PX_PER_N;
+      const palm = x - HAND_W / 2;
+      view.box([palm, half, 0], [HAND_W, BLOCK_H - 12, DEPTH - 14], '#fde68a');
+      view.box([palm - 20, half - 4, 0], [28, 12, 13], '#fbbf24', { bias: -30 });
+      forceArrow(view, [middle, half, 0], [1, 0, 0], length, COLORS.applied, 'F', 'nw-strong', 0.5);
+      forceArrow(view, [palm, half, 0], [-1, 0, 0], length, '#fde047', 'F′', 'nw-strong', 0.5);
+    }
+    const weight = Math.min(46, values.mass * STANDARD_GRAVITY * WEIGHT_PX_PER_N);
+    forceArrow(view, [middle, half, 0], [0, -1, 0], weight, COLORS.weight, 'W', 'nw-strong', 0.5);
+    forceArrow(view, [middle, half, 0], [0, 1, 0], weight, COLORS.normal, 'N', 'nw-strong', 0.5);
+    view.label([middle, 92, 0], 'nw-text', `v = ${formatFixed(v, 2)} m/s`);
+  }, 'nw-halo', { pitch: [0.1, 1.2] });
 
   let values: PushValues;
   let calc: ReturnType<typeof computePush>;
@@ -85,42 +81,8 @@ export function createScene(host: HTMLElement): Scene<PushValues> {
   }
 
   function draw() {
-    const { time, v, s } = readState();
-    const width = 44 + 3 * values.mass;
-    const x = START_X + s * PX_PER_M;
-    const yc = FLOOR_Y - BLOCK_H / 2;
-    block.setAttribute('x', String(x));
-    block.setAttribute('width', String(width));
-    const pushing = values.force > 0;
-    hand.style.display = pushing ? '' : 'none';
-    hand.setAttribute('x', String(x - HAND_W));
-    hand.setAttribute('height', String(BLOCK_H - 12));
-    hand.setAttribute('y', String(FLOOR_Y - BLOCK_H + 6));
-
-    const lenF = values.force * FORCE_PX_PER_N;
-    // Like a free-body diagram: F starts at the block's center, F′ at the center of the hand.
-    const handCenter = x - HAND_W / 2;
-    pushArrow.setAttribute('points', pushing ? arrowPoints(x + width / 2, yc, x + width / 2 + lenF, yc, 5) : '');
-    reactionArrow.setAttribute('points', pushing ? arrowPoints(handCenter, yc, handCenter - lenF, yc, 5) : '');
-    pushLabel.style.display = pushing ? '' : 'none';
-    reactionLabel.style.display = pushing ? '' : 'none';
-    pushLabel.setAttribute('x', String(x + width / 2 + lenF + 8));
-    pushLabel.setAttribute('y', String(yc + 4));
-    reactionLabel.setAttribute('x', String(handCenter - lenF - 8));
-    reactionLabel.setAttribute('y', String(yc + 4));
-
-    const lenW = Math.min(46, values.mass * STANDARD_GRAVITY * WEIGHT_PX_PER_N);
-    const cx = x + width / 2;
-    weightArrow.setAttribute('points', arrowPoints(cx, yc, cx, yc + lenW, 4));
-    normalArrow.setAttribute('points', arrowPoints(cx, yc, cx, yc - lenW, 4));
-    weightLabel.setAttribute('x', String(cx));
-    weightLabel.setAttribute('y', String(yc + lenW + 12));
-    normalLabel.setAttribute('x', String(cx));
-    normalLabel.setAttribute('y', String(yc - lenW - 4));
-    velocityLabel.setAttribute('x', String(cx));
-    velocityLabel.setAttribute('y', String(120));
-    velocityLabel.textContent = `v = ${formatFixed(v, 2)} m/s`;
-    timeLabel.textContent = `t = ${formatFixed(time, 2)} s`;
+    picture.redraw();
+    timeLabel.textContent = `t = ${formatFixed(readState().time, 2)} s`;
   }
 
   function readout() {
@@ -172,6 +134,7 @@ export function createScene(host: HTMLElement): Scene<PushValues> {
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (calc) draw();
     },
     destroy() {

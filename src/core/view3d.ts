@@ -213,11 +213,21 @@ const RAD_PER_PX = 0.01;
 const PITCH_MIN = 0.1;
 const PITCH_MAX = 1.45;
 
+/** How far the learner may turn a picture that has a graph next to it, so it never covers that graph. */
+export interface OrbitLimits {
+  /** Largest turn to either side of the first view, rad. */
+  yaw?: number;
+  /** Lowest and highest tilt, rad. */
+  pitch?: [number, number];
+}
+
 /**
  * Lets the learner turn the picture by dragging it. A sideways swipe turns it on a touch screen; an up-down swipe still scrolls
  * the page. reset() returns to the first view.
  */
-export function attachOrbit(svg: SVGSVGElement, camera: Camera, redraw: () => void): { reset(): void } {
+export function attachOrbit(svg: SVGSVGElement, camera: Camera, redraw: () => void, limits: OrbitLimits = {}): { reset(): void } {
+  const maxTurn = limits.yaw ?? Infinity;
+  const [low, high] = limits.pitch ?? [PITCH_MIN, PITCH_MAX];
   const first = { yaw: camera.yaw, pitch: camera.pitch };
   let last: { id: number; x: number; y: number } | null = null;
   svg.style.touchAction = 'pan-y';
@@ -231,8 +241,8 @@ export function attachOrbit(svg: SVGSVGElement, camera: Camera, redraw: () => vo
   });
   svg.addEventListener('pointermove', (event) => {
     if (!last || event.pointerId !== last.id) return;
-    camera.yaw += (event.clientX - last.x) * RAD_PER_PX;
-    camera.pitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, camera.pitch + (event.clientY - last.y) * RAD_PER_PX));
+    camera.yaw = Math.min(first.yaw + maxTurn, Math.max(first.yaw - maxTurn, camera.yaw + (event.clientX - last.x) * RAD_PER_PX));
+    camera.pitch = Math.min(high, Math.max(low, camera.pitch + (event.clientY - last.y) * RAD_PER_PX));
     last = { ...last, x: event.clientX, y: event.clientY };
     redraw();
   });
