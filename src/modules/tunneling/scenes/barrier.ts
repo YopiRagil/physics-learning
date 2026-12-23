@@ -1,4 +1,5 @@
-// Lanjut level: an electron wave coming from the left meets a rectangular barrier. Top: potential and energy line. Middle: the real
+// Lanjut level: an electron wave coming from the left meets a rectangular barrier. Top: potential as a solid step and the energy
+// line. Middle, on the same 3D camera: the real
 // part of psi(x) exp(-i omega t) of the stationary scattering state (incident amplitude 1), with +-|psi| as a dashed envelope.
 // omega is a drawing-only frequency. When |t| < 0.2 the wave right of the barrier is magnified by 5, 10, 20, 50, ... (printed on the
 // stage) and stays no taller than the incident amplitude 1. Bottom: reflected and transmitted fractions. psi is sampled once per slider change; a frame only rotates its phase.
@@ -11,9 +12,11 @@ import {
   wavenumber,
 } from '../../../core/physics/tunneling';
 import { formatNumber } from '../../../core/format';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, ReadoutItem, Scene } from '../../../core/types';
-import { COLORS, fixed, line, mountSvg, pointList, probability, px, rich, sci4 } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, fixed, mountSvg, probability, px, ribbon, rich, sci4 } from './view';
 
 export interface BarrierValues {
   energy: number;
@@ -22,7 +25,7 @@ export interface BarrierValues {
 }
 
 interface Sample {
-  x: number; // px
+  x: number; // px in the picture
   re: number;
   im: number;
 }
@@ -32,17 +35,22 @@ const X1 = 388;
 const NM_LEFT = -1.8;
 const NM_RIGHT = 2.2;
 const PX_PER_NM = (X1 - X0) / (NM_RIGHT - NM_LEFT);
-const E_BASE = 100; // y of 0 eV
+const CX = (X0 + X1) / 2;
+// World origin of the picture: the middle of the axis of the wave.
+const E_BASE = 79; // height of 0 eV
+const DEPTH = 44;
+const BAND = 7; // px, half the depth of the wave
 const PX_PER_EV = 7;
-const WAVE_CY = 180;
+const WAVE_CY = 181; // y of the wave axis on the stage
 const WAVE_PX = 26; // px per unit of amplitude (smaller only when |psi| inside the barrier would leave the panel)
-const WAVE_HALF = 55;
-const STEP_NM = 0.01;
+const WAVE_HALF = 52;
+const STEP_NM = 0.045;
 const DRAW_PERIOD_S = 2.5; // chosen for readability, not the real period
 const SMALL_AMPLITUDE = 0.2;
 const THICK_KAPPA_A = 2; // the thick-barrier estimate is shown above this value of kappa a (error below 4%)
 
-const sx = (nm: number): number => X0 + (nm - NM_LEFT) * PX_PER_NM;
+/** Position along the picture, px from its middle. */
+const sx = (nm: number): number => X0 - CX + (nm - NM_LEFT) * PX_PER_NM;
 
 /** Largest 1-2-5 step that keeps a small transmitted amplitude at or below the incident amplitude 1; 1 when it needs no help. */
 export function magnification(amplitude: number): number {
@@ -68,12 +76,8 @@ export function createScene(host: HTMLElement): Scene<BarrierValues> {
     host,
     'Gelombang elektron datang dari kiri ke penghalang potensial; sebagian dipantulkan dan sebagian diteruskan ke kanan',
   );
-  const back = svgEl('g');
-  const waveIn = svgEl('polyline', { class: 'tn-curve', stroke: COLORS.wave });
-  const waveBarrier = svgEl('polyline', { class: 'tn-curve', stroke: COLORS.forbidden });
-  const waveOut = svgEl('polyline', { class: 'tn-curve', stroke: COLORS.transmitted });
   const front = svgEl('g');
-  svg.append(back, waveIn, waveBarrier, waveOut, front);
+  svg.append(front);
 
   let values!: BarrierValues;
   let T = 0;
@@ -88,7 +92,7 @@ export function createScene(host: HTMLElement): Scene<BarrierValues> {
 
   /** Samples psi between two positions (nm), always including both ends. */
   function sample(psi: (nm: number) => { re: number; im: number }, from: number, to: number, scale = 1): Sample[] {
-    const count = Math.max(8, Math.round((to - from) / STEP_NM));
+    const count = Math.max(6, Math.round((to - from) / STEP_NM));
     return Array.from({ length: count + 1 }, (_, i) => {
       const nm = from + ((to - from) * i) / count;
       const value = psi(nm);
@@ -96,67 +100,60 @@ export function createScene(host: HTMLElement): Scene<BarrierValues> {
     });
   }
 
-  function drawStatic(): void {
-    back.replaceChildren();
-    front.replaceChildren();
+  const picture = createPicture3d(svg, { cx: CX, cy: WAVE_CY, scale: 1, yaw: 0.1, pitch: 0.16 }, (view) => {
     const { energy: E, height: V, width: a } = values;
-    const xa = sx(0);
-    const xb = sx(a);
-    const eY = (ev: number) => E_BASE - ev * PX_PER_EV;
+    const [x0, x1] = [X0 - CX, X1 - CX];
+    const [xa, xb] = [sx(0), sx(a)];
+    const eY = (ev: number) => E_BASE + ev * PX_PER_EV;
+    const near = DEPTH / 2;
 
     // energy panel
-    back.append(svgEl('rect', { x: px(xa), y: px(eY(V)), width: px(xb - xa), height: px(V * PX_PER_EV), fill: COLORS.barrier, opacity: 0.35 }));
-    back.append(
-      svgEl('polyline', { fill: 'none', stroke: COLORS.barrier, 'stroke-width': 2, points: pointList([[X0, E_BASE], [xa, E_BASE], [xa, eY(V)], [xb, eY(V)], [xb, E_BASE], [X1, E_BASE]]) }),
-    );
-    line(back, X0, eY(E), X1, eY(E), { stroke: COLORS.energy, 'stroke-width': 2, 'stroke-dasharray': '6 3' });
-    for (const tick of [0, 5, 10]) {
-      line(back, X0 - 4, eY(tick), X0, eY(tick), { class: 'tn-axis' });
-      rich(back, 'tn-small', X0 - 6, eY(tick) + 3.5, tick === 10 ? '10 eV' : String(tick), 'end');
-    }
-    rich(front, 'tn-strong', X0, 16, `E = ${fixed(E, 1)} eV`, 'start', COLORS.energy);
-    rich(front, 'tn-strong', X0 + 84, 16, `V_{0} = ${fixed(V, 1)} eV`, 'start', COLORS.barrier);
-    rich(front, 'tn-text', X1, 16, E < V ? 'E < V_{0}: terowongan' : E > V ? 'E > V_{0}: lewat di atas' : 'E = V_{0}: tepat di puncak', 'end');
+    view.box([0, E_BASE - 2, 0], [x1 - x0, 4, DEPTH], '#475569', { bias: -500 });
+    view.box([(xa + xb) / 2, E_BASE + (V * PX_PER_EV) / 2, 0], [xb - xa, V * PX_PER_EV, DEPTH], COLORS.barrier, { opacity: 0.75, bias: -400 });
+    view.line([[x0, eY(E), 0], [x1, eY(E), 0]], COLORS.energy, 2, { dash: '6 3', bias: -300 });
+    for (const tick of [0, 5, 10]) view.label([x0, eY(tick), 0], 'tn-small', tick === 10 ? '10 eV' : String(tick), { dx: -6, dy: 3.5, anchor: 'end' });
 
-    // wave panel
-    back.append(svgEl('rect', { x: px(xa), y: WAVE_CY - WAVE_HALF, width: px(xb - xa), height: 2 * WAVE_HALF, fill: COLORS.barrier, opacity: 0.22 }));
-    line(back, X0, WAVE_CY, X1, WAVE_CY, { class: 'tn-axis' });
+    // wave panel: the wave runs through the clear barrier
+    view.box([(xa + xb) / 2, 0, 0], [xb - xa, 2 * WAVE_HALF, DEPTH], COLORS.barrier, { opacity: 0.3, bias: -600 });
+    view.line([[x0, 0, 0], [x1, 0, 0]], '#94a3b8', 1, { opacity: 0.6, bias: -590 });
     const tickStep = unitPx < 14 ? 2 : 1;
     const lastTick = Math.floor(WAVE_HALF / unitPx / tickStep) * tickStep;
     for (let tick = -lastTick; tick <= lastTick; tick += tickStep) {
-      line(back, X0 - 4, WAVE_CY - tick * unitPx, X0, WAVE_CY - tick * unitPx, { class: 'tn-axis' });
-      rich(back, 'tn-small', X0 - 6, WAVE_CY - tick * unitPx + 3.5, fixed(tick, 0), 'end');
+      view.line([[x0 - 4, tick * unitPx, 0], [x0, tick * unitPx, 0]], '#94a3b8', 1);
+      view.label([x0, tick * unitPx, 0], 'tn-small', fixed(tick, 0), { dx: -6, dy: 3.5, anchor: 'end' });
     }
-    for (const part of [left, inside, right]) {
+    // Re[psi exp(-i phase)] = re cos(phase) + im sin(phase)
+    const [c, s] = [Math.cos(phase), Math.sin(phase)];
+    ([[left, COLORS.wave], [inside, COLORS.forbidden], [right, COLORS.transmitted]] as const).forEach(([part, color]) => {
       for (const sign of [-1, 1]) {
-        back.append(svgEl('polyline', { class: 'tn-envelope', points: pointList(part.map((s) => [s.x, WAVE_CY - sign * unitPx * Math.hypot(s.re, s.im)])) }));
+        const envelope = part.map((p): Vec3 => [p.x, sign * unitPx * Math.hypot(p.re, p.im), BAND]);
+        view.line(envelope, '#94a3b8', 1, { dash: '2 3', opacity: 0.8, bias: 200 });
       }
-    }
-    rich(front, 'tn-text', X0, 118, 'datang + pantul', 'start', COLORS.wave);
-    rich(front, 'tn-text', X1, 118, factor > 1 ? `amplitudo diperbesar ${magnificationText(factor)}` : 'diteruskan', 'end', COLORS.transmitted);
-    rich(front, 'tn-small', sx(-1), 248, '−1 nm', 'middle');
-    rich(front, 'tn-small', xa - 2, 248, '0', 'end');
-    rich(front, 'tn-text', xb, 248, `a = ${fixed(a, 2)} nm`, 'start', COLORS.barrier);
+      ribbon(view, part.map((p) => [p.x, unitPx * (p.re * c + p.im * s)]), -BAND, BAND, color);
+    });
+    const below = -WAVE_HALF;
+    view.label([sx(-1), below, near], 'tn-small', '−1 nm', { dy: 10 });
+    view.label([xa, below, near], 'tn-small', '0', { dx: -2, dy: 10, anchor: 'end' });
+    view.label([xb, below, near], 'tn-text', `a = ${fixed(a, 2)} nm`, { dy: 10, anchor: 'start', fill: COLORS.barrier });
+  }, 'tn-halo', { yaw: 0.15, pitch: [0.08, 0.28] });
 
-    // reflected and transmitted fractions
+  /** Texts and the bar of the reflected and transmitted fractions; they do not turn. */
+  function drawFlat(): void {
+    front.replaceChildren();
+    const { energy: E, height: V } = values;
+    rich(front, 'tn-strong', X0, 14, `E = ${fixed(E, 1)} eV`, 'start', COLORS.energy);
+    rich(front, 'tn-strong', X0 + 84, 14, `V_{0} = ${fixed(V, 1)} eV`, 'start', COLORS.barrier);
+    rich(front, 'tn-text', X1, 14, E < V ? 'E < V_{0}: terowongan' : E > V ? 'E > V_{0}: lewat di atas' : 'E = V_{0}: tepat di puncak', 'end');
+    rich(front, 'tn-text', X0, 122, 'datang + pantul', 'start', COLORS.wave);
+    rich(front, 'tn-text', X1, 122, factor > 1 ? `amplitudo diperbesar ${magnificationText(factor)}` : 'diteruskan', 'end', COLORS.transmitted);
     const split = X0 + (X1 - X0) * R;
-    back.append(
-      svgEl('rect', { x: X0, y: 259, width: px(split - X0), height: 10, fill: COLORS.wave, opacity: 0.8 }),
-      svgEl('rect', { x: px(split), y: 259, width: px(X1 - split), height: 10, fill: COLORS.transmitted }),
-      svgEl('rect', { x: X0, y: 259, width: X1 - X0, height: 10, fill: 'none', stroke: COLORS.wall, 'stroke-width': 0.8 }),
+    front.append(
+      svgEl('rect', { x: X0, y: 262, width: px(split - X0), height: 10, fill: COLORS.wave, opacity: 0.8 }),
+      svgEl('rect', { x: px(split), y: 262, width: px(X1 - split), height: 10, fill: COLORS.transmitted }),
+      svgEl('rect', { x: X0, y: 262, width: X1 - X0, height: 10, fill: 'none', stroke: COLORS.wall, 'stroke-width': 0.8 }),
     );
-    rich(front, 'tn-text', X0, 285, `dipantulkan R: ${probability(R)}`, 'start', COLORS.wave);
-    rich(front, 'tn-text', X1, 285, `menembus T: ${probability(T)}`, 'end', COLORS.transmitted);
-  }
-
-  /** Re[psi exp(-i phase)] = re cos(phase) + im sin(phase). */
-  function drawWave(): void {
-    const c = Math.cos(phase);
-    const s = Math.sin(phase);
-    const points = (part: Sample[]) => pointList(part.map((p) => [p.x, WAVE_CY - unitPx * (p.re * c + p.im * s)]));
-    waveIn.setAttribute('points', points(left));
-    waveBarrier.setAttribute('points', points(inside));
-    waveOut.setAttribute('points', points(right));
+    rich(front, 'tn-text', X0, 288, `dipantulkan R: ${probability(R)}`, 'start', COLORS.wave);
+    rich(front, 'tn-text', X1, 288, `menembus T: ${probability(T)}`, 'end', COLORS.transmitted);
   }
 
   function buildReadout(): Readout {
@@ -215,19 +212,20 @@ export function createScene(host: HTMLElement): Scene<BarrierValues> {
       right = sample(psi, a + 1e-9, NM_RIGHT, factor);
       const peak = Math.max(...[...left, ...inside, ...right].map((s) => Math.hypot(s.re, s.im)));
       unitPx = Math.min(WAVE_PX, WAVE_HALF / peak);
-      drawStatic();
-      drawWave();
+      drawFlat();
+      picture.redraw();
       current = buildReadout();
       return current;
     },
     tick(dt: number): Readout {
       phase = (phase + (2 * Math.PI * dt) / DRAW_PERIOD_S) % (2 * Math.PI);
-      drawWave();
+      picture.redraw();
       return current;
     },
     reset(): void {
       phase = 0;
-      if (current) drawWave();
+      picture.resetView();
+      if (current) picture.redraw();
     },
     destroy(): void {
       root.remove();

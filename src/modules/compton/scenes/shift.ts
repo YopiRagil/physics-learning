@@ -14,9 +14,10 @@ import {
   toEv,
   wavelengthShift,
 } from '../../../core/physics/compton';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, HIT, LIFT_FROM, RUN, MODEL_NOTE, cosText, drawCollision, fixed, fromKev, line, mountSvg, ratio, rect, rich } from './view';
+import { COLORS, HIT, LIFT_FROM, RUN, MODEL_NOTE, type CollisionDrawing, cosText, drawCollision, fixed, fromKev, line, mountSvg, ratio, rect, rich } from './view';
 
 export interface ShiftValues {
   /** "visible", "xray" or "gamma". */
@@ -60,6 +61,8 @@ export function createScene(host: HTMLElement): Scene<ShiftValues> {
   );
   const layer = svgEl('g');
   svg.append(layer);
+  let collision: CollisionDrawing;
+  const picture = createPicture3d(svg, { cx: 142, cy: 121, scale: 1, yaw: 0.16, pitch: 0.2 }, (view) => drawCollision(view, collision), 'cp-halo', { yaw: 0.35, pitch: [0.1, 0.35] });
   let readout: Readout;
   let values: ShiftValues;
   let time: number | null = null; // s since Mulai; null shows the finished picture
@@ -78,7 +81,7 @@ export function createScene(host: HTMLElement): Scene<ShiftValues> {
     const shiftPm = none ? '0' : fixed(shift * 1e12, 4);
     const energyIn = fixed(toEv(energy) / s.energySize, s.energyDigits);
     const energyOut = fixed(toEv(scatteredEnergy(energy, theta)) / s.energySize, s.energyDigits);
-    const green = `rgb(${lightRgb(GREEN_NM).join(',')})`;
+    const green = `#${lightRgb(GREEN_NM).map((part) => part.toString(16).padStart(2, '0')).join('')}`;
     const colorIn = visible ? green : COLORS.photonIn;
     const colorOut = visible ? green : COLORS.photonOut;
 
@@ -89,9 +92,7 @@ export function createScene(host: HTMLElement): Scene<ShiftValues> {
     layer.append(after);
 
     // ---- collision
-    drawCollision(layer, {
-      cx: 146,
-      cy: 120,
+    collision = {
       photonLength: 80,
       electronLength: 46,
       periodIn: s.period,
@@ -106,7 +107,8 @@ export function createScene(host: HTMLElement): Scene<ShiftValues> {
       noRecoil: 'tidak ada hamburan, elektron tetap diam',
       showPhi: false,
       moment,
-    });
+    };
+    picture.redraw();
     rich(layer, 'cp-strong', 392, 16, s.name, 'end', colorIn);
     rich(layer, 'cp-strong', 392, 32, `θ = ${theta}°`, 'end', COLORS.angle);
     rich(layer, 'cp-text', 392, 146, `E = ${energyIn} ${s.energyUnit}`, 'end');
@@ -174,6 +176,7 @@ export function createScene(host: HTMLElement): Scene<ShiftValues> {
     },
     reset() {
       time = null;
+      picture.resetView();
       if (values) render();
     },
     destroy() {

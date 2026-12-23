@@ -1,15 +1,17 @@
-// Dasar level: a grid of N0 nuclei, each of which decays at its own random moment. The moments come from a fixed-seed generator
+// Dasar level: N0 nuclei as balls on a tray in 3D, each of which decays at its own random moment. The moments come from a fixed-seed generator
 // (decayTimes in core/physics/nuclear.ts), so the same settings always give the same picture. The graph shows the smooth law
 // N0 * 2^(-t / T) and the stepped curve of this one sample. The run covers five half-lives, scaled to REAL_SECONDS of real time.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { decayConstant, decayTimes, remainingFraction } from '../../../core/physics/nuclear';
+import { createPicture3d, floor } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, REAL_SECONDS, bottomTick, frame, leftTick, mountSvg, rateNote, type Box } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, REAL_SECONDS, balls, bottomTick, emptyPlaces, frame, leftTick, mountSvg, rateNote, type Box } from './view';
 
 const SEED = 20261218;
 const HALF_LIVES = 5; // the run covers this many half-lives
-const GRID = { x: 12, y: 28, size: 160 };
+const TRAY = 144; // px, side of the square tray
 const PLOT: Box = { x: 222, y: 40, width: 164, height: 146 };
 
 /** Slider values of this level (keys are the slider ids in the manifest). */
@@ -46,7 +48,7 @@ function signed(value: number): string {
 export function createScene(host: HTMLElement): Scene<DecayValues> {
   const { root, svg } = mountSvg(host, 'Kisi inti yang meluruh satu per satu, dengan grafik jumlah inti tersisa terhadap waktu: kurva teori dan kurva sampel');
   const title = svgEl('text', { class: 'nu-strong', x: 10, y: 16 });
-  const grid = svgEl('g');
+  const nuclei = svgEl('g');
   const ticks = svgEl('g');
   const markers = svgEl('g');
   const theoryCurve = svgEl('polyline', { class: 'nu-curve', stroke: COLORS.theory });
@@ -58,7 +60,7 @@ export function createScene(host: HTMLElement): Scene<DecayValues> {
   const line3 = svgEl('text', { class: 'nu-text nu-halo', fill: COLORS.sample, x: 10, y: 255 });
   svg.append(
     title,
-    grid,
+    nuclei,
     frame(PLOT),
     ticks,
     markers,
@@ -73,16 +75,31 @@ export function createScene(host: HTMLElement): Scene<DecayValues> {
     line3,
     svgEl('text', { class: 'nu-muted', x: 10, y: 269 }, 'Oranye: hukum N₀·2^(−t/T½). Biru berundak: sampel ini.'),
     svgEl('text', { class: 'nu-muted', x: 10, y: 281 }, 'Bulatan oranye: tiap waktu paruh. Garis tegak: waktu sekarang.'),
-    svgEl('text', { class: 'nu-muted', x: 10, y: 293 }, 'Lingkaran penuh: belum meluruh. Lingkaran kosong: sudah meluruh.'),
+    svgEl('text', { class: 'nu-muted', x: 10, y: 293 }, 'Bola biru: belum meluruh. Lingkaran kosong: sudah meluruh.'),
   );
 
   let values: DecayValues;
   let calc: DecayCalc;
-  let circles: SVGCircleElement[] = [];
-  let alive: boolean[] = [];
+  let shown = -1; // number of remaining nuclei in the picture
   let t = 0;
   let rate = 1;
   let done = false;
+
+  // World origin: the middle of the tray, seen from above.
+  const picture = createPicture3d(svg, { cx: 97, cy: 112, scale: 1, yaw: 0.12, pitch: 0.8 }, (view) => {
+    const columns = Math.round(Math.sqrt(calc.total));
+    const cell = TRAY / columns;
+    const radius = cell * 0.38;
+    floor(view, -TRAY / 2 - 3, TRAY / 2 + 3, 0, TRAY + 6, '#334155', 0, 8);
+    const place = (i: number, height: number): Vec3 => [((i % columns) + 0.5) * cell - TRAY / 2, height, (Math.floor(i / columns) + 0.5) * cell - TRAY / 2];
+    const left: Vec3[] = [];
+    const gone: Vec3[] = [];
+    calc.times.forEach((decayTime, i) => (decayTime > t ? left.push(place(i, radius)) : gone.push(place(i, 0))));
+    nuclei.replaceChildren();
+    emptyPlaces(nuclei, view, gone, radius, Math.sin(picture.camera.pitch));
+    balls(nuclei, view, left, radius, COLORS.sample, columns);
+    shown = left.length;
+  }, 'nu-halo', { yaw: 0.15, pitch: [0.55, 1.1] });
 
   const px = (time: number): number => PLOT.x + (time / calc.duration) * PLOT.width;
   const py = (count: number): number => PLOT.y + PLOT.height - (count / calc.total) * PLOT.height;
@@ -95,22 +112,6 @@ export function createScene(host: HTMLElement): Scene<DecayValues> {
   }
 
   function buildLayout() {
-    const columns = Math.round(Math.sqrt(calc.total));
-    const cell = GRID.size / columns;
-    grid.replaceChildren();
-    circles = calc.times.map((_, i) => {
-      const circle = svgEl('circle', {
-        cx: (GRID.x + (i % columns) * cell + cell / 2).toFixed(1),
-        cy: (GRID.y + Math.floor(i / columns) * cell + cell / 2).toFixed(1),
-        r: (cell * 0.38).toFixed(2),
-        'stroke-width': 1,
-      });
-      grid.append(circle);
-      return circle;
-    });
-    alive = calc.times.map(() => true);
-    circles.forEach((circle) => paint(circle, true));
-
     ticks.replaceChildren();
     markers.replaceChildren();
     for (let k = 0; k <= HALF_LIVES; k += 1) {
@@ -135,22 +136,9 @@ export function createScene(host: HTMLElement): Scene<DecayValues> {
     }
   }
 
-  function paint(circle: SVGCircleElement, isAlive: boolean) {
-    circle.setAttribute('fill', isAlive ? COLORS.sample : 'none');
-    circle.setAttribute('stroke', isAlive ? 'var(--c-stage)' : 'var(--c-stage-muted)');
-    circle.setAttribute('stroke-opacity', isAlive ? '1' : '0.55');
-  }
-
   function draw() {
-    let remaining = 0;
-    calc.times.forEach((decayTime, i) => {
-      const isAlive = decayTime > t;
-      if (isAlive) remaining += 1;
-      if (isAlive !== alive[i]) {
-        alive[i] = isAlive;
-        paint(circles[i], isAlive);
-      }
-    });
+    const remaining = remainingAt(t);
+    if (remaining !== shown) picture.redraw();
     const points = [`${px(0).toFixed(1)},${py(calc.total).toFixed(1)}`];
     let left = calc.total;
     for (const decayTime of calc.sorted) {
@@ -210,6 +198,7 @@ export function createScene(host: HTMLElement): Scene<DecayValues> {
       done = false;
       title.textContent = `Peluruhan ${formatNumber(calc.total, 0)} inti dengan T½ = ${formatNumber(calc.halfLife, 0)} s`;
       buildLayout();
+      picture.redraw();
       draw();
       return readout();
     },
@@ -223,7 +212,10 @@ export function createScene(host: HTMLElement): Scene<DecayValues> {
     reset(): void {
       t = 0;
       done = false;
-      if (values) draw();
+      picture.resetView();
+      if (!values) return;
+      picture.redraw();
+      draw();
     },
     destroy(): void {
       root.remove();

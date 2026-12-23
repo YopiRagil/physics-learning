@@ -1,9 +1,11 @@
 // Shared drawing helpers for the Compton scenes (SVG, viewBox 0 0 400 300): photon waves whose drawn period follows the wavelength,
-// the collision diagram (incident photon from the left, scattered photon above, recoil electron below), text with subscripts and a
+// the 3D collision (incident photon from the left, scattered photon above, recoil electron below), text with subscripts and a
 // halo, and number formatting (Indonesian decimals, real minus sign).
 import { ELECTRON_REST_ENERGY, fromEv, toEv } from '../../../core/physics/compton';
 import { formatFixed } from '../../../core/format';
+import { arc, BEHIND } from '../../../core/picture3d';
 import { arrowPoints, mountSvgRoot, svgEl } from '../../../core/svg';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
 
 export const COLORS = {
   photonIn: '#38bdf8',
@@ -20,8 +22,6 @@ const STYLE = `
 .cp-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
 .cp-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .cp-axis { stroke: var(--c-stage-muted); stroke-width: 1; fill: none; }
-.cp-angle { stroke: ${COLORS.angle}; stroke-width: 1.4; fill: none; }
-.cp-wave { stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string): { root: HTMLDivElement; svg: SVGSVGElement } {
@@ -87,29 +87,40 @@ export function rect(layer: SVGElement, x: number, y: number, width: number, hei
   layer.append(svgEl('rect', { x: px(x), y: px(y), width: Math.max(0, width).toFixed(2), height: px(height), fill }));
 }
 
-/** A photon: a sine wave of the given period from (x0, y0) along `angle` (degrees, counterclockwise from +x), with an arrow head. */
-function photon(layer: SVGElement, x0: number, y0: number, angle: number, length: number, period: number, color: string): void {
-  const ux = Math.cos(angle * DEG);
-  const uy = -Math.sin(angle * DEG);
-  const body = length - 9;
-  const points: string[] = [];
-  for (let s = 0; s <= body; s += 0.75) {
-    const a = 5 * Math.sin((s / period) * 2 * Math.PI);
-    points.push(`${px(x0 + ux * s - uy * a)},${px(y0 + uy * s + ux * a)}`);
+/** A curve in the xy plane made solid: a band from depth `back` to `front` with a bright front edge. */
+export function ribbon(view: View3d, points: [number, number][], back: number, front: number, color: string, bias = 0): void {
+  for (let i = 1; i < points.length; i += 1) {
+    const [[x0, y0], [x1, y1]] = [points[i - 1], points[i]];
+    const light = 0.45 + (0.3 * Math.abs(x1 - x0)) / (Math.hypot(x1 - x0, y1 - y0) || 1);
+    view.face([[x0, y0, back], [x1, y1, back], [x1, y1, front], [x0, y0, front]], shade(color, light), { bias });
   }
-  layer.append(svgEl('polyline', { class: 'cp-wave', stroke: color, points: points.join(' ') }));
-  arrow(layer, x0 + ux * (length - 10), y0 + uy * (length - 10), x0 + ux * length, y0 + uy * length, color, 2);
+  view.line(points.map(([x, y]): Vec3 => [x, y, front]), color, 2, { bias: bias + 40 });
 }
 
-/** Arc around (cx, cy) from angle a0 to a1 (degrees, counterclockwise from +x, a1 > a0). */
-function arc(layer: SVGElement, cx: number, cy: number, r: number, a0: number, a1: number): void {
-  const p = (a: number) => `${px(cx + r * Math.cos(a * DEG))},${px(cy - r * Math.sin(a * DEG))}`;
-  layer.append(svgEl('path', { class: 'cp-angle', d: `M${p(a0)} A${r},${r} 0 0 0 ${p(a1)}` }));
+/** Thin dark board behind the things drawn in the xy plane. */
+export function board(view: View3d, x0: number, x1: number, y0: number, y1: number, z: number): void {
+  view.box([(x0 + x1) / 2, (y0 + y1) / 2, z - 3], [x1 - x0, y1 - y0, 6], '#1e293b', { bias: BEHIND });
 }
+
+const THICK = 4; // px, half the depth of a photon band
+
+/** A photon: a wavy band of the given period from (x0, y0) along `angle` (degrees, counterclockwise from +x), with an arrow head. */
+function photon(view: View3d, x0: number, y0: number, angle: number, length: number, period: number, color: string): void {
+  const [ux, uy] = [Math.cos(angle * DEG), Math.sin(angle * DEG)];
+  const body = length - 9;
+  const step = Math.min(3, period / 7);
+  const points: [number, number][] = [];
+  for (let s = 0; s <= body; s += step) {
+    const a = 5 * Math.sin((s / period) * 2 * Math.PI);
+    points.push([x0 + ux * s + uy * a, y0 + uy * s - ux * a]);
+  }
+  ribbon(view, points, -THICK, THICK, color);
+  view.arrow([x0 + ux * (length - 10), y0 + uy * (length - 10), 0], [x0 + ux * length, y0 + uy * length, 0], color, 2, { bias: 60 });
+}
+
+const angleMark = (view: View3d, r: number, a0: number, a1: number) => view.line(arc([0, 0, THICK], r, a0 * DEG, a1 * DEG), COLORS.angle, 1.6, { bias: 80 });
 
 export interface CollisionDrawing {
-  cx: number;
-  cy: number;
   /** Lengths of the photon waves and of the electron arrow, px. */
   photonLength: number;
   electronLength: number;
@@ -140,69 +151,74 @@ const PACKET = 34;
 /** From this scattering angle (degrees) on, the scattered photon is drawn slightly higher to keep clear of the incident photon. */
 export const LIFT_FROM = 150;
 
-export function drawCollision(layer: SVGElement, d: CollisionDrawing): void {
-  const { cx, cy, theta, phi } = d;
+/** The electron rests at the world origin; everything happens in the xy plane, in front of a board. */
+export function drawCollision(view: View3d, d: CollisionDrawing): void {
+  const { theta, phi } = d;
   const gap = 14;
   const reach = gap + d.photonLength;
   const moving = d.moment < 1;
   const before = d.moment < HIT;
+  const electron = (x: number, y: number) => view.ball([x, y, 0], 6, COLORS.electron, { bias: 100 });
+  board(view, -reach - 4, reach + 4, -66, reach + 2, -14);
   if (theta === 0) {
     // the photon passes straight on: one unchanged wave above the electron, which stays where it is
-    if (moving) photon(layer, cx - reach + (2 * reach - PACKET) * d.moment, cy - 16, 0, PACKET, d.periodIn, d.colorIn);
-    else photon(layer, cx - reach, cy - 16, 0, 2 * reach, d.periodIn, d.colorIn);
-    layer.append(svgEl('circle', { cx, cy, r: 5, fill: COLORS.electron }));
-    rich(layer, 'cp-text', cx - reach, cy - 28, d.labelIn, 'start', d.colorIn);
-    rich(layer, 'cp-text', cx, cy + 20, d.noRecoil, 'middle');
+    if (moving) photon(view, -reach + (2 * reach - PACKET) * d.moment, 16, 0, PACKET, d.periodIn, d.colorIn);
+    else photon(view, -reach, 16, 0, 2 * reach, d.periodIn, d.colorIn);
+    electron(0, 0);
+    view.label([-reach, 28, 0], 'cp-text', d.labelIn, { anchor: 'start', fill: d.colorIn });
+    view.label([0, -20, 0], 'cp-text', d.noRecoil);
     return;
   }
 
-  line(layer, 'cp-guide', cx, cy, cx + reach, cy);
-  if (!moving) photon(layer, cx - reach, cy, 0, d.photonLength, d.periodIn, d.colorIn);
-  rich(layer, 'cp-text', cx - reach, cy + 20, d.labelIn, 'start', d.colorIn);
+  view.line([[0, 0, 0], [reach, 0, 0]], '#94a3b8', 1, { dash: '3 3', bias: -100 });
+  if (!moving) photon(view, -reach, 0, 0, d.photonLength, d.periodIn, d.colorIn);
+  view.label([-reach, -20, 0], 'cp-text', d.labelIn, { anchor: 'start', fill: d.colorIn });
   if (before) {
-    photon(layer, cx - reach + ((d.photonLength + gap - PACKET) * d.moment) / HIT, cy, 0, PACKET, d.periodIn, d.colorIn);
-    layer.append(svgEl('circle', { cx, cy, r: 5, fill: COLORS.electron }));
+    photon(view, -reach + ((d.photonLength + gap - PACKET) * d.moment) / HIT, 0, 0, PACKET, d.periodIn, d.colorIn);
+    electron(0, 0);
     return;
   }
   const way = (d.moment - HIT) / (1 - HIT); // 0 at the collision, 1 at the end
 
   // scattered photon; close to backscatter it is shifted up (same direction) so that it does not cover the incident photon
   const ux = Math.cos(theta * DEG);
-  const uy = -Math.sin(theta * DEG);
+  const uy = Math.sin(theta * DEG);
   const lift = theta >= LIFT_FROM ? 13 : 0;
   const start = gap + (moving ? way * (d.photonLength - PACKET) : 0);
-  photon(layer, cx + ux * start, cy + uy * start - lift, theta, moving ? PACKET : d.photonLength, d.periodOut, d.colorOut);
-  const tipX = cx + ux * reach;
-  const tipY = cy + uy * reach - lift;
-  if (theta >= 150) rich(layer, 'cp-text', Math.min(tipX, cx - reach), tipY - 11, d.labelOut, 'start', d.colorOut);
-  else if (theta === 90) rich(layer, 'cp-text', tipX, tipY - 6, d.labelOut, 'middle', d.colorOut);
-  else rich(layer, 'cp-text', tipX + (ux > 0 ? 6 : -6), tipY + (Math.abs(ux) > 0.9 ? 1 : -2), d.labelOut, ux > 0 ? 'start' : 'end', d.colorOut);
+  photon(view, ux * start, uy * start + lift, theta, moving ? PACKET : d.photonLength, d.periodOut, d.colorOut);
+  const tipX = ux * reach;
+  const tipY = uy * reach + lift;
+  const out = { fill: d.colorOut };
+  if (theta >= 150) view.label([Math.min(tipX, -reach), tipY + 11, 0], 'cp-text', d.labelOut, { ...out, anchor: 'start' });
+  else if (theta === 90) view.label([tipX, tipY + 6, 0], 'cp-text', d.labelOut, out);
+  else view.label([tipX, tipY, 0], 'cp-text', d.labelOut, { ...out, dx: ux > 0 ? 6 : -6, dy: Math.abs(ux) > 0.9 ? 1 : -2, anchor: ux > 0 ? 'start' : 'end' });
 
   // angle theta: near the electron, or farther out when the opening is narrow
   const narrow = theta <= 15;
   const thetaR = narrow ? reach - 6 : theta <= 30 ? d.photonLength * 0.72 : 24;
-  arc(layer, cx, cy, thetaR, 0, theta);
+  angleMark(view, thetaR, 0, theta);
   const labelR = thetaR + 9;
   const labelAngle = theta <= 30 ? theta / 2 : Math.min(theta / 2, 60);
+  const mark = { dy: 4, fill: COLORS.angle };
   // at 15 degrees there is no room between the wave and the forward line: the label goes past the end of that line
-  if (narrow) rich(layer, 'cp-strong', cx + reach + 9, cy + 2, 'θ', 'middle', COLORS.angle);
-  else rich(layer, 'cp-strong', cx + labelR * Math.cos(labelAngle * DEG), cy - labelR * Math.sin(labelAngle * DEG) + 4, 'θ', 'middle', COLORS.angle);
+  if (narrow) view.label([reach + 9, 2, 0], 'cp-strong', 'θ', mark);
+  else view.label([labelR * Math.cos(labelAngle * DEG), labelR * Math.sin(labelAngle * DEG), 0], 'cp-strong', 'θ', mark);
 
   // recoil electron below the forward direction
   const ex = Math.cos(phi * DEG);
-  const ey = Math.sin(phi * DEG);
-  layer.append(svgEl('circle', { cx, cy, r: 5, fill: 'none', stroke: COLORS.electron, 'stroke-width': 1.2, 'stroke-dasharray': '2 2' }));
+  const ey = -Math.sin(phi * DEG);
+  view.line(arc([0, 0, 0], 6), COLORS.electron, 1.2, { dash: '2 2', bias: 90 });
   const electronWay = 8 + (d.electronLength - 8) * way;
-  arrow(layer, cx + ex * 8, cy + ey * 8, cx + ex * electronWay, cy + ey * electronWay, COLORS.electron, 3);
+  view.arrow([ex * 8, ey * 8, 0], [ex * electronWay, ey * electronWay, 0], COLORS.electron, 3, { bias: 95 });
   const ballR = electronWay + 7;
-  layer.append(svgEl('circle', { cx: px(cx + ex * ballR), cy: px(cy + ey * ballR), r: 5, fill: COLORS.electron }));
-  if (way > 0.5) rich(layer, 'cp-text', cx + ex * ballR + 9, cy + ey * ballR + 4, d.labelElectron, 'start', COLORS.electron);
+  electron(ex * ballR, ey * ballR);
+  if (way > 0.5) view.label([ex * ballR, ey * ballR, 0], 'cp-text', d.labelElectron, { dx: 10, dy: 4, anchor: 'start', fill: COLORS.electron });
   if (d.showPhi && phi > 0) {
-    arc(layer, cx, cy, 30, -phi, 0);
+    angleMark(view, 30, -phi, 0);
     // inside the opening when it is wide enough, otherwise just below the electron arrow
     const a = phi >= 35 ? phi / 2 : phi + 20;
     const r = phi >= 35 ? 40 : 36;
-    rich(layer, 'cp-strong', cx + r * Math.cos(a * DEG), cy + r * Math.sin(a * DEG) + 4, 'φ', 'middle', COLORS.angle);
+    view.label([r * Math.cos(a * DEG), -r * Math.sin(a * DEG), 0], 'cp-strong', 'φ', mark);
   }
 }
 

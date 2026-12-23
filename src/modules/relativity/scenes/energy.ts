@@ -1,21 +1,24 @@
 // Lanjut level: energy and momentum of a free particle (electron, muon or proton) at speed beta c. Static scene (redraws when a
 // slider changes). Energies are drawn in units of the rest energy mc^2 (E = gamma, Ek = gamma - 1, classical 1/2 beta^2) so that
 // every setting fits; the readout gives MeV. The right triangle with legs pc and mc^2 and hypotenuse E shows
-// E^2 = (pc)^2 + (mc^2)^2, and the graph compares Ek / mc^2 with the classical 1/2 beta^2 (core/physics/relativity.ts).
+// E^2 = (pc)^2 + (mc^2)^2; bars and triangle are solid. The flat graph compares Ek / mc^2 with the classical 1/2 beta^2 (core/physics/relativity.ts).
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
 import { PARTICLES, dynamics, gamma, toElectronvolts } from '../../../core/physics/relativity';
 import { SPEED_OF_LIGHT } from '../../../core/physics/constants';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { COLORS, mountSvg } from './view';
 
-const BAR_X = 20;
+// World origin of the solids: (200, 150) on the stage.
+const BAR_X = -180;
 const UNIT = 48; // px per mc^2 in the bars (7.5 mc^2 span the stage; gamma at beta = 0.99 is 7.09)
-const ROW_ONE_Y = 34;
-const ROW_TWO_Y = 64;
-const BAR_HEIGHT = 12;
-const AXIS_Y = 82;
-const TRIANGLE = { x0: 72, yBase: 246, rightLimit: 190, maxLeg: 90 };
+const ROW_ONE_Y = 112;
+const ROW_TWO_Y = 88;
+const BAR_HEIGHT = 10;
+const BAR_DEPTH = 18;
+const AXIS_Y = 77;
+const TRIANGLE = { x0: -128, yBase: -96, rightLimit: -10, maxLeg: 88, depth: 26 };
 const GRAPH = { x: 232, y: 148, width: 154, height: 100, yMax: 7 };
 const BETA_MAX = 0.99;
 const SAMPLES = 100;
@@ -76,32 +79,7 @@ export function createScene(host: HTMLElement): Scene<EnergyValues> {
   const { root, svg } = mountSvg(host, 'Energi diam, energi kinetik dan energi total sebuah partikel dalam satuan mc kuadrat, segitiga energi dan grafik energi kinetik terhadap laju');
 
   // Energy bars (units of mc^2) with a ruler.
-  const title = svgEl('text', { class: 'rl-strong', x: BAR_X, y: 14 });
-  const totalLabel = svgEl('text', { class: 'rl-text', x: BAR_X, y: ROW_ONE_Y - 4 });
-  const classicalLabel = svgEl('text', { class: 'rl-text', x: BAR_X, y: ROW_TWO_Y - 4 });
-  const restBar = svgEl('rect', { fill: COLORS.grey, x: BAR_X, y: ROW_ONE_Y, width: UNIT, height: BAR_HEIGHT });
-  const kineticBar = svgEl('rect', { fill: COLORS.orange, x: BAR_X + UNIT, y: ROW_ONE_Y, height: BAR_HEIGHT });
-  const classicalBar = svgEl('rect', { fill: COLORS.blue, x: BAR_X, y: ROW_TWO_Y, height: BAR_HEIGHT });
-  const restText = svgEl('text', { class: 'rl-onbar', x: BAR_X + UNIT / 2, y: ROW_ONE_Y + 10, 'text-anchor': 'middle' }, 'E₀');
-  const kineticText = svgEl('text', { class: 'rl-onbar', y: ROW_ONE_Y + 10, 'text-anchor': 'middle' }, 'Ek');
-  const axis = svgEl('g');
-  axis.append(svgEl('line', { class: 'rl-axis', x1: BAR_X, y1: AXIS_Y, x2: BAR_X + 7.5 * UNIT, y2: AXIS_Y }));
-  for (let k = 0; k <= 7; k += 1) {
-    const x = BAR_X + k * UNIT;
-    axis.append(
-      svgEl('line', { class: 'rl-axis', x1: x, y1: AXIS_Y, x2: x, y2: AXIS_Y + 4 }),
-      svgEl('text', { class: 'rl-muted', x, y: AXIS_Y + 15, 'text-anchor': 'middle' }, k === 7 ? '7 mc²' : String(k)),
-    );
-  }
-
-  // Triangle with legs pc and mc^2 and hypotenuse E (units of mc^2, scaled to fit).
-  const triangle = svgEl('polygon', { fill: COLORS.orange, 'fill-opacity': 0.2, stroke: COLORS.orange, 'stroke-width': 2, 'stroke-linejoin': 'round' });
-  const legPc = svgEl('line', { stroke: COLORS.blue, 'stroke-width': 3, 'stroke-linecap': 'round', y1: TRIANGLE.yBase, y2: TRIANGLE.yBase });
-  const legMc = svgEl('line', { stroke: COLORS.grey, 'stroke-width': 3, 'stroke-linecap': 'round', x1: TRIANGLE.x0, x2: TRIANGLE.x0, y1: TRIANGLE.yBase });
-  const labelPc = svgEl('text', { class: 'rl-text', y: TRIANGLE.yBase + 14, 'text-anchor': 'middle' });
-  const labelMc = svgEl('text', { class: 'rl-text', x: TRIANGLE.x0 - 5, 'text-anchor': 'end' });
-  const labelE = svgEl('text', { class: 'rl-strong rl-halo' });
-
+  const title = svgEl('text', { class: 'rl-strong', x: 20, y: 14 });
   // Graph of Ek / mc^2 against beta.
   const px = (b: number): number => GRAPH.x + b * GRAPH.width;
   const py = (units: number): number => GRAPH.y + GRAPH.height - (units / GRAPH.yMax) * GRAPH.height;
@@ -134,21 +112,7 @@ export function createScene(host: HTMLElement): Scene<EnergyValues> {
 
   svg.append(
     title,
-    totalLabel,
-    classicalLabel,
-    restBar,
-    kineticBar,
-    classicalBar,
-    restText,
-    kineticText,
-    axis,
     svgEl('text', { class: 'rl-strong', x: 14, y: 114 }, 'Segitiga energi (satuan mc²)'),
-    triangle,
-    legPc,
-    legMc,
-    labelPc,
-    labelMc,
-    labelE,
     svgEl('text', { class: 'rl-muted', x: 100, y: 277, 'text-anchor': 'middle' }, 'skala segitiga menyesuaikan diri'),
     svgEl('text', { class: 'rl-strong', x: GRAPH.x, y: 114 }, 'Ek / mc² terhadap β'),
     svgEl('line', { x1: GRAPH.x, y1: 126, x2: GRAPH.x + 12, y2: 126, stroke: COLORS.orange, 'stroke-width': 2.5 }),
@@ -168,35 +132,46 @@ export function createScene(host: HTMLElement): Scene<EnergyValues> {
   let values!: EnergyValues;
   let calc!: EnergyCalc;
 
+  const picture = createPicture3d(svg, { cx: 200, cy: 150, scale: 1, yaw: 0, pitch: 0.2 }, (view) => {
+    // Energy bars (units of mc^2) with a ruler.
+    const front = BAR_DEPTH / 2;
+    const bar = (from: number, units: number, y: number, color: string) => {
+      if (units * UNIT > 0.05) view.box([BAR_X + (from + units / 2) * UNIT, y, 0], [units * UNIT, BAR_HEIGHT, BAR_DEPTH], color, { bias: from });
+    };
+    bar(0, 1, ROW_ONE_Y, COLORS.grey);
+    bar(1, calc.kineticUnits, ROW_ONE_Y, COLORS.orange);
+    bar(0, calc.classicalUnits, ROW_TWO_Y, COLORS.blue);
+    view.label([BAR_X + UNIT / 2, ROW_ONE_Y, front], 'rl-onbar', 'E₀', { dy: 4 });
+    if (calc.kineticUnits * UNIT >= 24) view.label([BAR_X + UNIT * (1 + calc.kineticUnits / 2), ROW_ONE_Y, front], 'rl-onbar', 'Ek', { dy: 4 });
+    view.label([BAR_X, ROW_ONE_Y + BAR_HEIGHT / 2, -front], 'rl-text', `E = E₀ + Ek = γ mc² = ${formatFixed(calc.totalUnits, 3)} mc²`, { dy: -5, anchor: 'start' });
+    view.label([BAR_X + calc.classicalUnits * UNIT, ROW_TWO_Y, 0], 'rl-text', `Klasik: ½ m v² = ½ β² mc² = ${formatSig(calc.classicalUnits, 3)} mc²`, { dx: 9, dy: 4, anchor: 'start' });
+    view.box([BAR_X + 3.75 * UNIT, AXIS_Y, 0], [7.5 * UNIT, 2, BAR_DEPTH], '#475569', { bias: -200 });
+    for (let k = 0; k <= 7; k += 1) {
+      const x = BAR_X + k * UNIT;
+      view.line([[x, AXIS_Y + 1, -front], [x, AXIS_Y + 1, front], [x, AXIS_Y - 4, front]], '#94a3b8', 1, { bias: -100 });
+      view.label([x, AXIS_Y - 4, front], 'rl-muted', k === 7 ? '7 mc²' : String(k), { dy: 10 });
+    }
+
+    // Triangle: right angle at the lower left, pc along the bottom, mc^2 up the left side (units of mc^2, scaled to fit).
+    const { x0, yBase, depth } = TRIANGLE;
+    const scale = Math.min(TRIANGLE.maxLeg, (TRIANGLE.rightLimit - x0) / calc.momentumUnits);
+    const pcPx = calc.momentumUnits * scale;
+    const near = depth / 2;
+    view.prism([[x0, yBase], [x0 + pcPx, yBase], [x0, yBase + scale]], 0, depth, '#9a5b2c');
+    view.line([[x0, yBase, near], [x0 + pcPx, yBase, near]], COLORS.blue, 3, { bias: 100 });
+    view.line([[x0, yBase, near], [x0, yBase + scale, near]], COLORS.grey, 3, { bias: 100 });
+    view.line([[x0 + pcPx, yBase, near], [x0, yBase + scale, near]], COLORS.orange, 3, { bias: 101 });
+    view.label([x0 + pcPx / 2, yBase, near], 'rl-text', `pc = ${formatFixed(calc.momentumUnits, 3)} mc²`, { dy: 14 });
+    view.label([x0, yBase + scale / 2, near], 'rl-text', 'mc² = 1', { dx: -5, dy: 4, anchor: 'end' });
+    // E sits just outside the hypotenuse, on the side away from the right angle.
+    const length = Math.hypot(pcPx, scale);
+    view.label([x0 + pcPx / 2, yBase + scale / 2, -near], 'rl-strong', `E = ${formatFixed(calc.totalUnits, 3)} mc²`, { dx: (scale / length) * 9, dy: 2 - (pcPx / length) * 7, anchor: 'start' });
+  }, 'rl-halo', { yaw: 0.06, pitch: [0.12, 0.28] });
+
   function draw(): void {
     const { beta } = values;
     title.textContent = `${calc.name}, β = ${formatFixed(beta, 2)} (v = ${formatSci(calc.speed, 3)} m/s)`;
-    totalLabel.textContent = `E = E₀ + Ek = γ mc² = ${formatFixed(calc.totalUnits, 3)} mc²`;
-    classicalLabel.textContent = `Klasik: ½ m v² = ½ β² mc² = ${formatSig(calc.classicalUnits, 3)} mc²`;
-    const kineticWidth = calc.kineticUnits * UNIT;
-    kineticBar.setAttribute('width', kineticWidth.toFixed(2));
-    kineticText.setAttribute('x', (BAR_X + UNIT + kineticWidth / 2).toFixed(1));
-    kineticText.setAttribute('visibility', kineticWidth >= 24 ? 'visible' : 'hidden');
-    classicalBar.setAttribute('width', (calc.classicalUnits * UNIT).toFixed(2));
-
-    // Triangle: right angle at the lower left, pc along the bottom, mc^2 up the left side.
-    const scale = Math.min(TRIANGLE.maxLeg, (TRIANGLE.rightLimit - TRIANGLE.x0) / calc.momentumUnits);
-    const pcPx = calc.momentumUnits * scale;
-    const x0 = TRIANGLE.x0;
-    const yTop = TRIANGLE.yBase - scale;
-    triangle.setAttribute('points', `${x0},${TRIANGLE.yBase} ${(x0 + pcPx).toFixed(1)},${TRIANGLE.yBase} ${x0},${yTop.toFixed(1)}`);
-    legPc.setAttribute('x1', String(x0));
-    legPc.setAttribute('x2', (x0 + pcPx).toFixed(1));
-    legMc.setAttribute('y2', yTop.toFixed(1));
-    labelPc.setAttribute('x', (x0 + pcPx / 2).toFixed(1));
-    labelPc.textContent = `pc = ${formatFixed(calc.momentumUnits, 3)} mc²`;
-    labelMc.setAttribute('y', (TRIANGLE.yBase - scale / 2 + 4).toFixed(1));
-    labelMc.textContent = 'mc² = 1';
-    // E sits just outside the hypotenuse, on the side away from the right angle.
-    const length = Math.hypot(pcPx, scale);
-    labelE.setAttribute('x', (x0 + pcPx / 2 + (scale / length) * 7).toFixed(1));
-    labelE.setAttribute('y', (TRIANGLE.yBase - scale / 2 - (pcPx / length) * 7 + 4).toFixed(1));
-    labelE.textContent = `E = ${formatFixed(calc.totalUnits, 3)} mc²`;
+    picture.redraw();
 
     markerLine.setAttribute('x1', px(beta).toFixed(1));
     markerLine.setAttribute('x2', px(beta).toFixed(1));
@@ -256,7 +231,10 @@ export function createScene(host: HTMLElement): Scene<EnergyValues> {
     tick(): Readout {
       return readout();
     },
-    reset(): void {},
+    reset(): void {
+      picture.resetView();
+      if (calc) picture.redraw();
+    },
     destroy(): void {
       root.remove();
     },

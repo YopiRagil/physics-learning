@@ -1,26 +1,30 @@
 // Menengah level: the Bohr model of hydrogen. Energy levels E_n = -13.5984 eV / n^2; a jump between two levels emits
 // (down) or absorbs (up) one photon of energy |E_f - E_i| and wavelength h c / E. Played, the electron
-// jumps again and again and each jump sends out or takes in one photon.
+// jumps again and again and each jump sends out or takes in one photon. The levels are solid shelves at the height of their energy
+// and the electron is a ball standing on one of them.
 import { HYDROGEN_IONIZATION_EV } from '../../../core/physics/constants';
 import { hydrogenLevel, hydrogenTransition } from '../../../core/physics/quantum';
 import { lightRgb } from '../../../core/color';
 import { formatFixed, formatNumber } from '../../../core/format';
 import { jumpMoment, photonShift } from '../../../core/photon-jump';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { arc, createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { mountSvg, photonColor } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { hex, mountSvg, photonColor } from './view';
 
 const LEVELS = [1, 2, 3, 4, 5, 6, 7];
 const ALWAYS_LABELED = [1, 2, 3];
 const BALMER_NM = [3, 4, 5, 6, 7].map((n) => hydrogenTransition(n, 2).wavelength * 1e9);
-const DIAGRAM = { x0: 56, x1: 140, yTop: 40, yBottom: 226 }; // yTop is E = 0, yBottom is the ground state
+// World coordinates: the height is the energy, 0 for the ground state and `top` for E = 0.
+const DIAGRAM = { x0: -42, x1: 42, top: 180, depth: 44 };
 const STRIP = { x0: 20, x1: 380, y: 262, height: 14, nmMin: 380, nmMax: 780 };
-const PHOTON_X = { near: 198, far: 252 };
+const PHOTON_X = { near: 96, far: 150 };
 const PHOTON_WAY = 90; // px from the atom to the place where the photon is drawn when the scene is not played
 const LABEL_GAP = 11; // px, minimum distance between level labels
 const MIN_ARROW = 12; // px, shortest jump arrow drawn (very close levels would otherwise give an invisible arrow)
 
-const yOfEnergy = (ev: number): number => DIAGRAM.yTop + (-ev / HYDROGEN_IONIZATION_EV) * (DIAGRAM.yBottom - DIAGRAM.yTop);
+const yOfEnergy = (ev: number): number => (1 + ev / HYDROGEN_IONIZATION_EV) * DIAGRAM.top;
 const xOfNm = (nm: number): number => STRIP.x0 + ((nm - STRIP.nmMin) / (STRIP.nmMax - STRIP.nmMin)) * (STRIP.x1 - STRIP.x0);
 
 export interface HydrogenValues {
@@ -39,42 +43,23 @@ export function computeHydrogen({ nInitial, nFinal }: HydrogenValues): HydrogenR
   };
 }
 
-function wavePoints(x0: number, x1: number, y: number, amplitude = 4, period = 14): string {
-  const points: string[] = [];
+function wavePoints(x0: number, x1: number, y: number, amplitude = 4, period = 14): Vec3[] {
+  const points: Vec3[] = [];
   const step = x1 >= x0 ? 2 : -2;
-  for (let x = x0; step > 0 ? x <= x1 : x >= x1; x += step) points.push(`${x.toFixed(1)},${(y + amplitude * Math.sin((Math.abs(x - x0) / period) * 2 * Math.PI)).toFixed(1)}`);
-  return points.join(' ');
+  for (let x = x0; step > 0 ? x <= x1 : x >= x1; x += step) points.push([x, y - amplitude * Math.sin((Math.abs(x - x0) / period) * 2 * Math.PI), 0]);
+  return points;
 }
 
 export function createScene(host: HTMLElement): Scene<HydrogenValues> {
   const { root, svg } = mountSvg(host, 'Diagram tingkat energi atom hidrogen dengan loncatan elektron, foton yang dipancarkan atau diserap, dan strip spektrum tampak');
 
-  const levelLines = new Map<number, SVGLineElement>();
-  const levelLabels = new Map<number, SVGTextElement>();
-  const energyLabels = new Map<number, SVGTextElement>();
-  for (const n of LEVELS) {
-    const y = yOfEnergy(hydrogenLevel(n));
-    levelLines.set(n, svgEl('line', { x1: DIAGRAM.x0, x2: DIAGRAM.x1, y1: y, y2: y, stroke: 'var(--c-stage-muted)', 'stroke-width': 1.5 }));
-    levelLabels.set(n, svgEl('text', { class: 'qm-muted', x: DIAGRAM.x0 - 6, y: y + 3.5, 'text-anchor': 'end' }, `n = ${n}`));
-    energyLabels.set(n, svgEl('text', { class: 'qm-muted', x: DIAGRAM.x1 + 6, y: y + 3.5 }, `${formatFixed(hydrogenLevel(n), 2)} eV`));
-  }
-
-  const infinityLabels = [
-    svgEl('text', { class: 'qm-muted', x: DIAGRAM.x0 - 6, y: DIAGRAM.yTop + 3.5, 'text-anchor': 'end' }, 'n = ∞'),
-    svgEl('text', { class: 'qm-muted', x: DIAGRAM.x1 + 6, y: DIAGRAM.yTop + 3.5 }, '0 eV'),
-  ];
-  const jumpArrow = svgEl('polygon');
-  const photonWave = svgEl('polyline', { fill: 'none', 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
-  const photonHead = svgEl('polygon');
-  const electron = svgEl('circle', { cx: DIAGRAM.x0 + 64, r: 5, fill: '#facc15', stroke: '#0f172a', 'stroke-width': 1.2 });
-  const flash = svgEl('circle', { cx: DIAGRAM.x0 + 64, fill: 'none', stroke: '#facc15', 'stroke-width': 2 });
-  const infoTitle = svgEl('text', { class: 'qm-strong', x: 262, y: 56 });
+  const infoTitle = svgEl('text', { class: 'qm-strong', x: 274, y: 56 });
   const infoLines = [0, 1, 2, 3, 4].map((i) => {
-    const line = svgEl('text', { class: 'qm-text', x: 262, y: 76 + i * 18 });
+    const line = svgEl('text', { class: 'qm-text', x: 274, y: 76 + i * 18 });
     line.style.fontSize = '11px';
     return line;
   });
-  const swatch = svgEl('rect', { x: 262, y: 164, width: 28, height: 14, rx: 3 });
+  const swatch = svgEl('rect', { x: 274, y: 164, width: 28, height: 14, rx: 3 });
 
   const strip = svgEl('g');
   const stripStep = 4;
@@ -96,10 +81,6 @@ export function createScene(host: HTMLElement): Scene<HydrogenValues> {
 
   svg.append(
     svgEl('text', { class: 'qm-muted', x: 10, y: 18 }, 'Tingkat energi atom hidrogen (model Bohr)'),
-    svgEl('line', { x1: DIAGRAM.x0, x2: DIAGRAM.x1, y1: DIAGRAM.yTop, y2: DIAGRAM.yTop, class: 'qm-dim' }),
-    ...infinityLabels,
-    ...LEVELS.flatMap((n) => [levelLines.get(n)!, levelLabels.get(n)!, energyLabels.get(n)!]),
-    photonWave, photonHead, jumpArrow, flash, electron,
     infoTitle, ...infoLines, swatch,
     svgEl('text', { class: 'qm-muted', x: STRIP.x0, y: STRIP.y - 6 }, 'Spektrum tampak (perkiraan warna); garis kecil di bawah = deret Balmer'),
     strip, stripMarks, selectedHalo, selectedMark,
@@ -109,77 +90,62 @@ export function createScene(host: HTMLElement): Scene<HydrogenValues> {
   let calc: HydrogenResult;
   let time: number | null = null; // s since Mulai; null shows the jump as a still picture
 
-  function drawMoment(): void {
+  const picture = createPicture3d(svg, { cx: 104, cy: 224, scale: 1, yaw: 0.16, pitch: 0.12 }, (view) => {
     const emission = calc.kind === 'emisi';
     const none = calc.kind === 'tidak ada';
+    const color = none ? null : photonColor(calc.wavelength * 1e9);
     const moment = time === null || none ? null : jumpMoment(time, emission);
-    const y = yOfEnergy(moment?.jumped ? calc.finalEv : calc.initialEv).toFixed(1);
-    electron.setAttribute('cy', y);
-    flash.setAttribute('cy', y);
-    flash.setAttribute('r', (5 + 12 * (1 - (moment?.flash ?? 0))).toFixed(1));
-    flash.setAttribute('opacity', (moment?.flash ?? 0).toFixed(2));
-    const shift = !moment ? { dx: 0, opacity: 1 } : moment.photon === null ? { dx: 0, opacity: 0 } : photonShift(moment.photon, emission, PHOTON_WAY);
-    for (const part of [photonWave, photonHead]) {
-      part.setAttribute('transform', `translate(${shift.dx.toFixed(1)} 0)`);
-      part.setAttribute('opacity', shift.opacity.toFixed(2));
-    }
-    // the spectral line gets stronger with every photon
-    const line = moment ? Math.min(1, 0.2 + 0.2 * moment.jumps) : 1;
-    for (const mark of [selectedHalo, selectedMark]) mark.setAttribute('opacity', line.toFixed(2));
-  }
-
-  function draw(): void {
     const selected = new Set([values.nInitial, values.nFinal]);
-    const color = calc.kind === 'tidak ada' ? null : photonColor(calc.wavelength * 1e9);
     // Labels: levels 1 to 3 and the picked levels. The levels crowd together near E = 0 (linear energy scale), so the
     // labels are pushed apart to at least LABEL_GAP, and the "n = infinity" label is hidden when a picked level is close to it.
     const labeled = LEVELS.filter((n) => selected.has(n) || ALWAYS_LABELED.includes(n));
-    const crowdsTop = labeled.some((n) => yOfEnergy(hydrogenLevel(n)) - DIAGRAM.yTop < LABEL_GAP);
-    infinityLabels.forEach((label) => { label.style.display = crowdsTop ? 'none' : ''; });
-    let previousY = crowdsTop ? -Infinity : DIAGRAM.yTop;
-    const labelY = new Map<number, number>();
-    for (const n of [...labeled].sort((a, b) => b - a)) { // top to bottom = high n to low n
-      const y = Math.max(yOfEnergy(hydrogenLevel(n)), previousY + LABEL_GAP);
-      labelY.set(n, y);
-      previousY = y;
-    }
-    for (const n of LEVELS) {
+    const crowdsTop = labeled.some((n) => DIAGRAM.top - yOfEnergy(hydrogenLevel(n)) < LABEL_GAP);
+    const front = DIAGRAM.depth / 2;
+    const sideLabels = (y: number, dy: number, left: string, right: string) => {
+      view.label([DIAGRAM.x0, y, front], 'qm-muted', left, { dx: -6, dy: dy + 3.5, anchor: 'end' });
+      view.label([DIAGRAM.x1, y, front], 'qm-muted', right, { dx: 8, dy: dy + 3.5, anchor: 'start' });
+    };
+    const top = DIAGRAM.top;
+    view.line([[DIAGRAM.x0, top, front], [DIAGRAM.x1, top, front], [DIAGRAM.x1, top, -front], [DIAGRAM.x0, top, -front], [DIAGRAM.x0, top, front]], '#94a3b8', 1, { dash: '3 3', bias: top });
+    if (!crowdsTop) sideLabels(top, 0, 'n = ∞', '0 eV');
+    let previousY = crowdsTop ? Infinity : top;
+    for (const n of [...LEVELS].reverse()) { // top to bottom = high n to low n
+      const y = yOfEnergy(hydrogenLevel(n));
       const picked = selected.has(n);
-      levelLines.get(n)!.setAttribute('stroke', picked ? (color ? color.css : 'var(--c-stage-text)') : 'var(--c-stage-muted)');
-      levelLines.get(n)!.setAttribute('stroke-width', String(picked ? 3 : 1.5));
-      const shown = labelY.has(n);
-      levelLabels.get(n)!.style.display = shown ? '' : 'none';
-      energyLabels.get(n)!.style.display = shown ? '' : 'none';
-      if (shown) {
-        levelLabels.get(n)!.setAttribute('y', (labelY.get(n)! + 3.5).toFixed(1));
-        energyLabels.get(n)!.setAttribute('y', (labelY.get(n)! + 3.5).toFixed(1));
-      }
+      const thickness = n > 3 ? 1.5 : 4;
+      // the upper face lies at the energy of the level; higher shelves are painted later
+      view.box([0, y - thickness / 2, 0], [DIAGRAM.x1 - DIAGRAM.x0, thickness, DIAGRAM.depth], picked ? (color ? hex(color.rgb) : '#e2e8f0') : '#64748b', { bias: y });
+      if (!labeled.includes(n)) continue;
+      const shown = Math.min(y, previousY - LABEL_GAP);
+      sideLabels(y, y - shown, `n = ${n}`, `${formatFixed(hydrogenLevel(n), 2)} eV`);
+      previousY = shown;
     }
+    const stand: Vec3 = [22, yOfEnergy(moment?.jumped ? calc.finalEv : calc.initialEv) + 5, front - 6];
+    view.ball(stand, 5, '#facc15', { bias: 1000 });
+    if (moment && moment.flash > 0) view.line(arc(stand, 5 + 12 * (1 - moment.flash)), '#facc15', 2, { opacity: moment.flash, bias: 1010 });
 
+    // the spectral line gets stronger with every photon
+    const line = moment ? Math.min(1, 0.2 + 0.2 * moment.jumps) : 1;
+    for (const mark of [selectedHalo, selectedMark]) mark.setAttribute('opacity', line.toFixed(2));
+    if (!color) return;
     const yi = yOfEnergy(calc.initialEv);
     const yf = yOfEnergy(calc.finalEv);
     const midY = (yi + yf) / 2;
-    if (!color) {
-      jumpArrow.setAttribute('points', '');
-      photonWave.setAttribute('points', '');
-      photonHead.setAttribute('points', '');
-    } else {
-      // Very close levels would give an arrow too short to see: draw at least MIN_ARROW, centred between the two lines.
-      const half = Math.max(Math.abs(yf - yi), MIN_ARROW) / 2;
-      const direction = yf >= yi ? 1 : -1;
-      jumpArrow.setAttribute('points', arrowPoints(DIAGRAM.x0 + 44, midY - direction * half, DIAGRAM.x0 + 44, midY + direction * half, 3));
-      jumpArrow.setAttribute('fill', color.css);
-      photonWave.setAttribute('stroke', color.css);
-      photonHead.setAttribute('fill', color.css);
-      if (calc.kind === 'emisi') {
-        photonWave.setAttribute('points', wavePoints(PHOTON_X.near, PHOTON_X.far - 10, midY));
-        photonHead.setAttribute('points', arrowPoints(PHOTON_X.far - 14, midY, PHOTON_X.far, midY, 2));
-      } else {
-        photonWave.setAttribute('points', wavePoints(PHOTON_X.far, PHOTON_X.near + 10, midY));
-        photonHead.setAttribute('points', arrowPoints(PHOTON_X.near + 14, midY, PHOTON_X.near, midY, 2));
-      }
-    }
+    // Very close levels would give an arrow too short to see: draw at least MIN_ARROW, centred between the two shelves.
+    const half = Math.max(Math.abs(yf - yi), MIN_ARROW) / 2;
+    const direction = yf >= yi ? 1 : -1;
+    view.arrow([2, midY - direction * half, front + 2], [2, midY + direction * half, front + 2], color.css, 3, { bias: 900 });
+    const shift = !moment ? { dx: 0, opacity: 1 } : moment.photon === null ? { dx: 0, opacity: 0 } : photonShift(moment.photon, emission, PHOTON_WAY);
+    if (shift.opacity === 0) return;
+    const [from, to] = emission ? [PHOTON_X.near, PHOTON_X.far] : [PHOTON_X.far, PHOTON_X.near];
+    const ahead = Math.sign(to - from);
+    const look = { opacity: shift.opacity, bias: 1100 };
+    view.line(wavePoints(from + shift.dx, to + shift.dx - 10 * ahead, midY), color.css, 2.5, look);
+    view.arrow([to + shift.dx - 14 * ahead, midY, 0], [to + shift.dx, midY, 0], color.css, 2, look);
+  }, 'qm-halo', { yaw: 0.35, pitch: [0.05, 0.3] });
 
+  function draw(): void {
+    const color = calc.kind === 'tidak ada' ? null : photonColor(calc.wavelength * 1e9);
     const nm = calc.wavelength * 1e9;
     infoTitle.textContent = `n = ${values.nInitial} → n = ${values.nFinal}`;
     const lines = calc.kind === 'tidak ada'
@@ -247,17 +213,18 @@ export function createScene(host: HTMLElement): Scene<HydrogenValues> {
       calc = computeHydrogen(values);
       time = null;
       draw();
-      drawMoment();
+      picture.redraw();
       return readout();
     },
     tick(dt) {
       time = (time ?? 0) + dt;
-      drawMoment();
+      picture.redraw();
       return readout();
     },
     reset() {
       time = null;
-      if (calc) drawMoment();
+      picture.resetView();
+      if (calc) picture.redraw();
     },
     destroy() {
       root.remove();

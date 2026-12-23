@@ -1,7 +1,8 @@
-// Shared drawing helpers for the nuclear scenes (SVG, viewBox 0 0 400 300): text styles, colors, the run-time note and a
-// small linear plot frame. Everything is positioned from plain numbers so no element can leave the stage.
+// Shared drawing helpers for the nuclear scenes (SVG, viewBox 0 0 400 300): text styles, colors, the run-time note, many
+// nuclei drawn as balls in a few SVG elements, and a small linear plot frame. Everything is positioned from plain numbers so no element can leave the stage.
 import { formatNumber, formatSci } from '../../../core/format';
 import { mountSvgRoot, svgEl } from '../../../core/svg';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
 
 const STYLE = `
 .nu-text { fill: var(--c-stage-text); font: 12px var(--font-body); }
@@ -42,6 +43,29 @@ export function quantity(value: number): string {
   if (value >= 1000) return formatNumber(value, 0);
   if (value >= 100) return formatNumber(value, 1);
   return formatNumber(value, 2);
+}
+
+/** SVG path of many ellipses of the same size, given by their centers on the stage. */
+const ellipses = (centers: { x: number; y: number }[], rx: number, ry: number): string =>
+  centers.map(({ x, y }) => `M${(x - rx).toFixed(1)} ${y.toFixed(1)}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0`).join('');
+
+/** Equal balls at world points, from back to front in `rows` groups of two paths, so that hundreds of nuclei stay cheap to draw. */
+export function balls(layer: SVGElement, view: View3d, points: Vec3[], radius: number, color: string, rows: number): void {
+  const sorted = points.map(view.at).sort((a, b) => a.depth - b.depth);
+  const size = Math.ceil(sorted.length / rows);
+  for (let i = 0; i < sorted.length; i += size) {
+    const row = sorted.slice(i, i + size);
+    const shine = row.map(({ x, y }) => ({ x: x - radius * 0.3, y: y - radius * 0.35 }));
+    layer.append(
+      svgEl('path', { d: ellipses(row, radius, radius), fill: shade(color, 0.85), stroke: '#0f172a', 'stroke-width': 0.8 }),
+      svgEl('path', { d: ellipses(shine, radius * 0.4, radius * 0.4), fill: '#ffffff', 'fill-opacity': 0.55 }),
+    );
+  }
+}
+
+/** Empty places of decayed nuclei: circles that look `flat` times as high as wide. */
+export function emptyPlaces(layer: SVGElement, view: View3d, points: Vec3[], radius: number, flat: number): void {
+  if (points.length) layer.append(svgEl('path', { d: ellipses(points.map(view.at), radius, radius * flat), fill: 'none', stroke: 'var(--c-stage-muted)', 'stroke-opacity': 0.7 }));
 }
 
 /** A plot box with a frame; callers add ticks and curves. */

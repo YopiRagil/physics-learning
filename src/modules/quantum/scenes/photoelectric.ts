@@ -1,24 +1,26 @@
 // Dasar level: the photoelectric effect. Photons of energy E = h f hit a metal with work function phi. If E > phi the
 // metal emits electrons with Ek max = E - phi, otherwise nothing, however bright the light. Intensity only changes the
 // number of photons (and electrons). Animated: every photon travels at the same pace and frees at most
-// one electron where it hits; the electrons leave with a pace proportional to their greatest speed (sqrt of Ek max). The plate is
-// drawn as a solid block seen at a slant.
+// one electron where it hits; the electrons leave with a pace proportional to their greatest speed (sqrt of Ek max). Light,
+// plate and electrons are drawn in 3D above the flat graph.
 import { ELEMENTARY_CHARGE, METALS, PLANCK_CONSTANT } from '../../../core/physics/constants';
 import { photoelectric } from '../../../core/physics/quantum';
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3 } from '../../../core/view3d';
 import { COLORS, mountSvg, photonColor } from './view';
 
 // Slider ranges (keep in sync with the manifest): wavelength 200 to 700 nm, intensity 20 to 100 % in steps of 20.
-const PLATE = { x: 300, y: 40, width: 26, height: 100 };
-const SIDE = { dx: 14, dy: -10 }; // visible thickness of the block
+// World origin of the picture: the middle of the plate height, at the middle of the stage.
+const PLATE = { x: 95, width: 24, height: 96, depth: 64 }; // x is the lit side
 const PHOTON_PACE = 150; // px/s on screen
 const PHOTON_LENGTH = 44;
 const ELECTRON_PACE = 95; // px/s for the fastest electrons on the sliders
 const PERIOD = 2.6; // s between two photons in the same lane
 const EXIT_SLOPE = 0.34; // the electrons leave slightly downward, so they do not cover the photons
-const FAR_LEFT = 24;
+const FAR_LEFT = -176;
 const KE_FOR_LONGEST_ARROW = 4.1; // eV, about the largest Ek max the sliders allow (cesium at 200 nm)
 const GRAPH = { x0: 60, x1: 380, yTop: 204, yBottom: 262 };
 const F_MIN = 4; // x axis, units of 1e14 Hz
@@ -47,28 +49,18 @@ export function computePhotoelectric({ metal, wavelength, intensity }: Photoelec
   return { material, photons, ...photoelectric({ wavelength: wavelength * 1e-9, workFunctionEv: material.workFunction }) };
 }
 
-/** Points of a sine wave from x0 to x1 around height y, for drawing a photon as a short wave. */
-function wavePoints(x0: number, x1: number, y: number, amplitude = 4, period = 16): string {
-  const points: string[] = [];
-  for (let x = x0; x <= x1 + 1e-9; x += 2) points.push(`${x.toFixed(1)},${(y + amplitude * Math.sin(((x - x0) / period) * 2 * Math.PI)).toFixed(1)}`);
-  return points.join(' ');
+/** Points of a sine wave from x0 to x1 around height y at depth z, for drawing a photon as a short wave. */
+function wavePoints(x0: number, x1: number, y: number, z: number, amplitude = 4, period = 16): Vec3[] {
+  const points: Vec3[] = [];
+  for (let x = x0; x <= x1 + 1e-9; x += 2) points.push([x, y - amplitude * Math.sin(((x - x0) / period) * 2 * Math.PI), z]);
+  return points;
 }
 
 export function createScene(host: HTMLElement): Scene<PhotoelectricValues> {
   const { root, svg } = mountSvg(host, 'Cahaya menyinari pelat logam dan melepaskan elektron, dengan grafik energi kinetik terhadap frekuensi');
 
-  const plate = svgEl('g');
-  const { x: px0, y: py0, width: pw, height: ph } = PLATE;
-  plate.append(
-    svgEl('polygon', { points: `${px0},${py0} ${px0 + SIDE.dx},${py0 + SIDE.dy} ${px0 + pw + SIDE.dx},${py0 + SIDE.dy} ${px0 + pw},${py0}`, fill: '#94a3b8' }),
-    svgEl('polygon', { points: `${px0 + pw},${py0} ${px0 + pw + SIDE.dx},${py0 + SIDE.dy} ${px0 + pw + SIDE.dx},${py0 + ph + SIDE.dy} ${px0 + pw},${py0 + ph}`, fill: '#475569' }),
-    svgEl('rect', { x: px0, y: py0, width: pw, height: ph, fill: '#64748b' }),
-  );
-  const metalLabel = svgEl('text', { class: 'qm-strong', x: PLATE.x + PLATE.width / 2, y: PLATE.y + PLATE.height + 16, 'text-anchor': 'middle' });
-  const photonLayer = svgEl('g');
-  const electronLayer = svgEl('g');
   const energyLabel = svgEl('text', { class: 'qm-strong', x: 10, y: 34 });
-  const noEmission = svgEl('text', { class: 'qm-strong qm-halo', x: 150, y: 154, 'text-anchor': 'middle', fill: COLORS.warn });
+  const noEmission = svgEl('text', { class: 'qm-strong qm-halo', x: 130, y: 154, 'text-anchor': 'middle', fill: COLORS.warn });
   noEmission.style.fill = COLORS.warn;
   const bookkeeping = svgEl('text', { class: 'qm-text', x: 200, y: 174, 'text-anchor': 'middle' });
 
@@ -91,10 +83,6 @@ export function createScene(host: HTMLElement): Scene<PhotoelectricValues> {
   svg.append(
     svgEl('text', { class: 'qm-muted', x: 10, y: 18 }, 'Cahaya menyinari pelat logam'),
     energyLabel,
-    plate,
-    metalLabel,
-    photonLayer,
-    electronLayer,
     noEmission,
     bookkeeping,
     svgEl('text', { class: 'qm-muted', x: GRAPH.x0, y: GRAPH.yTop - 12 }, 'Energi kinetik maksimum terhadap frekuensi'),
@@ -113,16 +101,18 @@ export function createScene(host: HTMLElement): Scene<PhotoelectricValues> {
   let calc: PhotoelectricResult;
   let time = 0;
 
-  /** Photons and electrons at the present time; the lanes are staggered over one period. */
-  function drawMotion(): void {
+  const picture = createPicture3d(svg, { cx: 200, cy: 92, scale: 1, yaw: 0.2, pitch: 0.22 }, (view) => {
+    view.box([PLATE.x + PLATE.width / 2, 0, 0], [PLATE.width, PLATE.height, PLATE.depth], '#94a3b8');
+    view.box([PLATE.x + PLATE.width / 2, -PLATE.height / 2 - 3, 0], [PLATE.width + 26, 6, PLATE.depth + 14], '#475569', { bias: -200 });
+    view.label([PLATE.x + PLATE.width + 10, 0, 0], 'qm-strong', calc.material.name, { dx: 14, dy: 4, anchor: 'start' });
+    // Photons and electrons at the present time; the lanes are staggered over one period.
     const color = photonColor(values.wavelength).css;
-    photonLayer.replaceChildren();
-    electronLayer.replaceChildren();
     const flight = (PLATE.x - FAR_LEFT) / PHOTON_PACE; // s from the left edge to the plate
     const pace = calc.emitted ? ELECTRON_PACE * Math.sqrt(calc.maxKineticEv / KE_FOR_LONGEST_ARROW) : 0;
     let labelled = false;
     for (let i = 0; i < calc.photons; i += 1) {
-      const y = PLATE.y + 8 + 62 * (calc.photons === 1 ? 0.5 : i / (calc.photons - 1));
+      const y = 38 - 58 * (calc.photons === 1 ? 0.5 : i / (calc.photons - 1));
+      const z = calc.photons === 1 ? 0 : (((i * 2) % 5) - 2) * 11;
       // the lanes hit the plate one after the other; two periods back is enough to follow an electron across the picture
       const phase = ((i * 2) % 5) / 5;
       for (let back = 0; back < 3; back += 1) {
@@ -130,31 +120,28 @@ export function createScene(host: HTMLElement): Scene<PhotoelectricValues> {
         const head = FAR_LEFT + age * PHOTON_PACE;
         if (head <= PLATE.x) {
           const tail = Math.max(FAR_LEFT, head - PHOTON_LENGTH);
-          if (head - 10 > tail) photonLayer.append(svgEl('polyline', { points: wavePoints(tail, head - 10, y), fill: 'none', stroke: color, 'stroke-width': 2.2, 'stroke-linejoin': 'round' }));
-          photonLayer.append(svgEl('polygon', { points: arrowPoints(head - 11, y, head, y, 2), fill: color }));
+          if (head - 10 > tail) view.line(wavePoints(tail, head - 10, y, z), color, 2.2, { bias: 100 });
+          view.arrow([head - 11, y, z], [head, y, z], color, 2, { bias: 100 });
           continue;
         }
         const since = age - flight;
-        if (since < 0.18) photonLayer.append(svgEl('circle', { cx: PLATE.x, cy: y, r: 7, fill: color, opacity: 0.6 }));
+        if (since < 0.18) view.face(Array.from({ length: 16 }, (_, k): Vec3 => [PLATE.x - 0.5, y + 7 * Math.sin((k * Math.PI) / 8), z + 7 * Math.cos((k * Math.PI) / 8)]), color, { opacity: 0.6, bias: 90 });
         if (!calc.emitted) continue;
         const along = pace * since;
         const x = PLATE.x - 6 - along;
-        const ey = y + along * EXIT_SLOPE;
-        if (x < FAR_LEFT || ey > PLATE.y + PLATE.height + 6) continue;
-        electronLayer.append(
-          svgEl('line', { x1: x, y1: ey, x2: Math.min(PLATE.x, x + 14), y2: ey - 14 * EXIT_SLOPE, stroke: COLORS.electron, 'stroke-width': 1.5, opacity: 0.6 }),
-          svgEl('circle', { cx: x, cy: ey, r: 4, fill: COLORS.electron, stroke: '#78350f', 'stroke-width': 1 }),
-        );
+        const ey = y - along * EXIT_SLOPE;
+        if (x < FAR_LEFT || ey < -PLATE.height / 2 - 6) continue;
+        view.line([[x, ey, z], [Math.min(PLATE.x, x + 14), ey + 14 * EXIT_SLOPE, z]], COLORS.electron, 1.5, { opacity: 0.6, bias: 110 });
+        view.ball([x, ey, z], 4, COLORS.electron, { bias: 120 });
         if (!labelled) {
-          electronLayer.append(svgEl('text', { class: 'qm-muted qm-halo', x: x - 7, y: ey + 11, 'text-anchor': 'end' }, 'elektron'));
+          view.label([x, ey, z], 'qm-muted', 'elektron', { dx: -7, dy: 11, anchor: 'end' });
           labelled = true;
         }
       }
     }
-  }
+  }, 'qm-halo', { yaw: 0.35, pitch: [0.1, 0.4] });
 
   function draw(): void {
-    metalLabel.textContent = calc.material.name;
     energyLabel.textContent = `Foton: λ = ${formatNumber(values.wavelength, 0)} nm, E = h f = ${formatFixed(calc.photonEv, 2)} eV`;
 
     noEmission.textContent = '';
@@ -164,7 +151,7 @@ export function createScene(host: HTMLElement): Scene<PhotoelectricValues> {
       noEmission.textContent = 'Tidak ada elektron terlepas';
       bookkeeping.textContent = `E = ${formatFixed(calc.photonEv, 2)} eV < φ = ${formatFixed(calc.material.workFunction, 2)} eV`;
     }
-    drawMotion();
+    picture.redraw();
 
     // Graph: Ek max = h f - phi, starting at the threshold frequency.
     const f0 = calc.thresholdFrequency / 1e14;
@@ -222,11 +209,13 @@ export function createScene(host: HTMLElement): Scene<PhotoelectricValues> {
     },
     tick(dt) {
       time += dt;
-      drawMotion();
+      picture.redraw();
       return readout();
     },
     reset() {
       time = 0;
+      picture.resetView();
+      if (calc) picture.redraw();
     },
     destroy() {
       root.remove();

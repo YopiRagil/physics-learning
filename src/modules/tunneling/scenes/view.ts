@@ -2,6 +2,7 @@
 // number formatting (Indonesian decimals, real minus sign, four significant digits, scientific notation for small values).
 import { formatFixed } from '../../../core/format';
 import { mountSvgRoot, svgEl } from '../../../core/svg';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
 
 export const COLORS = {
   energy: '#facc15',
@@ -73,6 +74,16 @@ export function line(
   attrs: Record<string, string | number>,
 ): void {
   layer.append(svgEl('line', { x1: px(x1), y1: px(y1), x2: px(x2), y2: px(y2), ...attrs }));
+}
+
+/** A curve in the xy plane made solid: a band from depth `back` to `front` with a bright front edge. */
+export function ribbon(view: View3d, points: [number, number][], back: number, front: number, color: string, bias = 0): void {
+  for (let i = 1; i < points.length; i += 1) {
+    const [[x0, y0], [x1, y1]] = [points[i - 1], points[i]];
+    const light = 0.45 + (0.3 * Math.abs(x1 - x0)) / (Math.hypot(x1 - x0, y1 - y0) || 1);
+    view.face([[x0, y0, back], [x1, y1, back], [x1, y1, front], [x0, y0, front]], shade(color, light), { bias });
+  }
+  view.line(points.map(([x, y]): Vec3 => [x, y, front]), color, 2.4, { bias: bias + 60 });
 }
 
 /** "x,y x,y ..." string for polyline and polygon points. */

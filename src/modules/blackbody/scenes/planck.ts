@@ -1,9 +1,12 @@
-// Menengah level: Planck curves at two temperatures, with a movable wavelength marker.
-import { peakWavelength, planck, totalPower, VISIBLE } from '../../../core/physics/blackbody';
+// Menengah level: Planck curves at two temperatures as solid slabs on a board, with a movable wavelength marker and the two glowing
+// bodies. The front area of a slab is the total power.
+import { glowRgb, peakWavelength, planck, totalPower, VISIBLE } from '../../../core/physics/blackbody';
 import { lightRgb } from '../../../core/color';
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
-import { createKit } from '../../../core/scene-kit';
+import { stage } from '../../../core/stage3d';
 import type { Readout, Scene } from '../../../core/types';
+import { attachOrbit, type Camera, type Vec3 } from '../../../core/view3d';
+import { board, glowBall, ribbon } from './view';
 
 interface Values {
   temperature: number;
@@ -12,46 +15,55 @@ interface Values {
 }
 
 const MAX_NM = 3000;
-const X = (nm: number): number => 40 + (nm / MAX_NM) * 345;
-const BASE = 245;
-const HEIGHT = 195;
+const X = (nm: number): number => -160 + (nm / MAX_NM) * 345;
+const HEIGHT = 185;
+const BACK = -20; // front of the board
+const MIDDLE = 0; // between the slab of T2 and the slab of T1
+const FRONT = 20;
 /** Spectral power in kW per square metre per nanometre. */
 const power = (nm: number, t: number): number => planck(nm * 1e-9, t) * 1e-12;
 
 export function createScene(host: HTMLElement): Scene<Values> {
-  const kit = createKit(host, 'Kurva Planck untuk dua suhu dengan pita cahaya tampak');
+  const camera: Camera = { cx: 200, cy: 238, scale: 1, yaw: 0.14, pitch: 0.24 };
+  const { kit, view, svg } = stage(host, 'Kurva Planck untuk dua suhu sebagai lempeng padat dengan pita cahaya tampak, dan dua benda yang berpijar', camera);
+  const orbit = attachOrbit(svg, camera, () => void draw(), { yaw: 0.12, pitch: [0.1, 0.4] });
   let v: Values = { temperature: 5800, other: 4500, wavelength: 500 };
 
   const draw = (): Readout => {
     const peakNm = (t: number) => peakWavelength(t) * 1e9;
     const top = Math.max(power(peakNm(v.temperature), v.temperature), power(peakNm(v.other), v.other));
-    const Y = (value: number): number => BASE - (value / top) * HEIGHT;
-    const curve = (t: number): string => {
-      let d = '';
-      for (let nm = 50; nm <= MAX_NM; nm += 10) d += `${d ? 'L' : 'M'} ${X(nm).toFixed(1)} ${Y(power(nm, t)).toFixed(1)} `;
-      return d;
+    const Y = (value: number): number => (value / top) * HEIGHT;
+    const slab = (t: number, back: number, front: number, color: string, bias: number) => {
+      const curve: [number, number][] = [];
+      for (let nm = 50; nm <= MAX_NM; nm += nm < 1200 ? 25 : 60) curve.push([X(nm), Y(power(nm, t))]);
+      view.face([[X(50), 0, front], ...curve.map(([x, y]): Vec3 => [x, y, front]), [X(MAX_NM), 0, front]], color, { opacity: 0.3, bias: bias + 20 });
+      ribbon(view, curve, back, front, color, bias);
     };
     const here = power(v.wavelength, v.temperature);
     const peak = peakNm(v.temperature);
 
     kit.clear();
-    for (let nm = VISIBLE.from * 1e9; nm < VISIBLE.to * 1e9; nm += 10) {
-      const [r, g, b] = lightRgb(nm + 5);
-      kit.rect(X(nm), BASE - HEIGHT, X(10) - X(0) + 0.3, HEIGHT, `rgba(${r}, ${g}, ${b}, 0.28)`, 'none', 0);
+    board(view, X(0), X(MAX_NM), 0, HEIGHT + 8, BACK);
+    for (let nm = VISIBLE.from * 1e9; nm < VISIBLE.to * 1e9; nm += 20) {
+      const [r, g, b] = lightRgb(nm + 10);
+      const [x0, x1] = [X(nm), X(nm + 20)];
+      view.face([[x0, 0, BACK], [x1, 0, BACK], [x1, HEIGHT, BACK], [x0, HEIGHT, BACK]], `rgb(${r}, ${g}, ${b})`, { opacity: 0.4, stroke: 'none', bias: -5000 });
     }
-    kit.line(40, BASE, 385, BASE, 'var(--c-stage-muted)', 1);
-    kit.line(40, BASE - HEIGHT - 5, 40, BASE, 'var(--c-stage-muted)', 1);
-    for (const nm of [0, 500, 1000, 1500, 2000, 2500, 3000]) kit.text(X(nm), BASE + 14, formatNumber(nm, 0), 'k-muted', 'middle');
-    kit.text(212, BASE + 28, 'panjang gelombang λ (nm)', 'k-muted', 'middle');
-    kit.text(40, 34, 'pancaran per nm', 'k-muted');
-    kit.path(curve(v.other), '#60a5fa', 2);
-    kit.path(curve(v.temperature), '#fb923c', 2.5);
-    kit.line(X(v.wavelength), BASE - HEIGHT, X(v.wavelength), BASE, '#facc15', 1.5, '4 4');
-    kit.circle(X(v.wavelength), Y(here), 5, '#facc15', '#0f172a');
-    kit.line(260, 62, 280, 62, '#fb923c', 3);
-    kit.text(286, 66, `T₁ = ${formatNumber(v.temperature, 0)} K`, 'k-text');
-    kit.line(260, 80, 280, 80, '#60a5fa', 3);
-    kit.text(286, 84, `T₂ = ${formatNumber(v.other, 0)} K`, 'k-text');
+    view.box([(X(0) + X(MAX_NM)) / 2, -2, (BACK + FRONT) / 2], [X(MAX_NM) - X(0), 4, FRONT - BACK], '#475569', { bias: -4000 });
+    for (const nm of [0, 500, 1000, 1500, 2000, 2500, 3000]) view.label([X(nm), 0, FRONT], 'k-muted', formatNumber(nm, 0), { dy: 17 });
+    slab(v.other, BACK, MIDDLE, '#60a5fa', 0);
+    slab(v.temperature, MIDDLE, FRONT, '#fb923c', 1000);
+    const mark = X(v.wavelength);
+    view.line([[mark, 0, FRONT], [mark, HEIGHT, FRONT], [mark, HEIGHT, BACK]], '#facc15', 1.5, { dash: '4 4', bias: 3000 });
+    view.ball([mark, Y(here), FRONT], 5, '#facc15', { bias: 3100 });
+    ([[v.temperature, 'T₁', '#fb923c', 62], [v.other, 'T₂', '#60a5fa', 142]] as const).forEach(([t, name, color, x]) => {
+      const [r, g, b] = glowRgb(t);
+      glowBall(view, camera, [x, 158, 6], 15, `rgb(${r}, ${g}, ${b})`);
+      view.label([x, 158, 6], 'k-text', `${name} = ${formatNumber(t, 0)} K`, { dy: 30, fill: color });
+    });
+    view.label([X(1500), 0, FRONT], 'k-muted', 'panjang gelombang λ (nm)', { dy: 34 });
+    view.paint(kit.layer);
+    kit.text(14, 34, 'pancaran per nm', 'k-muted');
     kit.text(200, 16, `Puncak T₁ di ${formatNumber(peak, 0)} nm`, 'k-strong', 'middle');
     kit.text(200, 293, `Luas di bawah kurva T₁ = σT₁⁴ = ${formatSci(totalPower(v.temperature), 3)} W/m²`, 'k-text', 'middle');
     return {
@@ -73,7 +85,10 @@ export function createScene(host: HTMLElement): Scene<Values> {
       return draw();
     },
     tick: draw,
-    reset: () => void draw(),
+    reset() {
+      orbit.reset();
+      draw();
+    },
     destroy: kit.destroy,
   };
 }

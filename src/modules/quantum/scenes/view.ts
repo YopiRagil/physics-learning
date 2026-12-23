@@ -30,6 +30,11 @@ export function mountSvg(host: HTMLElement, ariaLabel: string): { root: HTMLDivE
   return mountSvgRoot(host, ariaLabel, STYLE);
 }
 
+/** "#rrggbb" of an [r, g, b] array, for the solids that shade their colour. */
+export function hex(rgb: [number, number, number]): string {
+  return `#${rgb.map((part) => part.toString(16).padStart(2, '0')).join('')}`;
+}
+
 /**
  * Display color of light of wavelength nm: the visible-color approximation for 380 to 780 nm, a violet marker for
  * ultraviolet and a pink marker for infrared (those are not visible, so the color is only a marker).

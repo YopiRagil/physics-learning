@@ -2,9 +2,10 @@
 // Right: the momentum triangle p = p' + p_e to scale (the arrow p has a fixed length). Below: the energy split bar and the numbers.
 // Numbers come from core/physics/compton.ts. Played, the photon flies in with all the energy and momentum; the collision splits them.
 import { ELECTRON_REST_ENERGY, electronKineticEnergy, recoilAngle, scatteredEnergy, transferredFraction } from '../../../core/physics/compton';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, HIT, MODEL_NOTE, RUN, arrow, cosText, drawCollision, electronMomentumKev, fixed, fromKev, kev, line, mountSvg, rect, rich, toKev } from './view';
+import { COLORS, HIT, MODEL_NOTE, RUN, type CollisionDrawing, arrow, cosText, drawCollision, electronMomentumKev, fixed, fromKev, kev, line, mountSvg, rect, rich, toKev } from './view';
 
 export interface EnergyValues {
   /** Incident photon energy, keV. */
@@ -25,6 +26,8 @@ export function createScene(host: HTMLElement): Scene<EnergyValues> {
   );
   const layer = svgEl('g');
   svg.append(layer);
+  let collision: CollisionDrawing;
+  const picture = createPicture3d(svg, { cx: 96, cy: 110, scale: 1, yaw: 0.16, pitch: 0.2 }, (view) => drawCollision(view, collision), 'cp-halo', { yaw: 0.35, pitch: [0.1, 0.35] });
   let readout: Readout;
   let values: EnergyValues;
   let time: number | null = null; // s since Mulai; null shows the finished picture
@@ -56,9 +59,7 @@ export function createScene(host: HTMLElement): Scene<EnergyValues> {
 
     // ---- collision (wavelength is inversely proportional to the energy, so the wave periods are in the ratio E / E')
     rich(layer, 'cp-strong', 8, 16, 'Tumbukan');
-    drawCollision(layer, {
-      cx: 92,
-      cy: 106,
+    collision = {
       photonLength: 58,
       electronLength: 44,
       periodIn: 7,
@@ -73,7 +74,8 @@ export function createScene(host: HTMLElement): Scene<EnergyValues> {
       noRecoil: 'tidak ada pental',
       showPhi: true,
       moment,
-    });
+    };
+    picture.redraw();
 
     // ---- momentum triangle
     rich(layer, 'cp-strong', 214, 16, 'Segitiga momentum');
@@ -173,6 +175,7 @@ export function createScene(host: HTMLElement): Scene<EnergyValues> {
     },
     reset() {
       time = null;
+      picture.resetView();
       if (values) render();
     },
     destroy() {
