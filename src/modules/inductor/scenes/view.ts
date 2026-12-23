@@ -1,12 +1,9 @@
-// Shared drawing helpers for the inductor scenes (SVG, viewBox 0 0 400 300): engineering-unit formatting, text, wires, a
-// battery, a resistor zigzag, a coil symbol and a small static graph. Everything is positioned from plain numbers so no
-// element can leave the stage.
+// Shared drawing helpers for the inductor scenes (SVG, viewBox 0 0 400 300): engineering-unit formatting, text and a small
+// static graph. The solid parts of the pictures are in solids.ts.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { mountSvgRoot, svgEl } from '../../../core/svg';
 
-export type Pt = [number, number];
-
-export const COLORS = { current: '#fbbf24', voltage: '#38bdf8', emf: '#f472b6', plus: '#f87171', minus: '#60a5fa' };
+export const COLORS = { current: '#fbbf24', voltage: '#38bdf8', emf: '#f472b6', coil: '#f59e0b', plus: '#f87171', minus: '#60a5fa' };
 
 const STYLE = `
 .in-text { fill: var(--c-stage-text); font: 11px var(--font-body); }
@@ -14,19 +11,10 @@ const STYLE = `
 .in-strong { fill: var(--c-stage-text); font: 700 12px var(--font-body); }
 .in-big { fill: var(--c-stage-text); font: 700 14px var(--font-body); }
 .in-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.in-wire { fill: none; stroke: #94a3b8; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.in-resistor { fill: none; stroke: #fb923c; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.in-coil { fill: none; stroke: #f59e0b; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.in-switch { fill: none; stroke: #e2e8f0; stroke-width: 3; stroke-linecap: round; }
-.in-pivot { fill: #94a3b8; }
-.in-batt { stroke: #e2e8f0; stroke-linecap: round; }
 .in-tick { stroke: var(--c-stage-muted); stroke-width: 1; }
 .in-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .in-now { stroke: var(--c-stage-text); stroke-width: 1.2; fill: none; }
 .in-curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.in-loop-front { fill: none; stroke: #f59e0b; stroke-width: 1.4; }
-.in-loop-back { fill: none; stroke: #b45309; stroke-width: 1; opacity: 0.6; }
-.in-dim { stroke: var(--c-stage-muted); stroke-width: 1; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string) {
@@ -82,57 +70,6 @@ export function addText(layer: SVGElement, cls: string, x: number, y: number, co
   const text = svgEl('text', { class: `${cls} in-halo`, x, y, 'text-anchor': anchor }, content);
   layer.append(text);
   return text;
-}
-
-function pointsAttr(points: Pt[]): string {
-  return points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-}
-
-/** A wire (grey polyline) through the given points. */
-export function drawWire(layer: SVGElement, points: Pt[]): SVGPolylineElement {
-  const line = svgEl('polyline', { class: 'in-wire', points: pointsAttr(points) });
-  layer.append(line);
-  return line;
-}
-
-/** Resistor symbol from a to b (horizontal): straight leads and a zigzag in between. */
-export function drawResistor(layer: SVGElement, a: Pt, b: Pt, amplitude = 7, teeth = 5, lead = 9): void {
-  const span = b[0] - a[0] - 2 * lead;
-  const points: Pt[] = [a, [a[0] + lead, a[1]]];
-  for (let i = 0; i < teeth; i += 1) {
-    for (const k of [0.25, 0.75]) points.push([a[0] + lead + (span * (i + k)) / teeth, a[1] + (k < 0.5 ? amplitude : -amplitude)]);
-  }
-  points.push([b[0] - lead, b[1]], b);
-  layer.append(svgEl('polyline', { class: 'in-resistor', points: pointsAttr(points) }));
-}
-
-/** Coil symbol (half-circle bumps) on a vertical wire from (x, y0) down to (x, y1), bumps to the right. */
-export function drawCoilVertical(layer: SVGElement, x: number, y0: number, y1: number, bumps = 4): void {
-  const r = (y1 - y0) / (2 * bumps);
-  let d = `M ${x} ${y0}`;
-  for (let i = 0; i < bumps; i += 1) d += ` a ${r} ${r} 0 0 1 0 ${2 * r}`;
-  layer.append(svgEl('path', { class: 'in-coil', d }));
-}
-
-/** Coil symbol (half-circle bumps) on a horizontal wire from (x0, y) to (x1, y), bumps upward. */
-export function drawCoilHorizontal(layer: SVGElement, x0: number, x1: number, y: number, bumps = 4): void {
-  const r = (x1 - x0) / (2 * bumps);
-  let d = `M ${x0} ${y}`;
-  for (let i = 0; i < bumps; i += 1) d += ` a ${r} ${r} 0 0 1 ${2 * r} 0`;
-  layer.append(svgEl('path', { class: 'in-coil', d }));
-}
-
-/** Half the distance between a battery's two plates: the wire is open between y - BAT and y + BAT. */
-export const BAT = 8;
-
-/** A battery symbol on a vertical wire centered at (x, y), + plate (long) on top, with the + and − signs on the right. */
-export function drawBattery(layer: SVGElement, x: number, y: number): void {
-  layer.append(
-    svgEl('line', { class: 'in-batt', x1: x - 15, x2: x + 15, y1: y - BAT, y2: y - BAT, 'stroke-width': 2.5 }),
-    svgEl('line', { class: 'in-batt', x1: x - 8, x2: x + 8, y1: y + BAT, y2: y + BAT, 'stroke-width': 4.5 }),
-    svgEl('text', { class: 'in-strong', x: x + 20, y: y - BAT + 4.5, 'text-anchor': 'middle', style: `fill:${COLORS.plus}` }, '+'),
-    svgEl('text', { class: 'in-strong', x: x + 20, y: y + BAT + 4, 'text-anchor': 'middle', style: `fill:${COLORS.minus}` }, '−'),
-  );
 }
 
 export interface GraphSpec {

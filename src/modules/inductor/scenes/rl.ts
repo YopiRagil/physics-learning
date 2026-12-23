@@ -3,9 +3,11 @@
 // and marks 63.2 % of the final current at t = tau. All values come from core/physics/inductor.ts (closed formulas).
 import { formatFixed, formatNumber } from '../../../core/format';
 import { inductorEnergy, inductorVoltageRise, riseCurrent, timeConstant, timeToFraction } from '../../../core/physics/inductor';
+import { createPicture3d } from '../../../core/picture3d';
 import { subLabel, svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { BAT, COLORS, addText, axisNum, createGraph, drawBattery, drawCoilVertical, drawResistor, drawWire, eng, engScale, engText, mountSvg, sample } from './view';
+import { battery, board, coil, drum, lever, wire } from './solids';
+import { COLORS, addText, axisNum, createGraph, eng, engScale, engText, mountSvg, sample } from './view';
 
 export interface RlValues {
   voltage: number; // V
@@ -19,15 +21,18 @@ const MARKERS = [1, 2, 3, 4, 5];
 const LABELLED = [1, 3, 5];
 const ONE_TAU_FRACTION = 1 - Math.exp(-1); // 63.2 %
 
-// circuit geometry
-const LEFT_X = 54;
-const COIL_X = 326;
-const TOP_Y = 40;
-const BOTTOM_Y = 100;
-const MID_Y = 70;
-const COIL: [number, number] = [48, 92];
-const SWITCH: [number, number] = [80, 106];
-const RESISTOR: [number, number] = [140, 230];
+// circuit on a board, px in world coordinates: every part sits in the back wire, the front wire leads back to the battery
+const BOARD = { half: 174, deep: 92 };
+const LEFT_X = -146;
+const RIGHT_X = 156;
+const BACK_Z = -32;
+const FRONT_Z = 32;
+const WIRE_Y = 5;
+const BATTERY_HEIGHT = 38;
+const PART_Y = 12; // axis of the coil and the resistor
+const SWITCH: [number, number] = [-112, -78];
+const RESISTOR: [number, number] = [-46, 24];
+const COIL: [number, number] = [62, 132];
 
 const GRAPH_X = 52;
 const GRAPH_WIDTH = 326;
@@ -37,27 +42,31 @@ const VOLT_GRAPH = { x: GRAPH_X, y: 208, width: GRAPH_WIDTH, height: 44 };
 export function createScene(host: HTMLElement): Scene<RlValues> {
   const { root, svg } = mountSvg(host, 'Rangkaian RL seri dengan baterai, saklar, resistor, dan induktor, serta grafik arus dan tegangan induktor terhadap waktu');
 
-  // circuit (static)
-  const circuit = svgEl('g');
-  svg.append(circuit);
-  drawWire(circuit, [[LEFT_X, MID_Y - BAT], [LEFT_X, TOP_Y], [SWITCH[0], TOP_Y]]);
-  drawWire(circuit, [[SWITCH[1], TOP_Y], [RESISTOR[0], TOP_Y]]);
-  drawWire(circuit, [[RESISTOR[1], TOP_Y], [COIL_X, TOP_Y], [COIL_X, COIL[0]]]);
-  drawWire(circuit, [[COIL_X, COIL[1]], [COIL_X, BOTTOM_Y], [LEFT_X, BOTTOM_Y], [LEFT_X, MID_Y + BAT]]);
-  drawBattery(circuit, LEFT_X, MID_Y);
-  drawResistor(circuit, [RESISTOR[0], TOP_Y], [RESISTOR[1], TOP_Y]);
-  drawCoilVertical(circuit, COIL_X, COIL[0], COIL[1]);
-  circuit.append(
-    svgEl('line', { class: 'in-switch', x1: SWITCH[0], y1: TOP_Y, x2: SWITCH[1], y2: TOP_Y }),
-    svgEl('circle', { class: 'in-pivot', cx: SWITCH[0], cy: TOP_Y, r: 3.4 }),
-    svgEl('circle', { class: 'in-pivot', cx: SWITCH[1], cy: TOP_Y, r: 3.4 }),
-  );
-  addText(svg, 'in-muted', (SWITCH[0] + SWITCH[1]) / 2, TOP_Y + 15, 'saklar', 'middle');
+  const picture = createPicture3d(svg, { cx: 200, cy: 78, scale: 1, yaw: 0.05, pitch: 0.55 }, (view) => {
+    board(view, BOARD.half, BOARD.deep);
+    const poles = battery(view, [LEFT_X, 0, 0], BATTERY_HEIGHT, 13);
+    wire(view, [poles.plus, [LEFT_X, BATTERY_HEIGHT, BACK_Z], [LEFT_X, WIRE_Y, BACK_Z], [SWITCH[0], WIRE_Y, BACK_Z]]);
+    lever(view, SWITCH[0], SWITCH[1], WIRE_Y, BACK_Z);
+    wire(view, [[SWITCH[1], WIRE_Y, BACK_Z], [RESISTOR[0] - 8, WIRE_Y, BACK_Z], [RESISTOR[0], PART_Y, BACK_Z]]);
+    drum(view, [RESISTOR[0], PART_Y, BACK_Z], [RESISTOR[1], PART_Y, BACK_Z], 9, '#fb923c');
+    const [first, last] = coil(view, [COIL[0], PART_Y, BACK_Z], [COIL[1], PART_Y, BACK_Z], 11, 9, COLORS.coil);
+    wire(view, [[RESISTOR[1], PART_Y, BACK_Z], [RESISTOR[1] + 8, WIRE_Y, BACK_Z], [COIL[0] - 8, WIRE_Y, BACK_Z], first]);
+    wire(view, [last, [COIL[1] + 8, WIRE_Y, BACK_Z], [RIGHT_X, WIRE_Y, BACK_Z], [RIGHT_X, WIRE_Y, FRONT_Z], [LEFT_X, WIRE_Y, FRONT_Z], [LEFT_X, WIRE_Y, 12]]);
+    view.label([LEFT_X, 24, 0], 'in-strong', '+', { dx: 20, dy: 2, fill: COLORS.plus });
+    view.label([LEFT_X, 4, 0], 'in-strong', '−', { dx: 20, dy: 6, fill: COLORS.minus });
+    view.label([LEFT_X, 12, 0], 'in-strong', `${formatNumber(current.voltage, 0)} V`, { dx: -17, dy: 4, anchor: 'end' });
+    view.label([(SWITCH[0] + SWITCH[1]) / 2, 12, BACK_Z], 'in-muted', 'saklar', { dy: -9 });
+    view.label([(RESISTOR[0] + RESISTOR[1]) / 2, 23, BACK_Z], 'in-text', `R = ${formatNumber(current.resistance, 0)} Ω`, { dy: -7 });
+    view.label([(COIL[0] + COIL[1]) / 2, 0, 6], 'in-text', `L = ${engText(current.inductance / 1000, 'H')}`, { dy: 4 });
+    // conventional current: out of the + pole, through the parts, back along the front wire
+    if (current.time > 0) {
+      view.arrow([34, WIRE_Y + 3, FRONT_Z], [-2, WIRE_Y + 3, FRONT_Z], COLORS.current, 4, { bias: 50 });
+      view.label([42, WIRE_Y, FRONT_Z], 'in-strong', 'I', { dy: 2, fill: COLORS.current });
+    }
+  }, 'in-halo', { yaw: 0.1, pitch: [0.35, 0.62] });
+
   addText(svg, 'in-muted', 10, 14, 'Saklar ditutup pada t = 0.');
-  const batteryLabel = addText(svg, 'in-strong', LEFT_X - 20, MID_Y + 4, '', 'end');
-  const resistorLabel = addText(svg, 'in-text', (RESISTOR[0] + RESISTOR[1]) / 2, TOP_Y - 13, '', 'middle');
-  const coilLabel = addText(svg, 'in-text', COIL_X - 10, MID_Y + 4, '', 'end');
-  const currentLabel = addText(svg, 'in-strong', (LEFT_X + COIL_X) / 2, BOTTOM_Y + 16, '', 'middle');
+  const currentLabel = addText(svg, 'in-strong', 200, 122, '', 'middle');
   const timeLabel = addText(svg, 'in-strong', 392, 14, '', 'end');
 
   // graphs: I(t) on top, V_L(t) below, both over 0..5 tau
@@ -82,6 +91,7 @@ export function createScene(host: HTMLElement): Scene<RlValues> {
   svg.insertBefore(nowLine, guides.nextSibling);
 
   let readout: Readout;
+  let current: RlValues;
 
   return {
     update(values: RlValues) {
@@ -99,10 +109,9 @@ export function createScene(host: HTMLElement): Scene<RlValues> {
       const t63 = timeToFraction(ONE_TAU_FRACTION, l, r);
       const t99 = timeToFraction(0.99, l, r);
 
-      // labels
-      batteryLabel.textContent = `${formatNumber(v, 0)} V`;
-      resistorLabel.textContent = `R = ${formatNumber(r, 0)} Ω`;
-      coilLabel.textContent = `L = ${engText(l, 'H')}`;
+      // picture and labels
+      current = values;
+      picture.redraw();
       currentLabel.textContent = `I = ${engText(i, 'A')}`;
       timeLabel.textContent = `t = ${engText(t, 's')} (${formatFixed(k, 1)}τ)`;
 
@@ -156,7 +165,10 @@ export function createScene(host: HTMLElement): Scene<RlValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (current) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

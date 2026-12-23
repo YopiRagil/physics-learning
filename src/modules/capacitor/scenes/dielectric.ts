@@ -4,10 +4,13 @@
 // the 1 mm gap is drawn far wider than to scale, and the charge marks only follow Q on a logarithmic scale.
 import { formatNumber } from '../../../core/format';
 import { DIELECTRICS, changeCapacitance, partialSlab } from '../../../core/physics/capacitor';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3 } from '../../../core/view3d';
 import { FILL } from './plates';
-import { BAT, addText, drawBattery, drawChargeMark, drawWire, eng, engText, markCount, mountSvg } from './view';
+import { battery, wire } from './solids';
+import { COLORS, addText, chargeRow, eng, engText, markCount, mountSvg } from './view';
 
 export interface DielectricValues {
   dielectric: string;
@@ -19,81 +22,77 @@ export interface DielectricValues {
 const PLATE_SIDE = 0.1; // m
 const GAP = 0.001; // m
 
-const PLATE_X = 96;
+const materialOf = (values: DielectricValues) => DIELECTRICS.find((d) => d.id === values.dielectric) ?? DIELECTRICS[0];
+
+// px, world coordinates around the middle of the plate gap
+const PLATE_X = -104;
 const PLATE_PX = 140;
-const CENTER_Y = 130;
 const GAP_PX = 34;
 const PLATE_THICKNESS = 6;
-const BATTERY_X = 30;
-const TERMINAL_BATTERY = 46;
-const TERMINAL_PLATES = 66;
+const PLATE_Y = GAP_PX / 2 + PLATE_THICKNESS / 2;
+const BATTERY_X = -172;
+const TERMINAL_BATTERY = -148;
+const TERMINAL_PLATES = -126;
+const LEAD_Y = 34; // height of the wires above and below the middle
 
 export function createScene(host: HTMLElement): Scene<DielectricValues> {
   const { root, svg } = mountSvg(host, 'Kapasitor keping sejajar dengan lempeng dielektrik yang masuk sebagian, dengan baterai terhubung atau dilepas');
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let current: { values: DielectricValues; connected: boolean; q: number };
 
-  function draw(values: DielectricValues, connected: boolean, c0: number, c1: number, q: number): void {
-    layer.replaceChildren();
-    const material = DIELECTRICS.find((d) => d.id === values.dielectric) ?? DIELECTRICS[0];
-    const fraction = values.fraction / 100;
-    const top = CENTER_Y - GAP_PX / 2;
-    const bottom = CENTER_Y + GAP_PX / 2;
-    const yTop = top - PLATE_THICKNESS / 2;
-    const yBottom = bottom + PLATE_THICKNESS / 2;
-    const plateEnd = PLATE_X + PLATE_PX;
-
+  const picture = createPicture3d(svg, { cx: 200, cy: 104, scale: 1, yaw: 0.15, pitch: 0.32 }, (view) => {
+    const { values, connected, q } = current;
+    const material = materialOf(values);
     // slab: as long as the plates, entering from the right; the part that is not between the plates sticks out to the right
-    const slabX = plateEnd - fraction * PLATE_PX;
-    layer.append(
-      svgEl('rect', {
-        class: 'cp-slab', x: slabX, y: top, width: PLATE_PX, height: GAP_PX,
-        fill: FILL[material.id] ?? 'none', 'fill-opacity': 0.45, 'stroke-dasharray': material.id === 'vacuum' ? '3 3' : 'none',
-      }),
-    );
-    addText(layer, 'cp-strong', slabX + PLATE_PX / 2, CENTER_Y + 4, `κ = ${formatNumber(material.kappa, 1)}`, 'middle');
+    const slab: Vec3 = [PLATE_X + PLATE_PX - (values.fraction / 100) * PLATE_PX + PLATE_PX / 2, 0, 0];
+    if (material.id === 'vacuum') {
+      const [a, b, c] = [PLATE_PX / 2, GAP_PX / 2, PLATE_PX / 2];
+      for (const y of [-b, b]) view.line([[-a, y, c], [a, y, c], [a, y, -c], [-a, y, -c], [-a, y, c]].map(([x, h, z]): Vec3 => [slab[0] + x, h, z]), '#94a3b8', 1, { dash: '3 3' });
+    } else view.box(slab, [PLATE_PX, GAP_PX, PLATE_PX], FILL[material.id], { opacity: 0.7 });
+    view.label(slab, 'cp-strong', `κ = ${formatNumber(material.kappa, 1)}`, { dy: 26 });
 
-    // wires and battery
-    if (connected) {
-      drawWire(layer, [[PLATE_X, yTop], [BATTERY_X, yTop], [BATTERY_X, CENTER_Y - BAT]]);
-      drawWire(layer, [[PLATE_X, yBottom], [BATTERY_X, yBottom], [BATTERY_X, CENTER_Y + BAT]]);
-    } else {
-      // the battery is taken away: both wires end in open terminals
-      drawWire(layer, [[PLATE_X, yTop], [TERMINAL_PLATES, yTop]]);
-      drawWire(layer, [[PLATE_X, yBottom], [TERMINAL_PLATES, yBottom]]);
-      drawWire(layer, [[TERMINAL_BATTERY, yTop], [BATTERY_X, yTop], [BATTERY_X, CENTER_Y - BAT]]);
-      drawWire(layer, [[TERMINAL_BATTERY, yBottom], [BATTERY_X, yBottom], [BATTERY_X, CENTER_Y + BAT]]);
-      for (const x of [TERMINAL_BATTERY, TERMINAL_PLATES]) {
-        for (const y of [yTop, yBottom]) layer.append(svgEl('circle', { cx: x, cy: y, r: 3, fill: 'var(--c-stage)', stroke: '#94a3b8', 'stroke-width': 1.5 }));
+    // battery and wires; a removed battery leaves both wires with open ends
+    const poles = battery(view, [BATTERY_X, -20, 0], 40, 11);
+    for (const [pole, side] of [[poles.plus, 1], [poles.minus, -1]] as const) {
+      const y = side * LEAD_Y;
+      const plateEnd: Vec3[] = [[PLATE_X - 8, y, 0], [PLATE_X - 8, side * PLATE_Y, 0], [PLATE_X, side * PLATE_Y, 0]];
+      if (connected) wire(view, [pole, [BATTERY_X, y, 0], ...plateEnd], side * 30);
+      else {
+        wire(view, [pole, [BATTERY_X, y, 0], [TERMINAL_BATTERY, y, 0]], side * 30);
+        wire(view, [[TERMINAL_PLATES, y, 0], ...plateEnd], side * 30);
+        for (const x of [TERMINAL_BATTERY, TERMINAL_PLATES]) view.ball([x, y, 0], 3.2, '#94a3b8', { bias: 40 });
       }
     }
-    drawBattery(layer, BATTERY_X, CENTER_Y);
-    addText(layer, 'cp-strong', BATTERY_X, CENTER_Y + BAT + 36, engText(values.voltage, 'V'), 'middle');
+    view.label([BATTERY_X, 0, 0], 'cp-strong', '+', { dx: 18, dy: -10, fill: COLORS.plus });
+    view.label([BATTERY_X, 0, 0], 'cp-strong', '−', { dx: 18, dy: 16, fill: COLORS.minus });
+    view.label([BATTERY_X, -LEAD_Y, 0], 'cp-strong', engText(values.voltage, 'V'), { dy: 18 });
 
     // plates and charge marks (even spacing: only the amount of Q is schematic)
-    layer.append(
-      svgEl('rect', { class: 'cp-plate', x: PLATE_X, y: top - PLATE_THICKNESS, width: PLATE_PX, height: PLATE_THICKNESS, rx: 2 }),
-      svgEl('rect', { class: 'cp-plate', x: PLATE_X, y: bottom, width: PLATE_PX, height: PLATE_THICKNESS, rx: 2 }),
-    );
+    const middle = PLATE_X + PLATE_PX / 2;
+    view.box([middle, -PLATE_Y, 0], [PLATE_PX, PLATE_THICKNESS, PLATE_PX], '#a3b1c2', { bias: -40 });
+    view.box([middle, PLATE_Y, 0], [PLATE_PX, PLATE_THICKNESS, PLATE_PX], '#b6c2d1', { bias: 40 });
     const n = markCount(q, 1e-10, 1e-6, 10);
-    for (let i = 0; i < n; i += 1) {
-      const x = PLATE_X + (PLATE_PX * (i + 0.5)) / n;
-      drawChargeMark(layer, x, yTop, true);
-      drawChargeMark(layer, x, yBottom, false);
-    }
+    chargeRow(view, PLATE_X, PLATE_PX, PLATE_Y, PLATE_PX / 2, n, true);
+    chargeRow(view, PLATE_X, PLATE_PX, -PLATE_Y, PLATE_PX / 2, n, false);
+  }, 'cp-halo', { yaw: 0.6, pitch: [0.1, 0.55] });
 
+  function draw(values: DielectricValues, connected: boolean, c0: number, c1: number, q: number): void {
+    current = { values, connected, q };
+    picture.redraw();
+    layer.replaceChildren();
     addText(layer, 'cp-muted', 10, 20, connected ? 'Baterai terhubung: tegangan V tetap.' : 'Baterai dilepas: muatan Q tetap.');
-    addText(layer, 'cp-text', PLATE_X + PLATE_PX / 2, bottom + PLATE_THICKNESS + 16, 'Keping 10 cm × 10 cm, jarak 1 mm', 'middle');
-    addText(layer, 'cp-big', 200, 205, `C₀ = ${engText(c0, 'F')}  →  C = ${engText(c1, 'F')}`, 'middle');
-    addText(layer, 'cp-text', 200, 228, `${material.name} masuk ${formatNumber(values.fraction, 0)} % dari panjang keping`, 'middle');
+    addText(layer, 'cp-text', 200, 190, 'Keping 10 cm × 10 cm, jarak 1 mm', 'middle');
+    addText(layer, 'cp-big', 200, 215, `C₀ = ${engText(c0, 'F')}  →  C = ${engText(c1, 'F')}`, 'middle');
+    addText(layer, 'cp-text', 200, 236, `${materialOf(values).name} masuk ${formatNumber(values.fraction, 0)} % dari panjang keping`, 'middle');
     addText(layer, 'cp-muted', 200, 270, 'Gambar skematis: jarak 1 mm digambar jauh lebih lebar dari skala,', 'middle');
     addText(layer, 'cp-muted', 200, 283, 'dan tanda + dan − hanya menunjukkan besar Q, bukan sebarannya.', 'middle');
   }
 
   return {
     update(values: DielectricValues) {
-      const material = DIELECTRICS.find((d) => d.id === values.dielectric) ?? DIELECTRICS[0];
+      const material = materialOf(values);
       const connected = values.battery === 'connected';
       const v0 = values.voltage;
       const c0 = partialSlab(PLATE_SIDE, PLATE_SIDE, GAP, material.kappa, 0);
@@ -131,7 +130,10 @@ export function createScene(host: HTMLElement): Scene<DielectricValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (current) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

@@ -1,5 +1,5 @@
 // Lanjut level: the slab as a magnetic-field sensor. Top left: V_H against B from 0 to 500 mT (a straight line through the origin
-// for fixed I and t) with the chosen point. Top right: the Hall angle between the total electric field and the current, drawn
+// for fixed I and t) with the chosen point. Top right: the slab in 3D with the Hall angle between the total electric field and the current, drawn
 // ten times larger than the real angle and saying so. Middle: |V_H| of the three materials at the same I, B and t on a log scale
 // (1 pV to 1 V). Bottom: resistivity, mobility, longitudinal voltage, V_H/V = mu B w/L, sensitivity S = 1/(n e t) and the
 // power V I. Every number comes from core/physics/hall-effect.ts. Static scene.
@@ -16,14 +16,15 @@ import {
   longitudinalVoltage,
   resistivity,
 } from '../../../core/physics/hall-effect';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3 } from '../../../core/view3d';
 import {
   COLORS,
   COPPER_NOTE,
   MATERIAL_IDS,
   MODEL_NOTE,
-  arrow,
   carrierColor,
   fixed,
   materialOf,
@@ -75,28 +76,55 @@ export function createScene(host: HTMLElement): Scene<SensorValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let current: SensorValues;
+
+  // The slab stands upright: the current flows to +x and B points to +z, toward the viewer. Both kinds of carriers are pushed to
+  // the bottom edge (-y), so the Hall field points down for electrons and up for holes.
+  const picture = createPicture3d(svg, { cx: 308, cy: 86, scale: 1, yaw: -0.24, pitch: 0.2 }, (view) => {
+    const m = materialOf(current.material);
+    const [half, high, front] = [72, 32, 5];
+    const down = m.sign < 0 ? -1 : 1; // sign of the Hall field along y
+    view.box([0, 0, 0], [2 * half, 2 * high, 2 * front], '#475569', { bias: -200 });
+    const edge = (y: number, sign: number) =>
+      view.face([[-half, y - 4, front], [half, y - 4, front], [half, y + 4, front], [-half, y + 4, front]], sign < 0 ? COLORS.electron : COLORS.hole, { opacity: 0.55, bias: -100 });
+    edge(high - 4, -m.sign);
+    edge(4 - high, m.sign);
+    view.label([half, high - 4, front], 'he-strong', m.sign < 0 ? '+' : '−', { dx: 8, dy: 5 });
+    view.label([half, 4 - high, front], 'he-strong', m.sign < 0 ? '−' : '+', { dx: 8, dy: 5 });
+
+    const from: Vec3 = [-half + 6, -8 * down, front + 1];
+    const point = (length: number, angle: number): Vec3 => [from[0] + length * Math.cos(angle), from[1] + down * length * Math.sin(angle), from[2]];
+    for (const x of [34, 60]) view.arrow([x, -20 * down, front], [x, -20 * down, front + 46], COLORS.field, 1.8, { bias: 60, opacity: 0.8 });
+    view.label([60, -20 * down, front + 46], 'he-small', 'B', { dx: -7, dy: 10, fill: COLORS.field });
+    view.arrow(from, point(80, 0), COLORS.current, 3, { bias: 100 });
+    view.label(point(80, 0), 'he-small', 'I', { dx: 6, dy: down < 0 ? 0 : 7, fill: COLORS.current });
+    const drawn = (Math.min(hallAngleDeg(m, toTesla(current.field)) * ANGLE_EXAGGERATION, 45) * Math.PI) / 180;
+    view.arrow(from, point(76, drawn), COLORS.electric, 2.5, { bias: 101 });
+    view.label(point(76, drawn), 'he-small', 'E total', { dy: down < 0 ? 12 : -6, fill: COLORS.electric });
+    if (drawn > 0.01) view.line(Array.from({ length: 13 }, (_, i) => point(40, (drawn * i) / 12)), '#e2e8f0', 1.2, { bias: 102 });
+  }, 'he-halo', { yaw: 0.35, pitch: [0.1, 0.4] });
 
   return {
     update(values: SensorValues) {
       const m = materialOf(values.material);
-      const current = toAmpere(values.current);
+      const amperes = toAmpere(values.current);
       const field = toTesla(values.field);
       const thickness = toMetre(values.thickness);
-      const vh = hallVoltage(m, current, field, thickness);
+      const vh = hallVoltage(m, amperes, field, thickness);
       const rh = hallCoefficient(m);
       const rho = resistivity(m);
       const muH = hallMobility(m);
       const thetaDeg = hallAngleDeg(m, field);
       const tanTheta = Math.tan((thetaDeg * Math.PI) / 180);
-      const vLong = longitudinalVoltage(m, current, thickness);
+      const vLong = longitudinalVoltage(m, amperes, thickness);
       const ratio = Math.abs(vh) / vLong;
       const sens = currentSensitivity(m, thickness);
-      const power = vLong * current;
+      const power = vLong * amperes;
       const color = carrierColor(m);
       layer.replaceChildren();
 
       // ---- V_H against B
-      const vEnd = hallVoltage(m, current, toTesla(B_MAX_MT), thickness);
+      const vEnd = hallVoltage(m, amperes, toTesla(B_MAX_MT), thickness);
       const positive = vEnd > 0;
       const { x, y, width, height } = PLOT;
       const bottom = y + height;
@@ -128,37 +156,19 @@ export function createScene(host: HTMLElement): Scene<SensorValues> {
       const offset = labelY === wantedY ? 8 : 22;
       rich(layer, 'he-strong', ptX + (labelRight ? offset : -offset), labelY, hallText(vh), labelRight ? 'start' : 'end', COLORS.point);
 
-      // ---- Hall angle (exaggerated)
-      const ox = 232;
-      const oy = 78;
-      const len = 120;
-      rich(layer, 'he-muted', 226, 14, 'Sudut Hall θ');
-      rich(layer, 'he-small', 226, 27, 'digambar 10× lebih besar');
-      arrow(layer, ox, oy, ox + len, oy, COLORS.current, 3);
-      rich(layer, 'he-small', ox + len + 4, oy + 3, 'I');
-      // electrons: the top edge is higher, so the Hall field points down (-y, down on screen); holes: up
-      const drawn = (Math.min(thetaDeg * ANGLE_EXAGGERATION, 45) * Math.PI) / 180;
-      const down = m.sign < 0 ? 1 : -1;
-      const ex = ox + len * Math.cos(drawn);
-      const ey = oy + down * len * Math.sin(drawn);
-      arrow(layer, ox, oy, ex, ey, COLORS.electric, 2.5);
-      rich(layer, 'he-small', ex + 2, ey + (down > 0 ? 12 : -5), 'E total', 'end', COLORS.electric);
-      // arc
-      const ar = 44;
-      if (drawn > 0.01) {
-        const ax = ox + ar * Math.cos(drawn);
-        const ay = oy + down * ar * Math.sin(drawn);
-        layer.append(svgEl('path', { d: `M${ox + ar} ${oy} A${ar} ${ar} 0 0 ${down > 0 ? 1 : 0} ${px(ax)} ${px(ay)}`, fill: 'none', stroke: '#e2e8f0', 'stroke-width': 1 }));
-      }
-      rich(layer, 'he-text', 232, oy + (down > 0 ? -12 : 22), `θ = ${sig3(thetaDeg)}°`, 'start');
-      rich(layer, 'he-small', 232, 134, `tan θ = μ B = ${sig3OrSci(tanTheta)}`);
+      // ---- Hall angle (exaggerated) on the slab
+      current = values;
+      picture.redraw();
+      rich(layer, 'he-muted', 226, 14, 'θ digambar 10× lebih besar');
+      rich(layer, 'he-text', 226, 30, `Sudut Hall θ = ${sig3(thetaDeg)}°`);
+      rich(layer, 'he-small', 226, 150, `tan θ = μ B = ${sig3OrSci(tanTheta)}`);
 
       // ---- three materials on a log scale
       rich(layer, 'he-muted', 8, 163, `|V_{H}| tiga bahan pada I = ${values.current} mA, B = ${values.field} mT, t = ${values.thickness} μm (skala log)`);
       const lx = (v: number) => BARS.x + ((Math.log10(v) - LOG_MIN) / (LOG_MAX - LOG_MIN)) * BARS.width;
       MATERIAL_IDS.forEach((id, i) => {
         const mat = MATERIALS[id];
-        const value = hallVoltage(mat, current, field, thickness);
+        const value = hallVoltage(mat, amperes, field, thickness);
         const by = BARS.y0 + i * BARS.gap;
         const chosen = id === m.id;
         const end = Math.max(BARS.x + 1, Math.min(lx(Math.abs(value)), BARS.x + BARS.width));
@@ -226,7 +236,10 @@ export function createScene(host: HTMLElement): Scene<SensorValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (current) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

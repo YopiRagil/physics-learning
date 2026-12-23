@@ -4,12 +4,12 @@
 // current) is the same for every slider setting, so dot speed compares moments of one run, not different settings.
 import { formatNumber } from '../../../core/format';
 import { chargingVoltage, dischargingVoltage, rcCurrent, timeConstant } from '../../../core/physics/capacitor';
+import { createPicture3d } from '../../../core/picture3d';
 import { subLabel, svgEl } from '../../../core/svg';
 import type { Scene } from '../../../core/types';
-import {
-  BAT, COLORS, REAL_SECONDS, addText, chain, createFlow, createGraph, drawBattery, drawChargeMark, drawResistor, drawWire,
-  engScale, eng, engText, mountSvg, num, rateNote, sample, zigzag,
-} from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { battery, board, drum, lever, wire } from './solids';
+import { COLORS, REAL_SECONDS, addText, createFlow, createGraph, engScale, eng, engText, mountSvg, num, rateNote, sample } from './view';
 
 export interface RcValues {
   resistance: number; // kOhm
@@ -22,16 +22,18 @@ const RUN_TAUS = 5;
 const MARKERS = [1, 3, 5];
 const SPEED_AT_FULL_CURRENT = 100; // px/s
 
-// circuit geometry
-const LEFT_X = 54;
-const CAP_X = 326;
-const TOP_Y = 48;
-const BOTTOM_Y = 112;
-const MID_Y = 80;
-const PLATE_TOP_Y = 75;
-const PLATE_BOTTOM_Y = 85;
-const RESISTOR: [number, number] = [130, 230];
-const SWITCH: [number, number] = [80, 106];
+// circuit on a board, px in world coordinates: the back wire carries the switch and the resistor, the front wire the capacitor
+const BOARD = { half: 174, deep: 100 };
+const LEFT_X = -146;
+const RIGHT_X = 156;
+const BACK_Z = -38;
+const FRONT_Z = 38;
+const WIRE_Y = 5;
+const BATTERY_HEIGHT = 40;
+const PLATES_X = [84, 106]; // the plate on the right is reached first by the charging current
+const PLATE_HEIGHT = 32;
+const RESISTOR: [number, number] = [-30, 50];
+const SWITCH: [number, number] = [-112, -78];
 
 const GRAPH_X = 52;
 const GRAPH_WIDTH = 326;
@@ -40,44 +42,42 @@ const AMP_GRAPH = { x: GRAPH_X, y: 220, width: GRAPH_WIDTH, height: 46 };
 
 export function createScene(host: HTMLElement): Scene<RcValues> {
   const { root, svg } = mountSvg(host, 'Rangkaian RC: baterai atau kapasitor bermuatan, saklar, resistor, kapasitor, dan grafik tegangan serta arus terhadap waktu');
-  const wires = svgEl('g');
-  svg.append(wires);
+  const flowTop = createFlow();
+  const flowBottom = createFlow();
+  let fraction = 0; // of V0 on the capacitor now
 
-  // static wires; the battery side depends on the mode
-  drawWire(wires, [[LEFT_X, TOP_Y], [SWITCH[0], TOP_Y]]);
-  drawWire(wires, [[SWITCH[1], TOP_Y], [RESISTOR[0], TOP_Y]]);
-  drawWire(wires, [[RESISTOR[1], TOP_Y], [CAP_X, TOP_Y], [CAP_X, PLATE_TOP_Y]]);
-  drawWire(wires, [[CAP_X, PLATE_BOTTOM_Y], [CAP_X, BOTTOM_Y], [LEFT_X, BOTTOM_Y]]);
-  const leftBatteryWires = svgEl('g');
-  drawWire(leftBatteryWires, [[LEFT_X, TOP_Y], [LEFT_X, MID_Y - BAT]]);
-  drawWire(leftBatteryWires, [[LEFT_X, BOTTOM_Y], [LEFT_X, MID_Y + BAT]]);
-  const leftPlainWire = svgEl('g');
-  drawWire(leftPlainWire, [[LEFT_X, TOP_Y], [LEFT_X, BOTTOM_Y]]);
-  const batteryLayer = svgEl('g');
-  drawBattery(batteryLayer, LEFT_X, MID_Y);
-  const batteryLabel = addText(batteryLayer, 'cp-strong', LEFT_X - 20, MID_Y + 4, '', 'end');
-  const zig = zigzag([RESISTOR[0], TOP_Y], [RESISTOR[1], TOP_Y]);
-  drawResistor(wires, zig);
-  // switch (closed): pivot, contact and a lever lying on the wire
-  wires.append(
-    svgEl('line', { class: 'cp-switch', x1: SWITCH[0], y1: TOP_Y, x2: SWITCH[1], y2: TOP_Y }),
-    svgEl('circle', { class: 'cp-pivot', cx: SWITCH[0], cy: TOP_Y, r: 3.4 }),
-    svgEl('circle', { class: 'cp-pivot', cx: SWITCH[1], cy: TOP_Y, r: 3.4 }),
-  );
-  // capacitor plates
-  wires.append(
-    svgEl('line', { class: 'cp-cap', x1: CAP_X - 14, x2: CAP_X + 14, y1: PLATE_TOP_Y, y2: PLATE_TOP_Y }),
-    svgEl('line', { class: 'cp-cap', x1: CAP_X - 14, x2: CAP_X + 14, y1: PLATE_BOTTOM_Y, y2: PLATE_BOTTOM_Y }),
-  );
-  svg.append(leftBatteryWires, leftPlainWire, batteryLayer);
-  const flowTop = createFlow(svg);
-  const flowBottom = createFlow(svg);
-  const plusMark = drawChargeMark(svg, CAP_X + 24, PLATE_TOP_Y, true);
-  const minusMark = drawChargeMark(svg, CAP_X + 24, PLATE_BOTTOM_Y, false);
+  const picture = createPicture3d(svg, { cx: 200, cy: 82, scale: 1, yaw: 0.12, pitch: 0.55 }, (view) => {
+    board(view, BOARD.half, BOARD.deep);
+    const base: Vec3 = [LEFT_X, 0, 0];
+    if (charging) {
+      const poles = battery(view, base, BATTERY_HEIGHT, 13);
+      wire(view, [poles.plus, [LEFT_X, BATTERY_HEIGHT, BACK_Z], [LEFT_X, WIRE_Y, BACK_Z]]);
+      wire(view, [[LEFT_X, WIRE_Y, 12], [LEFT_X, WIRE_Y, FRONT_Z]]);
+      view.label([LEFT_X, 26, 0], 'cp-strong', '+', { dx: 20, dy: 2, fill: COLORS.plus });
+      view.label([LEFT_X, 4, 0], 'cp-strong', '−', { dx: 20, dy: 6, fill: COLORS.minus });
+      view.label([LEFT_X, 12, 0], 'cp-strong', engText(v0, 'V'), { dx: -18, dy: 4, anchor: 'end' });
+    } else wire(view, [[LEFT_X, WIRE_Y, BACK_Z], [LEFT_X, WIRE_Y, FRONT_Z]]);
+    wire(view, [[LEFT_X, WIRE_Y, BACK_Z], [SWITCH[0], WIRE_Y, BACK_Z]]);
+    lever(view, SWITCH[0], SWITCH[1], WIRE_Y, BACK_Z);
+    wire(view, [[SWITCH[1], WIRE_Y, BACK_Z], [RESISTOR[0], WIRE_Y, BACK_Z]]);
+    drum(view, [RESISTOR[0], WIRE_Y + 4, BACK_Z], [RESISTOR[1], WIRE_Y + 4, BACK_Z], 9, '#fb923c', { bias: 8 });
+    wire(view, [[RESISTOR[1], WIRE_Y, BACK_Z], [RIGHT_X, WIRE_Y, BACK_Z], [RIGHT_X, WIRE_Y, FRONT_Z], [PLATES_X[1], WIRE_Y, FRONT_Z]]);
+    wire(view, [[PLATES_X[0], WIRE_Y, FRONT_Z], [LEFT_X, WIRE_Y, FRONT_Z]]);
+    view.label([(SWITCH[0] + SWITCH[1]) / 2, 12, BACK_Z], 'cp-text', 'saklar', { dy: -9 });
+    view.label([(RESISTOR[0] + RESISTOR[1]) / 2, 20, BACK_Z], 'cp-text', `R = ${engText(r, 'Ω')}`, { dy: -8 });
 
-  addText(svg, 'cp-text', (SWITCH[0] + SWITCH[1]) / 2, TOP_Y - 12, 'saklar', 'middle');
-  const resistorLabel = addText(svg, 'cp-text', (RESISTOR[0] + RESISTOR[1]) / 2, TOP_Y - 14, '', 'middle');
-  const capacitorLabel = addText(svg, 'cp-text', CAP_X, BOTTOM_Y + 15, '', 'end');
+    // capacitor: two plates across the front wire; the charge marks fade in with the voltage
+    PLATES_X.forEach((x, i) => {
+      const color = i === 1 ? COLORS.plus : COLORS.minus;
+      view.box([x, PLATE_HEIGHT / 2, FRONT_Z], [4, PLATE_HEIGHT, 38], '#e2e8f0', { bias: 5 * i });
+      for (const [y, z] of [[24, 19], [12, 19], [32, 6]]) view.ball([x, y, FRONT_Z + z], 3.4, color, { bias: 30, opacity: 0.15 + 0.85 * fraction });
+      view.label([x, PLATE_HEIGHT, FRONT_Z - 19], 'cp-strong', i === 1 ? '+' : '−', { dy: -4, fill: color });
+    });
+    view.label([PLATES_X[0], 0, FRONT_Z + 14], 'cp-text', `C = ${engText(c, 'F')}`, { dx: -8, dy: 4, anchor: 'end' });
+    flowTop.draw(view);
+    flowBottom.draw(view);
+  }, 'cp-halo', { yaw: 0.12, pitch: [0.35, 0.62] });
+
   const caption = addText(svg, 'cp-muted', 10, 14, '');
   const timeLabel = addText(svg, 'cp-strong', 392, 14, '', 'end');
 
@@ -119,18 +119,11 @@ export function createScene(host: HTMLElement): Scene<RcValues> {
     tau = timeConstant(r, c);
     i0 = v0 / r;
     rate = (RUN_TAUS * tau) / REAL_SECONDS;
-    leftBatteryWires.setAttribute('visibility', charging ? 'visible' : 'hidden');
-    batteryLayer.setAttribute('visibility', charging ? 'visible' : 'hidden');
-    leftPlainWire.setAttribute('visibility', charging ? 'hidden' : 'visible');
-    batteryLabel.textContent = engText(v0, 'V');
-    resistorLabel.textContent = `R = ${engText(r, 'Ω')}`;
-    capacitorLabel.textContent = `C = ${engText(c, 'F')}`;
     caption.textContent = charging ? 'Mengisi: baterai mengisi kapasitor lewat R.' : 'Mengosongkan: kapasitor melepas muatan lewat R.';
     // dots travel along the charging direction; a negative speed reverses them
-    const start: [number, number] = charging ? [LEFT_X, MID_Y - BAT] : [LEFT_X, MID_Y];
-    const end: [number, number] = charging ? [LEFT_X, MID_Y + BAT] : [LEFT_X, MID_Y];
-    flowTop.setPath(chain([start], [[LEFT_X, TOP_Y], [SWITCH[0], TOP_Y]], zig, [[CAP_X, TOP_Y], [CAP_X, PLATE_TOP_Y - 3]]));
-    flowBottom.setPath(chain([[CAP_X, PLATE_BOTTOM_Y + 3], [CAP_X, BOTTOM_Y], [LEFT_X, BOTTOM_Y]], [end]));
+    const start: Vec3[] = charging ? [[LEFT_X, BATTERY_HEIGHT, 0], [LEFT_X, BATTERY_HEIGHT, BACK_Z]] : [[LEFT_X, WIRE_Y, 0]];
+    flowTop.setPath([...start, [LEFT_X, WIRE_Y, BACK_Z], [RIGHT_X, WIRE_Y, BACK_Z], [RIGHT_X, WIRE_Y, FRONT_Z], [PLATES_X[1] + 5, WIRE_Y, FRONT_Z]]);
+    flowBottom.setPath([[PLATES_X[0] - 5, WIRE_Y, FRONT_Z], [LEFT_X, WIRE_Y, FRONT_Z], [LEFT_X, WIRE_Y, charging ? 14 : 0]]);
     // graphs
     const ampScale = engScale(i0);
     voltGraph.setScale(v0, ['0', num(v0 / 2), num(v0)]);
@@ -160,12 +153,11 @@ export function createScene(host: HTMLElement): Scene<RcValues> {
     ampGraph.setSolid(sample((s) => rcCurrent(v0, r, c, s * RUN_TAUS * tau), u, count));
     voltGraph.setDot(u, v);
     ampGraph.setDot(u, i);
-    const fraction = v / v0;
-    plusMark.setAttribute('opacity', (0.15 + 0.85 * fraction).toFixed(2));
-    minusMark.setAttribute('opacity', (0.15 + 0.85 * fraction).toFixed(2));
+    fraction = v / v0;
     const speed = time === 0 ? 0 : (charging ? 1 : -1) * SPEED_AT_FULL_CURRENT * (i / i0); // charges rest until Mulai
     flowTop.setSpeed(speed);
     flowBottom.setSpeed(speed);
+    picture.redraw();
     timeLabel.textContent = `t = ${engText(time, 's')}`;
   }
 
@@ -234,15 +226,16 @@ export function createScene(host: HTMLElement): Scene<RcValues> {
     tick(dt: number) {
       if (!done) {
         t += dt * rate;
-        draw();
         flowTop.advance(dt);
         flowBottom.advance(dt);
+        draw();
       }
       return readout();
     },
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (values) {
         flowTop.reset();
         flowBottom.reset();

@@ -3,10 +3,9 @@
 // One drawn turn stands for 100 real turns. Values are RMS.
 import { loadCurrent, primaryCurrent, secondaryVoltage } from '../../../core/physics/transformer';
 import { formatNumber } from '../../../core/format';
+import { createPicture3d } from '../../../core/picture3d';
 import type { Readout, Scene } from '../../../core/types';
-import {
-  COLORS, CORE, addText, createBar, setRich, createTransformer, drawResistor, drawSecondaryWires, drawSource, mountSvg, prefixed, sig4, withPrefix,
-} from './view';
+import { COLORS, addText, createBar, drawResistor, drawTransformer, mountSvg, prefixed, setRich, sig4, withPrefix } from './view';
 
 export interface IdealValues {
   /** V (RMS) */
@@ -33,19 +32,21 @@ export function kindText(np: number, ns: number): string {
 
 const SOURCE_X = 62;
 const LOAD_X = 338;
-const MID_Y = 125;
+const LOAD_HALF = 22;
 
 export function createScene(host: HTMLElement): Scene<IdealValues> {
   const { root, svg } = mountSvg(host, 'Transformator ideal dengan sumber bolak-balik di kumparan primer dan resistor di kumparan sekunder');
   addText(svg, 'tf-strong', 8, 14, 'Transformator ideal: tidak ada daya yang hilang');
-  const drawing = createTransformer(svg);
-  drawSource(svg, SOURCE_X, MID_Y);
-  drawSecondaryWires(svg, LOAD_X, MID_Y - 22, MID_Y + 22);
-  drawResistor(svg, LOAD_X, MID_Y - 22, MID_Y + 22);
+  let loops: [number, number] = [1, 1];
+  let resistorText = '';
+  const picture = createPicture3d(svg, { cx: 200, cy: 127, scale: 1, yaw: 0.22, pitch: 0.18 }, (view) => {
+    drawTransformer(view, loops[0], loops[1], LOAD_HALF);
+    drawResistor(view, LOAD_HALF);
+    view.label([LOAD_X - 200, 0, 0], 'tf-text', resistorText, { dx: -14, dy: 4, anchor: 'end' });
+  }, 'tf-halo', { yaw: 0.2, pitch: [0.1, 0.28] });
 
-  const npLabel = addText(svg, 'tf-text', CORE.x0 + 12, 40, '', 'middle');
-  const nsLabel = addText(svg, 'tf-text', CORE.x1 - 12, 40, '', 'middle');
-  const rLabel = addText(svg, 'tf-text tf-halo', LOAD_X - 12, MID_Y + 4, '', 'end');
+  const npLabel = addText(svg, 'tf-text', 152, 40, '', 'middle');
+  const nsLabel = addText(svg, 'tf-text', 248, 40, '', 'middle');
   const vpLabel = addText(svg, 'tf-strong', SOURCE_X, 192, '', 'middle');
   const ipLabel = addText(svg, 'tf-text', SOURCE_X, 206, '', 'middle');
   const vsLabel = addText(svg, 'tf-strong', LOAD_X, 192, '', 'middle');
@@ -62,11 +63,12 @@ export function createScene(host: HTMLElement): Scene<IdealValues> {
   function update(values: IdealValues): Readout {
     const { vp, np, ns, resistance } = values;
     const { vs, is, ip, powerIn, powerOut } = computeIdeal(values);
-    drawing.setLoops(Math.round(np / 100), Math.round(ns / 100));
+    loops = [Math.round(np / 100), Math.round(ns / 100)];
+    resistorText = `R = ${formatNumber(resistance, 0)} Ω`;
+    picture.redraw();
 
     setRich(npLabel, `N_p = ${formatNumber(np, 0)}`);
     setRich(nsLabel, `N_s = ${formatNumber(ns, 0)}`);
-    setRich(rLabel, `R = ${formatNumber(resistance, 0)} Ω`);
     setRich(vpLabel, `V_p = ${formatNumber(vp, 0)} V`);
     setRich(ipLabel, `I_p = ${prefixed(ip, 'A', sig4)}`);
     setRich(vsLabel, `V_s = ${prefixed(vs, 'V', sig4)}`);
@@ -102,7 +104,10 @@ export function createScene(host: HTMLElement): Scene<IdealValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (readout) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

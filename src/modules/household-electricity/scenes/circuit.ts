@@ -1,9 +1,11 @@
 // Menengah level: appliances in parallel behind one MCB; the total current is compared with the breaker rating.
 import { MAINS_VOLTAGE, loadCurrent } from '../../../core/physics/household';
 import { formatFixed, formatNumber } from '../../../core/format';
+import { BEHIND, createPicture3d } from '../../../core/picture3d';
 import { createKit } from '../../../core/scene-kit';
 import type { Readout, Scene } from '../../../core/types';
 import { APPLIANCES } from './data';
+import { drawAppliance } from './models';
 
 export interface CircuitValues {
   led: string;
@@ -14,37 +16,60 @@ export interface CircuitValues {
   mcb: string;
 }
 
+interface House {
+  branches: { id: string; name: string; watts: number; on: boolean }[];
+  rating: number;
+  tripped: boolean;
+}
+
+const MCB_X = -126;
+
 export function createScene(host: HTMLElement): Scene<CircuitValues> {
   const kit = createKit(host, 'Instalasi rumah: alat tersambung paralel pada 220 volt di belakang satu MCB');
   let readout: Readout;
+  let house: House | null = null;
+  const svg = kit.layer.ownerSVGElement as SVGSVGElement;
+  // the installation hangs on a wall: live wire above, neutral wire below, one appliance per branch
+  const picture = createPicture3d(svg, { cx: 200, cy: 142, scale: 1, yaw: 0.14, pitch: 0.14 }, (view) => {
+    if (!house) return;
+    const { branches, rating, tripped } = house;
+    const live = tripped ? '#64748b' : '#facc15';
+    const [top, bottom, shelf] = [78, -76, -22];
+    view.box([0, 0, -16], [378, 192, 6], '#1b2a3d', { bias: BEHIND });
+    view.line([[-184, top, 0], [MCB_X, top, 0]], '#facc15', 4);
+    view.line([[MCB_X, top, 0], [180, top, 0]], live, 4);
+    view.line([[-184, bottom, 0], [180, bottom, 0]], '#94a3b8', 4);
+    view.label([-184, top, 0], 'k-strong', `${MAINS_VOLTAGE} V`, { dy: -13, anchor: 'start' });
+    // breaker: the lever points up when it is closed and down after it tripped
+    view.box([MCB_X, top, 2], [64, 30, 20], tripped ? '#f87171' : '#4ade80', { bias: 20 });
+    view.box([MCB_X + 22, top + (tripped ? -5 : 5), 16], [8, 11, 9], '#0f172a', { bias: 40 });
+    view.label([MCB_X - 7, top, 12], 'k-strong', `MCB ${rating} A`, { dy: 4 });
+    view.label([MCB_X, top - 15, 12], 'k-strong', tripped ? 'PUTUS' : 'tersambung', { dy: 14, fill: tripped ? '#f87171' : '#4ade80' });
+    branches.forEach((b, i) => {
+      const x = -48 + i * 54;
+      const flows = b.on && !tripped;
+      const wire = { dash: b.on ? undefined : '4 4', bias: -20 };
+      view.line([[x, top, 0], [x, shelf + 8, 0]], flows ? '#facc15' : '#64748b', 2.4, wire);
+      view.line([[x, shelf, 0], [x, bottom, 0]], flows ? '#facc15' : '#64748b', 2.4, wire);
+      view.box([x, shelf - 2, 2], [46, 4, 28], '#475569', { bias: -5 });
+      drawAppliance(view, b.id, [x, shelf, 2], flows);
+      view.label([x, top, 0], 'k-strong', `${b.watts} W`, { dy: -7 });
+      view.label([x, shelf - 4, 16], flows ? 'k-text' : 'k-muted', b.name, { dy: 13 });
+      view.label([x, bottom, 0], 'k-text', flows ? `${formatFixed(loadCurrent(b.watts), 2)} A` : '0 A', { dy: 17 });
+    });
+  }, 'k-halo', { yaw: 0.3, pitch: [0.05, 0.35] });
   return {
     update(values: CircuitValues) {
-      const branches = (['led', 'iron', 'pump', 'ac'] as const).map((id) => ({ ...APPLIANCES[id], on: values[id] === 'on' }));
-      branches.push({ name: 'Beban lain', watts: values.extra, on: values.extra > 0 });
+      const branches = (['led', 'iron', 'pump', 'ac'] as const).map((id) => ({ id: id as string, ...APPLIANCES[id], on: values[id] === 'on' }));
+      branches.push({ id: 'extra', name: 'Beban lain', watts: values.extra, on: values.extra > 0 });
       const power = branches.reduce((sum, b) => sum + (b.on ? b.watts : 0), 0);
       const total = loadCurrent(power);
       const rating = Number(values.mcb);
       const tripped = total > rating;
-      const live = tripped ? '#64748b' : '#facc15';
+      house = { branches, rating, tripped };
 
       kit.clear();
-      kit.line(20, 60, 380, 60, live, 3);
-      kit.line(20, 220, 380, 220, '#94a3b8', 3);
-      kit.text(20, 34, `${MAINS_VOLTAGE} V`, 'k-strong');
-      kit.rect(56, 46, 70, 28, tripped ? '#f87171' : '#4ade80');
-      kit.text(91, 64, `MCB ${rating} A`, 'k-strong', 'middle', '#0f172a');
-      kit.text(91, 90, tripped ? 'PUTUS' : 'tersambung', 'k-strong', 'middle', tripped ? '#f87171' : '#4ade80');
-      branches.forEach((b, i) => {
-        const x = 150 + i * 56;
-        const flows = b.on && !tripped;
-        kit.line(x, 60, x, 120, flows ? '#facc15' : '#64748b', 2, b.on ? undefined : '4 4');
-        kit.rect(x - 22, 120, 44, 44, flows ? '#38bdf8' : '#334155', '#94a3b8');
-        kit.line(x, 164, x, 220, flows ? '#facc15' : '#64748b', 2, b.on ? undefined : '4 4');
-        kit.text(x, 138, `${b.watts}`, 'k-strong', 'middle');
-        kit.text(x, 153, 'W', 'k-muted', 'middle');
-        kit.text(x, 178 + (i % 2) * 14, b.name, 'k-muted', 'middle');
-        kit.text(x, 238, flows ? `${formatFixed(loadCurrent(b.watts), 2)} A` : '0 A', 'k-text', 'middle');
-      });
+      picture.redraw();
       kit.text(8, 268, `Arus total yang diminta: ${formatFixed(total, 2)} A, batas MCB: ${rating} A`, 'k-strong');
       kit.text(8, 288, tripped ? 'Arus melebihi batas, MCB memutus semua alat.' : 'Setiap alat mendapat 220 V penuh karena paralel.', 'k-muted');
 
@@ -63,7 +88,10 @@ export function createScene(host: HTMLElement): Scene<CircuitValues> {
       return readout;
     },
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (house) picture.redraw();
+    },
     destroy: kit.destroy,
   };
 }

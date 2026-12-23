@@ -1,10 +1,13 @@
-// Menengah level: the same AC source across a resistor, an inductor and a capacitor, one row each. Every row plots v and i
+// Menengah level: the same AC source across a resistor, an inductor and a capacitor, one row each. Every row
+// shows the component in 3D and plots v and i
 // (both drawn with the same height so the phase is easy to compare) and the phase relation: the current is in phase with the
 // voltage across a resistor, lags it by 90 degrees across an inductor, and leads it by 90 degrees across a capacitor.
 // Reactances and peak currents come from core/physics/ac.ts; the curves are steady-state formulas, never integrated.
 import { capacitiveReactance, currentAt, inductiveReactance, voltageAt } from '../../../core/physics/ac';
+import { createPicture3d } from '../../../core/picture3d';
 import { subLabel, svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import { coil, drum, wire } from './solids';
 import type { Box } from './view';
 import { COLORS, PERIODS, addLegend, addText, advanceSweep, amps, createCurve, createCursor, createPlot, createTimeAxis, mountSvg, ms, num, sample, slowLine, slowNote } from './view';
 
@@ -32,8 +35,9 @@ const ROWS: RowSpec[] = [
   { kind: 'inductor', name: 'Induktor', phi: Math.PI / 2, phase: 'Arus tertinggal 90° dari tegangan', top: 102 },
   { kind: 'capacitor', name: 'Kapasitor', phi: -Math.PI / 2, phase: 'Arus mendahului tegangan 90°', top: 182 },
 ];
-const PLOT_X = 108;
-const PLOT_WIDTH = 282;
+const PART_X = 128; // screen x of the drawn components
+const PLOT_X = 164;
+const PLOT_WIDTH = 226;
 const PLOT_HEIGHT = 52;
 const MARGIN = 1.15;
 const LEFT = 8;
@@ -60,7 +64,7 @@ export function createScene(host: HTMLElement): Scene<ComponentsValues> {
   });
   const axis = createTimeAxis(svg, rows[2].plot);
   const slowText = addText(svg, 'ca-muted', 8, 275, '');
-  addLegend(svg, 8, 289, [{ text: 'v', color: COLORS.voltage }, { text: 'biru,' }, { text: 'i', color: COLORS.current }, { text: 'oranye. Tinggi kurva disamakan, jadi bandingkan fasenya' }]);
+  addLegend(svg, 8, 289, [{ text: 'v', color: COLORS.voltage }, { text: 'biru,' }, { text: 'i', color: COLORS.current }, { text: 'oranye (panah: i sesaat). Tinggi kurva disamakan.' }]);
 
   let values!: ComponentsValues;
   let xl = 0;
@@ -68,6 +72,26 @@ export function createScene(host: HTMLElement): Scene<ComponentsValues> {
   let omega = 0;
   let u = 0;
   let started = false;
+
+  // One solid component per row, beside its plot, with an arrow for the present current (positive to the right).
+  const camera = { cx: PART_X, cy: 142, scale: 1, yaw: 0.25, pitch: 0.2 };
+  const picture = createPicture3d(svg, camera, (view) => {
+    for (const { spec } of rows) {
+      const y = (camera.cy - (spec.top + 14 + PLOT_HEIGHT / 2)) / Math.cos(camera.pitch);
+      const lead = (from: number, to: number) => wire(view, [[from, y, 0], [to, y, 0]], -5);
+      lead(-30, -17);
+      lead(17, 30);
+      if (spec.kind === 'resistor') drum(view, [-19, y, 0], [19, y, 0], 9, '#d97706');
+      else if (spec.kind === 'inductor') coil(view, [-19, y, 0], [19, y, 0], 10, 6, '#f59e0b');
+      else {
+        lead(-18, -5);
+        lead(5, 18);
+        for (const x of [-5, 5]) view.box([x, y, 0], [3, 28, 24], '#cbd5e1');
+      }
+      const share = currentAt(1, omega, spec.phi, (u * PERIODS) / values.frequency);
+      if (Math.abs(share) > 0.03) view.arrow([0, y + 21, 0], [26 * share, y + 21, 0], COLORS.current, 4, { bias: 100 });
+    }
+  }, 'ca-halo', { yaw: 0.6, pitch: [0.1, 0.5] });
 
   const peakCurrent = (kind: Kind): number => values.vmax / (kind === 'resistor' ? values.resistance : kind === 'inductor' ? xl : xc);
 
@@ -103,6 +127,7 @@ export function createScene(host: HTMLElement): Scene<ComponentsValues> {
   }
 
   function draw(): void {
+    picture.redraw();
     const t = (u * PERIODS) / values.frequency;
     for (const row of rows) row.cursor.place(u, [voltageAt(1, omega, t), currentAt(1, omega, row.spec.phi, t)]);
     timeLabel.textContent = `t = ${ms(t)} ms`;
@@ -146,6 +171,7 @@ export function createScene(host: HTMLElement): Scene<ComponentsValues> {
     reset() {
       u = 0;
       started = false;
+      picture.resetView();
       if (values) draw();
     },
     destroy() {

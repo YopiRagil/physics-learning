@@ -1,13 +1,15 @@
-// Dasar level: a charge moving across a uniform magnetic field that points into the page. The magnetic force |q| v B
+// Dasar level: a charge moving across a uniform magnetic field that points away from the viewer (3D picture). The magnetic force |q| v B
 // is perpendicular to the velocity, so the speed stays constant and the path is a circle of radius r = m v / (|q| B),
 // with a period T = 2 pi m / (|q| B) that does not depend on the speed. Real periods are nanoseconds, so the motion is slowed
 // by a fixed factor shown on screen. The circle is drawn to scale (5 px per mm).
 import { ELECTRON_MASS, ELEMENTARY_CHARGE } from '../../../core/physics/constants';
 import { cyclotronMotion } from '../../../core/physics/magnetism';
 import { formatFixed, formatSci } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { arc, BEHIND, createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, fieldCrosses, mountSvg } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, mountSvg } from './view';
 
 interface Particle {
   name: string;
@@ -19,8 +21,7 @@ const PARTICLES: Record<string, Particle> = {
   positron: { name: 'Positron', charge: ELEMENTARY_CHARGE }, // twin of the electron: same mass, opposite charge
 };
 
-const CX = 200;
-const CY = 150;
+const POLE = { width: 320, height: 184, z: 44 }; // px, pole plates in front of and behind the orbit
 const PX_PER_MM = 5;
 const SLOWDOWN = 2e8; // screen seconds per physical second
 const ARROW_V = 36;
@@ -42,34 +43,52 @@ export function computeLorentz({ particle, speed, field }: LorentzValues): Loren
 }
 
 export function createScene(host: HTMLElement): Scene<LorentzValues> {
-  const { root, svg } = mountSvg(host, 'Partikel bermuatan bergerak melingkar dalam medan magnet yang menembus bidang gambar');
+  const { root, svg } = mountSvg(host, 'Partikel bermuatan bergerak melingkar dalam medan magnet yang menjauhi pengamat');
 
-  const orbit = svgEl('circle', { class: 'mg-dim', cx: CX, cy: CY });
-  const radiusLine = svgEl('line', { class: 'mg-dim' });
-  const radiusLabel = svgEl('text', { class: 'mg-strong', x: 20, y: 264 }); // fixed spot, so it never sits on the arrows
-  const particle = svgEl('circle', { r: 6.5, stroke: '#0b1220', 'stroke-width': 1.2 });
-  const velocityArrow = svgEl('polygon', { fill: COLORS.velocity });
-  const forceArrow = svgEl('polygon', { fill: COLORS.force });
-  const velocityLabel = svgEl('text', { fill: COLORS.velocity, 'font-weight': 700, 'font-size': 12, 'text-anchor': 'middle', class: 'mg-halo' }, 'v');
-  const forceLabel = svgEl('text', { fill: COLORS.force, 'font-weight': 700, 'font-size': 12, 'text-anchor': 'middle', class: 'mg-halo' }, 'F');
+  const radiusLabel = svgEl('text', { class: 'mg-strong', x: 20, y: 290 }); // fixed spot, so it never sits on the arrows
   const timeLabel = svgEl('text', { class: 'mg-strong', x: 390, y: 18, 'text-anchor': 'end' });
   const slowLabel = svgEl('text', { class: 'mg-muted', x: 390, y: 33, 'text-anchor': 'end' });
 
   svg.append(
-    svgEl('text', { class: 'mg-muted', x: 10, y: 18 }, 'Medan magnet B masuk ke bidang (×)'),
+    svgEl('text', { class: 'mg-muted', x: 10, y: 18 }, 'Medan magnet B menjauhi kita, dari N ke S'),
     timeLabel,
     slowLabel,
-    fieldCrosses([30, 70, 110, 150, 190, 230, 270, 310, 350, 385], [50, 90, 130, 170, 210, 250]),
-    orbit,
-    svgEl('circle', { cx: CX, cy: CY, r: 2.5, fill: 'var(--c-stage-muted)' }),
-    radiusLine,
     radiusLabel,
-    velocityArrow, forceArrow, velocityLabel, forceLabel,
-    particle,
-    svgEl('line', { x1: 20, y1: 284, x2: 20 + 10 * PX_PER_MM, y2: 284, stroke: 'var(--c-stage-text)', 'stroke-width': 2 }),
-    svgEl('text', { class: 'mg-muted', x: 20 + 5 * PX_PER_MM, y: 280, 'text-anchor': 'middle' }, '10 mm'),
     svgEl('text', { class: 'mg-muted', x: 390, y: 290, 'text-anchor': 'end' }, 'panah v dan F tidak sebanding dengan nilainya'),
   );
+
+  // The orbit lies in the plane z = 0 (x to the right, y up) and B points along -z, away from the viewer.
+  const picture = createPicture3d(svg, { cx: 200, cy: 145, scale: 1, yaw: 0.25, pitch: 0.2 }, (view) => {
+    const [w, h] = [POLE.width / 2, POLE.height / 2];
+    view.box([0, 0, -POLE.z - 5], [POLE.width, POLE.height, 10], '#1e3a5f', { bias: BEHIND });
+    view.line([[-w, -h, POLE.z], [w, -h, POLE.z], [w, h, POLE.z], [-w, h, POLE.z], [-w, -h, POLE.z]], '#ef4444', 1, { dash: '4 4', opacity: 0.6, bias: 400 });
+    view.label([w, -h, -POLE.z], 'mg-strong', 'S', { dx: -10, dy: -6, fill: '#93c5fd' });
+    view.label([w, -h, POLE.z], 'mg-strong', 'N (di depan, hanya tepinya)', { dx: -4, dy: -5, anchor: 'end', fill: '#fca5a5' });
+    for (const x of [-128, -64, 0, 64, 128]) for (const y of [-70, 0, 70]) view.arrow([x, y, POLE.z], [x, y, 2 - POLE.z], COLORS.field, 1.2, { opacity: 0.6 });
+    view.label([-128, 70, POLE.z], 'mg-strong', 'B', { dx: -10, dy: 4, fill: '#cbd5e1' });
+
+    const radiusPx = calc.radius * 1e3 * PX_PER_MM;
+    // Angle of the particle (counter-clockwise from +x): starts at the bottom of the circle and turns by `rotation`.
+    const alpha = -Math.PI / 2 + (calc.rotation * calc.angularFrequency * t) / SLOWDOWN;
+    const at: Vec3 = [radiusPx * Math.cos(alpha), radiusPx * Math.sin(alpha), 0];
+    const color = calc.rotation > 0 ? COLORS.positive : COLORS.negative;
+    view.line(arc([0, 0, 0], radiusPx), '#e2e8f0', 1.2, { dash: '3 3' });
+    view.line([[0, 0, 0], at], '#94a3b8', 1, { dash: '3 3' });
+    view.ball([0, 0, 0], 2.5, '#94a3b8');
+    view.ball(at, 7, color, { bias: 100 });
+    // Velocity is tangent (direction of travel); force q v x B points to the center.
+    const along = (length: number): Vec3 => [at[0] - calc.rotation * Math.sin(alpha) * length, at[1] + calc.rotation * Math.cos(alpha) * length, 0];
+    const inward = (length: number): Vec3 => [at[0] - Math.cos(alpha) * length, at[1] - Math.sin(alpha) * length, 0];
+    view.arrow(at, along(ARROW_V), COLORS.velocity, 4, { bias: 90 });
+    view.label(along(ARROW_V + 12), 'mg-strong', 'v', { dy: 4, fill: COLORS.velocity });
+    // The force arrow stops short of the center on small orbits, so it never points past the center.
+    const forceLength = Math.min(ARROW_F, radiusPx - 4);
+    if (forceLength >= 6) view.arrow(at, inward(forceLength), COLORS.force, 4, { bias: 90 });
+    if (forceLength >= 14) view.label(inward(forceLength + 10), 'mg-strong', 'F', { dy: 4, fill: COLORS.force });
+    // scale of the orbit plane
+    view.line([[-160, -108, 0], [-160 + 10 * PX_PER_MM, -108, 0]], '#e2e8f0', 2, { bias: 400 });
+    view.label([-160 + 5 * PX_PER_MM, -108, 0], 'mg-muted', '10 mm', { dy: 13 });
+  }, 'mg-halo', { yaw: 0.55, pitch: [0.1, 0.35] });
 
   // Assigned by the first update(), before anything is drawn.
   let values!: LorentzValues;
@@ -77,35 +96,7 @@ export function createScene(host: HTMLElement): Scene<LorentzValues> {
   let t = 0; // screen seconds
 
   function draw(): void {
-    const radiusPx = calc.radius * 1e3 * PX_PER_MM;
-    // Angle of the particle (math convention, y up): starts at the bottom of the circle and turns by `rotation`.
-    const alpha = -Math.PI / 2 + (calc.rotation * calc.angularFrequency * t) / SLOWDOWN;
-    const x = CX + radiusPx * Math.cos(alpha);
-    const y = CY - radiusPx * Math.sin(alpha);
-    orbit.setAttribute('r', radiusPx.toFixed(1));
-    particle.setAttribute('cx', x.toFixed(1));
-    particle.setAttribute('cy', y.toFixed(1));
-    particle.setAttribute('fill', calc.rotation > 0 ? COLORS.positive : COLORS.negative);
-
-    // Velocity is tangent (direction of travel); force points to the center. Screen y is flipped.
-    const vx = -calc.rotation * Math.sin(alpha);
-    const vy = -calc.rotation * Math.cos(alpha);
-    velocityArrow.setAttribute('points', arrowPoints(x, y, x + vx * ARROW_V, y + vy * ARROW_V, 4));
-    velocityLabel.setAttribute('x', (x + vx * (ARROW_V + 12)).toFixed(1));
-    velocityLabel.setAttribute('y', (y + vy * (ARROW_V + 12) + 4).toFixed(1));
-    const fx = -Math.cos(alpha);
-    const fy = Math.sin(alpha);
-    // The force arrow stops short of the center on small orbits, so it never points past the center.
-    const forceLength = Math.min(ARROW_F, radiusPx - 4);
-    forceArrow.setAttribute('points', forceLength < 6 ? '' : arrowPoints(x, y, x + fx * forceLength, y + fy * forceLength, 4));
-    forceLabel.style.display = forceLength < 14 ? 'none' : '';
-    forceLabel.setAttribute('x', (x + fx * (forceLength + 10)).toFixed(1));
-    forceLabel.setAttribute('y', (y + fy * (forceLength + 10) + 4).toFixed(1));
-
-    radiusLine.setAttribute('x1', String(CX));
-    radiusLine.setAttribute('y1', String(CY));
-    radiusLine.setAttribute('x2', x.toFixed(1));
-    radiusLine.setAttribute('y2', y.toFixed(1));
+    picture.redraw();
     radiusLabel.textContent = `r = ${formatFixed(calc.radius * 1e3, 1)} mm`;
 
     timeLabel.textContent = `t = ${formatFixed((t / SLOWDOWN) * 1e9, 1)} ns`;
@@ -153,6 +144,7 @@ export function createScene(host: HTMLElement): Scene<LorentzValues> {
     },
     reset() {
       t = 0;
+      picture.resetView();
       if (calc) draw();
     },
     destroy() {

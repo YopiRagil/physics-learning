@@ -1,13 +1,15 @@
-// Dasar level: a parallel-plate capacitor seen from the side, connected to a battery. The learner sets the plate area, the gap,
+// Dasar level: a parallel-plate capacitor drawn in 3D, connected to a battery. The learner sets the plate area, the gap,
 // the dielectric and the voltage; the screen shows C = kappa eps0 A / d, Q = C V, E = V / d and U = (1/2) C V^2 (closed formulas
 // in core/physics/capacitor.ts). The drawing is schematic: plate length and gap follow the sliders only in direction, and the
 // number of charge marks follows Q on a logarithmic scale.
 import { formatNumber, formatSci } from '../../../core/format';
 import { DIELECTRICS, charge, energy, field, parallelPlate } from '../../../core/physics/capacitor';
 import { VACUUM_PERMITTIVITY } from '../../../core/physics/constants';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { BAT, COLORS, addText, drawBattery, drawChargeMark, drawWire, eng, engText, markCount, mountSvg } from './view';
+import { battery, wire } from './solids';
+import { COLORS, addText, chargeRow, eng, engText, markCount, mountSvg } from './view';
 
 export interface PlatesValues {
   area: number; // cm^2
@@ -19,10 +21,12 @@ export interface PlatesValues {
 /** Fill color of each dielectric in the drawing (vacuum stays empty). */
 export const FILL: Record<string, string> = { vacuum: 'none', teflon: '#a78bfa', paper: '#fbbf24', glass: '#22d3ee', water: '#3b82f6' };
 
-const CENTER_X = 240;
-const CENTER_Y = 150;
+const materialOf = (values: PlatesValues) => DIELECTRICS.find((d) => d.id === values.dielectric) ?? DIELECTRICS[0];
+
+const PLATE_X = 45; // px, middle of the plates in the picture
 const PLATE_THICKNESS = 6;
-const BATTERY_X = 40;
+const PLATE_DEPTH = 0.6; // of the drawn plate length
+const BATTERY_X = -160;
 const MARK_SPACING = 11;
 const MAX_MARKS = 16;
 const FIELD_LINES = 6; // fixed on purpose: the picture does not show the field strength
@@ -32,66 +36,59 @@ export function createScene(host: HTMLElement): Scene<PlatesValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let current: { values: PlatesValues; q: number };
 
-  function draw(values: PlatesValues, capacitance: number, q: number): void {
-    layer.replaceChildren();
-    const material = DIELECTRICS.find((d) => d.id === values.dielectric) ?? DIELECTRICS[0];
+  const picture = createPicture3d(svg, { cx: 200, cy: 136, scale: 1, yaw: 0.2, pitch: 0.3 }, (view) => {
+    const { values, q } = current;
+    const material = materialOf(values);
     const length = Math.max(60, 220 * Math.sqrt(values.area / 200));
+    const depth = length * PLATE_DEPTH;
     const gapPx = 10 + 35 * values.gap;
-    const x0 = CENTER_X - length / 2;
-    const x1 = CENTER_X + length / 2;
-    const top = CENTER_Y - gapPx / 2;
-    const bottom = CENTER_Y + gapPx / 2;
-    const yTop = top - PLATE_THICKNESS / 2;
-    const yBottom = bottom + PLATE_THICKNESS / 2;
+    const [x0, x1] = [PLATE_X - length / 2, PLATE_X + length / 2];
+    const plateY = gapPx / 2 + PLATE_THICKNESS / 2;
 
-    // dielectric between the plates
-    layer.append(
-      svgEl('rect', {
-        x: x0, y: top, width: length, height: gapPx,
-        fill: FILL[material.id] ?? 'none', 'fill-opacity': 0.35,
-        stroke: '#94a3b8', 'stroke-width': 1, 'stroke-dasharray': material.id === 'vacuum' ? '3 3' : 'none',
-      }),
-    );
-    // wires and battery (+ plate on top, so the top plate is positive)
-    drawWire(layer, [[BATTERY_X, CENTER_Y - BAT], [BATTERY_X, yTop], [x0, yTop]]);
-    drawWire(layer, [[BATTERY_X, CENTER_Y + BAT], [BATTERY_X, yBottom], [x0, yBottom]]);
-    drawBattery(layer, BATTERY_X, CENTER_Y);
-    addText(layer, 'cp-strong', BATTERY_X, Math.max(CENTER_Y + BAT + 18, yBottom + 18), engText(values.voltage, 'V'), 'middle');
-    // plates
-    layer.append(
-      svgEl('rect', { class: 'cp-plate', x: x0, y: top - PLATE_THICKNESS, width: length, height: PLATE_THICKNESS, rx: 2 }),
-      svgEl('rect', { class: 'cp-plate', x: x0, y: bottom, width: length, height: PLATE_THICKNESS, rx: 2 }),
-    );
+    // wires and battery (+ pole on top, so the top plate is positive)
+    const poles = battery(view, [BATTERY_X, -22, 0], 44, 12);
+    wire(view, [poles.plus, [BATTERY_X, Math.max(30, plateY), 0], [x0 - 20, Math.max(30, plateY), 0], [x0 - 20, plateY, 0], [x0, plateY, 0]]);
+    wire(view, [poles.minus, [BATTERY_X, -Math.max(30, plateY), 0], [x0 - 20, -Math.max(30, plateY), 0], [x0 - 20, -plateY, 0], [x0, -plateY, 0]], -50);
+    view.label([BATTERY_X, 0, 0], 'cp-strong', '+', { dx: 20, dy: -12, fill: COLORS.plus });
+    view.label([BATTERY_X, 0, 0], 'cp-strong', '−', { dx: 20, dy: 20, fill: COLORS.minus });
+    view.label([BATTERY_X, 0, 0], 'cp-strong', engText(values.voltage, 'V'), { dx: -16, dy: 4, anchor: 'end' });
+
+    // plates with the dielectric between them
+    view.box([PLATE_X, -plateY, 0], [length, PLATE_THICKNESS, depth], '#a3b1c2', { bias: -20 });
+    if (material.id === 'vacuum') {
+      for (const x of [x0, x1]) view.line([[x, -gapPx / 2, depth / 2], [x, gapPx / 2, depth / 2]], '#94a3b8', 1, { dash: '3 3' });
+    } else view.box([PLATE_X, 0, 0], [length, gapPx, depth], FILL[material.id], { opacity: 0.45 });
+    view.box([PLATE_X, plateY, 0], [length, PLATE_THICKNESS, depth], '#b6c2d1', { bias: 20 });
     // charge marks follow Q; the field lines are a fixed schematic set (their number does not show E)
     const n = Math.min(markCount(q, 1e-12, 1e-5, MAX_MARKS), Math.floor(length / MARK_SPACING));
-    for (let i = 0; i < n; i += 1) {
-      const x = x0 + (length * (i + 0.5)) / n;
-      drawChargeMark(layer, x, yTop, true);
-      drawChargeMark(layer, x, yBottom, false);
-    }
+    chargeRow(view, x0, length, plateY, depth / 2, n, true);
+    chargeRow(view, x0, length, -plateY, depth / 2, n, false);
     const lines = Math.max(2, Math.min(FIELD_LINES, Math.floor(length / MARK_SPACING)));
     for (let i = 0; i < lines; i += 1) {
       const x = x0 + (length * (i + 0.5)) / lines;
-      const tip = bottom - 1;
-      layer.append(
-        svgEl('line', { class: 'cp-field', x1: x, y1: top + 1, x2: x, y2: tip - 4 }),
-        svgEl('polygon', { class: 'cp-field-head', points: `${x - 3},${tip - 5} ${x + 3},${tip - 5} ${x},${tip}` }),
-      );
+      for (const z of [-depth / 4, depth / 4]) view.arrow([x, gapPx / 2 - 1, z], [x, 1 - gapPx / 2, z], '#facc15', 1.4, { bias: z > 0 ? 10 : 5 });
     }
-    const labelX = x1 + 8;
-    addText(layer, 'cp-strong', labelX, yTop + 4, '+Q');
-    addText(layer, 'cp-strong', labelX, yBottom + 4, '−Q');
-    addText(layer, 'cp-text', CENTER_X, top - PLATE_THICKNESS - 10, `Dielektrik: ${material.name} (κ = ${formatNumber(material.kappa, 1)})`, 'middle');
-    addText(layer, 'cp-text', CENTER_X, bottom + PLATE_THICKNESS + 16, `A = ${formatNumber(values.area, 0)} cm²   d = ${formatNumber(values.gap, 1)} mm`, 'middle');
-    addText(layer, 'cp-strong', CENTER_X, bottom + PLATE_THICKNESS + 38, `C = ${engText(capacitance, 'F')}`, 'middle');
+    view.label([x1, plateY, 0], 'cp-strong', '+Q', { dx: 8, dy: 4, anchor: 'start' });
+    view.label([x1, -plateY, 0], 'cp-strong', '−Q', { dx: 8, dy: 4, anchor: 'start' });
+  }, 'cp-halo', { yaw: 0.7, pitch: [0.1, 0.6] });
+
+  function draw(values: PlatesValues, capacitance: number, q: number): void {
+    current = { values, q };
+    picture.redraw();
+    layer.replaceChildren();
+    const material = materialOf(values);
+    addText(layer, 'cp-text', 200, 20, `Dielektrik: ${material.name} (κ = ${formatNumber(material.kappa, 1)})`, 'middle');
+    addText(layer, 'cp-text', 200, 229, `A = ${formatNumber(values.area, 0)} cm²   d = ${formatNumber(values.gap, 1)} mm`, 'middle');
+    addText(layer, 'cp-strong', 200, 248, `C = ${engText(capacitance, 'F')}`, 'middle');
     addText(layer, 'cp-muted', 200, 270, 'Gambar skematis (bukan skala): makin besar Q, makin banyak tanda', 'middle');
     addText(layer, 'cp-muted', 200, 283, '+ dan −; garis medan menunjuk dari keping + ke keping −.', 'middle');
   }
 
   return {
     update(values: PlatesValues) {
-      const material = DIELECTRICS.find((d) => d.id === values.dielectric) ?? DIELECTRICS[0];
+      const material = materialOf(values);
       const area = values.area * 1e-4; // m^2
       const gap = values.gap * 1e-3; // m
       const c = parallelPlate(area, gap, material.kappa);
@@ -117,7 +114,10 @@ export function createScene(host: HTMLElement): Scene<PlatesValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (current) picture.redraw();
+    },
     destroy() {
       root.remove();
     },
