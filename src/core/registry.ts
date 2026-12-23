@@ -778,6 +778,24 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Buka sekat dan lihat gas menyebar, sentuhkan balok panas dan dingin, lalu hitung banyaknya susunan energi.',
     load: () => import('@/modules/entropy/manifest'),
   },
+  {
+    id: 'kepler',
+    title: 'Hukum Kepler',
+    summary: 'Ikuti planet yang ngebut di dekat Matahari, bandingkan periode delapan planet, dan cari tahu apa yang menentukan bentuk orbit.',
+    load: () => import('@/modules/kepler/manifest'),
+  },
+  {
+    id: 'hydraulics',
+    title: 'Hidrolik: Dongkrak, Rem, dan Alat Berat',
+    summary: 'Angkat satu ton dengan tangan, injak rem mobil, dan gerakkan silinder alat berat dengan minyak.',
+    load: () => import('@/modules/hydraulics/manifest'),
+  },
+  {
+    id: 'electromagnet',
+    title: 'Elektromagnet: Bel dan Derek Magnet',
+    summary: 'Ubah paku menjadi magnet, lihat bel memutus arusnya sendiri, dan angkat besi tua dengan derek magnet.',
+    load: () => import('@/modules/electromagnet/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
