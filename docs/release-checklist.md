@@ -2056,13 +2056,9 @@ Berlaku untuk 109 tingkat dengan `animated: false` (`src/core/sweep.ts`). Mulai 
 | Menggeser slider yang sedang bergerak | putaran berhenti, nilai mengikuti pelajar |
 | Menggeser slider lain | putaran terus berjalan |
 
-## Semua tingkat menjadi 3D (mulai 2026-12-23)
+## Semua tingkat menjadi 3D (2026-12-23)
 
-Desain: `docs/specs/2026-12-23-modules-3d-design.md`. Hanya gambar yang berubah; 3.876 kombinasi slider di 333 tingkat menghasilkan angka, rumus, dan catatan yang identik dengan sebelumnya (dijalankan tanpa browser, waktu berjalan ikut dibandingkan).
-
-| Kelompok | Modul yang sudah diubah |
-|---|---|
-| Mekanika | gerak lurus, hukum Newton, gerak melingkar, kerja dan energi, momentum (masing-masing 3 tingkat) |
+Desain: `docs/specs/2026-12-23-modules-3d-design.md`. Semua 333 tingkat kini bisa diputar (237 diubah pada pekerjaan ini). Hanya gambar dan beberapa kalimat penjelas gambar yang berubah: di 3.876 kombinasi slider, angka dan rumus identik dengan sebelumnya (dijalankan tanpa browser, waktu berjalan ikut dibandingkan). Catatan simulasi berubah kalimatnya di empat tingkat: tata surya Dasar, gas Lanjut, medan magnet Menengah, dan Mach Dasar.
 
 | Pemeriksaan | Hasil yang diharapkan |
 |---|---|
@@ -2070,5 +2066,10 @@ Desain: `docs/specs/2026-12-23-modules-3d-design.md`. Hanya gambar yang berubah;
 | Ulang | arah pandang dan gerak kembali ke awal |
 | Newton Lanjut: 4 kg, 2 kg, μ = 0,20, Mulai | balok dan beban bergerak sama jauh, katrol ikut berputar |
 | Momentum Menengah: nilai awal | bola berpisah 90,0° |
+| Medan magnet Menengah: θ = 90° | arus ke bawah, B ke kanan, panah gaya F ke arah kita |
+| Magnetisme Dasar: elektron | berputar searah jarum jam, F menuju pusat lingkaran |
+| Gelombang EM Menengah | E ke atas dan B ke depan pada saat yang sama, rambat ke kanan |
+| Dispersi Lanjut: h = 10° | merah di sisi luar pelangi utama, ungu di sisi luar pelangi kedua |
 
-- [ ] Uji lima modul ini di ponsel sungguhan.
+- [ ] Uji beberapa modul di ponsel sungguhan (geser, kelancaran animasi).
+- [ ] Pemeriksa fisika membaca kalimat yang disesuaikan (daftar modul di spec).

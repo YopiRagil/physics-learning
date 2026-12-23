@@ -38,6 +38,7 @@ Kelompok mengikuti `src/core/curriculum.ts`.
 - Uji di ponsel sungguhan dan pemeriksaan fisika tetap oleh manusia.
 
 ## Status
-- Selesai: gerak lurus, hukum Newton, gerak melingkar, kerja dan energi, momentum (15 tingkat).
-- Belum: 222 tingkat, termasuk sisa kelompok mekanika.
-- Alat bersama untuk tingkat berikutnya ada di `src/core/picture3d.ts` (lantai, panah gaya, busur, pegas, jalan melingkar, balok berarah).
+- Selesai (2026-12-23): semua 333 tingkat bisa diputar. 237 tingkat diubah pada pekerjaan ini; 96 tingkat sudah 3D sebelumnya.
+- Alat bersama: `src/core/picture3d.ts` (lantai, panah gaya, busur, pegas, jalan melingkar, balok berarah) dan `src/core/globe3d.ts` (bola dengan sisi terang dan gelap, garis di permukaan bola, garis yang lewat di belakang bola).
+- Teks pelajaran yang menjelaskan gambar lama disesuaikan di: rotasi, tata surya, gas, medan magnet, magnetisme, polarisasi, optik, dan Mach. Isi fisikanya tidak diubah, tetapi kalimatnya perlu dibaca pemeriksa fisika.
+- Bisa dirapikan nanti: beberapa bentuk (papan rangkaian, baterai, lensa, pita gelombang) masih ditulis ulang di beberapa modul dan bisa dipindah ke `src/core/`.
