@@ -832,6 +832,24 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Jaga minuman tetap panas, pilih jendela yang menahan kalor, dan temukan lapisan yang justru membuang panas.',
     load: () => import('@/modules/insulation/manifest'),
   },
+  {
+    id: 'phase-diagram',
+    title: 'Panci Presto dan Diagram Fase',
+    summary: 'Masak lebih cepat dengan tekanan, atur api setelah katup mendesis, dan jelajahi peta padat, cair, dan gas.',
+    load: () => import('@/modules/phase-diagram/manifest'),
+  },
+  {
+    id: 'pumps',
+    title: 'Pompa dan Sifon',
+    summary: 'Isap air dari sumur, alirkan air lewat selang sifon, dan cari titik kerja pompa listrik.',
+    load: () => import('@/modules/pumps/manifest'),
+  },
+  {
+    id: 'induction-cooker',
+    title: 'Kompor Induksi dan Pengisian Nirkabel',
+    summary: 'Panaskan panci dengan medan magnet, cari tahu mengapa panci aluminium ditolak, dan isi ponsel tanpa kabel.',
+    load: () => import('@/modules/induction-cooker/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

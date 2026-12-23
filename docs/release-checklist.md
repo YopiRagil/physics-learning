@@ -2306,6 +2306,38 @@ Nilai acuan dari `src/core/physics/insulation.ts`.
 
 - [ ] Pemeriksa fisika memeriksa lempeng tektonik, kalender, dan isolasi panas (`reviewed` masih false), termasuk nilai contoh yang tercatat di spec masing-masing.
 
+### 4dt. Panci presto dan diagram fase (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/phase-diagram.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** +100 kPa di permukaan laut, 40 menit | 120,5 °C; 10 menit |
+| **Menengah:** 1.500 W lalu 400 W, katup 80 kPa, 2 liter | mendesis menit 10,4; 4,8 g/menit |
+| **Lanjut:** CO₂ pada 1 atm | padat → gas pada sekitar −79 °C |
+
+### 4du. Pompa dan sifon (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/pumps.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** isapan 80 kPa, permukaan laut | 8,2 m; batas 9,9 m |
+| **Menengah:** beda 1 m, puncak 1 m, selang 15 mm | 1,74 m/s; 18,4 liter/menit |
+| **Lanjut:** 2.900 rpm, 10 m, katup penuh | 125 liter/menit; 569 W |
+
+### 4dv. Kompor induksi dan pengisian nirkabel (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/induction-cooker.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** induksi, 1.200 W, 1,5 liter | 8,5 menit |
+| **Menengah:** baja karbon, 24 kHz, 3 mm | kulit 0,11 mm; 98% panas di panci |
+| **Lanjut:** jarak 5 mm, di tengah, Q 50 | k 0,793; efisiensi 95% |
+
+- [ ] Pemeriksa fisika memeriksa panci presto dan diagram fase, pompa dan sifon, serta kompor induksi (`reviewed` masih false), termasuk nilai contoh yang tercatat di spec masing-masing.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).
