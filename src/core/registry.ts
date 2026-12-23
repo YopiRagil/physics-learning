@@ -796,6 +796,24 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Ubah paku menjadi magnet, lihat bel memutus arusnya sendiri, dan angkat besi tua dengan derek magnet.',
     load: () => import('@/modules/electromagnet/manifest'),
   },
+  {
+    id: 'vehicle-safety',
+    title: 'Keselamatan Kendaraan: Sabuk, Airbag, dan Zona Remuk',
+    summary: 'Lihat apa yang terjadi pada penumpang saat mobil menabrak, dan bagaimana jarak berhenti yang lebih panjang mengecilkan gaya.',
+    load: () => import('@/modules/vehicle-safety/manifest'),
+  },
+  {
+    id: 'apparent-weight',
+    title: 'Berat Semu: Lift, Pesawat, dan Stasiun Berputar',
+    summary: 'Berdiri di timbangan dalam lift, melayang di pesawat parabola, dan rasakan gravitasi buatan di stasiun yang berputar.',
+    load: () => import('@/modules/apparent-weight/manifest'),
+  },
+  {
+    id: 'planets',
+    title: 'Planet dan Asteroid',
+    summary: 'Bandingkan ukuran dan gravitasi planet, rancang planet yang bisa menahan udara, dan cari celah di sabuk asteroid.',
+    load: () => import('@/modules/planets/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

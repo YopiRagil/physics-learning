@@ -2241,6 +2241,39 @@ Nilai acuan dari `src/core/physics/electromagnet.ts`.
 
 - [ ] Pemeriksa fisika memeriksa hukum Kepler, hidrolik, dan elektromagnet (`reviewed` masih false), termasuk nilai contoh yang tercatat di spec masing-masing.
 
+### 4dn. Keselamatan kendaraan (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/vehicle-safety.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 50 km/jam, sabuk dipakai / tidak | 12 g / 119 g; dasbor pada 46 km/jam; jatuh 9,8 m |
+| **Menengah:** 50 km/jam, 60 + 20 cm, 70 kg | 8,4 kN; 115 ms; 12,3 g |
+| **Lanjut:** 8 m/s, 8 kN/m, 30 cm | HIC 88; 34 g; 19 cm |
+| **Lanjut:** 8 m/s, 8 kN/m, 5 cm | HIC sekitar 2.100; membentur setir |
+
+### 4do. Berat semu (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/apparent-weight.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 60 kg, 1,5 m/s², naik | 69,2 kg saat mulai; 60 kg; 50,8 kg saat melambat |
+| **Menengah:** 225 m/s, 45°, 1,8 g | 23,7 s tanpa bobot dari 66 s; naik 1.891 m |
+| **Lanjut:** 56 m, 4 rpm | 1,00 g; ±3 m/s: 1,27 / 0,76 g; bola meleset 24 cm |
+
+### 4dp. Planet dan asteroid (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/planets.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** Mars, 50 kg | 186 N; lompat 1,06 m; 1,5 s |
+| **Menengah:** jari-jari 1, 5,5 g/cm³, 287 K | 11,2 km/s; hanya H₂ lepas |
+| **Lanjut:** celah 3:1 / 2:1 | 2,502 / 3,278 au; 2 / 1 arah |
+
+- [ ] Pemeriksa fisika memeriksa keselamatan kendaraan, berat semu, serta planet dan asteroid (`reviewed` masih false), termasuk nilai contoh dan patokan yang tercatat di spec masing-masing.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).

@@ -16,7 +16,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['units', 'measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'friction', 'air-drag', 'circular', 'gravity', 'kepler', 'solar-system', 'sundial', 'comet', 'earth-interior', 'tides', 'hohmann', 'gps', 'energy', 'roller-coaster', 'simple-machines', 'bicycle', 'elasticity', 'momentum', 'rocket', 'rotation', 'gyroscope', 'coriolis', 'statics', 'center-of-mass', 'bridge', 'double-pendulum'],
+    moduleIds: ['units', 'measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'friction', 'air-drag', 'circular', 'apparent-weight', 'gravity', 'kepler', 'solar-system', 'planets', 'sundial', 'comet', 'earth-interior', 'tides', 'hohmann', 'gps', 'energy', 'roller-coaster', 'simple-machines', 'bicycle', 'elasticity', 'momentum', 'vehicle-safety', 'rocket', 'rotation', 'gyroscope', 'coriolis', 'statics', 'center-of-mass', 'bridge', 'double-pendulum'],
   },
   {
     id: 'fluida',
@@ -116,6 +116,9 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   kepler: ['gravity', 'circular'],
   hydraulics: ['fluid-statics'],
   electromagnet: ['magnetism', 'circuits'],
+  'vehicle-safety': ['newton', 'momentum'],
+  'apparent-weight': ['newton', 'circular'],
+  planets: ['gravity', 'kepler'],
   superconductor: ['magnetism', 'eddy-current'],
   fusion: ['nuclear', 'charged-particle', 'tunneling'],
   'gravitational-wave': ['gravity', 'relativity', 'black-hole'],
