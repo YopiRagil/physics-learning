@@ -736,6 +736,30 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Gosok batang plastik, angkat serpihan kertas, dan lihat daun emas membuka saat didekati muatan.',
     load: () => import('@/modules/electroscope/manifest'),
   },
+  {
+    id: 'body-pressure',
+    title: 'Tekanan pada Tubuh dan Tumbuhan',
+    summary: 'Ukur tekanan darah dari kaki sampai kepala, sempitkan pembuluh darah, dan cari tahu bagaimana air naik ke puncak pohon.',
+    load: () => import('@/modules/body-pressure/manifest'),
+  },
+  {
+    id: 'earth-interior',
+    title: 'Bagian Dalam Bumi',
+    summary: 'Turun menembus kerak, mantel, dan inti, timbang bendamu di perjalanan, lalu ambil panas Bumi lewat sumur.',
+    load: () => import('@/modules/earth-interior/manifest'),
+  },
+  {
+    id: 'atmosphere',
+    title: 'Lapisan Atmosfer',
+    summary: 'Terbang dari troposfer ke termosfer, lepaskan balon cuaca, dan lihat mengapa udara bisa tenang atau bergolak.',
+    load: () => import('@/modules/atmosphere/manifest'),
+  },
+  {
+    id: 'comet',
+    title: 'Komet dan Meteor',
+    summary: 'Ikuti komet mengelilingi Matahari, lihat dua ekornya berpisah, dan bakar batu kecil di atmosfer.',
+    load: () => import('@/modules/comet/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

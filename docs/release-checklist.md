@@ -2130,6 +2130,50 @@ Nilai acuan dari `src/core/physics/electroscope.ts`.
 
 - [ ] Pemeriksa fisika memeriksa jam matahari, besaran dan satuan, dan elektroskop (`reviewed` masih false), termasuk nilai contoh dan rumus yang tidak ditemukan di halaman sumber (tercatat di spec masing-masing).
 
+### 4dd. Tekanan pada tubuh dan tumbuhan (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/body-pressure.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 170 cm berdiri, kaki / jantung / kepala | 189 / 93 / 56 mmHg |
+| **Menengah:** 1 mmHg, jari-jari 1 / 0,7 mm | 18,0 / 4,3 mL/menit |
+| **Lanjut:** 30 m, 50 μm, 5 m/jam | 294 + 133 = 428 kPa; pori 341 nm; kapiler 0,30 m |
+
+### 4de. Bagian dalam Bumi (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/earth-interior.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** batas lapisan | 35, 2.890, 5.150, 6.371 km |
+| **Menengah:** g di 0 / 2.890 / 6.371 km | 9,83 / 10,8 / 0 m/s² |
+| **Menengah:** tekanan di pusat | 344 GPa (perkiraan ahli sekitar 360) |
+| **Lanjut:** 30 °C/km, 2 km, 20 kg/s, granit | 85 °C; 90 mW/m²; 5,0 MW |
+
+### 4df. Lapisan atmosfer (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/atmosphere.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 11 / 20 / 50 / 86 km | −56 / −57 / −3 / −86 °C |
+| **Menengah:** 2 m, pecah 8 m | 2,9 m pada 10 km; pecah pada 29,7 km |
+| **Lanjut:** 6,5 °C/km, kering | stabil; 9,9 menit tiap ayunan |
+| **Lanjut:** 6,5 °C/km, jenuh | tidak stabil |
+
+### 4dg. Komet dan meteor (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/comet.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 0,59 dan 35,1 au | 75,4 tahun; 54,4 dan 0,9 km/s |
+| **Menengah:** 0,6 au, titik terdekat | 54,4 km/s |
+| **Lanjut:** 10 mm, 20 km/s, 45° | 314 kJ; paling terang 68 km; habis 59 km |
+
+- [ ] Pemeriksa fisika memeriksa tekanan pada tubuh dan tumbuhan, bagian dalam Bumi, lapisan atmosfer, dan komet dan meteor (`reviewed` masih false), termasuk nilai contoh dan rumus yang tidak ditemukan di halaman sumber (tercatat di spec masing-masing).
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).
