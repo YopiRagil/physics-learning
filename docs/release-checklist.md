@@ -2015,6 +2015,85 @@ Nilai acuan dari `src/core/physics/exoplanet.ts`.
 
 - [ ] Pemeriksa fisika memeriksa jembatan, turbin angin, telinga, termoelektrik, oven gelombang mikro, reaktor fisi, dan eksoplanet (`reviewed` masih false), termasuk nilai dan rumus yang tidak ditemukan di halaman sumber (tercatat di spec masing-masing).
 
+### 4ct. Bayangan dan kamera lubang jarum (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/shadow.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** bola 12 cm, 100 dan 200 cm | bayangan 24 cm |
+| **Menengah:** lampu 10, bola 12, layar 50 cm | umbra 13 cm; seluruhnya 23 cm |
+| **Menengah:** lampu 30, bola 12 cm | umbra habis pada 66,7 cm |
+| **Lanjut:** 4 m, 20 cm | gambar 8 cm; lubang 0,52 mm |
+
+### 4cu. Cermin datar dan periskop (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/mirror.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** badan 160 cm | cermin 80 cm, dari 74 sampai 154 cm |
+| **Menengah:** 90° / 60° / 45° / 30° | 3 / 5 / 7 / 11 bayangan |
+| **Lanjut:** 1 m, 10 cm | 10,4°; 3,6 m pada jarak 20 m |
+| **Lanjut:** cermin miring 2° | pandangan bergeser 4° |
+
+### 4cv. Tekanan zat padat (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/pressure.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 50 kg, dua sepatu datar / hak / salju | 11,1 / 2.044 / 2,2 kPa |
+| **Menengah:** 50 N, ujung 0,6 mm, kepala 8 mm | 177 MPa; 0,99 MPa |
+| **Menengah:** kayu keras, 0,6 mm | mulai masuk pada 28,3 N |
+| **Lanjut:** 1.500 kg, 4 ban, 220 kPa | 167 cm² tiap ban |
+
+### 4cw. Gesekan (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/friction.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 20 km/jam, 1 s, aspal kering | 5,6 + 2,2 = 7,8 m |
+| **Dasar:** 20 km/jam di es | jarak rem 15,7 m |
+| **Menengah:** kayu, 5 kg | 14,7 N; luas nyata 1,6 mm²; sama untuk kedua sisi |
+| **Lanjut:** oli encer, 5 MPa, 1 m/s | 13,9 μm; 0,0007 |
+
+### 4cx. Kapal dan kapal selam (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/ship.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 200 ton, laut / sungai | 1,71 / 1,75 m; tenggelam pada 412 / 400 ton |
+| **Menengah:** 80% di laut | 108 kN ke bawah; sampai dasar pada 59 s; melayang pada 70,8% |
+| **Lanjut:** B 10, KG 4 | GM 0,28 m; 15,2 s |
+| **Lanjut:** B 12, KG 4 | GM 1,50 m; 7,9 s |
+
+### 4cy. Siklus air dan angin (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/weather.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 100 W/m² | 3,5 mm per hari; 32 mm dalam 9 hari |
+| **Menengah:** pukul 13, 5 °C | 32,6 dan 27,2 °C; 105 Pa; 5,3 m/s dari laut |
+| **Menengah:** pukul 2 | angin darat 4,6 m/s |
+| **Lanjut:** 40 mm/jam 2 jam, kota / desa / hutan | 96 / 32 / 9 m³/s |
+
+### 4cz. Sepeda (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/bicycle.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 42/21, 60 per menit | 4,2 m; 15,1 km/jam |
+| **Menengah:** 55 kg, 8%, ringan / sedang / berat | 93 / 192 / 387 N |
+| **Lanjut:** 150 W datar | 24,8 km/jam; udara 123 W, ban 27 W |
+| **Lanjut:** 150 W, 5% | 11,6 km/jam |
+
+- [ ] Pemeriksa fisika memeriksa bayangan, cermin datar, tekanan zat padat, gesekan, kapal, siklus air dan angin, dan sepeda (`reviewed` masih false), termasuk nilai dan rumus yang tidak ditemukan di halaman sumber (tercatat di spec masing-masing).
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).
