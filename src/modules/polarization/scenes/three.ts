@@ -1,14 +1,15 @@
 // Menengah level: a chain of ideal polarisers. The first is at 0 deg, the last at the final angle Theta, with N intermediate
 // polarisers equally spaced in angle in between (step Theta / (N + 1)). Unpolarised light is halved by the first one and each
 // next one applies Malus's law, so the final intensity is (1/2) cos^(2(N+1))(Theta / (N + 1)). Bars show the intensity after
-// every polariser as a percentage of I0. Static scene.
+// every polariser as a percentage of I0. Static scene that can be turned.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { malus, polariserChain } from '../../../core/physics/polarization';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, doubleArrow, mountSvg, pctText, polariserDisc } from './view';
+import { COLORS, beamPicture, beamX, bench, doubleArrow, mountSvg, pctText, polariser } from './view';
 
-const BEAM_Y = 66;
+const BEAM_Y = 55;
+const BENCH_Y = -30;
 const ROW = { x0: 40, x1: 384 };
 const CHART = { top: 140, base: 214, title: 124 };
 const BAR_SCALE = (CHART.base - CHART.top) / 0.5; // px per unit intensity (50 % fills the chart)
@@ -45,13 +46,10 @@ function degText(deg: number): string {
 export function createScene(host: HTMLElement): Scene<ThreeValues> {
   const { root, svg } = mountSvg(host, 'Rantai polarisator ideal: polarisator penyela di antara dua polarisator membuat cahaya bisa lewat; batang menunjukkan intensitas setelah tiap polarisator');
   svg.append(
-    svgEl('text', { class: 'pl-muted', x: 10, y: 14 }, 'Polarisator dilihat dari depan; garis = arah sumbu transmisi'),
-    svgEl('line', { x1: 22, x2: ROW.x1 + 6, y1: BEAM_Y, y2: BEAM_Y, stroke: COLORS.beam, 'stroke-width': 4, opacity: 0.35 }),
-    svgEl('circle', { cx: 16, cy: BEAM_Y, r: 7, fill: COLORS.beam }),
+    svgEl('text', { class: 'pl-muted', x: 10, y: 14 }, 'Garis pada polarisator = arah sumbu transmisi. Geser gambar untuk memutar.'),
   );
-  const row = svgEl('g');
   const chart = svgEl('g');
-  svg.append(row, chart);
+  svg.append(chart);
   svg.append(
     svgEl('text', { class: 'pl-muted', x: 10, y: CHART.title }, 'Intensitas setelah tiap polarisator (% dari I₀)'),
     svgEl('line', { class: 'pl-axis', x1: ROW.x0 - 4, x2: ROW.x1, y1: CHART.base, y2: CHART.base }),
@@ -68,42 +66,47 @@ export function createScene(host: HTMLElement): Scene<ThreeValues> {
     svgEl('text', { class: 'pl-muted', x: 10, y: 294 }, 'yang sama. Sudut diukur dari polarisator pertama.'),
   );
 
-  let readout: Readout;
+  /** Places shared by the picture and the bars below it (stage px). */
+  function layout(count: number) {
+    const spacing = (ROW.x1 - ROW.x0) / count;
+    const many = count > 7;
+    return { spacing, many, labelClass: many ? 'pl-small' : 'pl-text', xOf: (i: number): number => ROW.x0 + (i + 0.5) * spacing };
+  }
 
-  function update(values: ThreeValues): Readout {
+  let readout: Readout;
+  let values: ThreeValues;
+
+  const picture = beamPicture(svg, BEAM_Y, (view) => {
+    const r = computeThree(values);
+    const { spacing, many, labelClass, xOf } = layout(r.count);
+    const radius = Math.min(21, spacing * 0.6);
+    bench(view, BENCH_Y);
+    view.line([[beamX(16), 0, 0], [beamX(ROW.x1 + 6), 0, 0]], COLORS.beam, 4, { opacity: 0.35, bias: -20 });
+    view.line([[beamX(16), BENCH_Y, 0], [beamX(16), 0, 0]], '#94a3b8', 2.5, { bias: -50 });
+    view.ball([beamX(16), 0, 0], 8, COLORS.beam);
+    r.angles.forEach((angle, i) => {
+      const x = beamX(xOf(i));
+      polariser(view, x, radius, angle, BENCH_Y);
+      // vibration direction after this polariser, length ~ amplitude, drawn when there is room between discs
+      if (spacing >= 44 && i < r.count - 1) doubleArrow(view, beamX(xOf(i) + spacing / 2), 14 * Math.sqrt(r.intensities[i] / 0.5), angle);
+      if (!many || i === 0 || i === r.count - 1) view.label([x, BENCH_Y, 0], labelClass, `${degText(angle)}°`, { dy: 15 });
+    });
+    if (many) view.label([beamX((xOf(0) + xOf(r.count - 1)) / 2), BENCH_Y, 0], 'pl-small', `tiap langkah ${degText(r.step)}°`, { dy: 15 });
+  });
+
+  function describe(): Readout {
     const { total, steps } = values;
     const r = computeThree(values);
-    const spacing = (ROW.x1 - ROW.x0) / r.count;
-    const radius = Math.min(20, spacing * 0.36);
-    const xOf = (i: number): number => ROW.x0 + (i + 0.5) * spacing;
-    const many = r.count > 7;
-    const labelClass = many ? 'pl-small' : 'pl-text';
-
-    const rowItems: SVGElement[] = [];
-    const chartItems: SVGElement[] = [];
-    r.angles.forEach((angle, i) => {
+    const { spacing, labelClass, xOf } = layout(r.count);
+    chart.replaceChildren(...r.intensities.flatMap((intensity, i) => {
       const x = xOf(i);
-      rowItems.push(polariserDisc(x, BEAM_Y, radius, angle));
-      // vibration direction after this polariser, length ~ amplitude, drawn when there is room between discs
-      const gap = spacing - 2 * radius - 8;
-      if (gap >= 12 && i < r.count - 1) {
-        rowItems.push(doubleArrow(x + spacing / 2, BEAM_Y, Math.min(14, gap / 2) * Math.sqrt(r.intensities[i] / 0.5), angle));
-      }
-      if (!many || i === 0 || i === r.count - 1) {
-        rowItems.push(svgEl('text', { class: labelClass, x: x.toFixed(1), y: BEAM_Y + radius + 18, 'text-anchor': 'middle' }, `${degText(angle)}°`));
-      }
-      const height = r.intensities[i] * BAR_SCALE;
+      const height = intensity * BAR_SCALE;
       const barWidth = Math.min(22, spacing * 0.55);
-      chartItems.push(
+      return [
         svgEl('rect', { x: (x - barWidth / 2).toFixed(1), y: (CHART.base - height).toFixed(1), width: barWidth.toFixed(1), height: height.toFixed(1), fill: COLORS.bar, opacity: 0.85 }),
-        svgEl('text', { class: labelClass, x: x.toFixed(1), y: (CHART.base - height - 3).toFixed(1), 'text-anchor': 'middle' }, pctText(r.intensities[i])),
-      );
-    });
-    if (many) {
-      rowItems.push(svgEl('text', { class: 'pl-small', x: ((xOf(0) + xOf(r.count - 1)) / 2).toFixed(1), y: BEAM_Y + radius + 18, 'text-anchor': 'middle' }, `tiap langkah ${degText(r.step)}°`));
-    }
-    row.replaceChildren(...rowItems);
-    chart.replaceChildren(...chartItems);
+        svgEl('text', { class: labelClass, x: x.toFixed(1), y: (CHART.base - height - 3).toFixed(1), 'text-anchor': 'middle' }, pctText(intensity)),
+      ];
+    }));
 
     const exponent = 2 * (steps + 1);
     const finalText = pctText(r.final);
@@ -111,7 +114,7 @@ export function createScene(host: HTMLElement): Scene<ThreeValues> {
     infoB.textContent = `I akhir = ½ cos${sup(exponent)}(${degText(r.step)}°) = ${finalText} % dari I₀`;
 
     const crossed = r.final < 5e-4;
-    readout = {
+    return {
       formulaHtml:
         'I<sub>akhir</sub> = ½ I<sub>0</sub> cos<sup>2(N+1)</sup>(Θ / (N + 1))<br>' +
         `= ½ × cos<sup>${exponent}</sup>(${formatNumber(total, 0)}° / ${steps + 1}) = ½ × cos<sup>${exponent}</sup>(${degText(r.step)}°) = <b>${finalText} %</b> dari I<sub>0</sub>`,
@@ -133,13 +136,20 @@ export function createScene(host: HTMLElement): Scene<ThreeValues> {
         'Polarisator dianggap ideal (tanpa rugi).',
       done: true,
     };
-    return readout;
   }
 
   return {
-    update,
+    update(next) {
+      values = next;
+      readout = describe();
+      picture.redraw();
+      return readout;
+    },
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (readout) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

@@ -1,5 +1,4 @@
 // Shared scene root, styles, number formats and light colors for the diffraction scenes (SVG, viewBox 0 0 400 300).
-// Everything is positioned from plain numbers so no element can leave the stage.
 import { lightRgb } from '../../../core/color';
 import { formatNumber } from '../../../core/format';
 import { visibleColor } from '../../../core/physics/em';
@@ -12,7 +11,6 @@ const STYLE = `
 .df-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
 .df-axis { stroke: var(--c-stage-muted); stroke-width: 1; fill: none; }
 .df-dash { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
-.df-wall { fill: #64748b; }
 .df-curve { fill: none; stroke-width: 2; stroke-linejoin: round; }
 `;
 

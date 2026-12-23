@@ -2,15 +2,19 @@
 // reflectances R_s (vibration perpendicular to the plane of incidence) and R_p (in the plane) are shown with the refraction
 // angle; at the Brewster angle tan(theta_B) = n2 / n1 the p reflection vanishes and the reflected light is fully s polarised.
 // Light goes from air into a denser medium, so total internal reflection never occurs. Ray angles are drawn true to the
-// computed values; marks on each ray show the s (dots) and p (ticks) amplitudes relative to each other. Static scene.
+// computed values; marks on each ray show the s (dots with a line across the plane of incidence) and p
+// (ticks in the plane) amplitudes relative to each other. Static scene; the picture of the rays can be turned.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { brewsterAngle, fresnelReflectance } from '../../../core/physics/polarization';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3, View3d } from '../../../core/view3d';
 import { COLORS, mountSvg, reflectText } from './view';
 
 const N1 = 1;
-const HIT = { x: 105, y: 100 };
+const HIT = { x: 105, y: 96 }; // stage px of the place where the light meets the surface
+const BLOCK = { half: 88, height: 70, depth: 44 }; // px, the piece of material that is drawn
 const RAY = 72; // px
 const INFO_X = 215;
 const GRAPH = { x0: 40, x1: 380, top: 198, base: 256 };
@@ -43,26 +47,22 @@ export function computeBrewster({ incidence, index }: BrewsterValues) {
   };
 }
 
-/** Polarisation marks along a ray from (x0, y0) to (x1, y1): dots for s, ticks across the ray for p, sizes ~ amplitude (0 to 1). */
-function rayMarks(x0: number, y0: number, x1: number, y1: number, ampS: number, ampP: number): SVGGElement {
-  const group = svgEl('g');
-  const dx = x1 - x0;
-  const dy = y1 - y0;
-  const length = Math.hypot(dx, dy);
-  const nx = -dy / length;
-  const ny = dx / length;
+/**
+ * Polarisation marks along a ray from the surface to `end`: s is a dot with a line along z (across the plane of incidence), p a
+ * line in the plane and across the ray. Equal amplitudes (0 to 1) give equally long lines.
+ */
+function rayMarks(view: View3d, end: Vec3, ampS: number, ampP: number): void {
+  const [ux, uy] = [end[0] / RAY, end[1] / RAY];
   [0.34, 0.5, 0.66, 0.82].forEach((f, i) => {
-    const x = x0 + dx * f;
-    const y = y0 + dy * f;
+    const [x, y] = [end[0] * f, end[1] * f];
     if (i % 2 === 0) {
-      const radius = 3 * ampS;
-      if (radius >= 0.4) group.append(svgEl('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: radius.toFixed(2), fill: COLORS.s }));
-    } else {
-      const half = 7 * ampP;
-      if (half >= 0.5) group.append(svgEl('line', { x1: (x + nx * half).toFixed(1), y1: (y + ny * half).toFixed(1), x2: (x - nx * half).toFixed(1), y2: (y - ny * half).toFixed(1), stroke: COLORS.p, 'stroke-width': 2 }));
+      if (ampS < 0.13) return;
+      view.line([[x, y, -9 * ampS], [x, y, 9 * ampS]], COLORS.s, 2, { bias: 60 });
+      view.ball([x, y, 0], 3 * ampS, COLORS.s, { bias: 61 });
+    } else if (ampP >= 0.06) {
+      view.line([[x - uy * 9 * ampP, y + ux * 9 * ampP, 0], [x + uy * 9 * ampP, y - ux * 9 * ampP, 0]], COLORS.p, 2, { bias: 60 });
     }
   });
-  return group;
 }
 
 /** Amplitudes normalised so the larger of the two is 1 (both 0 when both are 0). */
@@ -76,22 +76,51 @@ function normalised(intensityS: number, intensityP: number): [number, number] {
 export function createScene(host: HTMLElement): Scene<BrewsterValues> {
   const { root, svg } = mountSvg(host, 'Pantulan cahaya di permukaan bahan bening: reflektansi s dan p terhadap sudut datang, dengan sudut Brewster');
 
-  svg.append(
-    svgEl('rect', { x: 10, y: HIT.y, width: 190, height: 76, fill: 'rgba(56,189,248,0.14)' }),
-    svgEl('line', { class: 'pl-axis', x1: 10, x2: 200, y1: HIT.y, y2: HIT.y }),
-    svgEl('line', { class: 'pl-dash', x1: HIT.x, x2: HIT.x, y1: HIT.y - RAY - 2, y2: HIT.y + RAY + 2 }),
-    svgEl('text', { class: 'pl-muted', x: 10, y: 16 }, 'udara (n₁ = 1,00)'),
-  );
-  const mediumLabel = svgEl('text', { class: 'pl-muted', x: 14, y: HIT.y + 18 });
-  const arcs = svgEl('g');
-  const rays = svgEl('g');
-  svg.append(mediumLabel, arcs, rays);
+  const picture = createPicture3d(svg, { cx: HIT.x, cy: HIT.y, scale: 1, yaw: 0.28, pitch: 0.24 }, (view) => {
+    const { incidence, index } = values;
+    const r = computeBrewster(values);
+    const { half, height, depth } = BLOCK;
+    // the material, see-through, and the plane of incidence
+    view.box([0, -height / 2, 0], [2 * half, height, 2 * depth], '#38bdf8', { opacity: 0.2, bias: -500 });
+    view.face([[-half, -height, 0], [half, -height, 0], [half, RAY, 0], [-half, RAY, 0]], '#e2e8f0', { opacity: 0.05, bias: -400, stroke: 'none' });
+    view.line([[-half, 0, 0], [half, 0, 0]], 'var(--c-stage-muted)', 1, { opacity: 0.7, bias: -300 });
+    view.line([[0, RAY + 2, 0], [0, -RAY - 2, 0]], 'var(--c-stage-muted)', 1, { dash: '3 3', bias: -290 });
+    view.label([-half, -height * 0.7, depth], 'pl-muted', `${MEDIUM[index] ?? 'bahan'} (n₂ = ${formatFixed(r.n2, 2)})`, { dx: 5, dy: -6, anchor: 'start' });
+
+    // rays: incident, reflected, refracted (angles from the normal, true to the computed values)
+    const rad = Math.PI / 180;
+    const from = (deg: number, length: number, up = 1): Vec3 => [length * Math.sin(deg * rad), up * length * Math.cos(deg * rad), 0];
+    const hit: Vec3 = [0, 0, 0];
+    const start = from(-incidence, RAY);
+    const reflected = from(incidence, RAY);
+    const refracted = from(r.refractionDeg, RAY, -1);
+    // stroke widths scale with the intensity share: incident = RAY_WIDTH, reflected ~ R, refracted ~ 1 - R
+    const RAY_WIDTH = 4;
+    const ray = (a: Vec3, b: Vec3, width: number, opacity: number) => {
+      view.line([a, b], COLORS.beam, Number(width.toFixed(2)), { opacity, bias: 40 });
+      const part = (f: number): Vec3 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, 0];
+      view.arrow(part(0.18), part(0.33), COLORS.beam, 1, { bias: 50 });
+    };
+    ray(start, hit, RAY_WIDTH, 0.9);
+    ray(hit, reflected, Math.max(0.8, RAY_WIDTH * r.unpolarised), 0.9);
+    ray(hit, refracted, Math.max(0.8, RAY_WIDTH * (1 - r.unpolarised)), 0.75);
+    rayMarks(view, start, 1, 1);
+    rayMarks(view, reflected, ...normalised(r.s, r.p));
+    rayMarks(view, refracted, ...normalised(1 - r.s, 1 - r.p));
+
+    if (incidence >= 3) {
+      const arc = (toDeg: number, up: number) => view.line(Array.from({ length: 13 }, (_, i) => from((toDeg * i) / 12, 18, up)), '#f8fafc', 1, { opacity: 0.7, bias: 30 });
+      arc(-incidence, 1);
+      arc(r.refractionDeg, -1);
+    }
+  }, 'pl-halo', { yaw: 0.4, pitch: [0.08, 0.36] });
+  svg.append(svgEl('text', { class: 'pl-muted', x: 10, y: 16 }, 'udara (n₁ = 1,00)'));
 
   const infoLines = Array.from({ length: 7 }, (_, i) => svgEl('text', { class: i === 0 ? 'pl-strong' : 'pl-text', x: INFO_X, y: 30 + i * 15 }));
   svg.append(
     ...infoLines,
-    svgEl('text', { class: 'pl-muted', x: INFO_X, y: 146, style: `fill:${COLORS.s}` }, 'titik: getar s (tegak lurus bidang)'),
-    svgEl('text', { class: 'pl-muted', x: INFO_X, y: 160, style: `fill:${COLORS.p}` }, 'garis: getar p (di bidang gambar)'),
+    svgEl('text', { class: 'pl-muted', x: INFO_X, y: 146, style: `fill:${COLORS.s}` }, 'jingga: getar s (tegak lurus bidang)'),
+    svgEl('text', { class: 'pl-muted', x: INFO_X, y: 160, style: `fill:${COLORS.p}` }, 'biru: getar p (di bidang datang)'),
   );
 
   // graph of R_s and R_p against the incidence angle for the chosen medium
@@ -126,61 +155,13 @@ export function createScene(host: HTMLElement): Scene<BrewsterValues> {
   );
 
   let readout: Readout;
+  let values: BrewsterValues;
   let curveIndex = '';
 
-  function update(values: BrewsterValues): Readout {
+  function describe(): Readout {
     const { incidence, index } = values;
     const r = computeBrewster(values);
     const nText = formatFixed(r.n2, 2);
-
-    mediumLabel.textContent = `${MEDIUM[index] ?? 'bahan'} (n₂ = ${nText})`;
-
-    // rays: incident, reflected, refracted (angles from the normal, true to the computed values)
-    const rad = Math.PI / 180;
-    const si = Math.sin(incidence * rad);
-    const ci = Math.cos(incidence * rad);
-    const st = Math.sin(r.refractionDeg * rad);
-    const ct = Math.cos(r.refractionDeg * rad);
-    const start = [HIT.x - RAY * si, HIT.y - RAY * ci];
-    const reflEnd = [HIT.x + RAY * si, HIT.y - RAY * ci];
-    const refrEnd = [HIT.x + RAY * st, HIT.y + RAY * ct];
-    const line = (a: number[], b: number[], width: number, opacity: number): SVGLineElement =>
-      svgEl('line', { x1: a[0].toFixed(1), y1: a[1].toFixed(1), x2: b[0].toFixed(1), y2: b[1].toFixed(1), stroke: COLORS.beam, 'stroke-width': width.toFixed(2), opacity });
-    const head = (a: number[], b: number[]): SVGPolygonElement => {
-      // arrowhead at 25 % of the way from a to b, pointing from a to b
-      const ux = (b[0] - a[0]) / RAY;
-      const uy = (b[1] - a[1]) / RAY;
-      const tx = a[0] + (b[0] - a[0]) * 0.25;
-      const ty = a[1] + (b[1] - a[1]) * 0.25;
-      const pts = [[tx + ux * 5, ty + uy * 5], [tx - ux * 3 - uy * 4, ty - uy * 3 + ux * 4], [tx - ux * 3 + uy * 4, ty - uy * 3 - ux * 4]];
-      return svgEl('polygon', { points: pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '), fill: COLORS.beam });
-    };
-    // stroke widths scale with the intensity share: incident = RAY_WIDTH, reflected ~ R, refracted ~ 1 - R
-    const RAY_WIDTH = 4;
-    const [reflS, reflP] = normalised(r.s, r.p);
-    const [tranS, tranP] = normalised(1 - r.s, 1 - r.p);
-    rays.replaceChildren(
-      line(start, [HIT.x, HIT.y], RAY_WIDTH, 0.9),
-      line([HIT.x, HIT.y], reflEnd, Math.max(0.8, RAY_WIDTH * r.unpolarised), 0.9),
-      line([HIT.x, HIT.y], refrEnd, Math.max(0.8, RAY_WIDTH * (1 - r.unpolarised)), 0.75),
-      head(start, [HIT.x, HIT.y]),
-      head([HIT.x, HIT.y], reflEnd),
-      head([HIT.x, HIT.y], refrEnd),
-      rayMarks(HIT.x, HIT.y, start[0], start[1], 1, 1),
-      rayMarks(HIT.x, HIT.y, reflEnd[0], reflEnd[1], reflS, reflP),
-      rayMarks(HIT.x, HIT.y, refrEnd[0], refrEnd[1], tranS, tranP),
-    );
-    const arc = (radius: number, fromDeg: number, toDeg: number, below: boolean): SVGPathElement => {
-      // arc around the hit point between two angles measured from the normal (up, or down when `below`), x to the left for negative
-      const point = (deg: number): string => {
-        const x = HIT.x + radius * Math.sin(deg * rad);
-        const y = below ? HIT.y + radius * Math.cos(deg * rad) : HIT.y - radius * Math.cos(deg * rad);
-        return `${x.toFixed(1)} ${y.toFixed(1)}`;
-      };
-      const sweep = below ? 0 : 1;
-      return svgEl('path', { d: `M ${point(fromDeg)} A ${radius} ${radius} 0 0 ${sweep} ${point(toDeg)}`, fill: 'none', stroke: '#f8fafc', 'stroke-width': 1, opacity: 0.7 });
-    };
-    arcs.replaceChildren(...(incidence >= 3 ? [arc(18, -incidence, 0, false), arc(18, 0, r.refractionDeg, true)] : []));
 
     const info = [
       `Sudut Brewster θB = ${formatFixed(r.brewster, 2)}°`,
@@ -219,7 +200,7 @@ export function createScene(host: HTMLElement): Scene<BrewsterValues> {
 
     // never show a rounded 100,00 % while R_p is not exactly zero
     const polText = r.polarisation < 1 && r.polarisation * 100 >= 99.995 ? '> 99,99' : formatFixed(r.polarisation * 100, 2);
-    readout = {
+    return {
       formulaHtml:
         'n<sub>1</sub> sin θ = n<sub>2</sub> sin θ<sub>t</sub>,   tan θ<sub>B</sub> = n<sub>2</sub> / n<sub>1</sub>,   ' +
         'R<sub>s</sub> = ((n<sub>1</sub> cos θ − n<sub>2</sub> cos θ<sub>t</sub>) / (n<sub>1</sub> cos θ + n<sub>2</sub> cos θ<sub>t</sub>))²,   ' +
@@ -246,13 +227,20 @@ export function createScene(host: HTMLElement): Scene<BrewsterValues> {
         'Model: permukaan rata, bahan bening tanpa serapan, cahaya datang dari udara. Karena cahaya masuk ke bahan yang lebih rapat, pantulan total tidak terjadi.',
       done: true,
     };
-    return readout;
   }
 
   return {
-    update,
+    update(next) {
+      values = next;
+      readout = describe();
+      picture.redraw();
+      return readout;
+    },
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (readout) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

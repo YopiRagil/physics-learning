@@ -1,22 +1,24 @@
 // Dasar level: single-slit diffraction of monochromatic light on a screen 2.0 m away. The top drawing is schematic (the real
 // angles are far too small to see); the bottom graph is the relative intensity (sin beta / beta)^2 against the true position
-// on the screen, on a fixed scale of -30 mm to +30 mm so a narrower slit visibly gives a wider pattern. Static scene.
+// on the screen, on a fixed scale of -30 mm to +30 mm so a narrower slit visibly gives a wider pattern. Static scene; the set-up can be turned.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { centralWidth, singleSlitIntensity, singleSlitMinimum } from '../../../core/physics/diffraction';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3 } from '../../../core/view3d';
 import { colorName, lightCss, mountSvg } from './view';
 
 export const SCREEN_DISTANCE = 2.0; // m
 
 const RANGE_MM = 30; // half range of the screen shown, mm
-const SKETCH = { slitX: 62, screenX: 190, midY: 72, half: 48 }; // schematic: +-48 px = +-30 mm on the screen
+// World px of the set-up, y up from the optical axis. Schematic: +-46 px = +-30 mm on the screen.
+const SKETCH = { laserX: -84, slitX: -30, screenX: 78, midY: 69, half: 46, depth: 26 };
 const GRAPH = { x0: 30, x1: 370, top: 164, base: 232 };
 const INFO_X = 214;
 const COLUMN = 2; // px per strip column
 
 const graphX = (mm: number): number => (GRAPH.x0 + GRAPH.x1) / 2 + (mm / RANGE_MM) * ((GRAPH.x1 - GRAPH.x0) / 2);
-const sketchY = (mm: number): number => SKETCH.midY - (mm / RANGE_MM) * SKETCH.half;
 
 export interface SingleValues {
   /** wavelength, nm */
@@ -49,22 +51,36 @@ export function createScene(host: HTMLElement): Scene<SingleValues> {
   const { root, svg } = mountSvg(host, 'Difraksi celah tunggal: cahaya melewati celah sempit lalu menyebar ke layar, dengan grafik intensitas di layar');
   svg.append(svgEl('text', { class: 'df-muted', x: 10, y: 14 }, 'Susunan (tidak berskala)'));
 
-  // schematic: incoming beam, slit, fan of the central bright fringe, screen
-  const beam = svgEl('polygon');
-  const fan = svgEl('polygon');
-  const wallTop = svgEl('rect', { class: 'df-wall', x: SKETCH.slitX - 3, y: SKETCH.midY - SKETCH.half, width: 6 });
-  const wallBottom = svgEl('rect', { class: 'df-wall', x: SKETCH.slitX - 3, width: 6 });
-  const screen = svgEl('line', { class: 'df-axis', x1: SKETCH.screenX + 5, x2: SKETCH.screenX + 5, y1: SKETCH.midY - SKETCH.half, y2: SKETCH.midY + SKETCH.half, 'stroke-width': 2 });
-  const sketchStrip = svgEl('g');
-  const sketchCells: SVGRectElement[] = [];
-  for (let y = SKETCH.midY - SKETCH.half; y < SKETCH.midY + SKETCH.half; y += COLUMN) {
-    const cell = svgEl('rect', { x: SKETCH.screenX - 3, y, width: 6, height: COLUMN + 0.3 });
-    sketchCells.push(cell);
-    sketchStrip.append(cell);
-  }
-  const slitLabel = svgEl('text', { class: 'df-muted df-halo', x: SKETCH.slitX, y: SKETCH.midY + SKETCH.half + 11, 'text-anchor': 'middle' }, 'celah a');
-  const screenLabel = svgEl('text', { class: 'df-muted df-halo', x: SKETCH.screenX, y: SKETCH.midY + SKETCH.half + 11, 'text-anchor': 'middle' }, 'layar');
-  svg.append(beam, fan, wallTop, wallBottom, sketchStrip, screen, slitLabel, screenLabel);
+  // schematic: laser, wall with a slit, fan of the central bright fringe, screen with the pattern
+  const picture = createPicture3d(svg, { cx: 102, cy: SKETCH.midY, scale: 1, yaw: 0.3, pitch: 0.16 }, (view) => {
+    const { laserX, slitX, screenX, half, depth } = SKETCH;
+    const { wavelength, slit } = values;
+    const r = computeSingle(values);
+    const color = lightCss(wavelength);
+    const gap = (3 + slit * 16) / 2; // half the drawn slit; it grows with a (not to scale)
+    view.box([(laserX + screenX) / 2, -half - 3, 0], [screenX - laserX + 34, 5, 62], '#334155', { bias: -1000 });
+    for (const x of [laserX, slitX, screenX]) view.box([x, -half - 1, 0], [10, 3, 40], '#475569', { bias: -900 });
+    view.box([laserX, 0, 0], [28, 14, 14], '#94a3b8');
+    view.line([[laserX, -half, 0], [laserX, -7, 0]], '#94a3b8', 3, { bias: -100 });
+    view.line([[laserX + 14, 0, 0], [slitX - 2, 0, 0]], color, 3);
+    for (const side of [1, -1]) view.box([slitX, (side * (half + gap)) / 2, 0], [5, half - gap, 2 * depth], '#64748b');
+
+    const spread = r.y1Mm * (half / RANGE_MM);
+    const fan = (z: number): Vec3[] => [[slitX + 3, -gap, z], [screenX - 3, -spread, z], [screenX - 3, spread, z], [slitX + 3, gap, z]];
+    for (const z of [-10, 0, 10]) view.face(fan(z), color, { opacity: 0.16, bias: 10, stroke: 'none' });
+    for (const side of [1, -1]) view.line([[slitX + 3, side * gap, 10], [screenX - 3, side * spread, 10]], color, 0.8, { opacity: 0.6, bias: 12 });
+
+    // the screen: brightness exaggerated (I^0.4) so the weak side fringes stay visible
+    view.box([screenX, 0, 0], [4, 2 * half, 2 * depth], '#1e293b', { bias: -200 });
+    const front = screenX - 2.2;
+    for (let y = -half; y < half - 1e-9; y += COLUMN) {
+      const mm = ((y + COLUMN / 2) / half) * RANGE_MM;
+      const strength = r.intensityAt(mm) ** 0.4;
+      if (strength > 0.02) view.face([[front, y, -depth + 3], [front, y, depth - 3], [front, y + COLUMN, depth - 3], [front, y + COLUMN, -depth + 3]], color, { opacity: Number(strength.toFixed(3)), bias: -100, stroke: 'none' });
+    }
+    view.label([slitX, -26, depth], 'df-muted', 'celah a', { dx: -5, anchor: 'end' });
+    view.label([screenX, -half, depth], 'df-muted', 'layar', { dx: 4, dy: 14 });
+  }, 'df-halo', { yaw: 0.28, pitch: [0.05, 0.24] });
 
   const infoLines = [0, 1, 2, 3, 4, 5, 6].map((i) => svgEl('text', { class: i === 6 ? 'df-strong' : 'df-text', x: INFO_X, y: 30 + i * 16 }));
   svg.append(...infoLines);
@@ -102,31 +118,15 @@ export function createScene(host: HTMLElement): Scene<SingleValues> {
   );
 
   let readout: Readout;
+  let values: SingleValues;
 
-  function update(values: SingleValues): Readout {
+  function describe(): Readout {
     const { wavelength, slit } = values;
     const r = computeSingle(values);
     const color = lightCss(wavelength);
     const name = colorName(wavelength);
 
-    // schematic slit gap grows with a (not to scale)
-    const gap = 3 + slit * 16;
-    wallTop.setAttribute('height', (SKETCH.half - gap / 2).toFixed(1));
-    wallBottom.setAttribute('y', (SKETCH.midY + gap / 2).toFixed(1));
-    wallBottom.setAttribute('height', (SKETCH.half - gap / 2).toFixed(1));
-    beam.setAttribute('points', arrowPoints(12, SKETCH.midY, SKETCH.slitX - 6, SKETCH.midY, 4));
-    beam.setAttribute('fill', color);
-    const spread = r.y1Mm * (SKETCH.half / RANGE_MM);
-    fan.setAttribute('points', `${SKETCH.slitX + 3},${SKETCH.midY - gap / 2} ${SKETCH.screenX - 3},${(SKETCH.midY - spread).toFixed(1)} ${SKETCH.screenX - 3},${(SKETCH.midY + spread).toFixed(1)} ${SKETCH.slitX + 3},${SKETCH.midY + gap / 2}`);
-    fan.setAttribute('fill', lightCss(wavelength, 0.3));
-
     // brightness exaggerated (I^0.4) so the weak side fringes stay visible
-    sketchCells.forEach((cell, i) => {
-      const y = SKETCH.midY - SKETCH.half + (i + 0.5) * COLUMN;
-      const mm = ((SKETCH.midY - y) / SKETCH.half) * RANGE_MM;
-      cell.setAttribute('fill', color);
-      cell.setAttribute('opacity', (r.intensityAt(mm) ** 0.4).toFixed(3));
-    });
     stripCells.forEach((cell, i) => {
       const x = GRAPH.x0 + (i + 0.5) * COLUMN;
       const mm = ((x - (GRAPH.x0 + GRAPH.x1) / 2) / ((GRAPH.x1 - GRAPH.x0) / 2)) * RANGE_MM;
@@ -163,7 +163,7 @@ export function createScene(host: HTMLElement): Scene<SingleValues> {
     ];
     infoLines.forEach((line, i) => { line.textContent = lines[i]; });
 
-    readout = {
+    return {
       formulaHtml:
         'sin θ<sub>1</sub> = λ / a,   lebar pita pusat = 2 L tan θ<sub>1</sub> ≈ 2 λ L / a<br>' +
         `sin θ<sub>1</sub> = ${formatNumber(wavelength, 0)} nm / ${formatFixed(slit, 2)} mm = <b>${formatFixed(r.sinTheta1, 5)}</b> → θ<sub>1</sub> = ${formatFixed(r.theta1Deg, 3)}° → ` +
@@ -184,13 +184,20 @@ export function createScene(host: HTMLElement): Scene<SingleValues> {
         'Celah yang lebih sempit atau panjang gelombang yang lebih panjang membuat pola lebih lebar. Model: cahaya satu warna, layar jauh (pola Fraunhofer); gambar atas tidak berskala.',
       done: true,
     };
-    return readout;
   }
 
   return {
-    update,
+    update(next) {
+      values = next;
+      readout = describe();
+      picture.redraw();
+      return readout;
+    },
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (readout) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

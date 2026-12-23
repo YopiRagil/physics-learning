@@ -1,17 +1,19 @@
 // Menengah level: electric field of two fixed point charges at (-1, 0) and (+1, 0) m and a test point P. The field of
 // each charge (E1, E2) and their vector sum (E) are drawn at P with one common scale, over a grid of small arrows
-// that show the field direction everywhere (more opaque = stronger). Static scene: it redraws when a slider changes.
+// that show the field direction everywhere (more opaque = stronger). The plane of the vectors is a thin
+// board that can be turned. Static scene: it redraws when a slider changes.
 import { COULOMB_CONSTANT } from '../../../core/physics/constants';
 import { fieldAt, type PointCharge, type PointField } from '../../../core/physics/electric';
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3, View3d } from '../../../core/view3d';
 import { COLORS, chargeColor, chargeSign, chargeText, mountSvg } from './view';
 
 const MICRO = 1e-6;
 const CHARGE_X = 1; // m, charges sit at x = -1 and x = +1
-const CX = 200;
-const CY = 150;
+const BOARD = { width: 326, height: 262, thickness: 5 }; // px
 const PX_PER_M = 60;
 const CHARGE_R = 13;
 const MAX_ARROW_PX = 36; // longest of E1, E2, E at P
@@ -49,8 +51,8 @@ export type FieldCalc =
     angle: number | null;
   };
 
-const px = (x: number): number => CX + x * PX_PER_M;
-const py = (y: number): number => CY - y * PX_PER_M;
+/** World place just in front of the board for a place in m. */
+const at = (x: number, y: number, z = 0): Vec3 => [x * PX_PER_M, y * PX_PER_M, z];
 
 function chargesOf({ q1, q2 }: Pick<FieldValues, 'q1' | 'q2'>): PointCharge[] {
   return [
@@ -87,35 +89,6 @@ export function computeField(values: FieldValues): FieldCalc {
 export function createScene(host: HTMLElement): Scene<FieldValues> {
   const { root, svg } = mountSvg(host, 'Medan listrik dua muatan titik dengan kisi arah medan dan penjumlahan vektor di titik uji P');
 
-  const gridArrows: { x: number; y: number; arrow: SVGPolygonElement }[] = [];
-  const grid = svgEl('g');
-  for (const x of GRID_X) {
-    for (const y of GRID_Y) {
-      const arrow = svgEl('polygon', { fill: 'var(--c-stage-text)' });
-      gridArrows.push({ x, y, arrow });
-      grid.append(arrow);
-    }
-  }
-
-  const sumGuide1 = svgEl('line', { class: 'es-dim' });
-  const sumGuide2 = svgEl('line', { class: 'es-dim' });
-  const arrow1 = svgEl('polygon', { fill: COLORS.field1 });
-  const arrow2 = svgEl('polygon', { fill: COLORS.field2 });
-  const arrowTotal = svgEl('polygon', { fill: COLORS.total, stroke: '#78350f', 'stroke-width': 0.5 });
-  // Colored labels set their own fill (a CSS class such as es-strong would override the fill attribute).
-  const coloredLabel = (color: string, text: string): SVGTextElement => svgEl('text', { class: 'es-halo', fill: color, 'font-weight': 700, 'font-size': 12, 'text-anchor': 'middle' }, text);
-  const label1 = coloredLabel(COLORS.field1, 'E₁');
-  const label2 = coloredLabel(COLORS.field2, 'E₂');
-  const labelTotal = coloredLabel(COLORS.total, 'E');
-  const probe = svgEl('circle', { r: 4.5, fill: '#ffffff', stroke: '#0b1220', 'stroke-width': 1.5 });
-  const probeLabel = svgEl('text', { class: 'es-strong es-halo', 'text-anchor': 'end' }, 'P');
-
-  const charges = [0, 1].map((i) => ({
-    body: svgEl('circle', { cx: px(i === 0 ? -CHARGE_X : CHARGE_X), cy: CY, r: CHARGE_R }),
-    sign: svgEl('text', { class: 'es-sign', x: px(i === 0 ? -CHARGE_X : CHARGE_X), y: CY + 6, 'text-anchor': 'middle' }),
-    name: svgEl('text', { class: 'es-strong es-halo', x: px(i === 0 ? -CHARGE_X : CHARGE_X), y: CY + 32, 'text-anchor': 'middle' }),
-  }));
-
   // Legend along the bottom edge.
   const legend = svgEl('g');
   const legendItems: [string, string, number][] = [
@@ -130,95 +103,66 @@ export function createScene(host: HTMLElement): Scene<FieldValues> {
     );
   });
 
-  svg.append(
-    grid,
-    sumGuide1, sumGuide2,
-    ...charges.flatMap((c) => [c.body, c.sign, c.name]),
-    arrow1, arrow2, arrowTotal, label1, label2, labelTotal,
-    probe, probeLabel,
-    legend,
-  );
+  svg.append(legend);
 
   // Both are set by the first update() call, before any draw or readout runs.
   let values!: FieldValues;
   let calc!: FieldCalc;
 
-  function drawGrid(): void {
+  const picture = createPicture3d(svg, { cx: 200, cy: 144, scale: 0.96, yaw: 0.16, pitch: 0.14 }, (view) => {
+    view.box([0, 0, -10], [BOARD.width, BOARD.height, BOARD.thickness], '#1e293b', { bias: -1000 });
+    drawGrid(view);
+    drawCharges(view);
+    drawProbe(view);
+  }, 'es-halo', { yaw: 0.3, pitch: [0.04, 0.22] }); // the board is only seen from the front
+
+  function drawGrid(view: View3d): void {
     const sources = chargesOf(values);
-    for (const { x, y, arrow } of gridArrows) {
+    for (const [x, y] of GRID_X.flatMap((gx) => GRID_Y.map((gy) => [gx, gy]))) {
       const nearCharge = sources.some((c) => c.q !== 0 && Math.hypot(x - c.x, y - c.y) < GRID_CLEARANCE);
       // Keep the charge captions (just below each charge) readable: no grid arrow under them.
       const underCaption = Math.abs(y - CAPTION_Y_M) < 0.2 && Math.min(Math.abs(x + CHARGE_X), Math.abs(x - CHARGE_X)) < 0.8;
       const field = nearCharge || underCaption ? null : fieldAt(sources, x, y);
-      if (!field || field.magnitude === 0) {
-        arrow.setAttribute('points', '');
-        continue;
-      }
-      // Field y points up in the physics frame, but screen y points down.
-      const ux = field.x / field.magnitude;
-      const uy = -field.y / field.magnitude;
-      const half = GRID_ARROW_PX / 2;
-      arrow.setAttribute('points', arrowPoints(px(x) - ux * half, py(y) - uy * half, px(x) + ux * half, py(y) + uy * half, 2));
+      if (!field || field.magnitude === 0) continue;
+      const half = GRID_ARROW_PX / 2 / PX_PER_M;
+      const [dx, dy] = [(field.x / field.magnitude) * half, (field.y / field.magnitude) * half];
       const level = (Math.log10(field.magnitude) - OPACITY_LOW) / (OPACITY_HIGH - OPACITY_LOW);
-      arrow.setAttribute('fill-opacity', (0.2 + 0.8 * Math.min(1, Math.max(0, level))).toFixed(2));
+      view.arrow(at(x - dx, y - dy), at(x + dx, y + dy), 'var(--c-stage-text)', 2, { opacity: Number((0.2 + 0.8 * Math.min(1, Math.max(0, level))).toFixed(2)) });
     }
   }
 
-  function drawProbe(): void {
-    probe.setAttribute('cx', String(px(values.x)));
-    probe.setAttribute('cy', String(py(values.y)));
-    probeLabel.setAttribute('x', String(px(values.x) - 8));
-    probeLabel.setAttribute('y', String(py(values.y) - 7));
-
-    const live = calc.coincident ? null : calc;
-    const vectors: FieldVector[] = live ? [live.parts[0], live.parts[1], { x: live.ex, y: live.ey, magnitude: live.magnitude }] : [];
-    const longest = Math.max(0, ...vectors.map((v) => v.magnitude));
-    const targets: [SVGPolygonElement, SVGTextElement, FieldVector | undefined][] = [
-      [arrow1, label1, vectors[0]],
-      [arrow2, label2, vectors[1]],
-      [arrowTotal, labelTotal, vectors[2]],
+  function drawProbe(view: View3d): void {
+    const { x, y } = values;
+    view.ball(at(x, y, 4), 4.5, '#ffffff', { bias: 120 });
+    view.label(at(x, y, 4), 'es-strong', 'P', { dx: -8, dy: -7, anchor: 'end' });
+    if (calc.coincident) return;
+    const vectors: [FieldVector, string, string][] = [
+      [calc.parts[0], COLORS.field1, 'E₁'],
+      [calc.parts[1], COLORS.field2, 'E₂'],
+      [{ x: calc.ex, y: calc.ey, magnitude: calc.magnitude }, COLORS.total, 'E'],
     ];
-    const tips: ([number, number] | null)[] = [];
-    for (const [arrow, label, vector] of targets) {
-      if (!vector || longest === 0 || vector.magnitude === 0) {
-        arrow.setAttribute('points', '');
-        label.style.display = 'none';
-        tips.push(null);
-        continue;
-      }
-      const scale = MAX_ARROW_PX / longest;
-      const tipX = px(values.x) + vector.x * scale;
-      const tipY = py(values.y) - vector.y * scale;
-      arrow.setAttribute('points', arrowPoints(px(values.x), py(values.y), tipX, tipY, 4));
-      const length = Math.hypot(tipX - px(values.x), tipY - py(values.y));
-      label.style.display = length < 14 ? 'none' : '';
-      label.setAttribute('x', String(Math.min(392, Math.max(8, tipX + (vector.x >= 0 ? 8 : -8)))));
-      label.setAttribute('y', String(Math.min(278, Math.max(14, tipY + (vector.y >= 0 ? -6 : 14)))));
-      tips.push([tipX, tipY]);
-    }
-    const showGuides = tips.every(Boolean);
-    const [tip1, tip2, tipSum] = tips;
-    const guides: [SVGLineElement, [number, number] | null][] = [[sumGuide1, tip1], [sumGuide2, tip2]];
-    for (const [line, from] of guides) {
-      line.style.display = showGuides ? '' : 'none';
-      if (!showGuides || !from || !tipSum) continue; // the tips are all set when showGuides is true
-      line.setAttribute('x1', String(from[0]));
-      line.setAttribute('y1', String(from[1]));
-      line.setAttribute('x2', String(tipSum[0]));
-      line.setAttribute('y2', String(tipSum[1]));
-    }
+    const longest = Math.max(...vectors.map(([v]) => v.magnitude));
+    if (longest === 0) return;
+    const scale = MAX_ARROW_PX / PX_PER_M / longest;
+    const tip = (v: FieldVector): Vec3 => at(x + v.x * scale, y + v.y * scale, 4);
+    vectors.forEach(([v, color, name], i) => {
+      if (v.magnitude === 0) return;
+      view.arrow(at(x, y, 4), tip(v), color, 4, { bias: 100 + i });
+      if (v.magnitude * scale * PX_PER_M < 14) return;
+      view.label(tip(v), 'es-vector', name, { dx: v.x >= 0 ? 8 : -8, dy: v.y >= 0 ? -6 : 14, fill: color });
+    });
+    if (vectors.some(([v]) => v.magnitude === 0)) return;
+    for (const [v] of vectors.slice(0, 2)) view.line([tip(v), tip(vectors[2][0])], 'var(--c-stage-muted)', 1, { dash: '3 3', bias: 90 });
   }
 
-  function drawCharges(): void {
+  function drawCharges(view: View3d): void {
     [values.q1, values.q2].forEach((q, i) => {
-      const { body, sign, name } = charges[i];
-      body.setAttribute('fill', chargeColor(q));
-      sign.textContent = chargeSign(q);
-      name.textContent = `q${i === 0 ? '₁' : '₂'} = ${chargeText(q, 'µC')}`;
+      const x = i === 0 ? -CHARGE_X : CHARGE_X;
+      view.ball(at(x, 0), CHARGE_R, chargeColor(q), { bias: 20 });
+      view.label(at(x, 0), 'es-sign', chargeSign(q), { dy: 6 });
       // Put the caption above the charge when the probe P would land on it.
-      const chargeX = i === 0 ? -CHARGE_X : CHARGE_X;
-      const probeOnCaption = Math.abs(values.y - CAPTION_Y_M) < 0.3 && Math.abs(values.x - chargeX) < 0.9;
-      name.setAttribute('y', String(CY + (probeOnCaption ? -22 : 32)));
+      const probeOnCaption = Math.abs(values.y - CAPTION_Y_M) < 0.3 && Math.abs(values.x - x) < 0.9;
+      view.label(at(x, 0), 'es-strong', `q${i === 0 ? '₁' : '₂'} = ${chargeText(q, 'µC')}`, { dy: probeOnCaption ? -22 : 32 });
     });
   }
 
@@ -265,15 +209,16 @@ export function createScene(host: HTMLElement): Scene<FieldValues> {
     update(next: FieldValues): Readout {
       values = next;
       calc = computeField(values);
-      drawCharges();
-      drawGrid();
-      drawProbe();
+      picture.redraw();
       return readout();
     },
     tick(): Readout {
       return readout();
     },
-    reset(): void {},
+    reset(): void {
+      picture.resetView();
+      if (calc) picture.redraw();
+    },
     destroy(): void {
       root.remove();
     },

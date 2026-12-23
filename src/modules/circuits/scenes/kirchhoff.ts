@@ -4,10 +4,9 @@
 // through R3. A negative current flows against its reference arrow: the filled arrow and the dots then reverse.
 import { twoLoop, type TwoLoop } from '../../../core/physics/circuits';
 import type { Readout, Scene } from '../../../core/types';
-import { svgEl } from '../../../core/svg';
 import { formatNumber } from '../../../core/format';
-import type { Flow, Pt } from './view';
-import { BAT, ZERO_CURRENT, addText, chain, createBattery, createCurrentArrow, createFlow, drawNode, drawReferenceArrow, drawResistor, drawWire, mountSvg, num, signed, zigzag } from './view';
+import type { Flow, Polarity, Pt } from './view';
+import { ZERO_CURRENT, addText, chain, createCircuit, createFlow, mountSvg, num, signed } from './view';
 
 export interface KirchhoffValues {
   e1: number;
@@ -29,7 +28,7 @@ const TOP = 62;
 const BOTTOM = 232;
 const BAT_Y = 190;
 
-function polarityOf(e: number): 'up' | 'down' | 'none' {
+function polarityOf(e: number): Polarity {
   return e > 0 ? 'up' : e < 0 ? 'down' : 'none';
 }
 
@@ -56,65 +55,54 @@ function sourceStatus(power: number): string {
 
 export function createScene(host: HTMLElement): Scene<KirchhoffValues> {
   const { root, svg } = mountSvg(host, 'Dua baterai dengan resistor masing-masing dan satu resistor di tengah, dengan arus tiap cabang dan arah acuannya');
-  const wires = svgEl('g');
-  const parts = svgEl('g');
-  const dots = svgEl('g');
-  const marks = svgEl('g');
-  svg.append(wires, parts, dots, marks);
-
   // Routes of the dots; the positive direction is up in branches 1 and 2, down in branch 3, and along the arrows on the rails.
-  const z1 = zigzag([X1, 122], [X1, 82], 6, 4, 7);
-  const z2 = zigzag([X2, 122], [X2, 82], 6, 4, 7);
-  const z3 = zigzag([X3, 120], [X3, 180]);
+  const resistors: [Pt, Pt][] = [[[X1, 126], [X1, 78]], [[X2, 126], [X2, 78]], [[X3, 120], [X3, 180]]];
   const paths: Pt[][] = [
-    chain([[X1, BOTTOM], [X1, BAT_Y + BAT], [X1, BAT_Y - BAT], [X1, 122]], z1, [[X1, TOP], [X3, TOP]]),
-    chain([[X2, BOTTOM], [X2, BAT_Y + BAT], [X2, BAT_Y - BAT], [X2, 122]], z2, [[X2, TOP], [X3, TOP]]),
-    chain([[X3, TOP], [X3, 120]], z3, [[X3, BOTTOM]]),
+    chain([[X1, BOTTOM]], resistors[0], [[X1, TOP], [X3, TOP]]),
+    chain([[X2, BOTTOM]], resistors[1], [[X2, TOP], [X3, TOP]]),
+    chain([[X3, TOP]], resistors[2], [[X3, BOTTOM]]),
     [[X3, BOTTOM], [X1, BOTTOM]],
     [[X3, BOTTOM], [X2, BOTTOM]],
   ];
   const flows: Flow[] = paths.map((path) => {
-    drawWire(wires, path);
-    const flow = createFlow(dots);
+    const flow = createFlow();
     flow.setPath(path, false);
     return flow;
   });
   // Which current drives each route: i1, i2, i3, i1 (bottom left rail), i2 (bottom right rail).
   const pick = (c: TwoLoop): number[] => [c.i1, c.i2, c.i3, c.i1, c.i2];
-  for (const z of [z1, z2, z3]) drawResistor(parts, z);
-  drawNode(wires, X3, TOP);
-  drawNode(wires, X3, BOTTOM);
-  const battery1 = createBattery(parts, X1, BAT_Y, -1);
-  const battery2 = createBattery(parts, X2, BAT_Y, 1);
 
-  const arrow1 = createCurrentArrow(marks);
-  const arrow2 = createCurrentArrow(marks);
-  const arrow3 = createCurrentArrow(marks);
-  drawReferenceArrow(marks, X1 - 16, 152, 0, -1);
-  drawReferenceArrow(marks, X2 + 16, 152, 0, -1);
-  drawReferenceArrow(marks, X3 - 14, 91, 0, 1);
-
-  addText(marks, 'ck-muted', 10, 18, 'Dua baterai memberi makan resistor tengah R₃');
-  const junctionText = addText(marks, 'ck-volt', X3, 40, '', 'middle');
-  addText(marks, 'ck-strong', X3 + 10, 57, 'A');
-  addText(marks, 'ck-strong', X3 + 10, 249, 'B');
-  const r1Text = addText(marks, 'ck-strong', X1 + 10, 104, '');
-  const r2Text = addText(marks, 'ck-strong', X2 - 10, 104, '', 'end');
-  const r3Text = addText(marks, 'ck-strong', X3 + 12, 153, '');
-  const e1Text = addText(marks, 'ck-volt', X1 + 22, 194, '');
-  const e2Text = addText(marks, 'ck-volt', X2 - 22, 194, '', 'end');
-  const i1Text = addText(marks, 'ck-amp', X1, 262, '', 'middle');
-  const i2Text = addText(marks, 'ck-amp', X2, 262, '', 'middle');
-  const i3Text = addText(marks, 'ck-amp', X3, 262, '', 'middle');
-  const i1Sub = addText(marks, 'ck-muted', X1, 275, '', 'middle');
-  const i2Sub = addText(marks, 'ck-muted', X2, 275, '', 'middle');
-  const i3Sub = addText(marks, 'ck-muted', X3, 275, '', 'middle');
-  addText(marks, 'ck-muted', 200, 292, 'Panah penuh = arah arus sebenarnya, panah kosong = arah acuan', 'middle');
+  const picture = createCircuit(svg, { top: 42, bottom: 250 }, (circuit) => {
+    for (const path of paths) circuit.wire(path);
+    circuit.node(X3, TOP);
+    circuit.node(X3, BOTTOM);
+    for (const [from, to] of resistors) circuit.resistor(from, to);
+    circuit.battery(X1, BAT_Y, polarityOf(values.e1), -1);
+    circuit.battery(X2, BAT_Y, polarityOf(values.e2), 1);
+    for (const flow of flows) circuit.dots(flow.dots());
+    circuit.arrow(X1, 148, 0, -1, calc.i1);
+    circuit.arrow(X2, 148, 0, -1, calc.i2);
+    circuit.arrow(X3, 91, 0, 1, calc.i3);
+    circuit.reference(X1 - 18, 148, 0, -1);
+    circuit.reference(X2 + 18, 148, 0, -1);
+    circuit.reference(X3 - 16, 91, 0, 1);
+    circuit.text('ck-strong', X3 + 10, 58, 'A');
+    circuit.text('ck-strong', X3 + 10, 224, 'B');
+    circuit.text('ck-strong', X1 + 13, 106, `R₁ = ${num(values.r1)} Ω`);
+    circuit.text('ck-strong', X2 - 13, 106, `R₂ = ${num(values.r2)} Ω`, 'end');
+    circuit.text('ck-strong', X3 + 14, 153, `R₃ = ${num(values.r3)} Ω`);
+    circuit.text('ck-volt', X1 + 18, 194, `E₁ = ${num(values.e1)} V`);
+    circuit.text('ck-volt', X2 - 18, 194, `E₂ = ${num(values.e2)} V`, 'end');
+  });
+  addText(svg, 'ck-muted', 10, 16, 'Dua baterai memberi makan resistor tengah R₃');
+  const junctionText = addText(svg, 'ck-volt', 200, 32, '', 'middle');
+  const currentTexts = [X1, X2, X3].map((x) => ({ value: addText(svg, 'ck-amp', x, 265, '', 'middle'), remark: addText(svg, 'ck-muted', x, 278, '', 'middle') }));
+  addText(svg, 'ck-muted', 200, 294, 'Panah penuh = arah arus sebenarnya, panah kosong = arah acuan', 'middle');
 
   let values!: KirchhoffValues;
   let calc!: TwoLoop;
   let started = false;
-  let cached!: Readout;
+  let cached: Readout | undefined;
 
   function readout(): Readout {
     const { e1, e2, r1, r2, r3 } = values;
@@ -170,48 +158,35 @@ export function createScene(host: HTMLElement): Scene<KirchhoffValues> {
     };
   }
 
-  function draw(): void {
-    const currents = pick(calc);
-    flows.forEach((flow, k) => flow.setCurrent(currents[k]));
-    arrow1.set(X1, 152, 0, -1, calc.i1);
-    arrow2.set(X2, 152, 0, -1, calc.i2);
-    arrow3.set(X3, 91, 0, 1, calc.i3);
-    battery1.setPolarity(polarityOf(values.e1));
-    battery2.setPolarity(polarityOf(values.e2));
-    r1Text.textContent = `R₁ = ${num(values.r1)} Ω`;
-    r2Text.textContent = `R₂ = ${num(values.r2)} Ω`;
-    r3Text.textContent = `R₃ = ${num(values.r3)} Ω`;
-    e1Text.textContent = `E₁ = ${num(values.e1)} V`;
-    e2Text.textContent = `E₂ = ${num(values.e2)} V`;
-    junctionText.textContent = `Tegangan titik A = ${num(calc.junction)} V (terhadap B)`;
-    const label = (text: SVGTextElement, sub: SVGTextElement, name: string, arrow: string, current: number): void => {
-      text.textContent = `${name} ${arrow} = ${signed(current)} A`;
-      sub.textContent = Math.abs(current) < ZERO_CURRENT ? '(tidak ada arus)' : current < 0 ? '(berlawanan acuan)' : '';
-    };
-    label(i1Text, i1Sub, 'I₁', '↑', calc.i1);
-    label(i2Text, i2Sub, 'I₂', '↑', calc.i2);
-    label(i3Text, i3Sub, 'I₃', '↓', calc.i3);
-  }
-
   return {
     update(next: KirchhoffValues) {
       values = next;
       calc = computeKirchhoff(values);
-      draw();
+      const currents = pick(calc);
+      flows.forEach((flow, k) => flow.setCurrent(currents[k]));
+      junctionText.textContent = `Tegangan titik A = ${num(calc.junction)} V (terhadap B)`;
+      currentTexts.forEach(({ value, remark }, k) => {
+        value.textContent = `${['I₁ ↑', 'I₂ ↑', 'I₃ ↓'][k]} = ${signed(currents[k])} A`;
+        remark.textContent = Math.abs(currents[k]) < ZERO_CURRENT ? '(tidak ada arus)' : currents[k] < 0 ? '(berlawanan acuan)' : '';
+      });
+      picture.redraw();
       cached = readout();
       return cached;
     },
     tick(dt: number) {
       for (const flow of flows) flow.advance(dt);
+      picture.redraw();
       if (!started) {
         started = true;
         cached = readout();
       }
-      return cached;
+      return cached ?? readout();
     },
     reset() {
       started = false;
       for (const flow of flows) flow.reset();
+      picture.resetView();
+      if (cached) picture.redraw();
     },
     destroy() {
       root.remove();
