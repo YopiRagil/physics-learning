@@ -3,17 +3,23 @@
 import { connectedBlocks, timeToTravel } from '../../../core/physics/newton';
 import { STANDARD_GRAVITY } from '../../../core/physics/constants';
 import { formatFixed, formatNumber } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { createPicture3d, floor, forceArrow } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Scene } from '../../../core/types';
-import { mountSvg } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, mountSvg } from './view';
 
 export const DROP_M = 1.5; // distance m2 may fall before the run ends
 const PX_PER_M = 45;
-const TABLE = { x0: 30, x1: 282, top: 106, bottom: 130 };
-const PULLEY = { x: 290, y: 102, r: 10 }; // top of the pulley is at the height of the rope on the table
+// World px: x from the middle of the stage, y up from the floor.
+const TABLE = { x0: -170, x1: 82, top: 166, thickness: 14, depth: 70 };
+const PULLEY = { x: 90, y: 170, r: 10 }; // top of the pulley is at the height of the rope on the table
 const STRING_X = PULLEY.x + PULLEY.r;
-const M2_TOP_START = 130;
-const M1_RIGHT_START = 140;
+const ROPE_Y = PULLEY.y + PULLEY.r;
+const M2_TOP_START = 142;
+const M1_RIGHT_START = -60;
+const M1 = { width: 44, height: 28 };
+const M2_SIZE = 36;
 const ARROW_MAX = 56;
 
 /** Pure physics for this scene: masses in kg, mu (no unit). Returns connectedBlocks() plus `duration` (s). */
@@ -31,47 +37,43 @@ export interface AtwoodValues {
 export function createScene(host: HTMLElement): Scene<AtwoodValues> {
   const { root, svg } = mountSvg(host, 'Balok di meja ditarik beban yang menggantung lewat tali dan katrol');
 
-  const block1 = svgEl('rect', { class: 'nw-block', y: TABLE.top - 28, width: 44, height: 28, rx: 3 });
-  const block2 = svgEl('rect', { class: 'nw-block-b', width: 36, height: 36, rx: 3 });
-  const rope = svgEl('path', { class: 'nw-string' });
-  const label1 = svgEl('text', { class: 'nw-strong', 'text-anchor': 'middle' });
-  label1.style.fill = '#0b1220'; // dark text on the orange block
-  const label2 = svgEl('text', { class: 'nw-strong', 'text-anchor': 'middle' });
-  const arrows = {
-    tension1: svgEl('polygon', { class: 'nw-tension' }),
-    friction: svgEl('polygon', { class: 'nw-friction' }),
-    tension2: svgEl('polygon', { class: 'nw-tension' }),
-    weight2: svgEl('polygon', { class: 'nw-weight' }),
-  };
-  const labels = {
-    tension1: svgEl('text', { class: 'nw-strong', 'text-anchor': 'middle' }, 'T'),
-    friction: svgEl('text', { class: 'nw-strong', 'text-anchor': 'middle' }, 'f'),
-    tension2: svgEl('text', { class: 'nw-strong' }, 'T'),
-    weight2: svgEl('text', { class: 'nw-strong' }, 'W₂'),
-  };
   const stateLabel = svgEl('text', { class: 'nw-strong', x: 390, y: 18, 'text-anchor': 'end' });
   const timeLabel = svgEl('text', { class: 'nw-muted', x: 390, y: 34, 'text-anchor': 'end' });
   const info = svgEl('text', { class: 'nw-muted', x: 10, y: 18 });
 
   svg.append(
-    svgEl('rect', { x: TABLE.x0, y: TABLE.top, width: TABLE.x1 - TABLE.x0, height: TABLE.bottom - TABLE.top, class: 'nw-surface' }),
-    svgEl('rect', { x: TABLE.x0 + 14, y: TABLE.bottom, width: 10, height: 142, class: 'nw-surface' }),
-    svgEl('rect', { x: TABLE.x1 - 24, y: TABLE.bottom, width: 10, height: 142, class: 'nw-surface' }),
-    svgEl('line', { class: 'nw-floor', x1: 20, y1: 272, x2: 392, y2: 272 }),
-    svgEl('line', { x1: TABLE.x1, y1: TABLE.top, x2: PULLEY.x, y2: PULLEY.y, stroke: 'var(--c-stage-muted)', 'stroke-width': 2 }),
-    svgEl('circle', { cx: PULLEY.x, cy: PULLEY.y, r: PULLEY.r, fill: 'none', stroke: 'var(--c-stage-muted)', 'stroke-width': 2 }),
-    rope,
-    block1,
-    block2,
-    label1,
-    label2,
     info,
     stateLabel,
     timeLabel,
-    arrows.tension1, arrows.friction, arrows.tension2, arrows.weight2,
-    labels.tension1, labels.friction, labels.tension2, labels.weight2,
     svgEl('text', { class: 'nw-muted', x: 200, y: 296, 'text-anchor': 'middle' }, 'Tali dan katrol tak bermassa. Satu skala untuk semua panah.'),
   );
+  const picture = createPicture3d(svg, { cx: 200, cy: 250, scale: 1, yaw: -0.25, pitch: 0.25 }, (view) => {
+    const travelled = motion().s * PX_PER_M;
+    const right = M1_RIGHT_START + travelled;
+    const top2 = M2_TOP_START - travelled;
+    floor(view, -182, 180, 0, 110, COLORS.ground);
+    const { x0, x1, top, thickness, depth } = TABLE;
+    const legHeight = top - thickness;
+    for (const x of [x0 + 12, x1 - 14]) for (const z of [-depth / 2 + 8, depth / 2 - 8]) view.box([x, legHeight / 2, z], [9, legHeight, 9], COLORS.table, { bias: -300 });
+    view.box([(x0 + x1) / 2, top - thickness / 2, 0], [x1 - x0, thickness, depth], COLORS.table, { bias: -200 });
+    for (const z of [-6, 6]) view.line([[x1, top - 5, z], [PULLEY.x, PULLEY.y, z]], '#94a3b8', 3, { bias: z > 0 ? 20 : -20 });
+    view.wheel([PULLEY.x, PULLEY.y, 0], PULLEY.r, 7, '#cbd5e1', { turn: -travelled / PULLEY.r });
+    const bend: Vec3[] = Array.from({ length: 9 }, (_, i) => [PULLEY.x + PULLEY.r * Math.sin((i * Math.PI) / 16), PULLEY.y + PULLEY.r * Math.cos((i * Math.PI) / 16), 0]);
+    view.line([[right, ROPE_Y, 0], ...bend, [STRING_X, top2, 0]], COLORS.string, 1.8, { bias: 30 });
+    view.box([right - M1.width / 2, top + M1.height / 2, 0], [M1.width, M1.height, 34], COLORS.block);
+    view.box([STRING_X, top2 - M2_SIZE / 2, 0], [M2_SIZE, M2_SIZE, M2_SIZE], COLORS.blockB);
+    view.label([right - M1.width / 2, top + M1.height / 2, 17], 'nw-strong', `${formatNumber(values.m1, 0)} kg`, { dy: 4 });
+    view.label([STRING_X, top2 - M2_SIZE / 2, M2_SIZE / 2], 'nw-strong', `${formatNumber(values.m2, 0)} kg`, { dy: 4 });
+
+    const scale = ARROW_MAX / Math.max(calc.tension, calc.friction, calc.pull, 1e-9);
+    // m1: tension pulls right (toward the pulley), friction acts left from the table contact.
+    forceArrow(view, [right, ROPE_Y, 0], [1, 0, 0], calc.tension * scale, COLORS.tension, 'T', 'nw-strong');
+    forceArrow(view, [right - M1.width, top + 3, 0], [-1, 0, 0], calc.friction * scale, COLORS.friction, 'f', 'nw-strong');
+    // m2: tension pulls up, weight pulls down, drawn beside the block from the height of its center.
+    const beside: Vec3 = [STRING_X + 26, top2 - M2_SIZE / 2, 0];
+    forceArrow(view, beside, [0, 1, 0], calc.tension * scale, COLORS.tension, 'T', 'nw-strong');
+    forceArrow(view, beside, [0, -1, 0], calc.pull * scale, COLORS.weight, 'W₂', 'nw-strong');
+  }, 'nw-halo', { pitch: [0.1, 1.2] });
 
   let values: AtwoodValues;
   let calc: ReturnType<typeof computeAtwood>;
@@ -86,47 +88,10 @@ export function createScene(host: HTMLElement): Scene<AtwoodValues> {
   }
 
   function draw() {
-    const { s, time } = motion();
-    const right = M1_RIGHT_START + s * PX_PER_M;
-    const top2 = M2_TOP_START + s * PX_PER_M;
-    block1.setAttribute('x', String(right - 44));
-    block2.setAttribute('x', String(STRING_X - 18));
-    block2.setAttribute('y', String(top2));
-    rope.setAttribute('d', `M${right},${TABLE.top - 14} H${PULLEY.x} A${PULLEY.r} ${PULLEY.r} 0 0 1 ${STRING_X},${PULLEY.y} V${top2}`);
-    label1.setAttribute('x', String(right - 22));
-    label1.setAttribute('y', String(TABLE.top - 9));
-    label1.textContent = `${formatNumber(values.m1, 0)} kg`;
-    label2.setAttribute('x', String(STRING_X));
-    label2.setAttribute('y', String(top2 + 22));
-    label2.textContent = `${formatNumber(values.m2, 0)} kg`;
-
-    const scale = ARROW_MAX / Math.max(calc.tension, calc.friction, calc.pull, 1e-9);
-    const show = (name: keyof typeof arrows, points: string, force: number) => {
-      arrows[name].setAttribute('points', force * scale >= 4 ? points : '');
-      labels[name].style.display = force * scale >= 4 ? '' : 'none';
-    };
-    const lenT = calc.tension * scale;
-    const lenF = calc.friction * scale;
-    const lenW = calc.pull * scale;
-    // m1: tension pulls right (toward the pulley), friction acts left from the table contact.
-    show('tension1', arrowPoints(right, TABLE.top - 20, right + lenT, TABLE.top - 20, 4), calc.tension);
-    labels.tension1.setAttribute('x', String(right + lenT / 2));
-    labels.tension1.setAttribute('y', String(TABLE.top - 28));
-    show('friction', arrowPoints(right - 44, TABLE.top - 4, right - 44 - lenF, TABLE.top - 4, 4), calc.friction);
-    labels.friction.setAttribute('x', String(right - 44 - lenF / 2));
-    labels.friction.setAttribute('y', String(TABLE.top - 10));
-    // m2: tension pulls up, weight pulls down, both from the block's center.
-    const c2 = top2 + 18;
-    show('tension2', arrowPoints(STRING_X + 24, c2, STRING_X + 24, c2 - lenT, 4), calc.tension);
-    labels.tension2.setAttribute('x', String(STRING_X + 30));
-    labels.tension2.setAttribute('y', String(c2 - lenT / 2 + 4));
-    show('weight2', arrowPoints(STRING_X + 24, c2, STRING_X + 24, c2 + lenW, 4), calc.pull);
-    labels.weight2.setAttribute('x', String(STRING_X + 30));
-    labels.weight2.setAttribute('y', String(c2 + lenW / 2 + 4));
-
+    picture.redraw();
     info.textContent = `μ = ${formatFixed(values.mu, 2)}`;
     stateLabel.textContent = calc.moves ? 'Bergerak' : 'Diam';
-    timeLabel.textContent = `t = ${formatFixed(time, 2)} s`;
+    timeLabel.textContent = `t = ${formatFixed(motion().time, 2)} s`;
   }
 
   function readout() {
@@ -178,6 +143,7 @@ export function createScene(host: HTMLElement): Scene<AtwoodValues> {
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (calc) draw();
     },
     destroy() {

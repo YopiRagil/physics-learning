@@ -1,4 +1,4 @@
-// Lanjut level: distances to a large redshift in a flat universe with matter and a cosmological constant. Chart: the comoving,
+// Lanjut level: distances to a large redshift in a flat universe with matter and a cosmological constant. Chart, solid on a board: the comoving,
 // luminosity and angular diameter distances against z from 0 to 2 (the distance axis fits D_L at z = 2 for the chosen H0 and
 // Omega_m, so every slider corner fits), the chosen z with a point on each curve, and a legend below. A text block in the empty
 // upper left of the chart repeats the chosen values. The readout adds the lookback time, the distance modulus, today's growth
@@ -18,9 +18,10 @@ import {
   recessionSpeed,
   universeAge,
 } from '../../../core/physics/cosmology';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, MODEL_NOTE, axes, cx, cy, fixed, mountSvg, niceAxis, omegaOf, pathOf, px, rich, sig, ticks, type Chart } from './view';
+import { BACK, COLORS, FRONT, MODEL_NOTE, TURN, boardAxes, chartCamera, cx, cy, fixed, mountSvg, niceAxis, omegaOf, onBoard, ribbon, rich, sig, ticks, type Chart } from './view';
 
 export interface DistanceValues {
   /** H0, km/s/Mpc. */
@@ -31,8 +32,8 @@ export interface DistanceValues {
   redshift: number;
 }
 
-const BASE = { x0: 52, x1: 384, y0: 214, y1: 26, xMax: 2 };
-const SAMPLES = 60;
+const BASE = { x0: 52, x1: 384, y0: 212, y1: 28, xMax: 2 };
+const SAMPLES = 30;
 
 export function createScene(host: HTMLElement): Scene<DistanceValues> {
   const { root, svg } = mountSvg(
@@ -41,10 +42,38 @@ export function createScene(host: HTMLElement): Scene<DistanceValues> {
   );
   const layer = svgEl('g');
   svg.append(layer);
+  let values: DistanceValues;
   let readout: Readout;
 
+  const picture = createPicture3d(svg, chartCamera(BASE), (view) => {
+    const H0 = values.hubble;
+    const om = omegaOf(values.matter);
+    const { step, top } = niceAxis(luminosityDistance(2, H0, om));
+    const chart: Chart = { ...BASE, yMax: top };
+    boardAxes(view, chart, ticks(0.5, 2), ticks(step, top), (v) => fixed(v, 1), (v) => fixed(v, 0), 'pergeseran merah z');
+
+    // the three curves one behind the other (D_L and D_A follow from D_C by the factor (1 + z), but are taken from the physics functions)
+    const zx = cx(chart, Math.round(values.redshift * 10) / 10);
+    const curves: [string, (x: number) => number][] = [
+      [COLORS.luminosity, (x) => luminosityDistance(x, H0, om)],
+      [COLORS.comoving, (x) => comovingDistance(x, H0, om)],
+      [COLORS.angular, (x) => angularDiameterDistance(x, H0, om)],
+    ];
+    const layerDepth = (FRONT - BACK) / curves.length;
+    curves.forEach(([color, f], order) => {
+      const back = BACK + order * layerDepth;
+      const pts = Array.from({ length: SAMPLES + 1 }, (_, i): [number, number] => [cx(chart, (2 * i) / SAMPLES), cy(chart, f((2 * i) / SAMPLES))]);
+      ribbon(view, chart, pts, back, back + layerDepth, color, order * 1000);
+      view.ball(onBoard(chart, zx, cy(chart, f(values.redshift)), back + layerDepth), 4, color, { bias: 5000 + order });
+    });
+
+    // chosen redshift
+    view.line([onBoard(chart, zx, chart.y0, FRONT), onBoard(chart, zx, chart.y1, FRONT), onBoard(chart, zx, chart.y1, BACK)], '#cbd5e1', 1, { dash: '3 3', bias: 4000 });
+  }, 'cs-halo', TURN);
+
   return {
-    update(values: DistanceValues) {
+    update(next: DistanceValues) {
+      values = next;
       const H0 = values.hubble;
       const om = omegaOf(values.matter);
       const z = Math.round(values.redshift * 10) / 10;
@@ -60,40 +89,11 @@ export function createScene(host: HTMLElement): Scene<DistanceValues> {
       const dh = hubbleDistance(H0);
       layer.replaceChildren();
 
-      const { step, top } = niceAxis(luminosityDistance(2, H0, om));
-      const chart: Chart = { ...BASE, yMax: top };
-      rich(layer, 'cs-small', chart.x0 - 4, chart.y1 - 10, 'jarak (Mpc)', 'start');
-      axes(layer, chart, ticks(0.5, 2), ticks(step, top), (v) => fixed(v, 1), (v) => fixed(v, 0));
-      rich(layer, 'cs-small', chart.x1, chart.y0 + 23, 'pergeseran merah z', 'end');
-
-      // the three curves (D_L and D_A follow from D_C by the factor (1 + z), but are taken from the physics functions)
-      const curves: [string, (x: number) => number][] = [
-        [COLORS.luminosity, (x) => luminosityDistance(x, H0, om)],
-        [COLORS.comoving, (x) => comovingDistance(x, H0, om)],
-        [COLORS.angular, (x) => angularDiameterDistance(x, H0, om)],
-      ];
-      for (const [color, f] of curves) {
-        const pts: [number, number][] = [];
-        for (let i = 0; i <= SAMPLES; i++) {
-          const x = (2 * i) / SAMPLES;
-          pts.push([cx(chart, x), cy(chart, f(x))]);
-        }
-        layer.append(svgEl('path', { class: 'cs-curve', stroke: color, d: pathOf(pts) }));
-      }
-
-      // chosen redshift
-      const zx = cx(chart, z);
-      layer.append(svgEl('line', { class: 'cs-guide', x1: px(zx), x2: px(zx), y1: chart.y0, y2: chart.y1 }));
-      for (const [color, value] of [
-        [COLORS.luminosity, dl],
-        [COLORS.comoving, dc],
-        [COLORS.angular, da],
-      ] as const) {
-        layer.append(svgEl('circle', { cx: px(zx), cy: px(cy(chart, value)), r: 4, fill: color, stroke: '#ffffff', 'stroke-width': 1 }));
-      }
+      picture.redraw();
+      rich(layer, 'cs-small', BASE.x0 - 4, 14, 'jarak (Mpc)', 'start');
 
       // values in the empty upper left of the chart
-      const tx = chart.x0 + 6;
+      const tx = BASE.x0 + 6;
       rich(layer, 'cs-strong', tx, 42, `z = ${fixed(z, 1)}`);
       rich(layer, 'cs-small', tx, 56, `D_{L} = ${fixed(dl, 1)} Mpc`, 'start', COLORS.luminosity);
       rich(layer, 'cs-small', tx, 68, `D_{C} = ${fixed(dc, 1)} Mpc`, 'start', COLORS.comoving);
@@ -145,7 +145,10 @@ export function createScene(host: HTMLElement): Scene<DistanceValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (values) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

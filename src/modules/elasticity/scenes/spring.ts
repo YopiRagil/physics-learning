@@ -4,16 +4,14 @@
 import { formatFixed } from '../../../core/format';
 import { STANDARD_GRAVITY } from '../../../core/physics/constants';
 import { springEnergy, springExtension, weight } from '../../../core/physics/elasticity';
+import { createPicture3d, spring } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, ceiling, createDim, mountSvg, prefixed, short3, sig3, springPoints, withPrefix } from './view';
+import { COLORS, ceiling, dimension, mountSvg, prefixed, restLine, scaleBar, short3, sig3, withPrefix } from './view';
 
-const CEILING_Y = 26;
 const NATURAL_PX = 56; // drawn length of the unloaded spring (not to scale)
 const PX_PER_M = 700; // drawn extension: 700 px per m, the same for every setting
-const SPRING_X = 90;
-const BLOCK_W = 64;
-const BLOCK_H = 34;
+const BLOCK = { width: 64, height: 34, depth: 40 };
 // Axes cover the worst case of the sliders: F = 2.0 kg x 9.80665 = 19.6 N and x = F / 100 N/m = 0.196 m
 const X_MAX = 0.2;
 const F_MAX = 20;
@@ -40,26 +38,10 @@ const fmt = (v: number) => v.toFixed(1);
 export function createScene(host: HTMLElement): Scene<SpringValues> {
   const { root, svg } = mountSvg(host, 'Beban menggantung pada pegas dan grafik gaya terhadap pertambahan panjang');
   svg.append(svgEl('text', { class: 'el-muted', x: 10, y: 12 }, 'Beban digantung pada pegas'));
-  ceiling(svg, 40, 140, CEILING_Y);
-
-  // unstretched position and the scale bar
-  const restY = CEILING_Y + NATURAL_PX;
   svg.append(
-    svgEl('line', { class: 'el-guide', x1: 30, x2: 128, y1: restY, y2: restY }),
-    svgEl('text', { class: 'el-muted el-halo', x: 68, y: restY - 4, 'text-anchor': 'end' }, 'tanpa beban'),
-    svgEl('line', { class: 'el-axis', x1: 20, x2: 20 + 0.1 * PX_PER_M, y1: 272, y2: 272 }),
-    svgEl('line', { class: 'el-axis', x1: 20, x2: 20, y1: 268, y2: 276 }),
-    svgEl('line', { class: 'el-axis', x1: 20 + 0.1 * PX_PER_M, x2: 20 + 0.1 * PX_PER_M, y1: 268, y2: 276 }),
-    svgEl('text', { class: 'el-muted', x: 20 + 0.1 * PX_PER_M + 6, y: 276 }, '= 0,1 m (skala x, sama untuk semua pengaturan)'),
-    svgEl('text', { class: 'el-muted', x: 20, y: 292 }, 'Panjang pegas tanpa beban tidak berskala.'),
+    svgEl('text', { class: 'el-muted', x: 10, y: 278 }, 'Batang 0,1 m di kiri: skala x, sama untuk semua pengaturan.'),
+    svgEl('text', { class: 'el-muted', x: 10, y: 292 }, 'Panjang pegas tanpa beban tidak berskala.'),
   );
-  const spring = svgEl('polyline', { class: 'el-spring', stroke: '#e2e8f0' });
-  const block = svgEl('rect', { class: 'el-block', x: SPRING_X - BLOCK_W / 2, width: BLOCK_W, height: BLOCK_H, rx: 3 });
-  const blockLabel = svgEl('text', { class: 'el-strong', x: SPRING_X, 'text-anchor': 'middle' });
-  const kLabel = svgEl('text', { class: 'el-text el-halo', x: 68, y: 48, 'text-anchor': 'end' });
-  const dim = createDim(svg);
-  const xLabel = svgEl('text', { class: 'el-strong el-halo', x: 140 });
-  svg.append(spring, block, blockLabel, kLabel, xLabel);
 
   // F-x graph with fixed axes
   const { x0, x1, y0, y1 } = GRAPH;
@@ -95,6 +77,25 @@ export function createScene(host: HTMLElement): Scene<SpringValues> {
     svgEl('text', { class: 'el-muted', x: x0, y: 250 }, 'Luas biru = ½ k x² = U.'),
   );
 
+  let values: SpringValues;
+
+  // the origin is where the spring hangs from the ceiling
+  const picture = createPicture3d(svg, { cx: 90, cy: 37, scale: 1, yaw: 0.25, pitch: 0.16 }, (view) => {
+    const { extension } = computeSpring(values);
+    const end = -NATURAL_PX - extension * PX_PER_M;
+    ceiling(view, 100);
+    restLine(view, -60, 38, -NATURAL_PX);
+    view.label([-22, -NATURAL_PX, 0], 'el-muted', 'tanpa beban', { dy: -4, anchor: 'end' });
+    view.label([-22, 0, 0], 'el-text', `k = ${formatFixed(values.k, 0)} N/m`, { dy: 26, anchor: 'end' });
+    spring(view, [0, 0, 0], [0, end, 0], 10, 8, COLORS.plain);
+    view.box([0, end - BLOCK.height / 2, 0], [BLOCK.width, BLOCK.height, BLOCK.depth], COLORS.block, { bias: 50 });
+    view.label([0, end - BLOCK.height / 2, BLOCK.depth / 2], 'el-strong', `m = ${formatFixed(values.mass, 1)} kg`, { dy: 4 });
+    dimension(view, 44, -NATURAL_PX, end);
+    view.label([44, (end - NATURAL_PX) / 2, 0], 'el-strong', `x = ${short3(extension)} m`, { dx: 7, dy: 4, anchor: 'start' });
+    scaleBar(view, [-66, -156, 0], 0.1 * PX_PER_M);
+    view.label([-66, -156, 0], 'el-muted', '0,1 m', { dy: -5 });
+  }, 'el-halo', { yaw: 0.3, pitch: [0.1, 0.3] });
+
   let readout: Readout;
 
   function setLine(el: SVGLineElement, ax: number, ay: number, bx: number, by: number) {
@@ -104,19 +105,11 @@ export function createScene(host: HTMLElement): Scene<SpringValues> {
     el.setAttribute('y2', fmt(by));
   }
 
-  function update(values: SpringValues): Readout {
+  function update(next: SpringValues): Readout {
+    values = next;
     const { k, mass } = values;
     const { force, extension, energy } = computeSpring(values);
-
-    const endY = restY + extension * PX_PER_M;
-    spring.setAttribute('points', springPoints(SPRING_X, CEILING_Y, endY, 8, 8, 9));
-    block.setAttribute('y', fmt(endY));
-    blockLabel.setAttribute('y', fmt(endY + BLOCK_H / 2 + 4));
-    blockLabel.textContent = `m = ${formatFixed(mass, 1)} kg`;
-    kLabel.textContent = `k = ${formatFixed(k, 0)} N/m`;
-    dim.set(134, restY, endY);
-    xLabel.setAttribute('y', fmt((restY + endY) / 2 + 4));
-    xLabel.textContent = `x = ${short3(extension)} m`;
+    picture.redraw();
 
     const lineEnd = Math.min(X_MAX, F_MAX / k);
     setLine(line, px(0), py(0), px(lineEnd), py(k * lineEnd));
@@ -148,7 +141,10 @@ export function createScene(host: HTMLElement): Scene<SpringValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (values) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

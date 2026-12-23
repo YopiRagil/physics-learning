@@ -1,8 +1,8 @@
-// Shared drawing helpers for the Mach scenes (SVG, viewBox 0 0 400 300): text with subscripts and a halo, arrows
+// Shared drawing helpers for the Mach scenes (SVG, viewBox 0 0 400 300): text with subscripts and a halo
 // and number formatting (Indonesian decimals, real minus sign, significant digits). In all three scenes the source or aircraft moves
 // to the LEFT, so the pattern behind it is on the right and, seen from the source, the air flows to the right.
 import { formatFixed } from '../../../core/format';
-import { arrowPoints, mountSvgRoot, svgEl } from '../../../core/svg';
+import { mountSvgRoot, svgEl } from '../../../core/svg';
 
 export const COLORS = {
   source: '#fb923c',
@@ -26,8 +26,6 @@ const STYLE = `
 .mc-small { fill: var(--c-stage-muted); font: 9px var(--font-body); }
 .mc-strong { fill: var(--c-stage-text); font: 700 11px var(--font-body); }
 .mc-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.mc-front { fill: none; stroke: ${COLORS.front}; stroke-width: 1.4; }
-.mc-cone { stroke: ${COLORS.cone}; stroke-width: 2.2; stroke-linecap: round; }
 .mc-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .mc-frame { fill: none; stroke: var(--c-stage-muted); stroke-opacity: 0.5; }
 .mc-curve { fill: none; stroke-width: 2; stroke-linejoin: round; }
@@ -70,27 +68,6 @@ export function rich(
 /** A straight line with a CSS class. */
 export function line(layer: SVGElement, cls: string, x1: number, y1: number, x2: number, y2: number): void {
   layer.append(svgEl('line', { class: cls, x1: px(x1), y1: px(y1), x2: px(x2), y2: px(y2) }));
-}
-
-/** A filled arrow from (x0, y0) to the tip (x1, y1); nothing is drawn for a zero-length arrow. */
-export function arrow(layer: SVGElement, x0: number, y0: number, x1: number, y1: number, color: string, thickness = 3): void {
-  const points = arrowPoints(x0, y0, x1, y1, thickness);
-  if (points) layer.append(svgEl('polygon', { points, fill: color }));
-}
-
-/** Arc of the Mach half-angle below the axis that runs to the right of the apex (x, y), with its value. */
-export function angleArc(layer: SVGElement, x: number, y: number, angleDeg: number, radius = 40): void {
-  const a = (angleDeg * Math.PI) / 180;
-  layer.append(
-    svgEl('path', {
-      d: `M${px(x + radius)} ${px(y)} A${radius} ${radius} 0 0 1 ${px(x + radius * Math.cos(a))} ${px(y + radius * Math.sin(a))}`,
-      fill: 'none',
-      stroke: COLORS.cone,
-      'stroke-width': 1.2,
-    }),
-  );
-  const r = radius + 6;
-  rich(layer, 'mc-strong', x + r * Math.cos(a / 2) + 4, y + r * Math.sin(a / 2) + 4, `α = ${fixed(angleDeg, 2)}°`, 'start', COLORS.cone);
 }
 
 /** Fixed decimals with a real minus sign. */

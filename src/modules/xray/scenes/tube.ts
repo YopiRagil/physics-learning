@@ -1,8 +1,11 @@
 // Menengah level: an X-ray tube and its spectrum, with the shortest wavelength set by the voltage.
 import { TARGETS, type Target, wavelengthNm } from '../../../core/physics/xray';
 import { formatFixed, formatNumber } from '../../../core/format';
-import { animatedScene, createKit } from '../../../core/scene-kit';
+import { animatedScene } from '../../../core/scene-kit';
+import { stage } from '../../../core/stage3d';
 import type { Readout, Scene } from '../../../core/types';
+import { attachOrbit, type Camera, type Vec3 } from '../../../core/view3d';
+import { glassTube, rod } from './view';
 
 const MAX_KEV = 150;
 const X = (keV: number): number => 40 + (keV / MAX_KEV) * 340;
@@ -13,39 +16,42 @@ const HEIGHT = 105;
 const continuous = (keV: number, voltage: number): number => (keV >= voltage ? 0 : ((voltage - keV) / MAX_KEV) * Math.exp(-((6 / keV) ** 2)));
 
 export function createScene(host: HTMLElement): Scene<{ target: Target; voltage: number }> {
-  const kit = createKit(host, 'Tabung sinar-X dengan elektron yang menumbuk target, dan grafik spektrum sinar-X');
+  const camera: Camera = { cx: 150, cy: 60, scale: 1, yaw: 0.14, pitch: 0.2 };
+  const { kit, view, svg } = stage(host, 'Tabung sinar-X dengan elektron yang menumbuk target, dan grafik spektrum sinar-X', camera);
 
-  return animatedScene(kit, { target: 'w' as Target, voltage: 100 }, ({ target, voltage }, time): Readout => {
+  const scene = animatedScene(kit, { target: 'w' as Target, voltage: 100 }, ({ target, voltage }, time): Readout => {
     const metal = TARGETS[target];
     const lines = voltage > metal.edge;
     const shortest = wavelengthNm(voltage) * 1000;
 
     kit.clear();
-    kit.path('M 50 22 H 250 Q 268 22 268 40 V 84 Q 268 102 250 102 H 50 Q 32 102 32 84 V 40 Q 32 22 50 22 Z', '#64748b', 1.5);
-    kit.rect(40, 50, 12, 24, '#f87171');
-    kit.path('M 214 36 L 236 36 L 236 88 L 190 88 Z', '#cbd5e1', 1.5, '#64748b');
-    kit.text(56, 38, 'katode (−)', 'k-text');
-    kit.text(262, 14, 'anode (+)', 'k-text', 'end');
+    glassTube(view, -112, 112, 36, '#94a3b8');
+    rod(view, -132, -104, 5, '#64748b', -60);
+    view.box([-100, 0, 0], [12, 24, 24], '#f87171', { bias: -50 });
+    // the target is cut at a slant, so the X-rays leave it downward
+    rod(view, 72, 134, 6, '#94a3b8', -40);
+    view.prism([[44, 22], [72, 22], [72, -22], [62, -22]], 0, 32, '#94a3b8', { bias: -30 });
     for (let i = 0; i < 9; i++) {
       // Constant force: the distance grows with the square of the time.
       const phase = (time * 0.7 + i / 9) % 1;
-      kit.circle(54 + 146 * phase * phase, 56 + (i % 3) * 6, 3, '#60a5fa');
+      view.ball([-92 + 143 * phase * phase, 6 - (i % 3) * 6, ((i % 3) - 1) * 6], 3, '#60a5fa', { bias: 60 });
     }
     for (let ray = 0; ray < 3; ray++) {
-      let d = '';
       const angle = (100 + ray * 14) * (Math.PI / 180);
+      const path: Vec3[] = [];
       for (let s = 0; s <= 44; s += 1) {
         const side = 2.5 * Math.sin((s - time * 40) * 0.6);
-        const x = 202 + s * Math.cos(angle) - side * Math.sin(angle);
-        const y = 66 + s * Math.sin(angle) + side * Math.cos(angle);
-        d += `${d ? 'L' : 'M'} ${x.toFixed(1)} ${y.toFixed(1)} `;
+        path.push([52 + s * Math.cos(angle) - side * Math.sin(angle), -4 - s * Math.sin(angle) - side * Math.cos(angle), 14]);
       }
-      kit.path(d, '#facc15', 1.5);
+      view.line(path, '#facc15', 1.5, { bias: 80 });
     }
-    kit.text(212, 116, 'sinar-X', 'k-text');
-    kit.text(280, 48, `${voltage} kV`, 'k-strong');
-    kit.text(280, 64, 'target:', 'k-muted');
-    kit.text(280, 78, metal.name, 'k-text');
+    view.label([-100, 12, 0], 'k-text', 'katode (−)', { dx: -4, dy: -10 });
+    view.label([90, 12, 0], 'k-text', 'anode (+)', { dy: -10 });
+    view.label([44, -46, 14], 'k-text', 'sinar-X', { dx: 14, dy: 2, anchor: 'start' });
+    view.paint(kit.layer);
+    kit.text(306, 48, `${voltage} kV`, 'k-strong');
+    kit.text(306, 64, 'target:', 'k-muted');
+    kit.text(306, 78, metal.name, 'k-text');
 
     let d = '';
     for (let keV = 1; keV <= voltage; keV += 0.5) d += `${d ? 'L' : 'M'} ${X(keV).toFixed(1)} ${(BASE - HEIGHT * 0.7 * continuous(keV, voltage)).toFixed(1)} `;
@@ -74,4 +80,12 @@ export function createScene(host: HTMLElement): Scene<{ target: Target; voltage:
       note: 'Tinggi kurva dan garis hanya ilustrasi. Batas energi dan letak garis dihitung dari data. Garis Kα sebenarnya terdiri dari dua garis yang berdekatan; di sini hanya Kα₁.',
     };
   });
+  const orbit = attachOrbit(svg, camera, () => void scene.tick(0), { yaw: 0.35, pitch: [0.1, 0.4] });
+  return {
+    ...scene,
+    reset() {
+      orbit.reset();
+      scene.reset();
+    },
+  };
 }

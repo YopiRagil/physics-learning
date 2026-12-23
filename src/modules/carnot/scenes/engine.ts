@@ -1,19 +1,22 @@
-// Menengah level: a real heat engine that reaches a chosen fraction of the Carnot efficiency. Static scene: a simple Sankey
-// diagram (band widths proportional to the energy in joules) splits the heat taken in, Qh, into the work W = eta Qh and the heat
-// given to the cold reservoir, Qc = Qh - W. Two bars compare the real efficiency with the Carnot limit.
+// Menengah level: a real heat engine that reaches a chosen fraction of the Carnot efficiency. Static scene: solid 3D
+// bands (widths proportional to the energy in joules, as in a Sankey diagram) split the heat taken in, Qh, into the work W = eta Qh and the heat
+// given to the cold reservoir, Qc = Qh - W. Two flat bars compare the real efficiency with the Carnot limit.
 import { formatFixed } from '../../../core/format';
 import { carnotEfficiency, engineFlow } from '../../../core/physics/carnot';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { COLORS, joule, mountSvg, percent, px } from './view';
 
 const PX_PER_J = 0.03; // band width scale: 2000 J -> 60 px
-const CENTER_X = 110; // centre line of the incoming band
-const SPLIT_Y = 120; // where the band splits
-const TURN_Y = 160; // height of the horizontal work band
-const WORK_END = 300;
-const HOT = { y0: 24, y1: 56 };
-const COLD = { y0: 232, y1: 262 };
+// Picture in px around the middle of the stage.
+const CENTER_X = -90; // middle of the incoming band
+const SPLIT_Y = 30; // where the band splits
+const TURN_Y = -10; // height of the horizontal work band
+const WORK_END = 100;
+const HEAD = 14; // length of the arrowheads
+const BAND_DEPTH = 24;
+const RESERVOIR = { width: 180, height: 32, depth: 44, hotY: 108, coldY: -98 };
 const BARS = { x0: 218, x1: 384, rows: [42, 78] };
 
 export interface EngineValues {
@@ -35,16 +38,6 @@ export function computeEngine({ hot, cold, heatIn, fraction }: EngineValues) {
 export function createScene(host: HTMLElement): Scene<EngineValues> {
   const { root, svg } = mountSvg(host, 'Diagram aliran energi mesin kalor: kalor masuk terbagi menjadi kerja dan kalor buang, serta perbandingan efisiensi nyata dan efisiensi Carnot');
 
-  const hotText = svgEl('text', { class: 'cn-text', x: 110, y: HOT.y0 + 20, 'text-anchor': 'middle' });
-  const coldText = svgEl('text', { class: 'cn-text', x: 110, y: COLD.y0 + 19, 'text-anchor': 'middle' });
-  const inBand = svgEl('polyline', { fill: 'none', stroke: COLORS.hot, 'stroke-linejoin': 'miter' });
-  const workBand = svgEl('polyline', { fill: 'none', stroke: COLORS.work, 'stroke-linejoin': 'miter' });
-  const outBand = svgEl('polyline', { fill: 'none', stroke: COLORS.cold, 'stroke-linejoin': 'miter' });
-  const workHead = svgEl('polygon', { fill: COLORS.work });
-  const outHead = svgEl('polygon', { fill: COLORS.cold });
-  const inLabel = svgEl('text', { class: 'cn-strong cn-halo', y: 104 });
-  const workLabel = svgEl('text', { class: 'cn-strong cn-halo', x: WORK_END, 'text-anchor': 'end' });
-  const outLabel = svgEl('text', { class: 'cn-strong cn-halo', y: 224 });
   const barLayer = BARS.rows.map((y, i) => ({
     label: svgEl('text', { class: 'cn-text', x: BARS.x0, y: y - 6 }),
     fill: svgEl('rect', { x: BARS.x0, y, height: 10, fill: i === 0 ? '#94a3b8' : COLORS.work }),
@@ -55,9 +48,6 @@ export function createScene(host: HTMLElement): Scene<EngineValues> {
 
   svg.append(
     svgEl('text', { class: 'cn-muted', x: 10, y: 14 }, 'Aliran energi satu siklus (lebar pita sebanding energi)'),
-    svgEl('rect', { x: 20, y: HOT.y0, width: 180, height: HOT.y1 - HOT.y0, rx: 4, fill: COLORS.hot, 'fill-opacity': 0.25, stroke: COLORS.hot }),
-    svgEl('rect', { x: 20, y: COLD.y0, width: 180, height: COLD.y1 - COLD.y0, rx: 4, fill: COLORS.cold, 'fill-opacity': 0.25, stroke: COLORS.cold }),
-    hotText, coldText, inBand, outBand, workBand, workHead, outHead, inLabel, workLabel, outLabel,
     ...barLayer.flatMap((b, i) => [
       b.label,
       svgEl('rect', { class: 'cn-frame', x: BARS.x0, y: BARS.rows[i], width: BARS.x1 - BARS.x0, height: 10 }),
@@ -67,40 +57,43 @@ export function createScene(host: HTMLElement): Scene<EngineValues> {
     workLine, outLine, status,
   );
 
-  let readout: Readout;
-
-  function update(values: EngineValues): Readout {
-    const { hot, cold, heatIn, fraction } = values;
+  const picture = createPicture3d(svg, { cx: 200, cy: 150, scale: 1, yaw: 0.14, pitch: 0.2 }, (view) => {
+    const { hot, cold, heatIn } = values;
     const r = computeEngine(values);
-    hotText.textContent = `Reservoir panas: Th = ${formatFixed(hot, 0)} K`;
-    coldText.textContent = `Reservoir dingin: Tc = ${formatFixed(cold, 0)} K`;
+    const { width, height, depth, hotY, coldY } = RESERVOIR;
+    view.box([CENTER_X, hotY, 0], [width, height, depth], '#a83a3a', { bias: 300 });
+    view.box([CENTER_X, coldY, 0], [width, height, depth], '#1f6f99', { bias: -300 });
+    view.label([CENTER_X, hotY, depth / 2], 'cn-strong', `Reservoir panas: Th = ${formatFixed(hot, 0)} K`, { dy: 4 });
+    view.label([CENTER_X, coldY, depth / 2], 'cn-strong', `Reservoir dingin: Tc = ${formatFixed(cold, 0)} K`, { dy: 4 });
 
-    // Bands: the incoming band (width H) splits into the work band on its right and the heat-out band on its left.
+    // The incoming band (width Qh) splits into the work band on its right and the heat-out band on its left.
     const total = heatIn * PX_PER_J;
     const w = Math.max(1, r.work * PX_PER_J);
     const c = Math.max(1, r.heatOut * PX_PER_J);
-    const left = CENTER_X - total / 2;
-    const right = CENTER_X + total / 2;
-    inBand.setAttribute('points', `${px(CENTER_X)},${HOT.y1} ${px(CENTER_X)},${SPLIT_Y}`);
-    inBand.setAttribute('stroke-width', px(total));
-    const wx = right - w / 2;
-    workBand.setAttribute('points', `${px(wx)},${SPLIT_Y - 0.5} ${px(wx)},${TURN_Y} ${WORK_END},${TURN_Y}`);
-    workBand.setAttribute('stroke-width', px(w));
-    const headHalf = w / 2 + 5;
-    workHead.setAttribute('points', `${WORK_END},${px(TURN_Y - headHalf)} ${WORK_END + 14},${TURN_Y} ${WORK_END},${px(TURN_Y + headHalf)}`);
-    const cx = left + c / 2;
-    const outEnd = COLD.y0 - 12;
-    outBand.setAttribute('points', `${px(cx)},${SPLIT_Y - 0.5} ${px(cx)},${outEnd}`);
-    outBand.setAttribute('stroke-width', px(c));
-    const outHalf = c / 2 + 5;
-    outHead.setAttribute('points', `${px(cx - outHalf)},${outEnd} ${px(cx)},${COLD.y0} ${px(cx + outHalf)},${outEnd}`);
-    inLabel.setAttribute('x', px(right + 8));
-    inLabel.textContent = `Qh = ${joule(heatIn)} J`;
-    workLabel.setAttribute('y', px(TURN_Y - Math.max(w / 2, headHalf) - 6));
-    workLabel.textContent = `W = ${joule(r.work)} J`;
-    outLabel.setAttribute('x', px(left + c + 8));
-    outLabel.textContent = `Qc = ${joule(r.heatOut)} J`;
+    const [left, right] = [CENTER_X - total / 2, CENTER_X + total / 2];
+    const band = (x0: number, x1: number, y0: number, y1: number, color: string, bias: number) =>
+      view.box([(x0 + x1) / 2, (y0 + y1) / 2, 0], [x1 - x0, y1 - y0, BAND_DEPTH], color, { bias });
+    band(left, right, SPLIT_Y, hotY - height / 2, COLORS.hot, 200);
+    band(right - w, right, TURN_Y + w / 2, SPLIT_Y, COLORS.work, 100);
+    band(right - w, WORK_END, TURN_Y - w / 2, TURN_Y + w / 2, COLORS.work, 0);
+    view.prism([[WORK_END, TURN_Y - w / 2 - 5], [WORK_END + HEAD, TURN_Y], [WORK_END, TURN_Y + w / 2 + 5]], 0, BAND_DEPTH, COLORS.work, { bias: 20 });
+    const outEnd = coldY + height / 2 + 6; // the tip stays clear of the reservoir's top side
+    band(left, left + c, outEnd + HEAD, SPLIT_Y, COLORS.cold, 0);
+    view.prism([[left - 5, outEnd + HEAD], [left + c / 2, outEnd], [left + c + 5, outEnd + HEAD]], 0, BAND_DEPTH, COLORS.cold, { bias: -20 });
+    const front = BAND_DEPTH / 2;
+    view.label([right, 58, front], 'cn-strong', `Qh = ${joule(heatIn)} J`, { dx: 9, anchor: 'start' });
+    view.label([WORK_END, TURN_Y + w / 2, -front], 'cn-strong', `W = ${joule(r.work)} J`, { dy: -11, anchor: 'end' });
+    view.label([left + c, outEnd + HEAD, front], 'cn-strong', `Qc = ${joule(r.heatOut)} J`, { dx: 12, dy: 2, anchor: 'start' });
+  }, 'cn-halo', { yaw: 0.14, pitch: [0.1, 0.28] });
 
+  let values: EngineValues;
+  let readout: Readout;
+
+  function update(next: EngineValues): Readout {
+    values = next;
+    const { hot, cold, heatIn, fraction } = values;
+    const r = computeEngine(values);
+    picture.redraw();
     barLayer[0].label.textContent = `Batas Carnot: ${percent(r.carnot)} %`;
     barLayer[1].label.textContent = `Mesin ini: ${percent(r.efficiency)} %`;
     barLayer[0].fill.setAttribute('width', px(r.carnot * (BARS.x1 - BARS.x0)));
@@ -136,7 +129,10 @@ export function createScene(host: HTMLElement): Scene<EngineValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (values) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

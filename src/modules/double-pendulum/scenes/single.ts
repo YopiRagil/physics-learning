@@ -1,9 +1,8 @@
 // Dasar level: one double pendulum (1 kg, 1 m each) and the path of its lower bob.
 import { DEFAULT_PARAMS, positions } from '../../../core/physics/double-pendulum';
 import type { State } from '../../../core/physics/double-pendulum';
-import { svgEl } from '../../../core/svg';
 import type { Scene } from '../../../core/types';
-import { COLORS, atRest, drawDot, drawPendulum, drawTrail, fixed, mountKit, plain, playedScene, runAt, wrapDegrees } from './view';
+import { COLORS, atRest, drawDot, drawPendulum, drawStand, drawTrail, fixed, mountStage, place, plain, playedScene, runAt, wrapDegrees } from './view';
 
 interface Values {
   theta1: number;
@@ -11,7 +10,7 @@ interface Values {
 }
 
 const P = DEFAULT_PARAMS;
-const FRAME = { x: 200, y: 150, scale: 61 };
+const FRAME = { scale: 61 };
 
 /** How often the lower rod passed the straight-up direction, up to sample `index`. */
 function passesOverTop(states: State[], index: number): number {
@@ -23,8 +22,9 @@ function passesOverTop(states: State[], index: number): number {
 }
 
 export function createScene(host: HTMLElement): Scene<Values> {
-  const kit = mountKit(host, 'Bandul ganda yang bergerak, dengan jejak bandul bawah');
-  return playedScene<Values>(kit, { theta1: 120, theta2: -10 }, ({ theta1, theta2 }, time) => {
+  const stage = mountStage(host, 'Bandul ganda yang bergerak, dengan jejak bandul bawah', { cx: 200, cy: 146, scale: 1, yaw: 0.25, pitch: 0.16 }, { yaw: 1, pitch: [0.08, 0.6] });
+  const { kit, view } = stage;
+  return playedScene<Values>(stage, { theta1: 120, theta2: -10 }, ({ theta1, theta2 }, time) => {
     const run = runAt(P, atRest(theta1, theta2), time);
     const state = run.states[run.index];
     const lower = positions(P, state)[1];
@@ -32,21 +32,22 @@ export function createScene(host: HTMLElement): Scene<Values> {
     const balanced = theta1 % 180 === 0 && theta2 % 180 === 0;
     const hanging = theta1 === 0 && theta2 === 0;
 
-    drawTrail(kit, FRAME, P, run, COLORS.lower, 2, true);
+    drawStand(view, 128, 4);
+    drawTrail(view, FRAME, P, run, COLORS.lower, 2, true);
     if (time === 0) {
       // Vertical reference lines from which both angles are measured.
-      const [upper] = positions(P, state);
-      const x = FRAME.x + upper.x * FRAME.scale;
-      const y = FRAME.y + upper.y * FRAME.scale;
-      kit.layer.append(svgEl('path', { class: 'dpe-guide', d: `M${FRAME.x} ${FRAME.y}V${FRAME.y + 45}M${x.toFixed(1)} ${y.toFixed(1)}v45` }));
+      const [x, y, z] = place(FRAME, positions(P, state)[0]);
+      view.line([[0, 0, 0], [0, -45, 0]], '#94a3b8', 1, { dash: '3 3' });
+      view.line([[x, y, z], [x, y - 45, z]], '#94a3b8', 1, { dash: '3 3' });
     }
-    drawPendulum(kit, FRAME, P, run.shown, { rod: COLORS.rod, upper: COLORS.upper, lower: COLORS.lower, radius1: 8, radius2: 8 });
+    drawPendulum(view, FRAME, P, run.shown, { rod: COLORS.rod, upper: COLORS.upper, lower: COLORS.lower, radius1: 8, radius2: 8 });
+    view.paint(kit.layer);
 
     kit.text(10, 18, `t = ${fixed(time, 1)} s`, 'k-strong');
     drawDot(kit, 14, 280, 4, COLORS.upper);
     kit.text(22, 284, 'bandul atas');
-    drawDot(kit, 318, 280, 4, COLORS.lower);
-    kit.text(326, 284, 'bandul bawah');
+    drawDot(kit, 310, 280, 4, COLORS.lower);
+    kit.text(318, 284, 'bandul bawah');
 
     let note = 'Batang dianggap kaku dan tak bermassa, tanpa gesekan. Sudut diukur dari arah tegak ke bawah, positif ke kanan.';
     if (hanging) note = 'Kedua bandul tergantung lurus ke bawah. Ini posisi setimbang stabil, jadi bandul diam.';

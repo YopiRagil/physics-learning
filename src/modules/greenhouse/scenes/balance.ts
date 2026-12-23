@@ -1,9 +1,11 @@
-// Dasar level: sunlight in, part reflected, the warm surface emits infrared, the atmosphere returns part of it. Moving dots show
-// the direction of each stream; their number grows with the flux.
+// Dasar level: sunlight in, part reflected, the warm surface emits infrared, the atmosphere returns part of it, above a 3D piece of
+// land with the atmosphere as one slab. Moving balls show the direction of each stream; its thickness grows with the flux.
 import { absorbedSunlight, equilibriumTemperature, surfaceTemperature } from '../../../core/physics/greenhouse';
 import { formatFixed } from '../../../core/format';
-import { createKit } from '../../../core/scene-kit';
+import { stage } from '../../../core/stage3d';
 import type { Readout, Scene, SceneContext } from '../../../core/types';
+import { attachOrbit } from '../../../core/view3d';
+import { AIR_Y, CAMERA, LIMITS, drawAir, drawLand } from './view';
 
 export interface BalanceValues {
   gas: number;
@@ -11,19 +13,20 @@ export interface BalanceValues {
 }
 
 export function createScene(host: HTMLElement, context: SceneContext): Scene<BalanceValues> {
-  const kit = createKit(host, 'Cahaya Matahari masuk, sebagian dipantulkan, permukaan memancarkan inframerah, atmosfer mengembalikan sebagian');
+  const camera = { ...CAMERA };
+  const { kit, view, svg } = stage(host, 'Cahaya Matahari masuk, sebagian dipantulkan, permukaan memancarkan inframerah, atmosfer mengembalikan sebagian', camera);
+  const orbit = attachOrbit(svg, camera, () => draw(), LIMITS);
   let values: BalanceValues = { gas: 0.78, albedo: 0.3 };
   let time = 0;
 
-  const stream = (x: number, from: number, to: number, share: number, color: string) => {
+  const stream = (x: number, from: number, to: number, share: number, color: string, name: string, nameY: number) => {
     if (share <= 0.005) return;
-    kit.line(x, from, x, to, color, 1 + 5 * Math.min(1, share));
-    const down = to > from;
-    kit.path(`M ${x - 7} ${to + (down ? -9 : 9)} L ${x} ${to} L ${x + 7} ${to + (down ? -9 : 9)}`, color, 2.5);
+    view.arrow([x, from, 0], [x, to, 0], color, 1 + 5 * Math.min(1, share), { bias: 100 });
+    view.label([x, nameY, 0], 'k-muted', name, { dx: 9, anchor: 'start' });
     if (context.reduceMotion) return;
     for (let i = 0; i < 3; i++) {
       const f = (time * 0.35 + i / 3) % 1;
-      kit.circle(x, from + (to - from) * f, 4, color);
+      view.ball([x, from + (to - from) * f, 0], 4, color, { bias: 110 });
     }
   };
 
@@ -32,21 +35,15 @@ export function createScene(host: HTMLElement, context: SceneContext): Scene<Bal
     const ts = surfaceTemperature(albedo, gas) - 273.15;
     const bare = equilibriumTemperature(albedo) - 273.15;
     kit.clear();
-    kit.rect(0, 90, 400, 34, `rgba(148,163,184,${0.08 + gas * 0.45})`, 'none', 0);
-    kit.text(150, 111, 'Atmosfer', 'k-text');
-    kit.rect(0, 240, 400, 28, '#3f6212', 'none', 0);
-    kit.text(8, 258, 'Permukaan Bumi', 'k-strong', 'start', '#f8fafc');
-    stream(70, 10, 238, 1 - albedo, '#facc15');
-    stream(130, 150, 12, albedo, '#fef08a');
-    stream(230, 236, 108, 1, '#f87171');
-    stream(290, 92, 20, 1 - gas / 2, '#f87171');
-    stream(340, 126, 236, gas / 2, '#fb923c');
-    kit.text(70, 80, 'masuk', 'k-muted', 'middle');
-    kit.text(150, 40, 'dipantulkan', 'k-muted');
-    kit.text(230, 160, 'inframerah', 'k-muted', 'middle');
-    kit.text(290, 70, 'ke angkasa', 'k-muted', 'middle');
-    kit.text(340, 160, 'kembali', 'k-muted', 'middle');
-    kit.text(200, 288, `Suhu permukaan ${formatFixed(ts, 1)} °C (tanpa gas: ${formatFixed(bare, 1).replace('-', '−')} °C)`, 'k-strong', 'middle');
+    drawLand(view, 'Permukaan Bumi');
+    drawAir(view, 0.1 + gas * 0.5, 'Atmosfer');
+    stream(-140, 222, 2, 1 - albedo, '#facc15', 'masuk', 172);
+    stream(-85, 90, 222, albedo, '#fef08a', 'dipantulkan', 196);
+    stream(20, 2, AIR_Y, 1, '#f87171', 'inframerah', 76);
+    stream(80, AIR_Y + 16, 216, 1 - gas / 2, '#f87171', 'ke angkasa', 184);
+    stream(125, AIR_Y - 17, 2, gas / 2, '#fb923c', 'kembali', 76);
+    view.paint(kit.layer);
+    kit.text(200, 292, `Suhu permukaan ${formatFixed(ts, 1)} °C (tanpa gas: ${formatFixed(bare, 1).replace('-', '−')} °C)`, 'k-strong', 'middle');
     return {
       formulaHtml: `Suhu permukaan = <b>${formatFixed(ts, 1)} °C</b>, lebih hangat <b>${formatFixed(ts - bare, 1)} °C</b> daripada tanpa gas rumah kaca`,
       items: [
@@ -69,6 +66,7 @@ export function createScene(host: HTMLElement, context: SceneContext): Scene<Bal
     },
     reset() {
       time = 0;
+      orbit.reset();
       draw();
     },
     destroy: kit.destroy,

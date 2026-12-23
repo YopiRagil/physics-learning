@@ -1,11 +1,14 @@
 // Dasar level: an NPN transistor in a common-emitter circuit (Vcc = 10 V, Rc = 1 kOhm fixed) driven by a base current Ib.
 // fromBaseCurrent() in core/physics/transistor.ts decides the region (cutoff, active Ic = beta Ib, or saturation with
-// Vce = Vce(sat) = 0.2 V) and the scene draws the circuit and the load line Ic against Vce with the operating point.
+// Vce = Vce(sat) = 0.2 V) and the scene draws the circuit as solid parts on a board and the load line Ic against Vce with the operating point.
 import { formatNumber } from '../../../core/format';
 import { SATURATION_VOLTAGE, fromBaseCurrent } from '../../../core/physics/transistor';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, REGION_COLOR, REGION_NAME, type Box, dot, drawArrow, drawCurrentSource, drawGround, drawLoadLine, drawNpn, drawResistorV, drawWire, eng, engText, fixed, mountSvg, rich, sig3 } from './view';
+import type { View3d } from '../../../core/view3d';
+import { createBoard, type Spot } from './board';
+import { COLORS, REGION_COLOR, REGION_NAME, type Box, dot, drawLoadLine, eng, engText, fixed, mountSvg, rich, sig3 } from './view';
 
 export interface GainValues {
   base: number; // μA
@@ -14,6 +17,7 @@ export interface GainValues {
 
 const SUPPLY = 10; // V
 const COLLECTOR_RESISTOR = 1000; // ohm
+const MIDDLE: Spot = [112, 63]; // the board turns about this point
 const PLOT: Box = { x: 58, y: 134, width: 322, height: 118 };
 
 export function createScene(host: HTMLElement): Scene<GainValues> {
@@ -21,6 +25,31 @@ export function createScene(host: HTMLElement): Scene<GainValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let shown: { ib: number; op: ReturnType<typeof fromBaseCurrent> };
+  const picture = createPicture3d(svg, { cx: MIDDLE[0], cy: MIDDLE[1], scale: 1, yaw: 0.12, pitch: 0.2 }, (view) => drawCircuit(view), 'tr-halo', { yaw: 0.25, pitch: [0.05, 0.35] });
+
+  function drawCircuit(view: View3d): void {
+    const { ib, op } = shown;
+    const board = createBoard(view, MIDDLE);
+    board.slab(8, 6, 214, 120);
+    const t = board.npn(110, 76);
+    const cx = t.collector[0];
+    board.wire([[100, 16], [136, 16]]);
+    board.resistor([cx, 14], [cx, 50]);
+    board.wire([t.emitter, [cx, 104]]);
+    board.ground(cx, 104);
+    board.wire([[36, 90], [36, 76], t.base]);
+    board.wire([[36, 90], [36, 104]]);
+    board.currentSource(36, 91);
+    board.ground(36, 108);
+    board.label(140, 20, 'tr-text', `V_{cc} = ${formatNumber(SUPPLY, 0)} V`, 'start');
+    board.label(cx - 12, 36, 'tr-text', 'R_{c} = 1 kΩ', 'end');
+    if (ib > 0) board.arrow([46, 76], [72, 76], COLORS.base);
+    board.label(58, 65, 'tr-text', `I_{b} = ${engText(ib, 'A')}`, 'middle', COLORS.base);
+    if (op.collectorCurrent > 0) board.arrow([cx + 16, 26], [cx + 16, 48], COLORS.collector);
+    board.label(cx + 24, 42, 'tr-text', 'I_{c}', 'start', COLORS.collector);
+    board.label(cx + 16, 80, 'tr-text', `V_{ce} = ${fixed(op.collectorVoltage, 2)} V`, 'start');
+  }
 
   return {
     update(values: GainValues) {
@@ -30,25 +59,8 @@ export function createScene(host: HTMLElement): Scene<GainValues> {
       const wanted = beta * ib;
       layer.replaceChildren();
 
-      // circuit
-      const t = drawNpn(layer, 110, 80);
-      const cx = t.collector[0];
-      drawWire(layer, [[100, 18], [136, 18]]);
-      drawResistorV(layer, cx, 18, 50);
-      drawWire(layer, [[cx, 50], t.collector]);
-      drawWire(layer, [t.emitter, [cx, 112]]);
-      drawGround(layer, cx, 112);
-      drawCurrentSource(layer, 40, 96);
-      drawWire(layer, [[40, 86], [40, 80], t.base]);
-      drawWire(layer, [[40, 106], [40, 112]]);
-      drawGround(layer, 40, 112);
-      rich(layer, 'tr-text', 140, 22, `V_{cc} = ${formatNumber(SUPPLY, 0)} V`);
-      rich(layer, 'tr-text', cx - 10, 38, 'R_{c} = 1 kΩ', 'end');
-      if (ib > 0) drawArrow(layer, 50, 80, 70, 80, COLORS.base);
-      rich(layer, 'tr-text', 62, 71, `I_{b} = ${engText(ib, 'A')}`, 'middle', COLORS.base);
-      if (op.collectorCurrent > 0) drawArrow(layer, cx + 14, 24, cx + 14, 44, COLORS.collector);
-      rich(layer, 'tr-text', cx + 20, 40, 'I_{c}', 'start', COLORS.collector);
-      rich(layer, 'tr-text', cx + 14, 84, `V_{ce} = ${fixed(op.collectorVoltage, 2)} V`);
+      shown = { ib, op };
+      picture.redraw();
 
       // results on the right
       const regionLabel = svgEl('text', { class: 'tr-big tr-halo', x: 222, y: 26 });
@@ -108,7 +120,10 @@ export function createScene(host: HTMLElement): Scene<GainValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (shown) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

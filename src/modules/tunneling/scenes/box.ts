@@ -1,5 +1,5 @@
-// Dasar level: an electron in an infinitely deep box of width L. Left: the first five energy levels, with the box drawn to scale
-// in width and the energies relative to E_5. Right: psi_n and |psi_n|^2 of the selected level, with the flat classical density.
+// Dasar level: an electron in an infinitely deep box of width L. Left, in 3D: the first five energy levels as shelves
+// in a trough, drawn to scale in width and with the energies relative to E_5. Right: psi_n and |psi_n|^2 of the selected level, with the flat classical density.
 // Static scene; every number comes from core/physics/tunneling.ts.
 import {
   boxEnergyEv,
@@ -9,7 +9,8 @@ import {
   boxWavelengthNm,
   transitionWavelengthNm,
 } from '../../../core/physics/tunneling';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { COLORS, fixed, line, mountSvg, pointList, px, rich, sig4 } from './view';
 
@@ -19,12 +20,12 @@ export interface BoxValues {
 }
 
 const LEVELS = 5;
-// energy panel
-const BOX_CX = 76;
-const PX_PER_NM = 65;
-const FLOOR = 246;
-const E5_HEIGHT = 178;
-const LABEL_X = 148;
+// energy panel, world origin in the middle of the floor of the trough
+const PX_PER_NM = 62;
+const E5_HEIGHT = 172;
+const DEPTH = 46;
+const WALL = 5; // px, wall thickness
+const LABEL_X = 73;
 // wave panels
 const X0 = 244;
 const X1 = 388;
@@ -43,25 +44,26 @@ export function createScene(host: HTMLElement): Scene<BoxValues> {
   svg.append(layer);
   let values!: BoxValues;
 
-  function drawLevels(L: number, n: number): void {
+  const picture = createPicture3d(svg, { cx: 75, cy: 242, scale: 1, yaw: 0.16, pitch: 0.16 }, (view) => {
+    const { width: L, n } = values;
     const half = (L * PX_PER_NM) / 2;
-    const left = BOX_CX - half;
-    const right = BOX_CX + half;
-    const top = FLOOR - E5_HEIGHT - 22;
-    const y = (level: number) => FLOOR - (E5_HEIGHT * boxEnergyEv(level, L)) / boxEnergyEv(LEVELS, L);
-
-    rich(layer, 'tn-strong', 10, 16, 'Tingkat energi');
-    layer.append(svgEl('polyline', { class: 'tn-wall', points: pointList([[left, top], [left, FLOOR], [right, FLOOR], [right, top]]) }));
+    const height = E5_HEIGHT + 20;
+    const front = DEPTH / 2;
+    const y = (level: number) => (E5_HEIGHT * boxEnergyEv(level, L)) / boxEnergyEv(LEVELS, L);
+    view.box([0, -WALL / 2, 0], [2 * half + 2 * WALL, WALL, DEPTH], COLORS.level, { bias: -500 });
+    view.box([-half - WALL / 2, height / 2, 0], [WALL, height, DEPTH], COLORS.level, { bias: -400 });
     for (let level = 1; level <= LEVELS; level++) {
       const on = level === n;
       const color = on ? COLORS.energy : COLORS.level;
-      line(layer, left, y(level), right, y(level), { stroke: color, 'stroke-width': on ? 3 : 1.4 });
-      line(layer, right + 2, y(level), LABEL_X - 3, y(level), { stroke: color, 'stroke-width': 0.8, 'stroke-dasharray': '1 3' });
-      rich(layer, on ? 'tn-strong' : 'tn-muted', LABEL_X, y(level) + 4, `E_{${level}} = ${sig4(boxEnergyEv(level, L))} eV`, 'start', on ? COLORS.energy : undefined);
+      // the upper face of a shelf lies at the energy of the level
+      view.box([0, y(level) - 1, 0], [2 * half, 2, DEPTH - 6], on ? COLORS.energy : '#64748b', { bias: level });
+      view.line([[half + WALL, y(level), front], [LABEL_X - 4, y(level), front]], color, 0.8, { dash: '1 3', bias: 200 });
+      view.label([LABEL_X, y(level), front], on ? 'tn-strong' : 'tn-muted', `E_{${level}} = ${sig4(boxEnergyEv(level, L))} eV`, { dy: 4, anchor: 'start', fill: on ? COLORS.energy : undefined });
     }
-    if (n > 1) layer.append(svgEl('polygon', { points: arrowPoints(BOX_CX, y(n) + 2, BOX_CX, y(n - 1) - 1, 2), fill: COLORS.photon }));
-    rich(layer, 'tn-text', BOX_CX, FLOOR + 17, `L = ${fixed(L, 1)} nm`, 'middle');
-  }
+    view.box([half + WALL / 2, height / 2, 0], [WALL, height, DEPTH], COLORS.level, { opacity: 0.45, bias: 100 });
+    if (n > 1) view.arrow([0, y(n) - 2, front], [0, y(n - 1) + 1, front], COLORS.photon, 2, { bias: 300 });
+    view.label([0, 0, front], 'tn-text', `L = ${fixed(L, 1)} nm`, { dy: 24 });
+  }, 'tn-halo', { yaw: 0.35, pitch: [0.08, 0.35] });
 
   function drawWaves(L: number, n: number): void {
     const x = (nm: number) => X0 + ((X1 - X0) * nm) / L;
@@ -131,8 +133,9 @@ export function createScene(host: HTMLElement): Scene<BoxValues> {
   }
 
   function draw(): void {
+    picture.redraw();
     layer.replaceChildren();
-    drawLevels(values.width, values.n);
+    rich(layer, 'tn-strong', 10, 16, 'Tingkat energi');
     drawWaves(values.width, values.n);
   }
 
@@ -145,7 +148,10 @@ export function createScene(host: HTMLElement): Scene<BoxValues> {
     tick(): Readout {
       return readout();
     },
-    reset(): void {},
+    reset(): void {
+      picture.resetView();
+      if (values) picture.redraw();
+    },
     destroy(): void {
       root.remove();
     },

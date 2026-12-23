@@ -4,7 +4,8 @@ import { formatFixed } from '../../../core/format';
 import { SOLAR_MASS, escapeSpeed, schwarzschildRadius } from '../../../core/physics/blackhole';
 import { SPEED_OF_LIGHT } from '../../../core/physics/constants';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, createStage, lengthParts, lengthText, sig4 } from './view';
+import { attachOrbit, type Camera } from '../../../core/view3d';
+import { COLORS, ballCircles, createStage, drawHole, facing, lengthParts, lengthText, sig4 } from './view';
 
 interface SqueezeValues {
   body: string;
@@ -25,8 +26,6 @@ const BODIES: Record<string, SqueezeBody> = {
 };
 
 const ROCKET_SPEED = 0.01 * SPEED_OF_LIGHT; // imaginary rocket, launched once without further thrust
-const CX = 95;
-const CY = 130;
 const HORIZON_PX = 12;
 const DECADE_PX = 6.4;
 const BAR_X = 35;
@@ -37,7 +36,11 @@ const drawnRadius = (x: number): number => HORIZON_PX + DECADE_PX * Math.log10(x
 const barX = (beta: number): number => BAR_X + BAR_DECADE * (Math.log10(beta) + 5);
 
 export function createScene(host: HTMLElement): Scene<SqueezeValues> {
-  const stage = createStage(host, 'Benda yang dimampatkan, dengan panah roket dan cahaya yang lolos atau tidak, serta batang laju lepas');
+  // World origin: the centre of the body.
+  const camera: Camera = { cx: 95, cy: 130, scale: 1, yaw: 0, pitch: 0.24 };
+  const stage = createStage(host, 'Benda yang dimampatkan, dengan panah roket dan cahaya yang lolos atau tidak, serta batang laju lepas', camera);
+  const { view } = stage;
+  const orbit = attachOrbit(stage.svg, camera, () => void draw(values), { yaw: 0.7, pitch: [0.1, 0.7] });
 
   function draw({ body, shrink }: SqueezeValues): Readout {
     const b = BODIES[body] ?? BODIES.sun;
@@ -50,30 +53,44 @@ export function createScene(host: HTMLElement): Scene<SqueezeValues> {
     const beta = speed / SPEED_OF_LIGHT;
     const rocketEscapes = ROCKET_SPEED > speed;
     const r = drawnRadius(x);
-    const top = CY - r;
-    const right = CX + r;
 
     stage.clear();
     stage.label(200, 17, `${b.name}: radius ${lengthText(radius)}`, 'bh-strong', 'middle');
-    if (!original) stage.ring(CX, CY, drawnRadius(b.radius / rs), '#64748b', '3 4', 1);
-    stage.circle(CX, CY, r, isHole ? COLORS.hole : b.color);
-    stage.ring(CX, CY, HORIZON_PX, isHole ? COLORS.horizon : '#c2410c', undefined, 2);
+    const center = [0, 0, 0] as const;
+    if (!original) {
+      const real = drawnRadius(b.radius / rs);
+      ballCircles(view, center, real, '#64748b', -1, { dash: '3 4', bias: -500 });
+      ballCircles(view, center, real, '#64748b', 1, { dash: '3 4', bias: 100 });
+    }
+    if (isHole) drawHole(view, camera, center, r);
+    else {
+      view.ball(center, r, b.color);
+      ballCircles(view, center, r, '#0f172a', 1, { opacity: 0.35, bias: 10 });
+      // the Schwarzschild radius, seen through the body
+      view.face(facing(camera, center, HORIZON_PX), '#0f172a', { opacity: 0.35, stroke: 'none', bias: 200 });
+      view.line(facing(camera, center, HORIZON_PX), '#c2410c', 2, { bias: 210 });
+    }
 
     if (rocketEscapes) {
-      stage.arrow(CX, top - 2, CX, top - 34, COLORS.rocket);
+      view.arrow([0, r + 2, 0], [0, r + 34, 0], COLORS.rocket, 3, { bias: 300 });
     } else {
-      stage.path(`M ${CX - 7} ${top + 1} C ${CX - 7} ${top - 32}, ${CX + 7} ${top - 32}, ${CX + 7} ${top - 8}`, COLORS.trapped, 2);
-      stage.arrow(CX + 7, top - 11, CX + 7, top, COLORS.trapped, 2);
+      // up on one side, back down on the other
+      view.line(Array.from({ length: 17 }, (_, i) => {
+        const a = Math.PI - (Math.PI * i) / 16;
+        return [7 * Math.cos(a), r + 1 + 25 * Math.sin(a), 0] as const;
+      }), COLORS.trapped, 2, { bias: 300 });
+      view.arrow([7, r + 11, 0], [7, r, 0], COLORS.trapped, 2, { bias: 301 });
     }
-    stage.label(CX + 14, top - 17, 'roket', 'bh-muted', 'start', rocketEscapes ? COLORS.rocket : COLORS.trapped);
+    view.label([0, r, 0], 'bh-muted', 'roket', { dx: 14, dy: -17, anchor: 'start', fill: rocketEscapes ? COLORS.rocket : COLORS.trapped });
     if (isHole) {
-      stage.line(right + 5, CY - 9, right + 5, CY + 9, COLORS.trapped, 3);
-      stage.label(right + 11, CY + 4, 'cahaya tertahan', 'bh-muted', 'start', COLORS.trapped);
+      view.line([[r + 5, -9, 0], [r + 5, 9, 0]], COLORS.trapped, 3, { bias: 300 });
+      view.label([r, 0, 0], 'bh-muted', 'cahaya tertahan', { dx: 11, dy: 4, anchor: 'start', fill: COLORS.trapped });
     } else {
-      stage.arrow(right + 2, CY, right + 42, CY, COLORS.light);
-      stage.label(right + 22, CY - 8, 'cahaya', 'bh-muted', 'middle', COLORS.light);
+      view.arrow([r + 2, 0, 0], [r + 42, 0, 0], COLORS.light, 3, { bias: 300 });
+      view.label([r + 22, 0, 0], 'bh-muted', 'cahaya', { dy: -8, fill: COLORS.light });
     }
-    stage.label(CX, 217, 'Jingga: r_{s}. Putus-putus: ukuran asli.', 'bh-muted', 'middle');
+    view.paint(stage.layer);
+    stage.label(95, 217, 'Jingga: r_{s}. Putus-putus: ukuran asli.', 'bh-muted', 'middle');
 
     const rows: [string, string, string?][] = [
       ['Laju lepas', `${sig4(speed / 1000)} km/s`],
@@ -132,7 +149,10 @@ export function createScene(host: HTMLElement): Scene<SqueezeValues> {
       return draw(values);
     },
     tick: () => draw(values),
-    reset() {},
+    reset() {
+      orbit.reset();
+      draw(values);
+    },
     destroy: stage.destroy,
   };
 }

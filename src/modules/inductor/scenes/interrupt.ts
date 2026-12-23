@@ -4,9 +4,11 @@
 // core/physics/inductor.ts.
 import { formatFixed } from '../../../core/format';
 import { inductorEnergy, interruptionEmf } from '../../../core/physics/inductor';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { BAT, COLORS, addText, axisNum, createGraph, drawBattery, drawCoilHorizontal, drawResistor, drawWire, eng, engScale, engText, mountSvg } from './view';
+import { battery, board, coil, drum, lever, wire } from './solids';
+import { COLORS, addText, axisNum, createGraph, eng, engScale, engText, mountSvg } from './view';
 
 export interface InterruptValues {
   inductance: number; // mH
@@ -14,15 +16,18 @@ export interface InterruptValues {
   interval: string; // seconds as text: '0.00001' | '0.0001' | '0.001' | '0.01'
 }
 
-// circuit geometry
-const LEFT_X = 54;
-const RIGHT_X = 340;
-const TOP_Y = 44;
-const BOTTOM_Y = 100;
-const MID_Y = 72;
-const RESISTOR: [number, number] = [92, 140];
-const COIL: [number, number] = [170, 242];
-const SWITCH: [number, number] = [282, 310];
+// circuit on a board, px in world coordinates: every part sits in the back wire, the front wire leads back to the battery
+const BOARD = { half: 174, deep: 92 };
+const LEFT_X = -146;
+const RIGHT_X = 156;
+const BACK_Z = -32;
+const FRONT_Z = 32;
+const WIRE_Y = 5;
+const BATTERY_HEIGHT = 38;
+const PART_Y = 12; // axis of the coil and the resistor
+const RESISTOR: [number, number] = [-112, -60];
+const COIL: [number, number] = [-22, 58];
+const SWITCH: [number, number] = [92, 130];
 
 const GRAPH_X = 52;
 const GRAPH_WIDTH = 326;
@@ -35,26 +40,25 @@ const END_U = 2 / 3;
 export function createScene(host: HTMLElement): Scene<InterruptValues> {
   const { root, svg } = mountSvg(host, 'Arus melalui induktor diputus oleh saklar, grafik arus yang turun ke nol dan GGL rata-rata yang muncul');
 
-  // circuit (static): battery, resistor, coil, opening switch
-  const circuit = svgEl('g');
-  svg.append(circuit);
-  drawWire(circuit, [[LEFT_X, MID_Y - BAT], [LEFT_X, TOP_Y], [RESISTOR[0], TOP_Y]]);
-  drawWire(circuit, [[RESISTOR[1], TOP_Y], [COIL[0], TOP_Y]]);
-  drawWire(circuit, [[COIL[1], TOP_Y], [SWITCH[0], TOP_Y]]);
-  drawWire(circuit, [[SWITCH[1], TOP_Y], [RIGHT_X, TOP_Y], [RIGHT_X, BOTTOM_Y], [LEFT_X, BOTTOM_Y], [LEFT_X, MID_Y + BAT]]);
-  drawBattery(circuit, LEFT_X, MID_Y);
-  drawResistor(circuit, [RESISTOR[0], TOP_Y], [RESISTOR[1], TOP_Y], 6, 4, 6);
-  drawCoilHorizontal(circuit, COIL[0], COIL[1], TOP_Y);
-  circuit.append(
-    svgEl('line', { class: 'in-switch', x1: SWITCH[0], y1: TOP_Y, x2: SWITCH[1] - 3, y2: TOP_Y - 15 }),
-    svgEl('circle', { class: 'in-pivot', cx: SWITCH[0], cy: TOP_Y, r: 3.4 }),
-    svgEl('circle', { class: 'in-pivot', cx: SWITCH[1], cy: TOP_Y, r: 3.4 }),
-  );
+  const picture = createPicture3d(svg, { cx: 200, cy: 75, scale: 1, yaw: 0.05, pitch: 0.55 }, (view) => {
+    board(view, BOARD.half, BOARD.deep);
+    const poles = battery(view, [LEFT_X, 0, 0], BATTERY_HEIGHT, 13);
+    wire(view, [poles.plus, [LEFT_X, BATTERY_HEIGHT, BACK_Z], [LEFT_X, WIRE_Y, BACK_Z], [RESISTOR[0] - 8, WIRE_Y, BACK_Z], [RESISTOR[0], PART_Y, BACK_Z]]);
+    drum(view, [RESISTOR[0], PART_Y, BACK_Z], [RESISTOR[1], PART_Y, BACK_Z], 9, '#fb923c');
+    const [first, last] = coil(view, [COIL[0], PART_Y, BACK_Z], [COIL[1], PART_Y, BACK_Z], 11, 10, COLORS.coil);
+    wire(view, [[RESISTOR[1], PART_Y, BACK_Z], [RESISTOR[1] + 8, WIRE_Y, BACK_Z], [COIL[0] - 8, WIRE_Y, BACK_Z], first]);
+    wire(view, [last, [COIL[1] + 8, WIRE_Y, BACK_Z], [SWITCH[0], WIRE_Y, BACK_Z]]);
+    lever(view, SWITCH[0], SWITCH[1], WIRE_Y, BACK_Z, 0.75);
+    wire(view, [[SWITCH[1], WIRE_Y, BACK_Z], [RIGHT_X, WIRE_Y, BACK_Z], [RIGHT_X, WIRE_Y, FRONT_Z], [LEFT_X, WIRE_Y, FRONT_Z], [LEFT_X, WIRE_Y, 12]]);
+    view.label([LEFT_X, 24, 0], 'in-strong', '+', { dx: 20, dy: 2, fill: COLORS.plus });
+    view.label([LEFT_X, 4, 0], 'in-strong', '−', { dx: 20, dy: 6, fill: COLORS.minus });
+    view.label([(SWITCH[0] + SWITCH[1]) / 2, 0, BACK_Z], 'in-muted', 'saklar', { dy: 16 });
+    view.label([(COIL[0] + COIL[1]) / 2, 25, BACK_Z], 'in-text', `L = ${engText(current.inductance / 1000, 'H')}`, { dy: -7 });
+  }, 'in-halo', { yaw: 0.07, pitch: [0.35, 0.6] });
+
   addText(svg, 'in-muted', 10, 14, 'Saklar dibuka: arus turun ke nol dalam Δt (model linear ideal).');
-  addText(svg, 'in-muted', (SWITCH[0] + SWITCH[1]) / 2, TOP_Y + 15, 'saklar', 'middle');
-  const coilLabel = addText(svg, 'in-text', (COIL[0] + COIL[1]) / 2, TOP_Y - 16, '', 'middle');
-  const emfLabel = addText(svg, 'in-big', (LEFT_X + RIGHT_X) / 2 + 10, MID_Y + 6, '', 'middle');
-  const currentLabel = addText(svg, 'in-text', (LEFT_X + RIGHT_X) / 2, BOTTOM_Y + 15, '', 'middle');
+  const emfLabel = addText(svg, 'in-big', 206, 84, '', 'middle');
+  const currentLabel = addText(svg, 'in-text', 200, 119, '', 'middle');
 
   // graphs: I(t) on top, average emf below; time from -dt to 2 dt
   const ampTitle = svgEl('text', { class: 'in-strong', x: AMP_GRAPH.x + AMP_GRAPH.width, y: AMP_GRAPH.y - 6, 'text-anchor': 'end' }, 'I (A)');
@@ -76,6 +80,7 @@ export function createScene(host: HTMLElement): Scene<InterruptValues> {
   addText(svg, 'in-muted', 200, 290, 'sehingga arus tidak turun lurus dan GGL tidak tetap.', 'middle');
 
   let readout: Readout;
+  let current: InterruptValues;
 
   return {
     update(values: InterruptValues) {
@@ -87,7 +92,8 @@ export function createScene(host: HTMLElement): Scene<InterruptValues> {
       const power = energy / dt;
       const rate = i / dt;
 
-      coilLabel.textContent = `L = ${engText(l, 'H')}`;
+      current = values;
+      picture.redraw();
       emfLabel.textContent = `ε rata-rata = ${engText(emf, 'V')}`;
       currentLabel.textContent = `sebelum dibuka: I = ${engText(i, 'A')}`;
       endLabel.textContent = `t = Δt = ${engText(dt, 's')}`;
@@ -120,7 +126,10 @@ export function createScene(host: HTMLElement): Scene<InterruptValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (current) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

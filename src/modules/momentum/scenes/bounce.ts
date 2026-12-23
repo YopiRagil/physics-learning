@@ -5,9 +5,11 @@
 import { wallBounce } from '../../../core/physics/momentum';
 import type { WallBounceResult } from '../../../core/physics/momentum';
 import { formatFixed, formatNumber } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { arc, around, createPicture3d, flash, floor } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { arrowInStage, COLORS, createFlash, mountSvg, polarPoint } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, insideStage, mountSvg } from './view';
 
 const K = 4; // px per (m/s) per screen second
 const T_CONTACT = 1;
@@ -38,29 +40,9 @@ export function computeBounce({ mass, speed, incidence, e, duration }: BounceVal
 
 const radiusOf = (m: number): number => 8 + 8 * m;
 
-/** Arc around (cx, cy) from direction a0 to direction a1 (degrees, math convention); '' when too small to draw. */
-function arcBetween(cx: number, cy: number, r: number, a0: number, a1: number): string {
-  if (Math.abs(a1 - a0) < 0.5) return '';
-  const from = polarPoint(cx, cy, r, a0);
-  const to = polarPoint(cx, cy, r, a1);
-  return `M ${from.x.toFixed(1)} ${from.y.toFixed(1)} A ${r} ${r} 0 0 ${a1 > a0 ? 0 : 1} ${to.x.toFixed(1)} ${to.y.toFixed(1)}`;
-}
-
 export function createScene(host: HTMLElement): Scene<BounceValues> {
   const { root, svg } = mountSvg(host, 'Bola memantul pada lantai dengan sudut datang dan sudut pantul, serta grafik gaya selama kontak');
 
-  const normal = svgEl('line', { class: 'mo-dim', x1: IX, y1: FLOOR_Y, x2: IX, y2: FLOOR_Y - 150 });
-  const inPath = svgEl('line', { stroke: COLORS.body1, 'stroke-width': 2.5, 'stroke-dasharray': '6 4' });
-  const outPath = svgEl('line', { stroke: COLORS.body2, 'stroke-width': 2.5, 'stroke-dasharray': '6 4' });
-  const arcIn = svgEl('path', { fill: 'none', stroke: COLORS.body1, 'stroke-width': 2 });
-  const arcOut = svgEl('path', { fill: 'none', stroke: COLORS.body2, 'stroke-width': 2 });
-  const labelIn = svgEl('text', { class: 'mo-strong mo-halo', 'text-anchor': 'end', fill: COLORS.body1 });
-  const labelOut = svgEl('text', { class: 'mo-strong mo-halo', 'text-anchor': 'start', fill: COLORS.body2 });
-  const ball = svgEl('ellipse', { fill: COLORS.body1, stroke: '#0c4a6e', 'stroke-width': 1.5 });
-  const velocityArrow = svgEl('polygon', { fill: COLORS.body1 });
-  const impulseArrow = svgEl('polygon', { fill: COLORS.impulse });
-  const impulseLabel = svgEl('text', { class: 'mo-strong mo-halo', x: IX + 12, y: FLOOR_Y - 26, fill: COLORS.impulse }, 'J');
-  const flash = createFlash();
   const timeLabel = svgEl('text', { class: 'mo-strong', x: 390, y: 16, 'text-anchor': 'end' });
   const legend = svgEl('text', { class: 'mo-text', x: 10, y: 32 });
   const pulseArea = svgEl('polygon', { fill: COLORS.impulse, opacity: 0.55 });
@@ -75,12 +57,6 @@ export function createScene(host: HTMLElement): Scene<BounceValues> {
   svg.append(
     svgEl('text', { class: 'mo-muted', x: 10, y: 16 }, 'Bola memantul pada lantai licin (tampak samping)'),
     timeLabel, legend,
-    normal,
-    svgEl('line', { class: 'mo-floor', x1: 0, y1: FLOOR_Y + 1.5, x2: 400, y2: FLOOR_Y + 1.5 }),
-    inPath, outPath, arcIn, arcOut,
-    ball, velocityArrow, impulseArrow, impulseLabel, flash.el,
-    labelIn, labelOut,
-    svgEl('text', { class: 'mo-muted', x: IX + 4, y: FLOOR_Y - 140 }, 'garis tegak lurus lantai'),
     svgEl('text', { class: 'mo-muted', x: 10, y: 218 }, 'Gaya dari lantai selama kontak (digambar sebagai setengah sinus)'),
     slowLabel,
     svgEl('line', { class: 'mo-axis', x1: GRAPH.x0 - 10, y1: GRAPH.base, x2: GRAPH.x1 + 10, y2: GRAPH.base }),
@@ -90,6 +66,35 @@ export function createScene(host: HTMLElement): Scene<BounceValues> {
     pulseArea, pulseLine, averageLine, durationLabel,
     peakText, averageText, impulseText,
   );
+
+  const picture = createPicture3d(svg, { cx: 200, cy: 188, scale: 1, yaw: 0, pitch: 0.2 }, (view) => {
+    const s = stateAt(t);
+    const squashing = s.phase === 'squash';
+    floor(view, -198, 198, 0, 76, COLORS.ground);
+    const hit: Vec3 = [0, r, 0]; // centre of the ball at the moment of contact
+    view.line([[0, 0, 0], [0, 142, 0]], COLORS.guide, 1, { dash: '3 3', bias: -100 });
+    view.label([4, 140, 0], 'mo-muted', 'garis tegak lurus lantai', { anchor: 'start', dy: 4 });
+    const up = Math.PI / 2;
+    const path = (angle: number, turned: number, color: string, text: string, opacity: number) => {
+      view.line([hit, around(hit, RAY, angle)], color, 2.5, { dash: '6 4', opacity, bias: -60 });
+      if (turned < 0.5) return;
+      view.line(arc(hit, 36, up, angle), color, 2, { opacity, bias: -50 });
+      view.label(around(hit, 52, (up + angle) / 2), 'mo-strong', text, { dy: 4, fill: color, anchor: angle > up ? 'end' : 'start' });
+    };
+    path(up + theta(), values.incidence, COLORS.body1, `θ = ${formatFixed(values.incidence, 1)}°`, 1);
+    const b = calc.reflectionDeg;
+    if (b !== null) path(up - (b * Math.PI) / 180, b, COLORS.body2, `θ′ = ${formatFixed(b, 1)}°`, t >= T_CONTACT ? 1 : 0.35);
+
+    const height = squashing ? r * (1 - 0.28 * s.squash) : FLOOR_Y - s.y;
+    const center: Vec3 = [s.x - IX, height, 0];
+    view.ball(center, r, COLORS.body1, { squash: 0.28 * s.squash, bias: 20 });
+    if (!squashing) view.arrow(center, [insideStage(center[0] + s.vx * ARROW_PER_SPEED), height + s.vy * ARROW_PER_SPEED, 0], '#f8fafc', 4, { bias: 300 });
+    else {
+      view.arrow([0, 0, 0], [0, 46, 0], COLORS.impulse, 6, { bias: 300 });
+      view.label([12, 26, 0], 'mo-strong', 'J', { anchor: 'start', fill: COLORS.impulse });
+    }
+    flash(view, [0, 1, 0], (t - T_CONTACT) / 0.35, COLORS.impulse, 'level');
+  }, 'mo-halo', { yaw: 0.4, pitch: [0.08, 0.3] });
 
   // Assigned by the first update(), before anything is drawn.
   let values!: BounceValues;
@@ -124,37 +129,7 @@ export function createScene(host: HTMLElement): Scene<BounceValues> {
     return T_CONTACT + SQUASH + MAX_POST;
   }
 
-  const setLine = (line: SVGLineElement, x1: number, y1: number, x2: number, y2: number): void => {
-    line.setAttribute('x1', x1.toFixed(1));
-    line.setAttribute('y1', y1.toFixed(1));
-    line.setAttribute('x2', x2.toFixed(1));
-    line.setAttribute('y2', y2.toFixed(1));
-  };
-
   function drawStatic(): void {
-    const cy = centerY();
-    const a = values.incidence;
-    const b = calc.reflectionDeg;
-    setLine(inPath, IX - RAY * Math.sin(theta()), cy - RAY * Math.cos(theta()), IX, cy);
-    arcIn.setAttribute('d', arcBetween(IX, cy, 36, 90, 90 + a));
-    const inAt = polarPoint(IX, cy, 52, 90 + a / 2);
-    labelIn.setAttribute('x', inAt.x.toFixed(1));
-    labelIn.setAttribute('y', (inAt.y + 4).toFixed(1));
-    labelIn.textContent = a < 0.5 ? '' : `θ = ${formatFixed(a, 1)}°`;
-    if (b === null) {
-      outPath.setAttribute('visibility', 'hidden');
-      arcOut.setAttribute('d', '');
-      labelOut.textContent = '';
-    } else {
-      outPath.removeAttribute('visibility');
-      const end = polarPoint(IX, cy, RAY, 90 - b);
-      setLine(outPath, IX, cy, end.x, end.y);
-      arcOut.setAttribute('d', arcBetween(IX, cy, 36, 90, 90 - b));
-      const outAt = polarPoint(IX, cy, 52, 90 - b / 2);
-      labelOut.setAttribute('x', outAt.x.toFixed(1));
-      labelOut.setAttribute('y', (outAt.y + 4).toFixed(1));
-      labelOut.textContent = b < 0.5 ? '' : `θ′ = ${formatFixed(b, 1)}°`;
-    }
     legend.textContent = `m = ${formatNumber(values.mass, 1)} kg   v = ${formatFixed(values.speed, 1)} m/s   e = ${formatFixed(values.e, 1)}`;
     const xs = Array.from({ length: SAMPLES + 1 }, (_, i) => i / SAMPLES);
     pulseLine.setAttribute('points', xs.map((u) => `${(GRAPH.x0 + u * (GRAPH.x1 - GRAPH.x0)).toFixed(1)},${(GRAPH.base - GRAPH.peak * Math.sin(Math.PI * u)).toFixed(1)}`).join(' '));
@@ -185,20 +160,7 @@ export function createScene(host: HTMLElement): Scene<BounceValues> {
   }
 
   function draw(): void {
-    const s = stateAt(t);
-    const rx = r * (1 + 0.18 * s.squash);
-    const ry = r * (1 - 0.28 * s.squash);
-    ball.setAttribute('cx', s.x.toFixed(1));
-    ball.setAttribute('cy', (s.phase === 'squash' ? FLOOR_Y - ry : s.y).toFixed(1));
-    ball.setAttribute('rx', rx.toFixed(1));
-    ball.setAttribute('ry', ry.toFixed(1));
-    velocityArrow.setAttribute('points', s.phase === 'squash' ? '' : arrowInStage(s.x, s.y, s.x + s.vx * ARROW_PER_SPEED, s.y - s.vy * ARROW_PER_SPEED, 5));
-    const squashing = s.phase === 'squash';
-    impulseArrow.setAttribute('points', squashing ? arrowPoints(IX, FLOOR_Y, IX, FLOOR_Y - 46, 6) : '');
-    impulseLabel.setAttribute('opacity', squashing ? '1' : '0');
-    const afterContact = t >= T_CONTACT;
-    for (const el of [outPath, arcOut, labelOut]) el.setAttribute('opacity', afterContact ? '1' : '0.35');
-    flash.set(IX, FLOOR_Y - 2, (t - T_CONTACT) / 0.35);
+    picture.redraw();
     drawPulse((t - T_CONTACT) / SQUASH);
     timeLabel.textContent = `t = ${formatFixed(t, 2)} s`;
   }
@@ -261,6 +223,7 @@ export function createScene(host: HTMLElement): Scene<BounceValues> {
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (calc) draw();
     },
     destroy() {

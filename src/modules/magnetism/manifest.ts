@@ -24,7 +24,7 @@ const dasar: LevelConfig = {
     {
       heading: 'Medan magnet',
       body: [
-        'Magnet dan arus listrik menciptakan medan magnet di sekitarnya. Besarnya dinyatakan dengan B, dan satuannya tesla (T). Sebagai gambaran: medan magnet Bumi sekitar 25 sampai 65 µT, magnet kulkas sekitar beberapa mT, dan mesin pemindai MRI 1,5 sampai 3 T. Pada simulasi ini medan seragam B menembus bidang gambar menjauhi kita, dilambangkan dengan tanda ×.',
+        'Magnet dan arus listrik menciptakan medan magnet di sekitarnya. Besarnya dinyatakan dengan B, dan satuannya tesla (T). Sebagai gambaran: medan magnet Bumi sekitar 25 sampai 65 µT, magnet kulkas sekitar beberapa mT, dan mesin pemindai MRI 1,5 sampai 3 T. Pada simulasi ini medan seragam B mengarah menjauhi kita, dari kutub N di depan ke kutub S di belakang (panah abu-abu). Di buku, arah ini sering dilambangkan dengan tanda ×.',
       ],
     },
     {
@@ -123,7 +123,7 @@ const menengah: LevelConfig = {
     {
       heading: 'Membaca simulasi',
       body: [
-        'Kumparan tampak dari samping sebagai garis kuning-oranye yang berputar, dan panah kuning adalah garis normalnya. Medan magnet B mengarah ke kanan. Grafik atas adalah fluks gandeng (cosinus) dan grafik bawah adalah GGL (sinus), dengan jendela waktu 4 detik; garis tegak menandai saat ini.',
+        'Kumparan digambar sebagai bingkai oranye yang berputar pada porosnya, dan panah kuning n adalah garis normalnya. Medan magnet B mengarah ke kanan. Grafik atas adalah fluks gandeng (cosinus) dan grafik bawah adalah GGL (sinus), dengan jendela waktu 4 detik; garis tegak menandai saat ini.',
         'Perhatikan bahwa GGL nol ketika besar fluks paling besar (kumparan tegak lurus medan, θ = 0° atau 180°; fluks positif atau negatif) dan GGL paling besar ketika fluks nol (kumparan sejajar medan, θ = 90° atau 270°). Di titik fluks maksimum, fluks sedang berhenti naik dan mulai turun, jadi perubahannya nol; di titik fluks nol, perubahannya paling cepat. Kedua grafik berbeda fase 90°.',
       ],
     },

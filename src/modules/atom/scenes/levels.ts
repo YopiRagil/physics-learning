@@ -1,9 +1,10 @@
 // Dasar level: the Bohr model of hydrogen. The learner picks the level n; the scene shows the orbit radius n^2 a0, the
-// level energy -13.6 eV / n^2 on an energy diagram with the ionisation line (E = 0), and a schematic orbit picture (not to
+// level energy -13.6 eV / n^2 on an energy diagram with the ionisation line (E = 0), and a schematic orbit picture in 3D (not to
 // scale). Static scene: it redraws when the slider changes.
 import { HYDROGEN_IONIZATION_EV } from '../../../core/physics/constants';
 import { BOHR_RADIUS, levelEnergy, orbitRadius } from '../../../core/physics/atom';
 import { formatFixed, formatNumber } from '../../../core/format';
+import { arc, around, BEHIND, createPicture3d } from '../../../core/picture3d';
 import { arrowPoints, subLabel, svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { COLORS, LEVELS, createDiagram, energyText, mountSvg } from './view';
@@ -31,14 +32,18 @@ export function createScene(host: HTMLElement): Scene<LevelsValues> {
     svgEl('text', { class: 'at-muted', x: 10, y: 16 }, 'Orbit Bohr (tidak berskala)'),
     svgEl('text', { class: 'at-muted', x: 205, y: 16 }, 'Tingkat energi hidrogen'),
   );
-  const orbits = LEVELS.map((n) => svgEl('circle', { class: 'at-orbit', cx: CENTER.x, cy: CENTER.y, r: orbitPx(n) }));
-  const electron = svgEl('circle', { r: 4.5, fill: COLORS.electron });
-  svg.append(
-    ...orbits,
-    svgEl('circle', { cx: CENTER.x, cy: CENTER.y, r: 5, fill: COLORS.nucleus }),
-    svgEl('text', { class: 'at-strong', x: CENTER.x, y: CENTER.y + 4, 'text-anchor': 'middle' }, '+'),
-    electron,
-  );
+  let level = 1;
+  const picture = createPicture3d(svg, { cx: CENTER.x, cy: CENTER.y, scale: 1, yaw: 0, pitch: 0.85 }, (view) => {
+    // the orbits lie in one plane, shown as a clear disc
+    view.face(arc([0, 0, 0], orbitPx(LEVELS.length), 0, 2 * Math.PI, 'level'), '#38bdf8', { opacity: 0.07, bias: BEHIND });
+    for (const n of LEVELS) {
+      const picked = n === level;
+      view.line(arc([0, 0, 0], orbitPx(n), 0, 2 * Math.PI, 'level'), picked ? COLORS.picked : '#94a3b8', picked ? 3 : 1, picked ? { bias: -100 } : { dash: '2 3', bias: -200 });
+    }
+    view.ball([0, 0, 0], 8, COLORS.nucleus);
+    view.label([0, 0, 0], 'at-strong', '+', { dy: 4 });
+    view.ball(around([0, 0, 0], orbitPx(level), Math.PI / 4, 'level'), 6, COLORS.electron);
+  }, '', { pitch: [0.25, 1.4] });
   const diagram = createDiagram(svg, BOX);
   const ionArrow = svgEl('polygon', { fill: COLORS.electron, opacity: 0.85 });
   svg.append(ionArrow);
@@ -57,16 +62,8 @@ export function createScene(host: HTMLElement): Scene<LevelsValues> {
   function update(values: LevelsValues): Readout {
     const { n } = values;
     const r = computeLevels(values);
-    orbits.forEach((orbit, i) => {
-      const picked = LEVELS[i] === n;
-      // inline style, because the .at-orbit class rule would override presentation attributes
-      orbit.style.stroke = picked ? COLORS.picked : '';
-      orbit.style.strokeWidth = picked ? '2.5' : '';
-      orbit.style.strokeDasharray = picked ? 'none' : '';
-    });
-    const angle = -Math.PI / 4;
-    electron.setAttribute('cx', (CENTER.x + orbitPx(n) * Math.cos(angle)).toFixed(1));
-    electron.setAttribute('cy', (CENTER.y + orbitPx(n) * Math.sin(angle)).toFixed(1));
+    level = n;
+    picture.redraw();
 
     diagram.highlight(new Map([[n, COLORS.picked]]));
     const yLevel = diagram.y(r.energy);
@@ -98,7 +95,10 @@ export function createScene(host: HTMLElement): Scene<LevelsValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      picture.redraw();
+    },
     destroy() {
       root.remove();
     },

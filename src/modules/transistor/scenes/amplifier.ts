@@ -6,9 +6,12 @@
 import { formatNumber } from '../../../core/format';
 import { thermalVoltage } from '../../../core/physics/diode';
 import { SATURATION_VOLTAGE, transconductance, voltageGain } from '../../../core/physics/transistor';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, type Box, type Pt, drawAcSource, drawFrame, drawGround, drawLoadLine, drawNpn, drawResistorV, drawWire, eng, engText, fixed, linear, mountSvg, pointsAttr, rich, sig3, yTicks } from './view';
+import type { View3d } from '../../../core/view3d';
+import { createBoard, type Spot } from './board';
+import { COLORS, type Box, type Pt, drawFrame, drawLoadLine, eng, engText, fixed, linear, mountSvg, pointsAttr, rich, sig3, yTicks } from './view';
 
 export interface AmplifierValues {
   current: number; // mA
@@ -20,7 +23,8 @@ const SUPPLY = 12; // V
 const TEMPERATURE = 300; // K
 /** Above this input amplitude the screen warns that the small-signal model no longer holds (rule of thumb of this module). */
 const SMALL_SIGNAL_LIMIT = 0.01; // V
-const LOAD: Box = { x: 222, y: 16, width: 164, height: 84 };
+const MIDDLE: Spot = [92, 62]; // the board turns about this point
+const LOAD: Box = { x: 230, y: 16, width: 156, height: 84 };
 const IN: Box = { x: 58, y: 140, width: 322, height: 44 };
 const OUT: Box = { x: 58, y: 198, width: 322, height: 64 };
 const SAMPLES = 240;
@@ -30,6 +34,33 @@ export function createScene(host: HTMLElement): Scene<AmplifierValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let shown: { values: AmplifierValues; collectorVoltage: number };
+  const picture = createPicture3d(svg, { cx: MIDDLE[0], cy: MIDDLE[1], scale: 1, yaw: 0.1, pitch: 0.2 }, (view) => drawCircuit(view), 'tr-halo', { yaw: 0.22, pitch: [0.05, 0.35] });
+
+  function drawCircuit(view: View3d): void {
+    const { values, collectorVoltage } = shown;
+    const board = createBoard(view, MIDDLE);
+    board.slab(5, 4, 180, 120);
+    const t = board.npn(86, 74);
+    const cx = t.collector[0];
+    board.wire([[80, 12], [108, 12]]);
+    board.resistor([cx, 10], [cx, 40]);
+    board.wire([[cx, 40], t.collector]);
+    board.wire([[cx, 44], [140, 44]]);
+    board.terminal(142, 44);
+    board.wire([t.emitter, [cx, 105]]);
+    board.ground(cx, 105);
+    board.wire([[24, 90], [24, 74], t.base]);
+    board.wire([[24, 90], [24, 109]]);
+    board.acSource(24, 91, 11);
+    board.ground(24, 109);
+    board.label(76, 16, 'tr-text', `V_{cc} = ${formatNumber(SUPPLY, 0)} V`, 'end');
+    board.label(cx - 12, 32, 'tr-text', `R_{c} = ${fixed(values.resistor, 1)} kΩ`, 'end');
+    board.label(12, 62, 'tr-text', 'bias + v_{in}', 'start', COLORS.input);
+    board.label(142, 35, 'tr-text', 'v_{out}', 'middle', COLORS.output);
+    board.label(cx + 14, 78, 'tr-text', `V_{ce} = ${fixed(collectorVoltage, 2)} V`, 'start');
+    board.label(cx + 14, 94, 'tr-text', `I_{c} = ${fixed(values.current, 2)} mA`, 'start');
+  }
 
   function wave(box: Box, range: number, value: (phase: number) => number, cls: string, color: string): void {
     const px = linear(0, 1, box.x, box.x + box.width);
@@ -62,26 +93,8 @@ export function createScene(host: HTMLElement): Scene<AmplifierValues> {
       const outTrough = Math.min(amplitude, roomDown);
       layer.replaceChildren();
 
-      // circuit
-      const t = drawNpn(layer, 100, 72);
-      const cx = t.collector[0];
-      drawWire(layer, [[90, 10], [126, 10]]);
-      drawResistorV(layer, cx, 10, 40);
-      drawWire(layer, [[cx, 40], t.collector]);
-      drawWire(layer, [[cx, 44], [146, 44]]);
-      layer.append(svgEl('circle', { cx: 149, cy: 44, r: 3, fill: 'none', stroke: '#e2e8f0', 'stroke-width': 1.8 }));
-      drawWire(layer, [t.emitter, [cx, 104]]);
-      drawGround(layer, cx, 104);
-      drawAcSource(layer, 30, 88);
-      drawWire(layer, [[30, 77], [30, 72], t.base]);
-      drawWire(layer, [[30, 99], [30, 104]]);
-      drawGround(layer, 30, 104);
-      rich(layer, 'tr-text', 86, 14, `V_{cc} = ${formatNumber(SUPPLY, 0)} V`, 'end');
-      rich(layer, 'tr-text', cx - 10, 30, `R_{c} = ${fixed(values.resistor, 1)} kΩ`, 'end');
-      rich(layer, 'tr-text', 48, 64, 'bias + v_{in}', 'middle', COLORS.input);
-      rich(layer, 'tr-text', 150, 36, 'v_{out}', 'middle', COLORS.output);
-      rich(layer, 'tr-text', cx + 14, 76, `V_{ce} = ${fixed(op.collectorVoltage, 2)} V`);
-      rich(layer, 'tr-muted', cx + 14, 92, `I_{c} = ${fixed(values.current, 2)} mA`);
+      shown = { values, collectorVoltage: op.collectorVoltage };
+      picture.redraw();
 
       // load line with the swing of the operating point
       rich(layer, 'tr-muted', LOAD.x, LOAD.y - 6, 'garis beban: I_{c} terhadap V_{ce}');
@@ -157,7 +170,10 @@ export function createScene(host: HTMLElement): Scene<AmplifierValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (shown) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

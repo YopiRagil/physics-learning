@@ -3,9 +3,11 @@
 // size) with the hole growing by the same fraction as the plate. The true change is far too small to see, so every drawn change is
 // EXAGGERATION times the true relative change; the numbers are the true ones. Physics from core/physics/thermal-expansion.ts.
 import { SOLIDS, areaChange, lengthChange, temperatureChange } from '../../../core/physics/thermal-expansion';
+import { arc, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, alphaText, changeColor, factor, fixed, mountSvg, px, rich, signed } from './view';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
+import { COLORS, alphaText, changeColor, factor, fixed, mountSvg, rich, signed, stageSpace } from './view';
 
 export interface SolidValues {
   material: string;
@@ -17,18 +19,31 @@ export interface SolidValues {
 
 const EXAGGERATION = 100;
 const ROD = { x0: 50, perCm: 2.5, h: 13, yBefore: 26, yAfter: 48 };
-const PLATE = { side: 90, xBefore: 62, xAfter: 193, y: 172 };
+const PLATE = { side: 90, xBefore: 62, xAfter: 190, y: 172, depth: 12 };
 
 /** A signed change that keeps its decimals at zero ("0,000"), like the readout. */
 const change = (v: number, digits: number): string => (v === 0 ? fixed(v, digits) : signed(v, digits));
 
-function plate(layer: SVGElement, cx: number, cy: number, side: number, color: string): void {
+/** Upright square plate with a round hole through it, `side` wide around `center`. */
+function plate(view: View3d, [x, y, z]: Vec3, side: number, color: string): void {
   const s = side / 2;
-  const r = side / 4;
-  const d =
-    `M${px(cx - s)} ${px(cy - s)}h${px(side)}v${px(side)}h${px(-side)}Z` +
-    `M${px(cx + r)} ${px(cy)}a${px(r)} ${px(r)} 0 1 0 ${px(-2 * r)} 0a${px(r)} ${px(r)} 0 1 0 ${px(2 * r)} 0Z`;
-  layer.append(svgEl('path', { d, fill: color, 'fill-opacity': 0.75, 'fill-rule': 'evenodd', stroke: color }));
+  const [front, back] = [z + PLATE.depth / 2, z - PLATE.depth / 2];
+  // wall of the hole, seen through the opening
+  const near = arc([x, y, front], side / 4);
+  const far = arc([x, y, back], side / 4);
+  for (let i = 0; i < near.length - 1; i += 4) {
+    const angle = (2 * Math.PI * (i + 2)) / (near.length - 1);
+    view.face([near[i], near[i + 2], near[i + 4], far[i + 4], far[i + 2], far[i]], shade(color, 0.55 - 0.2 * Math.sin(angle)), { bias: -200 });
+  }
+  // the box around it, painted before the front face
+  const corners: [number, number][] = [[-s, -s], [s, -s], [s, s], [-s, s]];
+  corners.forEach(([x0, y0], i) => {
+    const [x1, y1] = corners[(i + 1) % 4];
+    view.face([[x + x0, y + y0, back], [x + x1, y + y1, back], [x + x1, y + y1, front], [x + x0, y + y0, front]], shade(color, i === 2 ? 1.1 : 0.6), { bias: i === 0 ? -300 : -100 });
+  });
+  // front face as one outline that runs around the square, along a cut to the hole and around it the other way
+  const start: Vec3 = [x + s, y, front];
+  view.face([start, [x + s, y + s, front], [x - s, y + s, front], [x - s, y - s, front], [x + s, y - s, front], start, ...near.slice().reverse()], shade(color, 0.85));
 }
 
 export function createScene(host: HTMLElement): Scene<SolidValues> {
@@ -38,6 +53,9 @@ export function createScene(host: HTMLElement): Scene<SolidValues> {
   );
   const layer = svgEl('g');
   svg.append(layer);
+  const space = stageSpace(130, 150, -0.2, 0.22);
+  let paint: (view: View3d) => void = () => {};
+  const picture = createPicture3d(svg, space.camera, (view) => paint(view), 'te-halo', { yaw: 0.15, pitch: [0.1, 0.3] });
   let readout: Readout;
 
   return {
@@ -61,27 +79,33 @@ export function createScene(host: HTMLElement): Scene<SolidValues> {
       rich(layer, 'te-muted', 8, 14, `Batang ${m.name.toLowerCase()}, panjang awal L_{0} = ${L0} cm`);
       const w0 = L0 * ROD.perCm;
       const w1 = w0 * stretch;
-      layer.append(svgEl('rect', { x: ROD.x0, y: ROD.yBefore, width: px(w0), height: ROD.h, fill: COLORS.before, 'fill-opacity': 0.75 }));
-      layer.append(svgEl('rect', { x: ROD.x0, y: ROD.yAfter, width: px(w1), height: ROD.h, fill: color, 'fill-opacity': 0.85 }));
-      layer.append(svgEl('line', { class: 'te-guide', x1: px(ROD.x0 + w0), x2: px(ROD.x0 + w0), y1: ROD.yBefore - 3, y2: ROD.yAfter + ROD.h + 6 }));
-      rich(layer, 'te-muted', ROD.x0 - 5, ROD.yBefore + 10, '20 °C', 'end');
-      rich(layer, 'te-muted', ROD.x0 - 5, ROD.yAfter + 10, tText, 'end', color);
-      rich(layer, 'te-strong', ROD.x0, 78, `ΔL = ${change(dL, 3)} mm`, 'start', color);
-      rich(layer, 'te-text', ROD.x0 + 112, 78, `L = ${fixed(L0mm + dL, 3)} mm`);
-
-      // ---- plate with a hole
+      rich(layer, 'te-strong', ROD.x0, 81, `ΔL = ${change(dL, 3)} mm`, 'start', color);
+      rich(layer, 'te-text', ROD.x0 + 112, 81, `L = ${fixed(L0mm + dL, 3)} mm`);
       rich(layer, 'te-muted', 8, 104, `Pelat persegi, sisi ${L0} cm, dengan lubang di tengah`);
-      plate(layer, PLATE.xBefore, PLATE.y, PLATE.side, COLORS.before);
-      plate(layer, PLATE.xAfter, PLATE.y, PLATE.side * stretch, color);
-      const s = PLATE.side / 2;
-      layer.append(
-        svgEl('rect', { x: px(PLATE.xAfter - s), y: px(PLATE.y - s), width: PLATE.side, height: PLATE.side, fill: 'none', stroke: '#ffffff', 'stroke-dasharray': '3 3' }),
-        svgEl('circle', { cx: PLATE.xAfter, cy: PLATE.y, r: PLATE.side / 4, fill: 'none', stroke: '#ffffff', 'stroke-dasharray': '3 3' }),
-      );
-      rich(layer, 'te-muted', PLATE.xBefore, 243, '20 °C', 'middle');
-      rich(layer, 'te-muted', PLATE.xAfter, 243, tText, 'middle', color);
 
-      const tx = 262;
+      paint = (view) => {
+        const { at, text } = space;
+        const dashed = (points: Vec3[]) => view.line(points, '#ffffff', 1, { dash: '3 3', bias: 400 });
+        const half = ROD.h / 2;
+        view.box(at(ROD.x0 + w0 / 2, ROD.yBefore + half), [w0, ROD.h, ROD.h], COLORS.before);
+        view.box(at(ROD.x0 + w1 / 2, ROD.yAfter + half), [w1, ROD.h, ROD.h], color, { bias: 10 });
+        dashed([at(ROD.x0 + w0, ROD.yBefore - 3, half), at(ROD.x0 + w0, ROD.yAfter + ROD.h + 6, half)]);
+        text(view, 'te-muted', ROD.x0 - 6, ROD.yBefore + 10, '20 °C', 'end');
+        text(view, 'te-muted', ROD.x0 - 6, ROD.yAfter + 10, tText, 'end', color);
+
+        // ---- plate with a hole, and its size at 20 deg C as a dashed outline on the plate after the change
+        plate(view, at(PLATE.xBefore, PLATE.y), PLATE.side, COLORS.before);
+        plate(view, at(PLATE.xAfter, PLATE.y), PLATE.side * stretch, color);
+        const s = PLATE.side / 2;
+        const z = PLATE.depth / 2;
+        dashed([[-s, -s], [s, -s], [s, s], [-s, s], [-s, -s]].map(([dx, dy]) => at(PLATE.xAfter + dx, PLATE.y + dy, z)));
+        dashed(arc(at(PLATE.xAfter, PLATE.y, z), PLATE.side / 4));
+        text(view, 'te-muted', PLATE.xBefore, 246, '20 °C', 'middle');
+        text(view, 'te-muted', PLATE.xAfter, 246, tText, 'middle', color);
+      };
+      picture.redraw();
+
+      const tx = 270;
       rich(layer, 'te-muted', tx, 128, 'Luas pelat berubah:');
       rich(layer, 'te-strong', tx, 143, `ΔA = ${change(dA, 3)} cm²`, 'start', color);
       rich(layer, 'te-muted', tx, 167, `Lubang, d_{0} = ${fixed(d0, 0)} mm:`);
@@ -118,7 +142,10 @@ export function createScene(host: HTMLElement): Scene<SolidValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      picture.redraw();
+    },
     destroy() {
       root.remove();
     },

@@ -1,11 +1,14 @@
 // Dasar level: a narrow beam of white light through a triangular prism. The six drawn colours follow prismRay() of
-// core/physics/dispersion.ts with their own refractive index. Rays and angles in the prism picture are to scale; the strip below
+// core/physics/dispersion.ts with their own refractive index. The prism is a solid in 3D and the rays lie in
+// the upright plane through its middle, where angles are to scale; the strip below
 // is a magnified axis of the deviation angle. A colour that is totally reflected at the second face is drawn reflected inside the
 // prism (dashed, up to the next face) and reads "tidak keluar". Static scene.
 import { COLOURS, MATERIALS, prismRay, type ColourId, type Material, type PrismRay } from '../../../core/physics/dispersion';
+import { BEHIND, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLOUR_NAME, HEX, WHITE, along, arcPath, deg, fixed, head, indexOf, line, mountSvg, pathData, px, rich, type Point } from './view';
+import type { View3d } from '../../../core/view3d';
+import { COLOUR_NAME, HEX, WHITE, along, deg, fixed, flatPlane, indexOf, line, mountSvg, px, rich, type Point } from './view';
 
 export interface PrismValues {
   material: string;
@@ -20,6 +23,8 @@ const APEX: Point = { x: 190, y: 46 };
 const SIDE = 146;
 const BEAM = 100;
 const SCREEN = 112;
+const MIDDLE: Point = { x: 200, y: 122 }; // point of the flat ray diagram that the picture turns about
+const DEPTH = 76; // length of the prism, px
 const STRIP = { x0: 24, x1: 376, top: 250, axis: 268 };
 const NOT_OUT = 'tidak keluar';
 
@@ -51,6 +56,9 @@ export function createScene(host: HTMLElement): Scene<PrismValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let paintPrism: (view: View3d) => void; // set by update(): draws the ray diagram of the present values
+
+  const picture = createPicture3d(svg, { cx: MIDDLE.x, cy: MIDDLE.y, scale: 1, yaw: 0.2, pitch: 0.24 }, (view) => paintPrism(view), 'dp-halo', { yaw: 0.4, pitch: [0.1, 0.42] });
 
   return {
     update(values: PrismValues) {
@@ -75,56 +83,78 @@ export function createScene(host: HTMLElement): Scene<PrismValues> {
       rich(layer, 'dp-strong', 8, 16, MATERIAL_NAME[material]);
       rich(layer, 'dp-small', 8, 29, `puncak A = ${apex}°, datang i = ${incidence}°`);
 
-      // ---- prism
-      const left = along(APEX, 90 + half, SIDE);
-      const right = along(APEX, 90 - half, SIDE);
-      layer.append(svgEl('polygon', { class: 'dp-glass', points: [APEX, right, left].map((p) => `${px(p.x)},${px(p.y)}`).join(' ') }));
-      layer.append(svgEl('path', { class: 'dp-arc', d: arcPath(APEX, 16, 90 - half, 90 + half) }));
-      rich(layer, 'dp-small', APEX.x, APEX.y + 28, 'A', 'middle');
+      paintPrism = (view) => {
+        const plane = flatPlane(view, MIDDLE);
+        const half3d = DEPTH / 2;
 
-      // ---- incoming beam, normal of the first face, original direction
-      const inAngle = half - incidence;
-      const tail = along(entry, inAngle + 180, BEAM);
-      const normal = half + 180;
-      line(layer, 'dp-guide', along(entry, normal, 40), along(entry, normal + 180, 24));
-      const rise = Math.sin(-inAngle * DEG);
-      const onward = Math.min(165, rise > 0.01 ? (entry.y - 42) / rise : 165);
-      const onwardEnd = along(entry, inAngle, onward);
-      line(layer, 'dp-guide', entry, onwardEnd, { opacity: 0.7 });
-      rich(layer, 'dp-small', onwardEnd.x - 6, onwardEnd.y - 5, 'arah semula');
-      line(layer, 'dp-ray', tail, entry, { stroke: WHITE, style: 'stroke-width:2.6' });
-      head(layer, along(entry, inAngle + 180, BEAM * 0.6), inAngle, WHITE);
-      rich(layer, 'dp-text', Math.max(8, tail.x - 24), tail.y + 15, 'cahaya putih');
-      layer.append(svgEl('path', { class: 'dp-arc', d: arcPath(entry, 26, inAngle + 180, normal) }));
-      const iLabel = along(entry, (inAngle + 180 + normal) / 2, 35);
-      rich(layer, 'dp-text', iLabel.x, iLabel.y + 3, 'i', 'middle');
+        // ---- prism: far end, the three long sides, near end
+        const left = along(APEX, 90 + half, SIDE);
+        const right = along(APEX, 90 - half, SIDE);
+        const corners = [APEX, right, left];
+        const end = (z: number) => corners.map((p) => plane.at(p, z));
+        view.face(end(-half3d), '#94c5fd', { opacity: 0.16, bias: BEHIND, stroke: '#bfdbfe' });
+        corners.forEach((p, k) => {
+          const q = corners[(k + 1) % 3];
+          view.face([plane.at(p, half3d), plane.at(q, half3d), plane.at(q, -half3d), plane.at(p, -half3d)], k === 1 ? '#1e3a5f' : '#94c5fd', { opacity: k === 1 ? 0.5 : 0.14, bias: BEHIND / 2, stroke: '#bfdbfe' });
+        });
+        view.face(end(half3d), '#94c5fd', { opacity: 0.1, bias: BEHIND / 3, stroke: '#bfdbfe' });
+        view.line([...end(half3d), plane.at(APEX, half3d)], '#bfdbfe', 1.4, { bias: BEHIND / 4 });
+        plane.line([APEX, right, left, APEX], '#bfdbfe', 0.8, '2 3', 0.6); // section in which the rays lie
+        plane.arc(APEX, 16, 90 - half, 90 + half);
+        plane.label({ x: APEX.x, y: APEX.y + 28 }, 'dp-small', 'A', 'middle');
 
-      // ---- coloured rays
-      for (const t of trapped) {
-        // reflected at the second face, drawn up to the base
-        const inside = half - t.ray.r1;
-        const back = 180 - apex - inside;
-        const end = along(t.hit, back, (left.y - t.hit.y) / Math.sin(back * DEG));
-        line(layer, 'dp-ray', entry, t.hit, { stroke: HEX[t.id] });
-        line(layer, 'dp-ray', t.hit, end, { stroke: HEX[t.id], 'stroke-dasharray': '4 3' });
-        layer.append(svgEl('circle', { cx: px(end.x), cy: px(end.y), r: 2.2, fill: HEX[t.id] }));
-      }
-      if (out.length > 0) {
+        // ---- incoming beam, normal of the first face, original direction
+        const inAngle = half - incidence;
+        const tail = along(entry, inAngle + 180, BEAM);
+        const normal = half + 180;
+        plane.guide(along(entry, normal, 40), along(entry, normal + 180, 24));
+        const rise = Math.sin(-inAngle * DEG);
+        const onward = Math.min(165, rise > 0.01 ? (entry.y - 42) / rise : 165);
+        const onwardEnd = along(entry, inAngle, onward);
+        plane.guide(entry, onwardEnd);
+        plane.label({ x: onwardEnd.x - 6, y: onwardEnd.y - 5 }, 'dp-small', 'arah semula');
+        plane.line([tail, entry], WHITE, 7, undefined, 0.2);
+        plane.line([tail, entry], WHITE, 2.6);
+        plane.head(along(entry, inAngle + 180, BEAM * 0.6), inAngle, WHITE);
+        plane.label({ x: Math.max(8, tail.x - 24), y: tail.y + 15 }, 'dp-text', 'cahaya putih');
+        plane.arc(entry, 26, inAngle + 180, normal);
+        const iLabel = along(entry, (inAngle + 180 + normal) / 2, 35);
+        plane.label({ x: iLabel.x, y: iLabel.y + 3 }, 'dp-text', 'i', 'middle');
+
+        // ---- coloured rays
+        for (const t of trapped) {
+          // reflected at the second face, drawn up to the base
+          const inside = half - t.ray.r1;
+          const back = 180 - apex - inside;
+          const foot = along(t.hit, back, (left.y - t.hit.y) / Math.sin(back * DEG));
+          plane.line([entry, t.hit], HEX[t.id], 1.6);
+          plane.line([t.hit, foot], HEX[t.id], 1.6, '4 3');
+          view.ball(plane.at(foot), 2.4, HEX[t.id], { bias: 320 });
+        }
+        if (out.length === 0) return;
         const centre: Point = {
           x: out.reduce((s, t) => s + t.hit.x, 0) / out.length,
           y: out.reduce((s, t) => s + t.hit.y, 0) / out.length,
         };
         const angles = out.map((t) => t.ray.exit - half);
         const ends = out.map((t, k) => onScreen(t.hit, angles[k], centre));
-        out.forEach((t, k) => layer.append(svgEl('path', { class: 'dp-ray', d: pathData([entry, t.hit, ends[k]]), stroke: HEX[t.id] })));
-        const from = Math.min(...angles) - 7;
-        const to = Math.max(...angles) + 7;
-        layer.append(svgEl('path', { d: arcPath(centre, SCREEN + 1.5, from, to), fill: 'none', stroke: '#e2e8f0', 'stroke-width': 2.5 }));
+
+        // curved screen around the prism; every colour leaves a line of light on it
+        const from = Math.min(...angles) - 9;
+        const to = Math.max(...angles) + 9;
+        const wide = 26;
+        const edge = Array.from({ length: 13 }, (_, k) => along(centre, from + ((to - from) * k) / 12, SCREEN + 1.5));
+        view.face([...edge.map((p) => plane.at(p, wide)), ...edge.toReversed().map((p) => plane.at(p, -wide))], '#64748b', { bias: -300, stroke: '#e2e8f0' });
+        out.forEach((t, k) => {
+          view.line([plane.at(ends[k], -wide + 3), plane.at(ends[k], wide - 3)], HEX[t.id], 1.8, { bias: -100 });
+          plane.line([entry, t.hit, ends[k]], HEX[t.id], 1.6);
+        });
         // steep rays end just above the strip: label the upper end of the screen there
         const steep = to > 35;
         const tag = along(centre, steep ? from : to, SCREEN + 2);
-        rich(layer, 'dp-small', tag.x + 5, tag.y + (steep ? 0 : 6), 'layar');
-      }
+        view.label(plane.at(tag, steep ? -wide : wide), 'dp-small', 'layar', { dx: 5, dy: steep ? 0 : 9, anchor: 'start' });
+      };
+      picture.redraw();
       if (trapped.length > 0) {
         // the long lists are written as an exception so the line does not run into the title
         const names =
@@ -206,7 +236,10 @@ export function createScene(host: HTMLElement): Scene<PrismValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (readout) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

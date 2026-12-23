@@ -1,23 +1,29 @@
 // Menengah level: a boat crosses a 60 m wide river, seen from above. The boat moves at u relative to the water along its
 // heading (angle theta upstream of straight across) and the water flows downstream at w, so relative to the ground
 // v = u + w (vectors): across u cos(theta), along the river w - u sin(theta) (core/physics/relative-motion.ts).
-// Animated 3D view: the water is seen from above at a slant (a fixed tilt, so distances along the river are to scale and
-// distances across it are drawn shorter by the factor TILT). Long crossings play faster. Arrows: 10 px per m/s in the river,
+// Animated 3D view from above at a slant, to be turned by dragging (distances across the river look shorter than along it). Long crossings play faster. Arrows: 10 px per m/s in the river,
 // 14 px per m/s in the flat vector diagram, which shows the true angles.
 import { formatFixed } from '../../../core/format';
 import { noDriftHeading, riverCrossing } from '../../../core/physics/relative-motion';
+import { BEHIND, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, createArrow, mountSvg, placeLabel, setLine, show, sig3, signed2 } from './view';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
+import { COLORS, createArrow, mountSvg, placeLabel, show, textWidth, sig3, signed2 } from './view';
 
 export const WIDTH = 60; // m, fixed by the spec
+// flat map of the river, px: x along it, y from the far to the near bank
 const FAR_Y = 40;
 const NEAR_Y = 160; // 120 px for 60 m
 const PX_PER_M = (NEAR_Y - FAR_Y) / WIDTH; // 2 px per m
-/** Slanted view: the flat map height above the near bank is multiplied by this factor. */
-const TILT = 0.78;
-const gy = (mapY: number): number => NEAR_Y - (NEAR_Y - mapY) * TILT;
-const FAR_SCREEN = gy(FAR_Y);
+/** Map point (and a height, px) in the world of the picture: its middle is the middle of the river. */
+const world = (x: number, y: number, height = 0): Vec3 => [x - 200, height, y - (FAR_Y + NEAR_Y) / 2];
+const PICTURE = { top: 22, height: 154 }; // part of the stage that shows the river
+const BANK = 5; // px, height of the banks above the water
+const LAND = 340; // px, half of the drawn land and water, more than the stage shows so that a turned picture stays full
+const TREES = [[14, 17], [40, 13], [352, 14], [382, 18]]; // map x and height
+const FOAM = Array.from({ length: 21 }, (_, i) => ({ x: (i * 157) % 400, y: FAR_Y + 14 + (i % 7) * 15 }));
+const CURRENTS = [40, 260, 350]; // map x of the arrows that show the current
 const LONGEST = 8; // s on screen
 const START_X = 150;
 const X_MIN = 14;
@@ -46,59 +52,42 @@ export function driftText(drift: number): string {
   return `${sig3(Math.abs(drift))} m ke ${drift > 0 ? 'hilir' : 'hulu'}`;
 }
 
+/** Upright solid on the outline (map points, convex), from height `low` to `high`. */
+function levelPrism(view: View3d, outline: [number, number][], low: number, high: number, color: string, top: string, bias: number): void {
+  outline.forEach((p, i) => {
+    const q = outline[(i + 1) % outline.length];
+    view.face([world(...p, low), world(...q, low), world(...q, high), world(...p, high)], shade(color, 0.7 + 0.08 * (i % 4)), { bias });
+  });
+  view.face(outline.map((p) => world(...p, high)), top, { bias: bias + 1, stroke: '#1e293b' });
+}
+
+/** Fir tree: a trunk and a six-sided cone. */
+function tree(view: View3d, x: number, height: number): void {
+  const [cx, , cz] = world(x, FAR_Y - 14);
+  view.box([cx, BANK + 3, cz], [3, 6, 3], '#5b4632');
+  const rim = (i: number): Vec3 => [cx + 9 * Math.cos((i * Math.PI) / 3), BANK + 6, cz + 9 * Math.sin((i * Math.PI) / 3)];
+  for (let i = 0; i < 6; i += 1) view.face([rim(i), rim(i + 1), [cx, BANK + 6 + height, cz]], shade('#5a9144', 0.7 + 0.1 * Math.abs(3 - i)), { bias: 5 });
+}
+
 export function createScene(host: HTMLElement): Scene<RiverValues> {
   const { root, svg } = mountSvg(host, 'Perahu menyeberangi sungai dilihat dari atas, dengan lintasan, hanyutan, dan penjumlahan vektor kecepatan');
   svg.append(
-    svgEl('text', { class: 'rm-muted', x: 10, y: 14 }, 'Sungai selebar 60 m, dilihat miring dari atas. Arus ke kanan (hilir).'),
-    svgEl('rect', { class: 'rm-bank', x: 0, y: 22, width: 400, height: FAR_SCREEN - 22 }),
-    svgEl('rect', { class: 'rm-water', x: 0, y: FAR_SCREEN, width: 400, height: NEAR_Y - FAR_SCREEN }),
-    svgEl('rect', { x: 0, y: FAR_SCREEN, width: 400, height: 5, fill: '#5b4632' }),
-    svgEl('rect', { class: 'rm-bank', x: 0, y: NEAR_Y, width: 400, height: 16 }),
-    svgEl('text', { class: 'rm-muted', x: 392, y: 172, 'text-anchor': 'end' }, 'tepi awal'),
-    svgEl('line', { class: 'rm-guide', x1: START_X, x2: START_X, y1: NEAR_Y, y2: FAR_SCREEN }),
-    svgEl('circle', { cx: START_X, cy: FAR_SCREEN, r: 3, fill: '#e2e8f0' }),
-    svgEl('circle', { cx: START_X, cy: NEAR_Y, r: 3, fill: '#e2e8f0' }),
+    svgEl('text', { class: 'rm-muted', x: 10, y: 14 }, 'Sungai selebar 60 m. Arus ke kanan (hilir). Geser gambar untuk memutar.'),
+    svgEl('text', { class: 'rm-muted rm-halo', x: 392, y: 172, 'text-anchor': 'end' }, 'tepi awal'),
   );
-
-  // trees on the far bank and foam carried by the current
-  for (const [x, h] of [[24, 20], [58, 15], [338, 16], [376, 21]]) {
-    svg.append(
-      svgEl('rect', { x: x - 1.5, y: 44, width: 3, height: 12, fill: '#5b4632' }),
-      svgEl('polygon', { points: `${x - 9},47 ${x},${47 - h} ${x + 9},47`, fill: '#4d7c3a', stroke: '#2f4d22' }),
-    );
-  }
-  const foam = Array.from({ length: 21 }, (_, i) => {
-    const el = svgEl('line', { stroke: '#7dd3fc', 'stroke-width': 1.3, 'stroke-linecap': 'round', opacity: 0.45 });
-    svg.append(el);
-    return { el, x: (i * 157) % 400, y: FAR_SCREEN + 12 + (i % 7) * 12 };
-  });
-
-  // decorative current arrows: length proportional to w
-  const currents = [
-    { x: 40, y: 150 },
-    { x: 260, y: 150 },
-    { x: 350, y: 150 },
-  ].map((p) => ({ ...p, arrow: createArrow(svg, COLORS.current, 3) }));
-  const targetLabel = svgEl('text', { class: 'rm-muted rm-halo', y: FAR_SCREEN - 6 }, 'tepat di seberang');
-  svg.append(targetLabel);
   const currentLabel = svgEl('text', { class: 'rm-text rm-halo', x: 16, y: 172 });
-  svg.append(currentLabel);
-
-  const zeroRay = svgEl('line', { class: 'rm-zero' });
-  const zeroLabel = svgEl('text', { class: 'rm-strong rm-halo', style: 'fill:#4ade80' });
-  const path = svgEl('line', { class: 'rm-path' });
-  const landing = svgEl('circle', { r: 4, fill: COLORS.relative, stroke: '#713f12', 'stroke-width': 1 });
-  const landingLabel = svgEl('text', { class: 'rm-strong rm-halo' });
-  const travelled = svgEl('line', { stroke: COLORS.relative, 'stroke-width': 2.4 });
   const clock = svgEl('text', { class: 'rm-text rm-halo', x: 232, y: 172, 'text-anchor': 'middle' });
-  svg.append(zeroRay, path, travelled, landing, landingLabel, clock);
-  const boatShape = svgEl('g');
-  svg.append(boatShape);
-  const uArrow = createArrow(svg, COLORS.a, 3.5);
-  const vArrow = createArrow(svg, COLORS.relative, 3.5);
-  const uLabel = svgEl('text', { class: 'rm-strong rm-halo', style: `fill:${COLORS.a}` });
-  const vLabel = svgEl('text', { class: 'rm-strong rm-halo', style: `fill:${COLORS.relative}` });
-  svg.append(uLabel, vLabel, zeroLabel);
+  svg.append(currentLabel, clock);
+
+  const picture = createPicture3d(svg, { cx: 200, cy: 112, scale: 1, yaw: 0.08, pitch: 0.88 }, (view) => {
+    drawRiver(view);
+    drawCourse(view);
+    drawBoat(view);
+  }, 'rm-halo', { yaw: 0.25, pitch: [0.7, 1] });
+  // a nested viewport keeps the river clear of the vector diagram
+  const frame = svgEl('svg', { x: 0, y: PICTURE.top, width: 400, height: PICTURE.height, viewBox: `0 ${PICTURE.top} 400 ${PICTURE.height}` });
+  svg.prepend(frame);
+  frame.append(picture.layer);
 
   // vector diagram
   svg.append(
@@ -133,48 +122,94 @@ export function createScene(host: HTMLElement): Scene<RiverValues> {
     return { end, rate: Math.max(1, end / LONGEST) };
   }
 
-  /** The boat, its arrows and the foam at the present time. */
-  function drawMotion(): void {
-    const { boat, river, heading } = current;
+  /** Water with foam and current arrows, and the two banks. */
+  function drawRiver(view: View3d): void {
+    view.face([world(200 - LAND, FAR_Y), world(200 + LAND, FAR_Y), world(200 + LAND, NEAR_Y), world(200 - LAND, NEAR_Y)], '#0e3a5c', { bias: BEHIND });
+    for (const side of [-1, 1]) {
+      const middle = side * ((NEAR_Y - FAR_Y) / 2 + LAND / 2);
+      view.box([0, 0, middle], [2 * LAND, 2 * BANK, LAND], '#3f5233', { bias: BEHIND + 1 });
+    }
+    for (const [x, height] of TREES) tree(view, x, height);
+    for (const f of FOAM) {
+      const x = 6 + ((f.x + drifted) % 378);
+      view.line([world(x, f.y), world(x + 10, f.y)], '#7dd3fc', 1.3, { opacity: 0.45, bias: BEHIND / 2 });
+    }
+    const half = current.river * 4; // the length shows w
+    for (const x of CURRENTS) view.arrow(world(x - half, NEAR_Y - 10), world(x + half, NEAR_Y - 10), COLORS.current, 3, { bias: BEHIND / 4 });
+  }
+
+  /** The planned path with its landing point, the path so far, the line straight across and the heading without drift. */
+  function drawCourse(view: View3d): void {
+    const calc = computeRiver(current);
+    const start = world(START_X, NEAR_Y);
+    const across = world(START_X, FAR_Y);
+    const flat = BEHIND / 4;
+    view.line([start, across], '#94a3b8', 1, { dash: '3 3', bias: flat });
+    for (const p of [start, across]) view.ball(p, 3, '#e2e8f0', { bias: flat + 3 });
+
+    // path to scale, ended at the stage edges
+    const landX = START_X + calc.drift * PX_PER_M;
+    const inside = landX >= X_MIN && landX <= X_MAX;
+    const endX = inside ? landX : landX > X_MAX ? X_MAX : X_MIN;
+    const share = inside ? 1 : (endX - START_X) / (landX - START_X);
+    const end = world(endX, NEAR_Y + share * (FAR_Y - NEAR_Y));
+    view.line([start, end], COLORS.relative, 2, { dash: '6 4', bias: flat + 1 });
+    if (inside) view.ball(end, 4, COLORS.relative, { bias: flat + 4 });
+
+    // the far-bank labels sit on opposite sides of the straight-across mark so they never overlap
+    const label = `mendarat${inside ? '' : ' di luar gambar'}, ${driftText(calc.drift)}`;
+    if (Math.abs(calc.drift) < 1e-9) {
+      view.label(across, 'rm-strong', 'mendarat tepat di seberang', { dy: -9 });
+    } else {
+      const right = calc.drift > 0;
+      view.label(across, 'rm-muted', 'tepat di seberang', { dx: right ? -6 : 6, dy: -9, anchor: right ? 'end' : 'start' });
+      if (!inside) view.label(world(right ? 300 : 80, FAR_Y), 'rm-strong', label, { dy: 18 });
+      else if (right) view.label(world(Math.max(landX, START_X + 6 + textWidth(label) / 2), FAR_Y), 'rm-strong', label, { dy: -9 });
+      // an upstream landing label goes below the far-bank labels so it may use the whole stage width
+      else view.label(end, 'rm-strong', label, { dy: 16 });
+    }
+
+    // heading without drift
+    if (calc.noDrift !== null && current.river > 0) {
+      const angle = (calc.noDrift * Math.PI) / 180;
+      const tip = world(START_X - Math.sin(angle) * 74, NEAR_Y - Math.cos(angle) * 74);
+      view.line([start, tip], '#4ade80', 1.5, { dash: '4 3', bias: flat + 2 });
+      // at the far side of the ray tip, away from the boat and its u and v labels
+      view.label(tip, 'rm-strong', `θ₀ = ${formatFixed(calc.noDrift, 1)}°`, { dx: -40, dy: -8, fill: '#4ade80' });
+    }
+  }
+
+  /** The boat at the present time, pointing along its heading (not along its path), with the arrows u and v. */
+  function drawBoat(view: View3d): void {
+    const { boat, heading } = current;
     const calc = computeRiver(current);
     const { x: across, y: along } = calc.groundVelocity;
     const theta = (heading * Math.PI) / 180;
-    const headingDir = { x: -Math.sin(theta), y: -Math.cos(theta) };
+    const [hx, hy] = [-Math.sin(theta), -Math.cos(theta)]; // heading on the map
     const bx = START_X + along * elapsed * PX_PER_M;
     const by = NEAR_Y - across * elapsed * PX_PER_M;
-    setLine(travelled, START_X, NEAR_Y, bx, gy(by));
-    const { rate, end } = run();
-    clock.textContent = `t = ${formatFixed(elapsed, 1)} s${rate > 1.05 ? ` (dipercepat ${formatFixed(rate, 1)}×)` : ''}`;
-    for (const f of foam) {
-      const x = 6 + ((f.x + drifted) % 378);
-      setLine(f.el, x, f.y, x + 10, f.y);
-    }
+    if (elapsed > 0) view.line([world(START_X, NEAR_Y), world(bx, by)], COLORS.relative, 2.4, { bias: BEHIND / 4 + 3 });
 
-    // hull (a stack of outlines gives it height) and a small cabin, pointing along the heading, not along the path
-    const nx = -headingDir.y;
-    const ny = headingDir.x;
-    const outline = (forward: number, side: number): [number, number] => [bx + headingDir.x * forward + nx * side, by + headingDir.y * forward + ny * side];
-    const slab = (points: [number, number][], lift: number, fill: string) =>
-      svgEl('polygon', { points: points.map((p) => `${p[0].toFixed(1)},${(gy(p[1]) - lift).toFixed(1)}`).join(' '), fill, stroke: '#1e293b', 'stroke-width': 0.7 });
-    const hull = [outline(14, 0), outline(3, 6), outline(-11, 5), outline(-11, -5), outline(3, -6)];
-    const cabin = [outline(1, 3), outline(-7, 3), outline(-7, -3), outline(1, -3)];
-    boatShape.replaceChildren(
-      ...[0, 1, 2, 3, 4].map((lift) => slab(hull, lift, '#7c2d12')),
-      slab(hull, 5, '#cbd5e1'),
-      ...[6, 7, 8, 9].map((lift) => slab(cabin, lift, '#475569')),
-      slab(cabin, 10, '#f8fafc'),
-    );
+    const outline = (forward: number, side: number): [number, number] => [bx + hx * forward - hy * side, by + hy * forward + hx * side];
+    levelPrism(view, [outline(14, 0), outline(3, 6), outline(-11, 5), outline(-11, -5), outline(3, -6)], 0, 7, '#9a3412', '#cbd5e1', 100);
+    levelPrism(view, [outline(1, 3), outline(-7, 3), outline(-7, -3), outline(1, -3)], 7, 14, '#64748b', '#f8fafc', 120);
 
-    const uTip = { x: bx + headingDir.x * (14 + boat * RIVER_ARROW), y: gy(by + headingDir.y * (14 + boat * RIVER_ARROW)) };
-    uArrow.set(bx + headingDir.x * 14, gy(by + headingDir.y * 14), uTip.x, uTip.y);
-    const vTip = { x: bx + along * RIVER_ARROW, y: gy(by - across * RIVER_ARROW) };
-    vArrow.set(bx, gy(by), vTip.x, vTip.y);
+    const deck = 7;
+    const uTip: [number, number] = [bx + hx * (14 + boat * RIVER_ARROW), by + hy * (14 + boat * RIVER_ARROW)];
+    const vTip: [number, number] = [bx + along * RIVER_ARROW, by - across * RIVER_ARROW];
+    view.arrow(world(bx + hx * 14, by + hy * 14, deck), world(...uTip, deck), COLORS.a, 3.5, { bias: 500 });
+    view.arrow(world(bx, by, deck), world(...vTip, deck), COLORS.relative, 3.5, { bias: 510 });
+    if (elapsed >= run().end * 0.6) return; // near the bank the labels would cover the landing label
     // labels beside the tips, u on the upstream side of its arrow and v on the downstream side of its arrow
-    placeLabel(uLabel, 'u', uTip.x + headingDir.x * 4 + headingDir.y * 10, Math.min(NEAR_Y - 6, uTip.y + headingDir.y * 4 - headingDir.x * 10 + 4));
-    show(uLabel, elapsed < end * 0.6); // near the bank the labels would cover the landing label
-    const vDir = { x: along / calc.groundSpeed, y: -across / calc.groundSpeed };
-    placeLabel(vLabel, 'v', vTip.x + vDir.x * 4 - vDir.y * 10, Math.min(NEAR_Y - 6, vTip.y + vDir.y * 4 + vDir.x * 10 + 4));
-    show(vLabel, elapsed < end * 0.6);
+    const [vx, vy] = [along / calc.groundSpeed, -across / calc.groundSpeed];
+    view.label(world(uTip[0] + hx * 4 + hy * 10, uTip[1] + hy * 4 - hx * 10, deck), 'rm-strong', 'u', { dy: 4, fill: COLORS.a });
+    view.label(world(vTip[0] + vx * 4 - vy * 10, vTip[1] + vy * 4 + vx * 10, deck), 'rm-strong', 'v', { dy: 4, fill: COLORS.relative });
+  }
+
+  function drawMotion(): void {
+    const { rate } = run();
+    clock.textContent = `t = ${formatFixed(elapsed, 1)} s${rate > 1.05 ? ` (dipercepat ${formatFixed(rate, 1)}×)` : ''}`;
+    picture.redraw();
   }
 
   function update(values: RiverValues): Readout {
@@ -187,63 +222,16 @@ export function createScene(host: HTMLElement): Scene<RiverValues> {
     elapsed = 0;
     drifted = 0;
 
-    // current arrows
-    for (const c of currents) c.arrow.set(c.x - (river * 8) / 2, c.y, c.x + (river * 8) / 2, c.y);
     currentLabel.textContent = river > 0 ? `arus w = ${formatFixed(river, 1)} m/s` : 'air diam (w = 0)';
-
-    // path to scale, clipped at the stage edges
-    const landX = START_X + calc.drift * PX_PER_M;
-    let endX = landX;
-    let endY = FAR_Y;
-    const inside = landX >= X_MIN && landX <= X_MAX;
-    if (!inside) {
-      const edge = landX > X_MAX ? X_MAX : X_MIN;
-      const s = (edge - START_X) / (landX - START_X);
-      endX = edge;
-      endY = NEAR_Y + s * (FAR_Y - NEAR_Y);
-    }
-    setLine(path, START_X, NEAR_Y, endX, gy(endY));
-    show(landing, inside);
-    landing.setAttribute('cx', endX.toFixed(1));
-    landing.setAttribute('cy', FAR_SCREEN.toFixed(1));
-    // the far-bank labels sit on opposite sides of the straight-across mark so they never overlap
-    const zeroDrift = Math.abs(calc.drift) < 1e-9;
-    show(targetLabel, !zeroDrift);
-    targetLabel.setAttribute('x', String(calc.drift >= 0 ? START_X - 6 : START_X + 6));
-    targetLabel.setAttribute('text-anchor', calc.drift >= 0 ? 'end' : 'start');
-    if (zeroDrift) {
-      placeLabel(landingLabel, 'mendarat tepat di seberang', START_X, FAR_SCREEN - 6, true);
-    } else if (inside) {
-      const right = calc.drift > 0;
-      // an upstream landing label goes below the far-bank labels so it may use the whole stage width
-      if (right) placeLabel(landingLabel, `mendarat, ${driftText(calc.drift)}`, landX, FAR_SCREEN - 6, true, START_X + 4, 396);
-      else placeLabel(landingLabel, `mendarat, ${driftText(calc.drift)}`, landX, FAR_SCREEN + 14, true, 4, 396);
-    } else {
-      placeLabel(landingLabel, `mendarat di luar gambar, ${driftText(calc.drift)}`, landX > X_MAX ? 300 : 80, FAR_SCREEN + 16, true);
-    }
-
     drawMotion();
 
-    // zero-drift heading
     if (calc.noDrift !== null && river > 0) {
-      const t0 = (calc.noDrift * Math.PI) / 180;
-      const rx = START_X - Math.sin(t0) * 74;
-      const ry = gy(NEAR_Y - Math.cos(t0) * 74);
-      setLine(zeroRay, START_X, NEAR_Y, rx, ry);
-      show(zeroRay, true);
-      // at the far side of the ray tip, away from the boat and its u and v labels
-      placeLabel(zeroLabel, `θ₀ = ${formatFixed(calc.noDrift, 1)}°`, rx - 40, ry - 12);
-      show(zeroLabel, true);
       zeroLine.textContent = `Tanpa hanyutan: θ₀ = ${formatFixed(calc.noDrift, 1)}°`;
       zeroLine2.textContent = '(garis hijau putus-putus)';
     } else if (calc.noDrift !== null) {
-      show(zeroRay, false);
-      show(zeroLabel, false);
       zeroLine.textContent = 'Air diam: θ = 0° tanpa hanyutan';
       zeroLine2.textContent = '(u = v bila w = 0)';
     } else {
-      show(zeroRay, false);
-      show(zeroLabel, false);
       zeroLine.textContent = 'u ≤ w: tidak ada haluan';
       zeroLine2.textContent = 'tanpa hanyutan';
     }
@@ -308,6 +296,8 @@ export function createScene(host: HTMLElement): Scene<RiverValues> {
     reset() {
       elapsed = 0;
       drifted = 0;
+      picture.resetView();
+      if (current) drawMotion();
     },
     destroy() {
       root.remove();

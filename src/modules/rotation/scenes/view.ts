@@ -1,9 +1,10 @@
-// Shared drawing helpers for the rotation scenes (SVG, viewBox 0 0 400 300): small graphs against time and a rotating
-// body (ring, disc, sphere or rod seen along its axis) whose turn angle comes from the physics, never from the frame rate.
+// Shared drawing helpers for the rotation scenes (SVG, viewBox 0 0 400 300): small graphs against time and a solid
+// turning body (ring, cylinder, sphere or rod) whose turn angle comes from the physics, never from the frame rate.
 // Everything is positioned from plain numbers so no element can leave the stage.
 import { formatNumber } from '../../../core/format';
 import { mountSvgRoot, svgEl } from '../../../core/svg';
 import type { Shape } from '../../../core/physics/rotation';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
 
 /** left/right: the two sides of the seesaw; the rest: one color per shape (and the frictionless slider). */
 export const COLORS = {
@@ -22,13 +23,9 @@ const STYLE = `
 .ro-muted { fill: var(--c-stage-muted); font: 10.5px var(--font-body); }
 .ro-strong { fill: var(--c-stage-text); font: 700 12px var(--font-body); }
 .ro-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.ro-ground { stroke: var(--c-ground); stroke-width: 3; }
-.ro-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .ro-tick { stroke: var(--c-stage-muted); stroke-width: 1; }
 .ro-curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .ro-ghost { fill: none; stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 0.55; }
-.ro-plank { fill: var(--c-ground); stroke: var(--c-stage-muted); stroke-width: 1; }
-.ro-outline { stroke: #0f172a; stroke-width: 1.5; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string) {
@@ -184,97 +181,66 @@ export function rateNote(rate: number): string {
 
 const TWO_PI = 2 * Math.PI;
 
-/** Angle folded into [0, 2π): the picture of a turning body only depends on the angle modulo one turn. */
-export function wrapAngle(angle: number): number {
-  return ((angle % TWO_PI) + TWO_PI) % TWO_PI;
+const SIDES = 28; // flat strips around a round body
+const TRAIL = [[1, 0.12], [2 / 3, 0.22], [1 / 3, 0.34]]; // part of the trail angle and opacity of each faint copy
+
+/** Is the outer side of this polygon turned to the camera? Corners run counter-clockwise seen from outside. */
+function turnedToCamera(view: View3d, corners: Vec3[]): boolean {
+  const [a, b, c] = corners.map(view.at);
+  return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) < 0;
 }
 
-const DEGREES = 180 / Math.PI;
-
-export interface Rotor {
-  /** Rebuilds the body: `radius` in px (for the rod: half its length). */
-  configure(kind: Shape, radius: number, color: string): void;
-  setPosition(cx: number, cy: number): void;
-  /** Turns the body to `angle` (rad, any size, wrapped here). `trail` (rad, 0 for none) adds faint copies of the marker
-   *  behind it so a fast spin reads as a blur instead of jumping between frames. */
-  setAngle(angle: number, trail: number): void;
+/** Round body with its axis along z: a solid cylinder, or a ring when `inner` is above 0. Its front faces the learner. */
+function tube(view: View3d, [x, y, z]: Vec3, outer: number, inner: number, width: number, color: string): void {
+  const on = (i: number, r: number, side: number): Vec3 => [x + r * Math.cos((TWO_PI * i) / SIDES), y + r * Math.sin((TWO_PI * i) / SIDES), z + (side * width) / 2];
+  for (let i = 0; i < SIDES; i += 1) {
+    const light = 0.62 + 0.25 * Math.sin((TWO_PI * (i + 0.5)) / SIDES);
+    const wall = [on(i, outer, -1), on(i + 1, outer, -1), on(i + 1, outer, 1), on(i, outer, 1)];
+    if (turnedToCamera(view, wall)) view.face(wall, shade(color, light));
+    if (inner <= 0) continue;
+    const inside = [on(i, inner, 1), on(i + 1, inner, 1), on(i + 1, inner, -1), on(i, inner, -1)];
+    if (turnedToCamera(view, inside)) view.face(inside, shade(color, 1.05 - light * 0.7), { bias: -1 });
+  }
+  const circle = (r: number) => Array.from({ length: SIDES + 1 }, (_, i) => on(i, r, 1));
+  // one outline that runs around the outside and back around the hole
+  view.face(inner > 0 ? [...circle(outer), ...circle(inner).reverse()] : circle(outer), shade(color, 0.92), { bias: 1 });
+  for (const r of inner > 0 ? [outer, inner] : [outer]) view.line(circle(r), '#0f172a', 1, { bias: 2 });
 }
-
-const TRAIL_COPIES = [1 / 3, 2 / 3, 1];
-const TRAIL_OPACITY = [0.34, 0.22, 0.12];
 
 /**
- * A ring, solid disc, solid sphere or thin rod seen along its axis, with a marker that shows the turn. `direction` is
- * 1 for clockwise and -1 for counter-clockwise on the screen.
+ * A ring, solid cylinder, solid sphere or thin rod with its axis along z, toward the learner; `radius` in px (for the rod:
+ * half its length). A light mark shows the turn: `angle` in rad, counter-clockwise. `trail` (rad, with the sign of the turn, 0 for none) adds
+ * faint copies of the mark behind it, so a fast spin reads as a blur instead of jumping between frames.
  */
-export function createRotor(svg: SVGSVGElement, direction: 1 | -1): Rotor {
-  const outer = svgEl('g');
-  const turning = svgEl('g');
-  const body = svgEl('g');
-  const ghosts = svgEl('g');
-  const marker = svgEl('g');
-  const fixed = svgEl('g'); // things that do not turn with the body: sphere highlight and the axis dot
-  turning.append(body, ghosts, marker);
-  outer.append(turning, fixed);
-  svg.append(outer);
-  const ghostCopies: SVGGElement[] = [];
-
-  function buildMarker(kind: Shape, radius: number, color: string): SVGGElement {
-    const g = svgEl('g');
-    const dotRadius = Math.max(2, radius * 0.1);
+export function drawBody(view: View3d, kind: Shape, center: Vec3, radius: number, width: number, angle: number, trail: number, color: string): void {
+  const [x, y, z] = center;
+  const front = z + width / 2 + 0.5;
+  if (kind === 'cincin') tube(view, center, radius, radius * 0.74, width, color);
+  if (kind === 'silinder') tube(view, center, radius, 0, width, color);
+  if (kind === 'bola') view.ball(center, radius, color);
+  const dot = Math.max(2, radius * 0.1);
+  const mark = (at: number, opacity: number, bias: number) => {
+    const [c, s] = [Math.cos(at), Math.sin(at)];
     if (kind === 'batang') {
       const height = Math.max(6, radius * 0.2);
-      // the bar is drawn from its own corner and moved by a transform, so its centre stays on the axis
-      const bar = svgEl('g', { transform: `translate(${(-radius).toFixed(1)} ${(-height / 2).toFixed(1)})` });
-      bar.append(svgEl('rect', { class: 'ro-outline', x: 0, y: 0, width: 2 * radius, height, rx: height / 2, fill: color }));
-      g.append(bar, svgEl('circle', { cx: radius - height / 2, cy: 0, r: Math.max(1.5, height * 0.22), fill: '#f8fafc' }));
-    } else {
-      g.append(
-        svgEl('line', { x1: 0, y1: 0, x2: radius * 0.86, y2: 0, stroke: '#f8fafc', 'stroke-width': Math.max(1.5, radius * 0.05), 'stroke-linecap': 'round' }),
-        svgEl('circle', { cx: radius * 0.86, cy: 0, r: dotRadius, fill: '#f8fafc', stroke: '#0f172a', 'stroke-width': 1 }),
-      );
+      view.box(center, [2 * radius, height, height], color, { turn: at, opacity, bias });
+      const tip = radius - height / 2;
+      view.ball([x + tip * c, y + tip * s, z + height / 2], height * 0.24, '#f8fafc', { opacity, bias: bias + 20 });
+      return;
     }
-    return g;
-  }
-
-  return {
-    configure(kind, radius, color) {
-      body.replaceChildren();
-      ghosts.replaceChildren();
-      marker.replaceChildren();
-      fixed.replaceChildren();
-      ghostCopies.length = 0;
-      if (kind === 'cincin') {
-        const width = radius * 0.26;
-        body.append(svgEl('circle', { cx: 0, cy: 0, r: radius - width / 2, fill: 'none', stroke: color, 'stroke-width': width }));
-        body.append(svgEl('circle', { cx: 0, cy: 0, r: radius, fill: 'none', stroke: '#0f172a', 'stroke-width': 1 }));
-        body.append(svgEl('circle', { cx: 0, cy: 0, r: radius - width, fill: 'none', stroke: '#0f172a', 'stroke-width': 1 }));
-      } else if (kind === 'silinder') {
-        body.append(svgEl('circle', { class: 'ro-outline', cx: 0, cy: 0, r: radius, fill: color }));
-        body.append(svgEl('circle', { cx: 0, cy: 0, r: radius * 0.18, fill: '#f8fafc', 'fill-opacity': 0.55 }));
-      } else if (kind === 'bola') {
-        body.append(svgEl('circle', { class: 'ro-outline', cx: 0, cy: 0, r: radius, fill: color }));
-        fixed.append(svgEl('circle', { cx: -radius * 0.32, cy: -radius * 0.32, r: radius * 0.3, fill: '#f8fafc', 'fill-opacity': 0.28 }));
-      }
-      for (let i = 0; i < TRAIL_COPIES.length; i += 1) {
-        const copy = buildMarker(kind, radius, color);
-        copy.setAttribute('opacity', String(TRAIL_OPACITY[i]));
-        ghosts.append(copy);
-        ghostCopies.push(copy);
-      }
-      marker.append(buildMarker(kind, radius, color));
-      fixed.append(svgEl('circle', { cx: 0, cy: 0, r: Math.max(1.5, radius * 0.07), fill: '#0f172a' }));
-    },
-    setPosition(cx, cy) {
-      outer.setAttribute('transform', `translate(${cx.toFixed(1)} ${cy.toFixed(1)})`);
-    },
-    setAngle(angle, trail) {
-      turning.setAttribute('transform', `rotate(${(direction * wrapAngle(angle) * DEGREES).toFixed(2)})`);
-      const visible = trail > 0.06;
-      ghostCopies.forEach((copy, i) => {
-        copy.setAttribute('visibility', visible ? 'visible' : 'hidden');
-        copy.setAttribute('transform', `rotate(${(-direction * trail * TRAIL_COPIES[i] * DEGREES).toFixed(2)})`);
-      });
-    },
+    // on the sphere the mark follows the surface from the front pole to near the edge
+    const path: Vec3[] =
+      kind === 'bola'
+        ? Array.from({ length: 8 }, (_, i) => {
+            const tilt = (i / 7) * 1.25;
+            return [x + radius * Math.sin(tilt) * c, y + radius * Math.sin(tilt) * s, z + radius * Math.cos(tilt)];
+          })
+        : [[x, y, front], [x + radius * 0.86 * c, y + radius * 0.86 * s, front]];
+    // the part of the mark that has turned to the far side is hidden
+    const near = kind === 'bola' ? path.filter((p) => view.at(p).depth >= view.at(center).depth) : path;
+    view.line(near, '#f8fafc', Math.max(1.5, radius * 0.05), { opacity, bias: bias + radius + 5 });
+    if (near.length === path.length) view.ball(path[path.length - 1], dot, '#f8fafc', { opacity, bias: bias + radius + 6 });
   };
+  if (Math.abs(trail) > 0.06) TRAIL.forEach(([part, opacity], i) => mark(angle - trail * part, opacity, i));
+  mark(angle, 1, 4);
 }

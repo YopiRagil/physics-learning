@@ -2,12 +2,14 @@
 // Dots move at the real speed v = Q / A(x); the clock runs in real time.
 import { circleArea, flowRate, velocityFromFlow } from '../../../core/physics/flow';
 import { formatFixed, formatNumber } from '../../../core/format';
-import { arrowPoints, subLabel, svgEl } from '../../../core/svg';
+import { arc, createPicture3d, floor } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3 } from '../../../core/view3d';
 import { PIPE, SECTION_X, createPipe, xPx } from './pipe';
 import { liquidColor, mountSvg } from './view';
 
-const CY = 150;
+const FLOOR = -74; // height of the ground; the axis of the pipe is at 0, px
 const ARROW_PX_PER_MS = 8.8; // arrow length per m/s of speed (12.5 m/s, the fastest case, is 110 px)
 const ARROW_MAX = 110;
 
@@ -38,40 +40,38 @@ const cm2 = (area: number): string => formatNumber(area * 1e4, 1);
 
 export function createScene(host: HTMLElement): Scene<ContinuityValues> {
   const { root, svg } = mountSvg(host, 'Pipa yang menyempit dengan titik air yang bergerak lebih cepat di bagian sempit');
-  const pipe = createPipe(svg, { cy: CY });
-
-  const sections = (['wide', 'narrow'] as const).map((name) => {
-    const x = xPx(SECTION_X[name]);
-    const index = name === 'wide' ? '1' : '2';
-    const speedArrow = svgEl('polygon', { class: 'fd-arrow' });
-    const speedLabel = subLabel('v', index, { class: 'fd-strong', x, y: CY - 62, 'text-anchor': 'middle' }, ' = ');
-    const valueSpan = svgEl('tspan', {});
-    speedLabel.append(valueSpan);
-    const areaLabel = subLabel('A', index, { class: 'fd-text', x, y: CY + 44, 'text-anchor': 'middle' }, ' = ');
-    const areaValue = svgEl('tspan', {});
-    areaLabel.append(areaValue);
-    const diameterLabel = svgEl('text', { class: 'fd-muted', x, y: CY + 58, 'text-anchor': 'middle' });
-    const dim = svgEl('line', { class: 'fd-dim', x1: x, x2: x, y1: CY - 54, y2: CY + 34 });
-    svg.append(dim, speedArrow, speedLabel, areaLabel, diameterLabel);
-    return { name, x, speedArrow, valueSpan, areaValue, diameterLabel };
-  });
-
+  const pipe = createPipe({ y: 0, pxPerCm: 2.6 });
   svg.append(
     svgEl('text', { class: 'fd-muted', x: PIPE.x0, y: 22 }, 'Air tawar mengalir ke kanan'),
     svgEl('text', { class: 'fd-muted', x: 200, y: 298, 'text-anchor': 'middle' }, 'Pipa 8 m; diameter diperbesar. Titik = kecepatan nyata.'),
   );
 
-  function draw(values: ContinuityValues, calc: ContinuityResult): void {
-    pipe.setGeometry({ narrow: values.d2, flow: calc.flow, color: liquidColor('air') });
-    for (const section of sections) {
-      const speed = section.name === 'wide' ? calc.v1 : calc.v2;
-      const length = Math.min(ARROW_MAX, speed * ARROW_PX_PER_MS);
-      section.speedArrow.setAttribute('points', arrowPoints(section.x - length / 2, CY - 44, section.x + length / 2, CY - 44, 5));
-      section.valueSpan.textContent = `${formatFixed(speed, 2)} m/s`;
-      section.areaValue.textContent = `${cm2(section.name === 'wide' ? calc.a1 : calc.a2)} cm²`;
-      section.diameterLabel.textContent = `d = ${formatNumber(section.name === 'wide' ? PIPE.wideDiameter : values.d2, 0)} cm`;
+  let values: ContinuityValues | null = null;
+  let calc: ContinuityResult | null = null;
+
+  const picture = createPicture3d(svg, { cx: 200, cy: 158, scale: 1, yaw: -0.2, pitch: 0.25 }, (view) => {
+    if (!values || !calc) return;
+    floor(view, -185, 185, FLOOR, 90, '#334155');
+    for (const x of [0.6, 7.4]) {
+      const under = -pipe.radius(x);
+      view.box([xPx(x), (FLOOR + under) / 2, 0], [10, under - FLOOR, 30], '#475569', { bias: -600 });
     }
-  }
+    pipe.draw(view);
+    for (const name of ['wide', 'narrow'] as const) {
+      const wide = name === 'wide';
+      const [x, r] = [xPx(SECTION_X[name]), pipe.radius(SECTION_X[name])];
+      const [speed, area, index] = wide ? [calc.v1, calc.a1, '1'] : [calc.v2, calc.a2, '2'];
+      // the cross-section whose area counts
+      const rim = arc([0, 0, 0], r).map(([c, s]): Vec3 => [x, s, c]);
+      view.face(rim, '#4ade80', { opacity: 0.45, bias: 320 });
+      view.line(rim, '#4ade80', 1.6, { bias: 330 });
+      const length = Math.min(ARROW_MAX, speed * ARROW_PX_PER_MS);
+      view.arrow([x - length / 2, 48, 0], [x + length / 2, 48, 0], '#facc15', 5, { bias: 500 });
+      view.label([x, 48, 0], 'fd-strong', `v_${index} = ${formatFixed(speed, 2)} m/s`, { dy: -14 });
+      view.label([x, -30, 0], 'fd-text', `A_${index} = ${cm2(area)} cm²`, { dy: 16 });
+      view.label([x, -30, 0], 'fd-muted', `d = ${formatNumber(wide ? PIPE.wideDiameter : values.d2, 0)} cm`, { dy: 30 });
+    }
+  }, 'fd-halo', { yaw: 0.5, pitch: [0.1, 0.55] });
 
   function readout(calc: ContinuityResult): Readout {
     return {
@@ -90,21 +90,24 @@ export function createScene(host: HTMLElement): Scene<ContinuityValues> {
     };
   }
 
-  let calc: ContinuityResult | null = null;
-
   return {
     update(next) {
+      values = next;
       calc = computeContinuity(next);
-      draw(next, calc);
+      pipe.setGeometry({ narrow: next.d2, flow: calc.flow, color: liquidColor('air') });
+      picture.redraw();
       return readout(calc);
     },
     tick(dt) {
       pipe.tick(dt);
+      picture.redraw();
       // tick() is only called after update(), so calc is set.
       return readout(calc as ContinuityResult);
     },
     reset() {
       pipe.reset();
+      picture.resetView();
+      picture.redraw();
     },
     destroy() {
       root.remove();

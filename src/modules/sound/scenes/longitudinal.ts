@@ -4,9 +4,10 @@
 // fixed factor and the displacement is drawn far larger than it really is.
 import { speedOfSound, wavelengthOf } from '../../../core/physics/sound';
 import { formatFixed, formatNumber } from '../../../core/format';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, mountSvg } from './view';
+import { airLayer, COLORS, measure, mountSvg, tube } from './view';
 
 const WINDOW_M = 4;
 const X0 = 20;
@@ -14,11 +15,10 @@ const X1 = 380;
 const PX_PER_M = (X1 - X0) / WINDOW_M;
 const LAYERS = 120;
 const MARK_EVERY = 12;
-const TUBE = { y0: 62, y1: 112 };
-const GRAPH = { yc: 214, amp: 28 };
+const TUBE = { y: 92, radius: 25 }; // screen height of the axis, px
+const GRAPH = { yc: 228, amp: 28 };
 const SLOWDOWN = 200; // screen seconds per real second
 const MAX_DISPLACEMENT_PX = 25;
-let clipCounter = 0;
 
 export interface LongitudinalValues {
   frequency: number;
@@ -58,36 +58,43 @@ export function computeLongitudinal({ frequency, amplitude, temperature }: Longi
 export function createScene(host: HTMLElement): Scene<LongitudinalValues> {
   const { root, svg } = mountSvg(host, 'Gelombang bunyi: lapisan udara bergetar maju mundur sehingga terbentuk rapatan dan renggangan yang merambat');
 
-  // The layers are clipped to the tube, so a large displacement never draws outside it.
-  const clipId = `sd-clip-${(clipCounter += 1)}`;
-  const clip = svgEl('clipPath', { id: clipId });
-  clip.append(svgEl('rect', { x: X0 - 4, y: TUBE.y0 - 6, width: X1 - X0 + 8, height: TUBE.y1 - TUBE.y0 + 12 }));
-  const layers = svgEl('path', { stroke: COLORS.layer, 'stroke-width': 1.2, opacity: 0.6, fill: 'none' });
-  const marked = svgEl('path', { stroke: COLORS.marked, 'stroke-width': 2.5, fill: 'none' });
-  const layerGroup = svgEl('g', { 'clip-path': `url(#${clipId})` });
-  layerGroup.append(clip, layers, marked);
   const curve = svgEl('polyline', { fill: 'none', stroke: COLORS.displacement, 'stroke-width': 2 });
-  const labelLayer = svgEl('g');
   const timeLabel = svgEl('text', { class: 'sd-strong', x: 390, y: 18, 'text-anchor': 'end' });
-  const slowLabel = svgEl('text', { class: 'sd-muted', x: 390, y: 33, 'text-anchor': 'end' });
-  const lambdaLine = svgEl('line', { stroke: 'var(--c-stage-text)', 'stroke-width': 2 });
-  const lambdaTickA = svgEl('line', { stroke: 'var(--c-stage-text)', 'stroke-width': 2 });
-  const lambdaTickB = svgEl('line', { stroke: 'var(--c-stage-text)', 'stroke-width': 2 });
-  const lambdaLabel = svgEl('text', { class: 'sd-strong', 'text-anchor': 'start' });
+  const slowLabel = svgEl('text', { class: 'sd-muted', x: 390, y: 33, 'text-anchor': 'end' }, `waktu sebenarnya t, gerak diperlambat ${SLOWDOWN} kali`);
 
   svg.append(
     svgEl('text', { class: 'sd-muted', x: 10, y: 18 }, 'Bunyi: lapisan udara bergetar maju-mundur'),
     timeLabel,
     slowLabel,
-    svgEl('rect', { x: X0 - 4, y: TUBE.y0 - 6, width: X1 - X0 + 8, height: TUBE.y1 - TUBE.y0 + 12, rx: 4, fill: 'none', stroke: 'var(--c-stage-muted)', 'stroke-width': 1 }),
-    layerGroup,
-    labelLayer,
-    lambdaLine, lambdaTickA, lambdaTickB, lambdaLabel,
-    svgEl('text', { class: 'sd-muted', x: 10, y: 174 }, 'Simpangan lapisan udara ξ (ke kanan = naik)'),
+    svgEl('text', { class: 'sd-muted', x: 10, y: 190 }, 'Simpangan lapisan udara ξ (ke kanan = naik)'),
     svgEl('line', { class: 'sd-axis', x1: X0, y1: GRAPH.yc, x2: X1, y2: GRAPH.yc }),
     curve,
     svgEl('text', { class: 'sd-muted', x: 200, y: 292, 'text-anchor': 'middle' }, 'Simpangan digambar jauh lebih besar dari aslinya'),
   );
+
+  const picture = createPicture3d(svg, { cx: (X0 + X1) / 2, cy: TUBE.y, scale: 1, yaw: 0.14, pitch: 0.2 }, (view) => {
+    const { radius } = TUBE;
+    const [left, right] = [(X0 - X1) / 2, (X1 - X0) / 2];
+    const kPx = (2 * Math.PI) / calc.wavelengthPx;
+    const spacing = (X1 - X0) / LAYERS;
+    tube(view, left - 4, right + 4, radius + 3);
+    for (let i = 0; i < LAYERS; i += 1) {
+      const rest = (i + 0.5) * spacing; // rest position from the left end, px
+      const x = left + rest + calc.displacementPx * Math.sin(kPx * rest - phase);
+      if (Math.abs(x) <= right + 4) airLayer(view, x, radius, i % MARK_EVERY === 6);
+    }
+    // Label compressions (C) and rarefactions (R) while they are far enough apart to read: the density is highest
+    // where k x - omega t = pi (mod 2 pi) and lowest where it is 0 (mod 2 pi).
+    if (calc.wavelengthPx >= 56) {
+      const kinds: [string, number, string][] = [['C', Math.PI, COLORS.compression], ['R', 0, COLORS.layer]];
+      for (const [kind, offset, color] of kinds) {
+        const first = ((((offset + phase) / kPx) % calc.wavelengthPx) + calc.wavelengthPx) % calc.wavelengthPx;
+        for (let x = left + first; x <= right - 4; x += calc.wavelengthPx) view.label([x, radius + 3, 0], 'sd-strong', kind, { dy: -8, fill: color });
+      }
+    }
+    measure(view, left, Math.min(right, left + calc.wavelengthPx), -radius - 16, 0);
+    view.label([left, -radius - 16, 0], 'sd-strong', `λ = ${formatFixed(calc.wavelength, 2)} m`, { dy: 18, anchor: 'start' });
+  }, 'sd-halo', { yaw: 0.18, pitch: [0.1, 0.26] });
 
   // Assigned by the first update(), before anything is drawn.
   let values!: LongitudinalValues;
@@ -95,59 +102,14 @@ export function createScene(host: HTMLElement): Scene<LongitudinalValues> {
   let phase = 0; // radians: omega * (screen time), accumulated so changing a slider never makes the wave jump
   let elapsed = 0; // screen seconds
 
-  function staticDraw(): void {
-    lambdaLine.setAttribute('x1', String(X0));
-    lambdaLine.setAttribute('x2', String(Math.min(X1, X0 + calc.wavelengthPx)));
-    lambdaLine.setAttribute('y1', '132');
-    lambdaLine.setAttribute('y2', '132');
-    const ticks: [SVGLineElement, number][] = [[lambdaTickA, X0], [lambdaTickB, Math.min(X1, X0 + calc.wavelengthPx)]];
-    for (const [tick, x] of ticks) {
-      tick.setAttribute('x1', String(x));
-      tick.setAttribute('x2', String(x));
-      tick.setAttribute('y1', '127');
-      tick.setAttribute('y2', '137');
-    }
-    lambdaLabel.setAttribute('x', String(X0));
-    lambdaLabel.setAttribute('y', '150');
-    lambdaLabel.textContent = `λ = ${formatFixed(calc.wavelength, 2)} m`;
-    slowLabel.textContent = `waktu sebenarnya t, gerak diperlambat ${SLOWDOWN} kali`;
-  }
-
   function draw(): void {
     const kPx = (2 * Math.PI) / calc.wavelengthPx;
-    const spacing = (X1 - X0) / LAYERS;
-    let normalPath = '';
-    let markedPath = '';
-    for (let i = 0; i < LAYERS; i += 1) {
-      const rest = X0 + (i + 0.5) * spacing; // rest position, px
-      const x = rest + calc.displacementPx * Math.sin(kPx * (rest - X0) - phase);
-      const segment = `M${x.toFixed(1)} ${TUBE.y0}V${TUBE.y1}`;
-      if (i % MARK_EVERY === 6) markedPath += segment;
-      else normalPath += segment;
-    }
-    layers.setAttribute('d', normalPath);
-    marked.setAttribute('d', markedPath);
-
+    picture.redraw();
     const points: string[] = [];
     for (let px = X0; px <= X1 + 1e-9; px += 3) {
       points.push(`${px.toFixed(1)},${(GRAPH.yc - calc.amplitudeFraction * GRAPH.amp * Math.sin(kPx * (px - X0) - phase)).toFixed(1)}`);
     }
     curve.setAttribute('points', points.join(' '));
-
-    // Label compressions (C) and rarefactions (R) while they are far enough apart to read: the density is highest
-    // where k x - omega t = pi (mod 2 pi) and lowest where it is 0 (mod 2 pi).
-    labelLayer.replaceChildren();
-    if (calc.wavelengthPx >= 56) {
-      const kinds: [string, number][] = [['C', Math.PI], ['R', 0]];
-      for (const [kind, offset] of kinds) {
-        const first = ((((offset + phase) / kPx) % calc.wavelengthPx) + calc.wavelengthPx) % calc.wavelengthPx;
-        for (let x = X0 + first; x <= X1 - 4; x += calc.wavelengthPx) {
-          const label = svgEl('text', { class: 'sd-strong sd-halo', x: x.toFixed(1), y: TUBE.y0 - 12, 'text-anchor': 'middle' }, kind);
-          label.style.fill = kind === 'C' ? COLORS.compression : COLORS.layer; // inline style: the class would override a fill attribute
-          labelLayer.append(label);
-        }
-      }
-    }
     timeLabel.textContent = `t = ${formatFixed((elapsed / SLOWDOWN) * 1000, 1)} ms`;
   }
 
@@ -174,7 +136,6 @@ export function createScene(host: HTMLElement): Scene<LongitudinalValues> {
     update(next: LongitudinalValues) {
       values = next;
       calc = computeLongitudinal(values);
-      staticDraw();
       draw();
       return readout();
     },
@@ -187,6 +148,7 @@ export function createScene(host: HTMLElement): Scene<LongitudinalValues> {
     reset() {
       phase = 0;
       elapsed = 0;
+      picture.resetView();
       if (calc) draw();
     },
     destroy() {

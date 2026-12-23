@@ -1,23 +1,21 @@
-// Dasar level: a heavy and a light ball fall together on a chosen body.
+// Dasar level: a heavy and a light ball fall together on a chosen body, drawn in 3D.
 import { BODIES } from '../../../core/physics/constants';
 import { surfaceGravity, freeFallTime, fallenDistance } from '../../../core/physics/gravity';
 import { formatFixed, formatNumber } from '../../../core/format';
-import { svgEl } from '../../../core/svg';
+import { arc, BEHIND, createPicture3d, floor } from '../../../core/picture3d';
+import { mountSvgRoot, svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-const GROUND_Y = 270;
-const TOP_Y = 90; // bottom edge of both balls at the start; also the top of the ruler
-const TRAVEL = GROUND_Y - TOP_Y; // distance in drawing units that represents the full height
-const HEAVY = { x: 150, r: 16 };
-const LIGHT = { x: 270, r: 9 };
+
+const TRAVEL = 180; // distance in drawing units that represents the full height
+const HEAVY = { x: -50, r: 16 };
+const LIGHT = { x: 70, r: 9 };
+const RULER_X = -138;
 
 const STYLE = `
-.ff-ground { stroke: var(--c-ground); stroke-width: 3; }
-.ff-tick { stroke: var(--c-stage-muted); stroke-width: 1; }
 .ff-text { fill: var(--c-stage-text); font: 12px var(--font-body); }
 .ff-muted { fill: var(--c-stage-muted); font: 11px var(--font-body); }
 .ff-timer { fill: var(--c-stage-text); font: 700 15px var(--font-body); font-variant-numeric: tabular-nums; }
-.ff-heavy { fill: var(--c-body-b); transform: translateY(calc(var(--fall, 0) * var(--travel))); }
-.ff-light { fill: var(--c-body-a); transform: translateY(calc(var(--fall, 0) * var(--travel))); }
+.ff-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
 `;
 
 /** Slider values of this level (ids from the manifest): body id and drop height in m. */
@@ -39,55 +37,38 @@ export function computeFreeFall({ body, height }: FreeFallValues): { g: number; 
 }
 
 export function createScene(host: HTMLElement): Scene<FreeFallValues> {
-  const root = document.createElement('div');
-  root.style.cssText = 'width:100%;height:100%;';
-  const style = document.createElement('style');
-  style.textContent = STYLE;
-
-  const svg = svgEl('svg', {
-    viewBox: '0 0 400 300',
-    preserveAspectRatio: 'xMidYMid meet',
-    role: 'img',
-    'aria-label': 'Bola berat dan bola ringan jatuh bersamaan',
-  });
-  svg.style.cssText = `width:100%;height:100%;display:block;--travel:${TRAVEL}px;`;
-
+  const { root, svg } = mountSvgRoot(host, 'Bola berat dan bola ringan jatuh bersamaan', STYLE);
   const bodyLabel = svgEl('text', { class: 'ff-text', x: 10, y: 18 });
   const timerLabel = svgEl('text', { class: 'ff-timer', x: 390, y: 18, 'text-anchor': 'end' });
-  const ruler = svgEl('g');
-  svg.append(
-    bodyLabel,
-    timerLabel,
-    ruler,
-    svgEl('line', { class: 'ff-ground', x1: 60, y1: GROUND_Y, x2: 390, y2: GROUND_Y }),
-    svgEl('text', { class: 'ff-muted', x: HEAVY.x, y: 48, 'text-anchor': 'middle' }, 'Bola berat · 10 kg'),
-    svgEl('text', { class: 'ff-muted', x: LIGHT.x, y: 48, 'text-anchor': 'middle' }, 'Bola ringan · 1 kg'),
-    svgEl('circle', { class: 'ff-heavy', cx: HEAVY.x, cy: TOP_Y - HEAVY.r, r: HEAVY.r }),
-    svgEl('circle', { class: 'ff-light', cx: LIGHT.x, cy: TOP_Y - LIGHT.r, r: LIGHT.r }),
-  );
-  root.append(style, svg);
-  host.append(root);
+  svg.append(bodyLabel, timerLabel);
+
+  // the world origin is on the ground, below the middle of the two balls
+  const picture = createPicture3d(svg, { cx: 200, cy: 254, scale: 1, yaw: 0, pitch: 0.18 }, (view) => {
+    floor(view, -165, 165, 0, 110, '#475569');
+    // ruler: a post with a mark at every quarter of the height
+    view.box([RULER_X, TRAVEL / 2, 0], [5, TRAVEL, 5], '#94a3b8');
+    for (let step = 0; step <= 4; step += 1) {
+      const y = (step / 4) * TRAVEL;
+      view.box([RULER_X + 6, y, 0], [14, 2, 5], '#e2e8f0', { bias: 5 });
+      view.label([RULER_X, y, 0], 'ff-muted', `${formatNumber((values.height * step) / 4, 2)} m`, { dx: -7, dy: 4, anchor: 'end' });
+    }
+    const bottom = TRAVEL * (1 - fallenDistance(values.height, calc.g, t) / values.height); // lower edge of both balls
+    const ball = ({ x, r }: { x: number; r: number }, color: string, name: string) => {
+      view.face(arc([x, 0, 0], r, 0, 2 * Math.PI, 'level'), '#1e293b', { opacity: 0.6, bias: BEHIND / 2 }); // shadow: where it will land
+      view.ball([x, bottom + r, 0], r, color);
+      view.label([x, TRAVEL + 40, 0], 'ff-muted', name);
+    };
+    ball(HEAVY, '#f97316', 'Bola berat · 10 kg');
+    ball(LIGHT, '#3b82f6', 'Bola ringan · 1 kg');
+  }, 'ff-halo', { yaw: 0.7, pitch: [0.1, 0.35] });
 
   let values!: FreeFallValues; // assigned by the first update()
   let calc!: { g: number; time: number }; // set together with values
   let t = 0;
   let done = false;
 
-  function drawRuler() {
-    ruler.replaceChildren();
-    for (let step = 0; step <= 4; step += 1) {
-      const y = GROUND_Y - (step / 4) * TRAVEL;
-      ruler.append(
-        svgEl('line', { class: 'ff-tick', x1: 56, y1: y, x2: 62, y2: y }),
-        svgEl('text', { class: 'ff-muted', x: 52, y: y + 4, 'text-anchor': 'end' }, `${formatNumber((values.height * step) / 4, 2)} m`),
-      );
-    }
-    ruler.append(svgEl('line', { class: 'ff-tick', x1: 62, y1: TOP_Y, x2: 62, y2: GROUND_Y }));
-  }
-
   function render() {
-    const ratio = fallenDistance(values.height, calc.g, t) / values.height;
-    svg.style.setProperty('--fall', String(ratio));
+    picture.redraw();
     timerLabel.textContent = `t = ${formatFixed(t, 2)} s`;
   }
 
@@ -121,7 +102,6 @@ export function createScene(host: HTMLElement): Scene<FreeFallValues> {
       t = 0;
       done = false;
       bodyLabel.textContent = `${bodyById(values.body)?.name} · g = ${formatFixed(calc.g, 2)} m/s²`;
-      drawRuler();
       render();
       return readout();
     },
@@ -136,6 +116,7 @@ export function createScene(host: HTMLElement): Scene<FreeFallValues> {
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (calc) render();
     },
     destroy() {

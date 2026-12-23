@@ -1,23 +1,32 @@
 // Menengah level: n repeated readings of a length with a ruler, a vernier caliper or a micrometer. Each reading is the true
 // length plus a fixed random scatter (0.3 mm), rounded to the instrument's smallest division. The scatter is drawn from a
 // seed fixed by the true length only, so the same settings always give the same readings, raising n adds readings to the
-// ones already shown, and switching instrument reads the same attempts on a different scale. Static scene.
+// ones already shown, and switching instrument reads the same attempts on a different scale. Static 3D scene: the object in
+// the instrument (length to scale) above a board where every reading is a ball standing at its value.
 // Combined uncertainty: u = sqrt((s / sqrt(n))^2 + (half a division)^2), the standard error and the scale uncertainty in
 // quadrature.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { INSTRUMENTS, mean, sampleStd, simulateReadings, standardError, sumUncertainty } from '../../../core/physics/measurement';
+import { BEHIND, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, decimalsOf, fmt, mountSvg, roundResult, sig3 } from './view';
+import type { View3d } from '../../../core/view3d';
+import { COLORS, decimalsOf, mountSvg, roundResult, sig3 } from './view';
 
 /** Random scatter of a single reading, mm (the same for every instrument). */
 export const SPREAD = 0.3;
 const HALF_WINDOW = 1.6; // mm shown on each side of the true length
-const AXIS_X0 = 40;
-const AXIS_X1 = 360;
-const AXIS_Y = 236;
-const PLOT_TOP = 116;
-const DOT_STEP = 5.5;
+const HALF_WIDTH = 160; // px, half of the board: HALF_WINDOW mm
+const PX_PER_MM = HALF_WIDTH / HALF_WINDOW;
+const BOARD_HEIGHT = 70;
+const BALL = 2.8;
+const BALL_STEP = 5.5; // px between stacked balls; less when a stack would leave the board
+// the object in the instrument
+const TOOL_Y = 99; // px above the foot of the board
+const TOOL_X = -104; // left end of the object
+const TOOL_PX_PER_MM = 3.8;
+const TOOL_RANGE = 50; // mm, the longest object
+const STEEL = '#94a3b8';
 
 export interface UncertaintyValues {
   /** id of an instrument in INSTRUMENTS */
@@ -47,22 +56,75 @@ export function computeUncertainty({ instrument, length, count }: UncertaintyVal
   return { tool, n, readings, average, s, se, scale, u, error: average - length, inside: Math.abs(average - length) <= u };
 }
 
+/** The object (blue, its length to scale) held by a ruler, a vernier caliper or a micrometer. */
+function drawInstrument(view: View3d, id: string, length: number): void {
+  const end = TOOL_X + length * TOOL_PX_PER_MM;
+  const far = TOOL_X + TOOL_RANGE * TOOL_PX_PER_MM;
+  /** Box from x0 to x1 and y0 to y1 (measured from the middle of the object), `depth` thick around z. */
+  const block = (x0: number, x1: number, y0: number, y1: number, depth: number, color: string, bias = 0, z = 0) =>
+    view.box([(x0 + x1) / 2, TOOL_Y + (y0 + y1) / 2, z], [x1 - x0, y1 - y0, depth], color, { bias });
+  block(TOOL_X, end, -6, 6, 14, COLORS.a);
+  if (id === 'ruler') {
+    block(TOOL_X, far + 12, -17, -6, 14, '#fcd34d', 20);
+    for (let mm = 0; mm <= TOOL_RANGE; mm += 1) {
+      const x = TOOL_X + mm * TOOL_PX_PER_MM;
+      view.line([[x, TOOL_Y - 6.5, 7], [x, TOOL_Y - (mm % 5 === 0 ? 13 : 10), 7]], '#1e293b', 0.8, { bias: 40 });
+    }
+  } else if (id === 'caliper') {
+    block(TOOL_X - 10, far + 36, 10, 18, 6, STEEL, -20);
+    block(TOOL_X - 10, TOOL_X, -14, 18, 10, STEEL, 10);
+    block(end, end + 10, -14, 12, 10, '#cbd5e1', 10);
+    block(end, end + 34, 7, 21, 12, '#cbd5e1', 15);
+  } else {
+    // a U-shaped frame with the fixed anvil on the left and the spindle on the right
+    block(TOOL_X - 16, far + 16, -20, -12, 10, '#64748b', -20);
+    block(TOOL_X - 16, TOOL_X - 6, -12, 7, 10, '#64748b', -10);
+    block(TOOL_X - 6, TOOL_X, -4, 4, 8, STEEL);
+    block(end, far + 6, -4, 4, 8, '#cbd5e1');
+    block(far + 6, far + 16, -12, 7, 10, '#64748b', 10);
+    block(far + 16, far + 50, -8, 8, 16, STEEL, 15);
+    block(far + 50, far + 60, -5, 5, 10, '#64748b', 20);
+  }
+}
+
 export function createScene(host: HTMLElement): Scene<UncertaintyValues> {
-  const { root, svg } = mountSvg(host, 'Titik pembacaan panjang pada garis bilangan, dengan nilai sebenarnya, rata-rata, dan rentang ketidakpastian');
-  const band = svgEl('rect', { y: PLOT_TOP, height: AXIS_Y - PLOT_TOP, fill: COLORS.band, 'fill-opacity': 0.2 });
-  const truthLine = svgEl('line', { class: 'ms-dash', stroke: COLORS.truth, y1: PLOT_TOP - 4, y2: AXIS_Y, 'stroke-width': 1.6 });
-  const meanLine = svgEl('line', { stroke: COLORS.result, y1: PLOT_TOP, y2: AXIS_Y, 'stroke-width': 2 });
-  const ticks = svgEl('g');
-  const dots = svgEl('g');
-  svg.append(
-    band,
-    ticks,
-    svgEl('line', { class: 'ms-axis', x1: AXIS_X0, x2: AXIS_X1, y1: AXIS_Y, y2: AXIS_Y }),
-    svgEl('text', { class: 'ms-muted', x: AXIS_X1 + 6, y: AXIS_Y + 4 }, 'mm'),
-    dots,
-    truthLine,
-    meanLine,
-  );
+  const { root, svg } = mountSvg(host, 'Benda di dalam alat ukur dan bola pembacaan panjang pada garis bilangan, dengan nilai sebenarnya, rata-rata, dan rentang ketidakpastian');
+  const picture = createPicture3d(svg, { cx: 200, cy: 231, scale: 1, yaw: 0.14, pitch: 0.16 }, (view) => {
+    const { length, instrument } = values;
+    const r = computeUncertainty(values);
+    const px = (mm: number) => (mm - length) * PX_PER_MM;
+    drawInstrument(view, instrument, length);
+
+    // board with a ledge that carries the scale and the balls
+    view.box([0, BOARD_HEIGHT / 2, -11], [2 * HALF_WIDTH + 8, BOARD_HEIGHT, 6], '#1e293b', { bias: BEHIND });
+    view.box([0, -4, 0], [2 * HALF_WIDTH + 8, 8, 24], '#475569', { bias: BEHIND / 2 });
+    const lo = length - HALF_WINDOW;
+    const edge = 12.2; // front side of the ledge
+    for (let k = Math.ceil(lo * 10 - 1e-9); k <= Math.floor((length + HALF_WINDOW) * 10 + 1e-9); k += 1) {
+      const x = px(k / 10);
+      const major = k % 5 === 0;
+      view.line([[x, 0, edge], [x, major ? -7 : -3.5, edge]], '#e2e8f0', 1, { bias: BEHIND / 3 });
+      if (major) view.label([x, -8, edge], 'ms-muted', formatFixed(k / 10, 1), { dy: 11 });
+    }
+    view.label([HALF_WIDTH + 4, -8, edge], 'ms-muted', 'mm', { dx: 2, dy: 11, anchor: 'start' });
+
+    // range x̄ ± u as a glass block around the balls
+    const [x0, x1] = [px(r.average - r.u), px(r.average + r.u)];
+    view.box([(x0 + x1) / 2, BOARD_HEIGHT / 2, 0], [Math.max(1, x1 - x0), BOARD_HEIGHT, 16], COLORS.band, { opacity: 0.38, bias: -200 });
+
+    // balls stacked in 6 px bins
+    const stacks = new Map<number, number>();
+    for (const reading of r.readings) {
+      const bin = Math.round(px(reading) / 6);
+      stacks.set(bin, (stacks.get(bin) ?? 0) + 1);
+    }
+    const step = Math.min(BALL_STEP, (BOARD_HEIGHT - 2 * BALL) / Math.max(...stacks.values()));
+    for (const [bin, count] of stacks) {
+      for (let level = 0; level < count; level += 1) view.ball([bin * 6, BALL + level * step, 0], BALL, '#e2e8f0');
+    }
+    view.line([[px(length), 0, 9], [px(length), BOARD_HEIGHT + 4, 9]], COLORS.truth, 1.8, { dash: '4 3', bias: 100 });
+    view.box([px(r.average), BOARD_HEIGHT / 2, 8], [2, BOARD_HEIGHT, 2], COLORS.result, { bias: 110 });
+  }, 'ms-halo', { yaw: 0.2, pitch: [0.08, 0.26] });
 
   const head = svgEl('text', { class: 'ms-strong', x: 10, y: 16 });
   const meanText = svgEl('text', { class: 'ms-text', x: 10, y: 34 });
@@ -83,49 +145,21 @@ export function createScene(host: HTMLElement): Scene<UncertaintyValues> {
   ];
   legend.forEach(([color, text, kind], i) => {
     const x = 10 + i * 128;
-    if (kind === 'band') svg.append(svgEl('rect', { x, y: 279, width: 16, height: 9, fill: color, 'fill-opacity': 0.35 }));
-    else svg.append(svgEl('line', { class: kind === 'dash' ? 'ms-dash' : '', x1: x, x2: x + 16, y1: 284, y2: 284, stroke: color, 'stroke-width': 2 }));
-    svg.append(svgEl('text', { class: 'ms-muted', x: x + 21, y: 288 }, text));
+    if (kind === 'band') svg.append(svgEl('rect', { x, y: 284, width: 16, height: 9, fill: color, 'fill-opacity': 0.35 }));
+    else svg.append(svgEl('line', { class: kind === 'dash' ? 'ms-dash' : '', x1: x, x2: x + 16, y1: 289, y2: 289, stroke: color, 'stroke-width': 2 }));
+    svg.append(svgEl('text', { class: 'ms-muted', x: x + 21, y: 293 }, text));
   });
-  svg.append(svgEl('text', { class: 'ms-muted', x: 10, y: 268 }, 'Tiap titik = satu pembacaan; pembacaan sama ditumpuk.'));
+  svg.append(svgEl('text', { class: 'ms-muted', x: 10, y: 277 }, 'Tiap bola = satu pembacaan; pembacaan sama ditumpuk.'));
 
+  let values: UncertaintyValues;
   let readout: Readout;
 
-  function update(values: UncertaintyValues): Readout {
+  function update(next: UncertaintyValues): Readout {
+    values = next;
+    picture.redraw();
     const { length } = values;
     const r = computeUncertainty(values);
     const d = decimalsOf(r.tool.resolution);
-    const lo = length - HALF_WINDOW;
-    const pxPerMm = (AXIS_X1 - AXIS_X0) / (2 * HALF_WINDOW);
-    const px = (mm: number) => AXIS_X0 + (mm - lo) * pxPerMm;
-
-    // ticks every 0.1 mm, labels every 0.5 mm
-    ticks.replaceChildren();
-    for (let k = Math.ceil(lo * 10 - 1e-9); k <= Math.floor((length + HALF_WINDOW) * 10 + 1e-9); k += 1) {
-      const x = px(k / 10);
-      const major = k % 5 === 0;
-      ticks.append(svgEl('line', { class: 'ms-axis', x1: fmt(x), x2: fmt(x), y1: AXIS_Y, y2: AXIS_Y + (major ? 6 : 3) }));
-      if (major) ticks.append(svgEl('text', { class: 'ms-muted', x: fmt(x), y: AXIS_Y + 18, 'text-anchor': 'middle' }, formatFixed(k / 10, 1)));
-    }
-
-    // dots stacked in 6 px bins
-    dots.replaceChildren();
-    const stacks = new Map<number, number>();
-    for (const reading of r.readings) {
-      const bin = Math.round(px(reading) / 6);
-      const level = stacks.get(bin) ?? 0;
-      stacks.set(bin, level + 1);
-      dots.append(svgEl('circle', { cx: fmt(bin * 6), cy: fmt(AXIS_Y - 5 - level * DOT_STEP), r: 2.5, fill: '#e2e8f0' }));
-    }
-
-    const x0 = px(r.average - r.u);
-    const x1 = px(r.average + r.u);
-    band.setAttribute('x', fmt(x0));
-    band.setAttribute('width', fmt(Math.max(1, x1 - x0)));
-    for (const [el, x] of [[truthLine, px(length)], [meanLine, px(r.average)]] as const) {
-      el.setAttribute('x1', fmt(x));
-      el.setAttribute('x2', fmt(x));
-    }
 
     const res = roundResult(r.average, r.u);
     const meanShown = formatFixed(r.average, d + 2);
@@ -177,7 +211,10 @@ export function createScene(host: HTMLElement): Scene<UncertaintyValues> {
   return {
     update,
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (values) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

@@ -8,7 +8,7 @@ import type { Scene } from '../../../core/types';
 import { COLORS, REAL_SECONDS, createGraph, createRig, mountSvg, niceRange, rateNote, sample } from './view';
 
 export const CYCLES = 4;
-const LANE_Y = 106;
+const FLOOR_Y = 126; // screen height of the floor
 const BAR = { x: 40, y: 40, width: 320, height: 14 };
 
 export interface EnergyValues {
@@ -26,7 +26,7 @@ export function computeEnergy({ mass, k, amplitude }: EnergyValues) {
 
 export function createScene(host: HTMLElement): Scene<EnergyValues> {
   const { root, svg } = mountSvg(host, 'Balok pada pegas dengan batang energi potensial dan kinetik dan grafik energi terhadap waktu');
-  const rig = createRig(svg, LANE_Y);
+  const rig = createRig(svg, FLOOR_Y, () => ({ x: stateAt(Math.min(t, calc.duration)).x, mass: values.mass, amplitude: values.amplitude, symmetric: true }));
   const barPotential = svgEl('rect', { x: BAR.x, y: BAR.y, height: BAR.height, fill: COLORS.potential });
   const barKinetic = svgEl('rect', { y: BAR.y, height: BAR.height, fill: COLORS.kinetic });
   const potentialLabel = svgEl('text', { class: 'vb-strong', x: BAR.x, y: BAR.y + BAR.height + 14 });
@@ -59,7 +59,7 @@ export function createScene(host: HTMLElement): Scene<EnergyValues> {
   function draw() {
     const time = Math.min(t, calc.duration);
     const s = stateAt(time);
-    rig.setDisplacement(s.x, values.mass);
+    rig.redraw();
     const widthPotential = BAR.width * (s.potential / s.total);
     barPotential.setAttribute('width', String(Math.max(0, widthPotential)));
     barKinetic.setAttribute('x', String(BAR.x + Math.max(0, widthPotential)));
@@ -112,7 +112,6 @@ export function createScene(host: HTMLElement): Scene<EnergyValues> {
   function layout() {
     calc = computeEnergy(values);
     rate = calc.duration / REAL_SECONDS;
-    rig.setAmplitude(values.amplitude, true);
     graph.setXMax(calc.duration);
     const range = niceRange([0, calc.total], calc.total * 0.5);
     graph.setYRange(range.lo, range.hi, range.step);
@@ -143,6 +142,7 @@ export function createScene(host: HTMLElement): Scene<EnergyValues> {
     reset() {
       t = 0;
       done = false;
+      rig.resetView();
       if (values) draw();
     },
     destroy() {

@@ -1,7 +1,7 @@
 // Menengah level: the chain from the current to the carrier type. Drift speed v = I/(n e w t), Hall field E_H = v B, Hall voltage
 // V_H = E_H w with its sign, then back from the "measured" V_H: n = I B/(e t |V_H|) and the carrier sign from the sign of V_H.
-// Every number comes from core/physics/hall-effect.ts. Below: bars of |V_H| for every thickness on the slider (same material,
-// I and B), linear scale, with the chosen thickness highlighted: a thinner slab gives a larger Hall voltage. Static scene.
+// Every number comes from core/physics/hall-effect.ts. Below: solid 3D bars of |V_H| for every thickness on the slider
+// (same material, I and B), linear scale, each behind a slab of that thickness, with the chosen thickness highlighted: a thinner slab gives a larger Hall voltage. Static scene.
 import {
   SLAB_WIDTH,
   densityFromHall,
@@ -10,6 +10,7 @@ import {
   hallVoltage,
   signFromHall,
 } from '../../../core/physics/hall-effect';
+import { createPicture3d, floor } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { COLORS, COPPER_NOTE, MODEL_NOTE, carrierColor, materialOf, mountSvg, px, rich, sci3, si, siParts, toAmpere, toMetre, toTesla, hallParts, hallText, COPPER_STAGE_LINES, WIDTH_TEXT } from './view';
@@ -26,7 +27,10 @@ export interface CarriersValues {
 
 /** Thicknesses on the slider, μm. */
 const THICKNESSES = Array.from({ length: 10 }, (_, i) => 50 * (i + 1));
-const BARS = { x: 40, y: 192, width: 340, height: 62 };
+/** Solid bars, world px: middle of the first column, step between columns and height of the tallest bar. */
+const BARS = { x: -154, step: 34, height: 52 };
+const STEP = 16; // px, how far the slabs in front lie below the bars
+const SLAB_PX_PER_UM = 0.036; // drawn thickness of the slab in front of each bar
 
 export function createScene(host: HTMLElement): Scene<CarriersValues> {
   const { root, svg } = mountSvg(
@@ -36,17 +40,38 @@ export function createScene(host: HTMLElement): Scene<CarriersValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let current: CarriersValues;
+
+  // One column per thickness: a slab of that thickness in front and a bar of |V_H| behind it.
+  const picture = createPicture3d(svg, { cx: 206, cy: 220, scale: 1, yaw: 0.12, pitch: 0.32 }, (view) => {
+    const m = materialOf(current.material);
+    const at = (tUm: number) => Math.abs(hallVoltage(m, toAmpere(current.current), toTesla(current.field), toMetre(tUm)));
+    const maxV = at(THICKNESSES[0]);
+    const [left, right] = [BARS.x - 24, BARS.x + 9 * BARS.step + 24];
+    floor(view, left, right, -STEP, 64, '#1f3147', 6);
+    floor(view, left, right, 0, 24, '#27405c', -16, STEP);
+    THICKNESSES.forEach((tUm, i) => {
+      const x = BARS.x + i * BARS.step;
+      const h = (at(tUm) / maxV) * BARS.height;
+      const chosen = tUm === current.thickness;
+      const thick = tUm * SLAB_PX_PER_UM;
+      view.box([x, h / 2, -16], [22, h, 14], chosen ? COLORS.point : '#526074');
+      view.box([x, thick / 2 - STEP, 16], [24, thick, 18], chosen ? '#e2e8f0' : '#94a3b8', { bias: 40 });
+      view.label([x, -STEP, 38], chosen ? 'he-strong' : 'he-small', String(tUm), { dy: 12, fill: chosen ? COLORS.point : undefined });
+      if (chosen) view.label([x, h, -16], 'he-strong', hallText(at(tUm), false), { dy: -7, fill: COLORS.point });
+    });
+  }, 'he-halo', { yaw: 0.12, pitch: [0.15, 0.4] });
 
   return {
     update(values: CarriersValues) {
       const m = materialOf(values.material);
-      const current = toAmpere(values.current);
+      const amperes = toAmpere(values.current);
       const field = toTesla(values.field);
       const thickness = toMetre(values.thickness);
-      const v = driftSpeed(m, current, thickness);
-      const eh = hallField(m, current, field, thickness);
-      const vh = hallVoltage(m, current, field, thickness);
-      const nBack = densityFromHall(current, field, thickness, vh);
+      const v = driftSpeed(m, amperes, thickness);
+      const eh = hallField(m, amperes, field, thickness);
+      const vh = hallVoltage(m, amperes, field, thickness);
+      const nBack = densityFromHall(amperes, field, thickness, vh);
       const signBack = signFromHall(vh);
       const color = carrierColor(m);
       layer.replaceChildren();
@@ -63,9 +88,9 @@ export function createScene(host: HTMLElement): Scene<CarriersValues> {
         ['jenis pembawa', `tanda V_{H}: ${vh > 0 ? 'positif' : 'negatif'}`, signBack < 0 ? 'elektron' : 'lubang'],
       ];
       steps.forEach(([name, formula, value], i) => {
-        const y = 52 + i * 25;
+        const y = 50 + i * 20;
         layer.append(
-          svgEl('rect', { x: 8, y: y - 13, width: 384, height: 22, rx: 4, fill: 'rgba(148, 163, 184, 0.1)', stroke: 'rgba(148, 163, 184, 0.35)' }),
+          svgEl('rect', { x: 8, y: y - 11, width: 384, height: 18, rx: 4, fill: 'rgba(148, 163, 184, 0.1)', stroke: 'rgba(148, 163, 184, 0.35)' }),
           svgEl('circle', { cx: 21, cy: y - 2, r: 8, fill: i === 4 ? color : COLORS.curve }),
         );
         layer.append(svgEl('text', { class: 'he-sign', x: 21, y: px(y + 1.5), 'text-anchor': 'middle' }, String(i + 1)));
@@ -75,43 +100,13 @@ export function createScene(host: HTMLElement): Scene<CarriersValues> {
       });
 
       // bars of |V_H| against thickness
-      const { x, y, width, height } = BARS;
-      const bottom = y + height;
-      const maxV = Math.abs(hallVoltage(m, current, field, toMetre(THICKNESSES[0])));
-      rich(layer, 'he-text', 8, 182, '|V_{H}| untuk tiap tebal t (bahan, I, dan B sama):');
-      rich(layer, 'he-muted', 392, 182, 'makin tipis, makin besar', 'end');
-      const slot = width / THICKNESSES.length;
-      for (const tUm of THICKNESSES) {
-        const value = Math.abs(hallVoltage(m, current, field, toMetre(tUm)));
-        const h = (value / maxV) * height;
-        const bx = x + (tUm / 50 - 1) * slot + 4;
-        const chosen = tUm === values.thickness;
-        layer.append(
-          svgEl('rect', {
-            x: px(bx),
-            y: px(bottom - h),
-            width: px(slot - 8),
-            height: px(h),
-            fill: chosen ? COLORS.point : COLORS.slab,
-            'fill-opacity': chosen ? 0.95 : 0.45,
-          }),
-        );
-        rich(layer, chosen ? 'he-strong' : 'he-small', bx + (slot - 8) / 2, bottom + 12, String(tUm), 'middle', chosen ? COLORS.point : undefined);
-        if (chosen) {
-          const label = hallText(Math.abs(vh), false);
-          if (h > height - 14) {
-            // a tall bar: put the value beside it so it does not cover the bar's top
-            rich(layer, 'he-strong', bx + slot - 4, y + 10, label, 'start', COLORS.point);
-          } else {
-            const labelX = Math.min(Math.max(bx + (slot - 8) / 2, 44), 356);
-            rich(layer, 'he-strong', labelX, bottom - h - 5, label, 'middle', COLORS.point);
-          }
-        }
-      }
-      layer.append(svgEl('line', { class: 'he-tick', x1: x, x2: x + width, y1: bottom, y2: bottom }));
-      rich(layer, 'he-small', x - 4, bottom + 12, 't (μm)', 'end');
+      current = values;
+      picture.redraw();
+      rich(layer, 'he-text', 8, 150, '|V_{H}| untuk tiap tebal t (bahan, I, dan B sama):');
+      rich(layer, 'he-muted', 392, 150, 'makin tipis, makin besar', 'end');
+      rich(layer, 'he-small', 8, 272, 't (μm)');
       rich(layer, 'he-small', 200, 284, m.id === 'copper' ? COPPER_STAGE_LINES[0].replace(/;$/, '.') : 'Model satu pembawa; nilai bahan dibulatkan dan ilustratif.', 'middle');
-      rich(layer, 'he-small', 200, 296, 'Tinggi batang memakai skala linear; batang tertinggi = t 50 μm.', 'middle');
+      rich(layer, 'he-small', 200, 296, 'Tinggi batang memakai skala linear; tebal keping di depannya sebanding dengan t.', 'middle');
 
       const vhParts = hallParts(vh);
       const formulaHtml =
@@ -138,7 +133,10 @@ export function createScene(host: HTMLElement): Scene<CarriersValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (current) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

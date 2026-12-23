@@ -1,10 +1,13 @@
 // Menengah level: pressure in a liquid under a piston. Total pressure = atmosphere + piston part (F/A, the same
-// at every depth: Pascal) + depth part (rho g h). Static scene: only redraws when a slider changes.
+// at every depth: Pascal) + depth part (rho g h). The tank is a turnable 3D
+// picture, the graph stays flat. Static scene: only redraws when a slider changes or the picture is turned.
 import { STANDARD_ATMOSPHERE } from '../../../core/physics/constants';
 import { gaugePressure, hydrostaticPressure, pistonPressure } from '../../../core/physics/fluid';
 import { formatFixed, formatNumber } from '../../../core/format';
 import type { Readout, Scene, SceneContext } from '../../../core/types';
-import { arrowPoints, findLiquid, liquidColor, mountSvg, svgEl } from './view';
+import { createPicture3d, forceArrow } from '../../../core/picture3d';
+import type { Camera, Vec3 } from '../../../core/view3d';
+import { findLiquid, glassTank, liquidColor, mountSvg, svgEl } from './view';
 import type { Liquid } from './view';
 
 /** Slider values of the menengah level (keys are the slider ids in manifest.ts). */
@@ -34,8 +37,15 @@ const TANK = { x0: 30, x1: 170 };
 const SURFACE_Y = 70;
 const FLOOR_Y = 270;
 const PX_PER_M = (FLOOR_Y - SURFACE_Y) / COLUMN_DEPTH;
-const PROBE_X = 100;
+const TANK_DEPTH = 64;
 const GRAPH = { x0: 232, x1: 384 };
+// World units are px: x = 0 is the middle of the tank and y = 0 the middle of the liquid. The camera undoes the
+// tilt for the front of the tank, so depths there line up with the flat graph in the first view.
+const PITCH = 0.2;
+const MID_Y = (SURFACE_Y + FLOOR_Y) / 2;
+const MID_X = (TANK.x0 + TANK.x1) / 2;
+const HALF = (TANK.x1 - TANK.x0) / 2;
+const TOP = (FLOOR_Y - SURFACE_Y) / 2;
 
 /** Pure physics for this scene: depth in m, piston force in N. All pressures in Pa. */
 export function computePressure({ liquid, depth, force }: PressureValues): PressureResult {
@@ -61,15 +71,8 @@ const kPa3 = (pa: number) => formatFixed(Math.round(pa) / 1000, 3);
 export function createScene(host: HTMLElement, ctx: Partial<SceneContext> = {}): Scene<PressureValues> {
   const { root, svg } = mountSvg(host, 'Bak cairan di bawah piston dengan grafik tekanan terhadap kedalaman', ctx.reduceMotion ?? false);
 
-  const liquidRect = svgEl('rect', { class: 'fs-liquid', x: TANK.x0, y: SURFACE_Y, width: TANK.x1 - TANK.x0, height: FLOOR_Y - SURFACE_Y });
-  const piston = svgEl('rect', { x: TANK.x0 + 2, y: SURFACE_Y - 14, width: TANK.x1 - TANK.x0 - 4, height: 14, rx: 2, fill: 'var(--c-stage-muted)' });
-  const forceArrow = svgEl('polygon', { class: 'fs-weight' });
-  const forceLabel = svgEl('text', { class: 'fs-strong', x: TANK.x0 + 70, y: 18, 'text-anchor': 'middle' });
-  const probe = svgEl('g');
-  const probeArrows = [0, 1, 2, 3].map(() => svgEl('polygon', { class: 'fs-buoy' }));
-  const depthLabel = svgEl('text', { class: 'fs-strong', x: PROBE_X - 34, y: 4, 'text-anchor': 'end' });
-  probe.append(...probeArrows, depthLabel, svgEl('circle', { cx: PROBE_X, cy: 0, r: 5, fill: 'var(--c-stage-text)', stroke: 'var(--c-stage)', 'stroke-width': 1.5 }));
-  const probeLine = svgEl('line', { class: 'fs-dim', x1: PROBE_X + 8, x2: GRAPH.x0 });
+  const probeLine = svgEl('line', { class: 'fs-dim', x2: GRAPH.x0 });
+  const forceLabel = svgEl('text', { class: 'fs-strong', x: MID_X, y: 13, 'text-anchor': 'middle' });
 
   const pistonBand = svgEl('rect', { fill: '#fb923c', y: SURFACE_Y, x: GRAPH.x0, height: FLOOR_Y - SURFACE_Y });
   const depthBand = svgEl('polygon', { fill: '#38bdf8', 'fill-opacity': 0.75 });
@@ -77,22 +80,8 @@ export function createScene(host: HTMLElement, ctx: Partial<SceneContext> = {}):
   const probeValue = svgEl('text', { class: 'fs-strong', 'text-anchor': 'end' });
   const bottomValue = svgEl('text', { class: 'fs-muted', y: FLOOR_Y + 14, 'text-anchor': 'end' });
 
-  const ticks = svgEl('g');
-  for (const m of [0, 5, 10]) {
-    const y = SURFACE_Y + m * PX_PER_M;
-    ticks.append(
-      svgEl('line', { class: 'fs-tick', x1: TANK.x1, y1: y, x2: TANK.x1 + 6, y2: y }),
-      svgEl('text', { class: 'fs-muted', x: TANK.x1 + 9, y: y + 4 }, `${m} m`),
-    );
-  }
-
   svg.append(
-    liquidRect,
-    svgEl('path', { class: 'fs-wall', d: `M${TANK.x0},${SURFACE_Y - 14} V${FLOOR_Y} H${TANK.x1} V${SURFACE_Y - 14}` }),
-    piston,
-    forceArrow,
     forceLabel,
-    ticks,
     pistonBand,
     depthBand,
     svgEl('path', { class: 'fs-axis', d: `M${GRAPH.x0},${SURFACE_Y - 6} V${FLOOR_Y} H${GRAPH.x1}` }),
@@ -102,7 +91,6 @@ export function createScene(host: HTMLElement, ctx: Partial<SceneContext> = {}):
     probeBar,
     probeValue,
     probeLine,
-    probe,
     svgEl('rect', { x: GRAPH.x0, y: 12, width: 9, height: 9, fill: '#fb923c' }),
     svgEl('text', { class: 'fs-muted', x: GRAPH.x0 + 13, y: 20 }, 'F/A (piston)'),
     svgEl('rect', { x: GRAPH.x0, y: 28, width: 9, height: 9, fill: '#38bdf8' }),
@@ -113,33 +101,49 @@ export function createScene(host: HTMLElement, ctx: Partial<SceneContext> = {}):
   let values: PressureValues | null = null;
   let calc: PressureResult | null = null;
 
-  function draw(values: PressureValues, calc: PressureResult): void {
-    const probeY = SURFACE_Y + values.depth * PX_PER_M;
-    liquidRect.setAttribute('fill', liquidColor(values.liquid));
-    probe.style.transform = `translateY(${probeY}px)`;
-    probeLine.setAttribute('y1', String(probeY));
-    probeLine.setAttribute('y2', String(probeY));
-    depthLabel.textContent = `${formatFixed(values.depth, 1)} m`;
+  const camera: Camera = { cx: MID_X, cy: MID_Y - (TANK_DEPTH / 2) * Math.tan(PITCH), scale: 1 / Math.cos(PITCH), yaw: 0, pitch: PITCH };
+  const picture = createPicture3d(svg, camera, (view) => {
+    if (!values || !calc) return;
+    const front = TANK_DEPTH / 2;
+    const width = 2 * HALF;
+    const probeY = TOP - values.depth * PX_PER_M;
+    glassTank(view, [0, 7, 0], [width, 2 * TOP + 14, TANK_DEPTH]);
+    view.box([0, 0, 0], [width - 2, 2 * TOP, TANK_DEPTH - 2], liquidColor(values.liquid), { opacity: 0.45, bias: -1000 });
+    view.box([0, TOP + 7, 0], [width - 4, 14, TANK_DEPTH - 4], '#94a3b8', { bias: 200 });
+    for (const m of [0, 5, 10]) {
+      const y = TOP - m * PX_PER_M;
+      view.line([[HALF, y, front], [HALF + 6, y, front]], '#94a3b8', 1, { bias: 400 });
+      view.label([HALF + 6, y, front], 'fs-muted', `${m} m`, { dx: 3, dy: 4, anchor: 'start' });
+    }
 
     // Force arrow on the piston: length proportional to F (slider maximum 1000 N is 30 units).
-    const arrowLength = (values.force / 1000) * 30;
-    forceArrow.setAttribute('points', arrowLength >= 4 ? arrowPoints(TANK.x0 + 70, SURFACE_Y - 16 - arrowLength, TANK.x0 + 70, SURFACE_Y - 16, 6) : '');
-    forceLabel.textContent = `F = ${formatNumber(values.force, 0)} N`;
+    forceArrow(view, [0, TOP + 15 + (values.force / 1000) * 30, 0], [0, -1, 0], (values.force / 1000) * 30, '#fb7185', '', 'fs-strong');
 
     // Pressure arrows on the probe point in all four directions with the same length (Pascal: equal in every direction).
     const length = 8 + 14 * (calc.piston + calc.depthPart) / (calc.piston + calc.bottomDepthPart || 1);
     const gap = 7;
-    const dirs: [number, number][] = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+    const dirs: [number, number][] = [[0, 1], [0, -1], [-1, 0], [1, 0]];
     // Up and down arrows are shortened (or hidden) so they never cross the piston, the floor or the caption.
-    const room = [probeY - SURFACE_Y - gap - 2, FLOOR_Y - probeY - gap - 2, Infinity, Infinity];
-    probeArrows.forEach((arrow, i) => {
-      const [dx, dy] = dirs[i];
+    const room = [TOP - probeY - gap - 2, probeY + TOP - gap - 2, Infinity, Infinity];
+    dirs.forEach(([dx, dy], i) => {
       const len = Math.min(length, room[i]);
-      arrow.setAttribute(
-        'points',
-        len >= 4 ? arrowPoints(PROBE_X + dx * (gap + len), dy * (gap + len), PROBE_X + dx * gap, dy * gap, 3) : '',
-      );
+      if (len >= 4) view.arrow([dx * (gap + len), probeY + dy * (gap + len), front], [dx * gap, probeY + dy * gap, front], '#facc15', 3, { bias: 500 });
     });
+    const probe: Vec3 = [0, probeY, front];
+    view.ball(probe, 5, '#e2e8f0', { bias: 500 });
+    view.label(probe, 'fs-strong', `${formatFixed(values.depth, 1)} m`, { dx: -34, dy: 4, anchor: 'end' });
+
+    // The dashed guide joins the probe to its bar in the flat graph.
+    const seen = view.at(probe);
+    probeLine.setAttribute('x1', (seen.x + 30).toFixed(1));
+    probeLine.setAttribute('y1', seen.y.toFixed(1));
+  }, 'fs-halo', { yaw: 0.3, pitch: [0.1, 0.5] });
+
+  function draw(values: PressureValues, calc: PressureResult): void {
+    const probeY = SURFACE_Y + values.depth * PX_PER_M;
+    probeLine.setAttribute('y2', String(probeY));
+    forceLabel.textContent = `F = ${formatNumber(values.force, 0)} N`;
+    picture.redraw();
 
     // Graph: pressure axis scaled so the pressure at the bottom of the column fills the width.
     const maxGauge = calc.piston + calc.bottomDepthPart;
@@ -194,7 +198,10 @@ export function createScene(host: HTMLElement, ctx: Partial<SceneContext> = {}):
       // tick() is only called after update(), so calc is set.
       return readout(calc as PressureResult);
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      picture.redraw();
+    },
     destroy() {
       root.remove();
     },

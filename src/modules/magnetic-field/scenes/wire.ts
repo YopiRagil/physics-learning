@@ -1,20 +1,20 @@
-// Dasar level: a long straight wire seen end-on, current out of the page. Field circles around it run counter-clockwise
+// Dasar level: a long straight wire in 3D, current toward the viewer. Field circles around it run counter-clockwise
 // (right-hand rule). The learner sets the current and the distance r of point P; the screen shows B = mu0 I / (2 pi r) at P and
 // the force per metre between two parallel wires carrying the same current at that distance (core/physics/magnetic-field.ts).
 import { formatNumber, formatSci } from '../../../core/format';
 import { VACUUM_PERMEABILITY } from '../../../core/physics/constants';
 import { parallelWireForcePerLength, straightWireField } from '../../../core/physics/magnetic-field';
+import { arc, around, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, addArrow, addChevron, addConductor, addText, eng, engText, mountSvg, sciFixed } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, addText, drum, eng, engText, mountSvg, sciFixed } from './view';
 
 export interface WireValues {
   current: number; // A
   distance: number; // cm
 }
 
-const CX = 128;
-const CY = 150;
 const PX_PER_CM = 5.5;
 /** Below this distance (cm) P is drawn farther out than to scale, so it stays visible next to the wire symbol. */
 const NEAR_CM = 3;
@@ -33,10 +33,11 @@ const EARTH_MAX = 65e-6;
 const PANEL_X = 256;
 
 export function createScene(host: HTMLElement): Scene<WireValues> {
-  const { root, svg } = mountSvg(host, 'Kawat lurus panjang dilihat dari ujung, garis medan magnet melingkar, dan kuat medan di titik P');
+  const { root, svg } = mountSvg(host, 'Kawat lurus panjang yang mengarah ke pengamat, garis medan magnet melingkar, dan kuat medan di titik P');
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let current: WireValues;
 
   function earthText(field: number): string {
     // compare the value as shown (three significant digits), so 65,0 μT on screen counts as inside the range
@@ -46,38 +47,43 @@ export function createScene(host: HTMLElement): Scene<WireValues> {
     return 'setara';
   }
 
-  function draw(values: WireValues, field: number, forcePerLength: number): void {
-    layer.replaceChildren();
-    // background field circles, fainter farther out (B falls as 1/r); chevrons show the counter-clockwise direction
+  // The wire lies along z with the current toward the viewer (+z); the field circles lie in the plane z = 0.
+  const picture = createPicture3d(svg, { cx: 128, cy: 152, scale: 1, yaw: -0.3, pitch: 0.25 }, (view) => {
+    // the far half is painted behind the circles, the near half in front of them
+    drum(view, [0, 0, -120], [0, 0, 0], WIRE_R, '#d97706', { bias: -20 });
+    drum(view, [0, 0, 0], [0, 0, 70], WIRE_R, '#d97706', { bias: 20 });
+    view.arrow([0, 0, 72], [0, 0, 128], COLORS.current, 5, { bias: 100 });
+    view.label([0, 0, 128], 'mf-strong', 'I', { dx: -9, dy: 9, fill: COLORS.current });
+    // field circles, fainter farther out (B falls as 1/r); arrow heads show the counter-clockwise direction
     for (const rcm of CIRCLES_CM) {
       const r = rcm * PX_PER_CM;
       const opacity = 0.25 + 0.6 * (CIRCLES_CM[0] / rcm);
-      layer.append(svgEl('circle', { class: 'mf-fieldline', cx: CX, cy: CY, r, opacity }));
+      view.line(arc([0, 0, 0], r), COLORS.field, 1.3, { opacity });
       for (const deg of [45, 225]) {
         const a = (deg * Math.PI) / 180;
-        // point on the circle (screen y grows downward) and the counter-clockwise tangent as seen by the viewer
-        const x = CX + r * Math.cos(a);
-        const y = CY - r * Math.sin(a);
-        addChevron(layer, x, y, -Math.sin(a), -Math.cos(a), COLORS.field, 4.5, opacity);
+        const tip = around([0, 0, 0], r, a + 5 / r);
+        const tail = around([0, 0, 0], r, a - 5 / r);
+        view.arrow(tail, tip, COLORS.field, 1, { opacity: Math.min(1, opacity + 0.25), bias: 2 });
       }
     }
-    // the circle through P
-    const drawn = drawnDistance(values.distance);
-    layer.append(svgEl('circle', { cx: CX, cy: CY, r: drawn, fill: 'none', stroke: COLORS.field, 'stroke-width': 2, 'stroke-dasharray': '5 3' }));
-    addConductor(layer, CX, CY, WIRE_R, true);
-    // distance marker and point P
-    const px = CX + drawn;
-    layer.append(svgEl('line', { class: 'mf-guide', x1: CX, y1: CY, x2: px, y2: CY }));
-    layer.append(svgEl('circle', { cx: px, cy: CY, r: 3.5, fill: '#e2e8f0' }));
-    addText(layer, 'mf-strong', px + 5, CY + 15, 'P');
-    addText(layer, 'mf-muted', CX + drawn / 2, CY + 14, 'r', 'middle');
-    // B at P: tangent, upward for a point to the right of a wire carrying current out of the page
-    addArrow(layer, px, CY - 4, px, CY - 40, COLORS.field, 4);
-    // label on the left of the arrow when P is close to the value panel
-    const labelRight = px + 20 < PANEL_X;
-    addText(layer, 'mf-strong', labelRight ? px + 6 : px - 6, CY - 32, 'B', labelRight ? 'start' : 'end', COLORS.field);
+    // the circle through P, and B at P: along the tangent, upward to the right of the wire (z cross x = y)
+    const drawn = drawnDistance(current.distance);
+    const p: Vec3 = [drawn, 0, 0];
+    view.line(arc([0, 0, 0], drawn), COLORS.field, 2, { dash: '5 3', bias: 3 });
+    view.line([[0, 0, 0], p], '#cbd5e1', 1, { dash: '3 3', bias: 30 });
+    view.arrow(p, [drawn, 38, 0], COLORS.field, 4, { bias: 60 });
+    view.ball(p, 4, '#e2e8f0', { bias: 70 });
+    view.label(p, 'mf-strong', 'P', { dx: 6, dy: 15, anchor: 'start' });
+    view.label([drawn / 2, 0, 0], 'mf-muted', 'r', { dy: 14 });
+    const labelRight = drawn < 100;
+    view.label([drawn, 32, 0], 'mf-strong', 'B', { dx: labelRight ? 7 : -7, dy: 4, anchor: labelRight ? 'start' : 'end', fill: COLORS.field });
+  }, 'mf-halo', { yaw: 0.28, pitch: [0.1, 0.6] });
 
-    addText(layer, 'mf-text', 200, 20, 'Kawat dilihat dari ujungnya; arus keluar bidang (⊙)', 'middle');
+  function draw(values: WireValues, field: number, forcePerLength: number): void {
+    current = values;
+    picture.redraw();
+    layer.replaceChildren();
+    addText(layer, 'mf-text', 200, 20, 'Kawat menembus bidang garis medan; arus keluar ke arah kita', 'middle');
     // value panel
     let y = 64;
     const line = (cls: string, text: string, gap = 15, fill?: string): void => {
@@ -125,7 +131,10 @@ export function createScene(host: HTMLElement): Scene<WireValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (current) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

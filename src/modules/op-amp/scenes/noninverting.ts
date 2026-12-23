@@ -1,11 +1,14 @@
 // Menengah level: the non-inverting amplifier in the ideal model, A = 1 + Rf / Rg with Rg = 10 kOhm fixed (Rf = 0 gives
 // the voltage follower, A = 1). The output the ideal equation asks for, A Vin, is limited to +/- 10.5 V (supply rails
-// +/- 12 V, illustrative values). Formulas come from core/physics/op-amp.ts. The stage shows the schematic, the numbers,
+// +/- 12 V, illustrative values). Formulas come from core/physics/op-amp.ts. The stage shows the circuit as solid parts on a board, the numbers,
 // and the transfer graph Vout against Vin: a line of slope A clipped at +/- 10.5 V with the operating point.
 import { OUTPUT_LIMIT, SUPPLY_VOLTAGE, nonInvertingGain, output } from '../../../core/physics/op-amp';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, type Box, type Pt, dot, drawArrow, drawDcSource, drawFrame, drawGround, drawJunction, drawOpAmp, drawResistor, drawResistorV, drawTerminal, drawWire, fixed, linear, mountSvg, pointsAttr, rich, ring, sig3, signedVolts, xTicks, yTicks } from './view';
+import type { View3d } from '../../../core/view3d';
+import { createBoard, type Spot } from './board';
+import { COLORS, type Box, type Pt, dot, drawArrow, drawFrame, fixed, linear, mountSvg, pointsAttr, rich, ring, sig3, signedVolts, xTicks, yTicks } from './view';
 
 export interface NonInvertingValues {
   feedback: number; // kOhm
@@ -14,6 +17,7 @@ export interface NonInvertingValues {
 
 const GROUND_RESISTOR = 10e3; // ohm, fixed
 const INPUT_MAX = 5; // V, slider range
+const MIDDLE: Spot = [112, 98]; // the board turns about this point
 const PLOT: Box = { x: 250, y: 20, width: 135, height: 230 };
 const SAMPLES = 200;
 
@@ -22,6 +26,36 @@ export function createScene(host: HTMLElement): Scene<NonInvertingValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let shown: NonInvertingValues;
+  const picture = createPicture3d(svg, { cx: MIDDLE[0], cy: MIDDLE[1], scale: 1, yaw: 0.12, pitch: 0.2 }, (view) => drawCircuit(view), 'oa-halo', { yaw: 0.25, pitch: [0.05, 0.4] });
+
+  // inverting input on top (to the Rf / Rg divider), non-inverting input at the bottom (from the source)
+  function drawCircuit(view: View3d): void {
+    const follower = shown.feedback === 0;
+    const board = createBoard(view, MIDDLE);
+    board.slab(6, 14, 219, 190);
+    const pins = board.opAmp(124, 74, 138, 176, SUPPLY_VOLTAGE, 144);
+    const [nx, ny] = [84, pins.top[1]];
+    board.wire([[nx, 46], [nx, 162]]);
+    board.wire([[nx, ny], pins.top]);
+    board.resistor([nx, 104], [nx, 148]);
+    board.ground(nx, 162);
+    board.wire([[nx, 46], [190, 46], [190, pins.out[1]]]);
+    if (!follower) board.resistor([104, 46], [164, 46]);
+    board.wire([pins.out, [204, pins.out[1]]]);
+    board.junction(190, pins.out[1]);
+    board.terminal(206, pins.out[1]);
+    board.junction(nx, ny);
+    board.wire([[124, pins.bottom[1]], [112, pins.bottom[1]], [112, 166]]);
+    board.dcSource(112, 146, 11);
+    board.ground(112, 166);
+
+    board.label(134, 33, 'oa-text', follower ? 'R_{f} = 0 (kawat)' : `R_{f} = ${shown.feedback} kΩ`);
+    board.label(74, 124, 'oa-text', 'R_{g} =', 'end');
+    board.label(74, 138, 'oa-text', '10 kΩ', 'end');
+    board.label(128, 162, 'oa-text', `V_{in} = ${signedVolts(shown.input)}`, 'start', COLORS.input);
+    board.label(203, 94, 'oa-text', 'V_{out}', 'middle', COLORS.output);
+  }
 
   return {
     update(values: NonInvertingValues) {
@@ -32,39 +66,15 @@ export function createScene(host: HTMLElement): Scene<NonInvertingValues> {
       const follower = rf === 0;
       layer.replaceChildren();
 
-      // circuit: inverting input on top (to the Rf / Rg divider), non-inverting input at the bottom (from the source)
-      const pins = drawOpAmp(layer, 120, 70, 130, 170, '−', SUPPLY_VOLTAGE, 140);
-      const nx = 80;
-      const ny = pins.top[1];
-      drawWire(layer, [[nx, ny], pins.top]);
-      drawWire(layer, [[nx, ny], [nx, 98]]);
-      drawResistorV(layer, nx, 98, 138);
-      drawWire(layer, [[nx, 138], [nx, 146]]);
-      drawGround(layer, nx, 146);
-      drawWire(layer, [[nx, ny], [nx, 40], [95, 40]]);
-      if (follower) drawWire(layer, [[95, 40], [155, 40]]);
-      else drawResistor(layer, 95, 155, 40, 5);
-      drawWire(layer, [[155, 40], [185, 40], [185, pins.out[1]]]);
-      drawWire(layer, [pins.out, [200, pins.out[1]]]);
-      drawJunction(layer, 185, pins.out[1]);
-      drawTerminal(layer, 203, pins.out[1]);
-      drawJunction(layer, nx, ny);
-      drawWire(layer, [pins.bottom, [105, pins.bottom[1]], [105, 129]]);
-      drawDcSource(layer, 105, 140, 11);
-      drawWire(layer, [[105, 151], [105, 160]]);
-      drawGround(layer, 105, 160);
-
-      rich(layer, 'oa-text', 125, 28, follower ? 'R_{f} = 0 (kawat)' : `R_{f} = ${values.feedback} kΩ`, 'middle');
-      rich(layer, 'oa-text', 72, 122, 'R_{g} = 10 kΩ', 'end');
-      rich(layer, 'oa-text', 105, 182, `V_{in} = ${signedVolts(vin)}`, 'middle', COLORS.input);
-      rich(layer, 'oa-text', 203, 88, 'V_{out}', 'middle', COLORS.output);
+      shown = values;
+      picture.redraw();
 
       // numbers
-      rich(layer, 'oa-strong', 10, 206, `A = 1 + R_{f} / R_{g} = ${sig3(gain)}${follower ? ' (pengikut)' : ''}`);
-      rich(layer, 'oa-text', 10, 222, `diminta: A V_{in} = ${signedVolts(out.ideal)}`, 'start', COLORS.ghost);
-      rich(layer, 'oa-strong', 10, 238, `tercapai: V_{out} = ${signedVolts(out.actual)}`, 'start', COLORS.output);
-      if (out.clipped) rich(layer, 'oa-warn', 10, 254, `terpotong (saturasi) di ${signedVolts(out.actual)}`);
-      else rich(layer, 'oa-muted', 10, 254, 'tidak terpotong');
+      rich(layer, 'oa-strong', 10, 210, `A = 1 + R_{f} / R_{g} = ${sig3(gain)}${follower ? ' (pengikut)' : ''}`);
+      rich(layer, 'oa-text', 10, 226, `diminta: A V_{in} = ${signedVolts(out.ideal)}`, 'start', COLORS.ghost);
+      rich(layer, 'oa-strong', 10, 242, `tercapai: V_{out} = ${signedVolts(out.actual)}`, 'start', COLORS.output);
+      if (out.clipped) rich(layer, 'oa-warn', 10, 258, `terpotong (saturasi) di ${signedVolts(out.actual)}`);
+      else rich(layer, 'oa-muted', 10, 258, 'tidak terpotong');
 
       // transfer graph
       // padded by 0.5 V on both sides so a point at the end of the range does not cover the tick labels
@@ -139,7 +149,10 @@ export function createScene(host: HTMLElement): Scene<NonInvertingValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (shown) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

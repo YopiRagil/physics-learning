@@ -1,11 +1,14 @@
 // Lanjut level: the spreading Gaussian profile of a drop released at x = 0, at the chosen time t (solid) and at t/4
 // (dashed, twice as tall and half as wide), its width sigma = sqrt(2 D t), and markers at +-L with the part beyond L shaded.
 // Below: the time L^2/(2D) for all four distances, which shows the factor 100 for every factor 10 in distance.
-// Mulai replays the spreading from the release to t on fixed axes; the dots are sample particles (seeded one-dimensional walks).
+// Mulai replays the spreading from the release to t on fixed axes. The sample particles (seeded one-dimensional walks) are balls in a
+// long 3D trough of water; the profile stands behind it on the same x scale.
 import { diffusionCoefficient, diffusionTime, FLUIDS, fractionBeyond, gaussian, profile, profileWidth, seededRandom } from '../../../core/physics/brownian';
+import { BEHIND, createPicture3d, floor } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, SEED, join, lengthText, lengthUnit, line, mountSvg, niceBelow, num, pathData, px, rich, sci, sig, stepDigits, timeText, toUm2 } from './view';
+import type { Vec3, View3d } from '../../../core/view3d';
+import { COLORS, SEED, join, lengthText, lengthUnit, line, mountSvg, niceBelow, num, rich, sci, sig, stepDigits, timeText, toUm2 } from './view';
 
 export interface ProfileValues {
   size: string;
@@ -29,10 +32,9 @@ const DISTANCES: { value: string; text: string }[] = [
   { value: '1e-2', text: '1 cm' },
 ];
 const WATER = FLUIDS[0];
-const GRAPH = { x: 16, y: 46, w: 368, h: 134 };
-const CX = GRAPH.x + GRAPH.w / 2;
-const BASE = GRAPH.y + GRAPH.h;
-const SAMPLES = 240;
+const GRAPH = { width: 368, height: 98, baseline: 148 };
+const TROUGH = { depth: 44, height: 13 };
+const SAMPLES = 160;
 const PLAY_SECONDS = 10;
 const FIRST = 0.004; // start of the replay, fraction of t (the profile is a spike at t = 0)
 const PARTICLES = 70;
@@ -40,13 +42,13 @@ const WALK_STEPS = 250;
 /** Below this the fraction is written as an upper bound. */
 const TINY = 1e-6;
 
-/** Sample particles: a walk in units of sigma(t) over the whole time, and a height as a fraction of the curve above the axis. */
-function sampleParticles(): { walk: number[]; height: number }[] {
+/** Sample particles: a walk in units of sigma(t) over the whole time, and a fixed place across the trough (fraction of its depth). */
+function sampleParticles(): { walk: number[]; across: number }[] {
   const random = seededRandom(SEED);
   return Array.from({ length: PARTICLES }, () => {
     const walk = [0];
     for (let i = 0; i < WALK_STEPS; i += 1) walk.push(walk[i] + gaussian(random) / Math.sqrt(WALK_STEPS));
-    return { walk, height: 0.08 + 0.84 * random() };
+    return { walk, across: 0.08 + 0.84 * random() };
   });
 }
 
@@ -61,6 +63,8 @@ export function createScene(host: HTMLElement): Scene<ProfileValues> {
   let current: ProfileValues;
   /** Fraction of the time t while playing; null shows the end. */
   let played: number | null = null;
+  let drawFrame: (view: View3d) => void = () => {};
+  const picture = createPicture3d(svg, { cx: 200, cy: GRAPH.baseline, scale: 1, yaw: 0, pitch: 0.35 }, (view) => drawFrame(view), 'bw-halo', { yaw: 0.12, pitch: [0.2, 0.42] });
 
   function render(): Readout {
     const values = current;
@@ -83,14 +87,14 @@ export function createScene(host: HTMLElement): Scene<ProfileValues> {
     const wanted = 1.15 * L;
     const half = wanted <= 10 * finalSigma ? Math.max(4 * finalSigma, wanted) : 4 * finalSigma;
     const visible = L <= half;
-    const gx = (x: number) => CX + (x / half) * (GRAPH.w / 2);
+    const gx = (x: number) => (x / half) * (GRAPH.width / 2);
     const top = 1.05 * profile(D, values.time / 4, 0);
-    const gy = (c: number) => BASE - Math.min(1, c / top) * GRAPH.h; // the early spike is cut at the top of the graph
+    const gy = (c: number) => Math.min(1, c / top) * GRAPH.height; // the early spike is cut at the top of the graph
     const curve = (time: number, from: number, to: number) => {
-      const pts = [];
+      const pts: Vec3[] = [];
       for (let i = 0; i <= SAMPLES; i++) {
         const x = from + ((to - from) * i) / SAMPLES;
-        pts.push({ x: gx(x), y: gy(profile(D, time, x)) });
+        pts.push([gx(x), gy(profile(D, time, x)), 0]);
       }
       return pts;
     };
@@ -104,56 +108,65 @@ export function createScene(host: HTMLElement): Scene<ProfileValues> {
     if (visible) {
       layer.append(svgEl('rect', { x: 212, y: 20, width: 12, height: 9, fill: COLORS.distance, opacity: 0.6 }));
       rich(layer, 'bw-muted', 229, 28.5, 'lebih jauh dari L');
-      for (const s of [-1, 1]) {
-        const pts = curve(t, s * L, s * half);
-        layer.append(svgEl('polygon', { points: [...pts, { x: gx(s * half), y: BASE }, { x: gx(s * L), y: BASE }].map((p) => `${px(p.x)},${px(p.y)}`).join(' '), fill: COLORS.distance, opacity: 0.45 }));
-      }
     }
-    // axis
-    line(layer, 'bw-axis', GRAPH.x, BASE, GRAPH.x + GRAPH.w, BASE);
-    const unit = lengthUnit(half);
-    const step = niceBelow(half / unit.size / 1.6);
-    const count = Math.floor(half / unit.size / step + 1e-9);
-    for (let k = -count; k <= count; k++) {
-      const x = gx(k * step * unit.size);
-      line(layer, 'bw-axis', x, BASE, x, BASE + 4);
-      if (Math.abs(x - CX) <= GRAPH.w / 2 - 6) rich(layer, 'bw-small', x, BASE + 14, num(k * step, stepDigits(step)), 'middle');
-    }
-    rich(layer, 'bw-small', 392, BASE + 26, `posisi x (${unit.unit})`, 'end');
-    layer.append(
-      svgEl('path', { class: 'bw-dash', d: pathData(curve(t / 4, -half, half)), stroke: COLORS.earlier }),
-      svgEl('path', { class: 'bw-curve', d: pathData(curve(t, -half, half)), stroke: COLORS.profile }),
-    );
-    // sample particles under the curve
-    for (const { walk, height } of particles) {
-      const at = share * WALK_STEPS;
-      const i = Math.min(WALK_STEPS - 1, Math.floor(at));
-      const x = (walk[i] + (walk[i + 1] - walk[i]) * (at - i)) * finalSigma;
-      if (Math.abs(x) > half) continue;
-      layer.append(svgEl('circle', { cx: px(gx(x)), cy: px(BASE - 2 - (BASE - gy(profile(D, t, x)) - 4) * height), r: 1.8, fill: '#facc15', opacity: 0.8 }));
-    }
-    // sigma, drawn at the height of the curve one sigma from the centre
-    const ySigma = gy(profile(D, t, sigma));
-    line(layer, 'bw-bar', CX, ySigma, gx(sigma), ySigma);
-    line(layer, 'bw-bar', gx(sigma), ySigma - 4, gx(sigma), ySigma + 4);
-    line(layer, 'bw-bar', CX, ySigma - 4, CX, ySigma + 4);
-    // label right of the bar, moved past the +L marker when that would cross it
-    const crossed = visible && gx(L) > gx(sigma) - 5 && gx(L) < gx(sigma) + 16;
-    rich(layer, 'bw-text', (crossed ? Math.max(gx(L), gx(sigma)) : gx(sigma)) + 5, ySigma + 1, 'σ');
     rich(layer, 'bw-text', 392, 46, `σ = ${join(sigmaText)}`, 'end');
-    // L markers
-    if (visible) {
-      const close = gx(L) - CX < 16; // one shared label above the peak when the two markers nearly coincide
-      for (const s of [-1, 1]) line(layer, 'bw-dash', gx(s * L), GRAPH.y + (close ? 2 : 22), gx(s * L), BASE, COLORS.distance);
-      if (close) rich(layer, 'bw-muted', CX, GRAPH.y - 2, '±L', 'middle', COLORS.distance);
-      else {
-        rich(layer, 'bw-muted', gx(-L), GRAPH.y + 18, '−L', 'middle', COLORS.distance);
-        rich(layer, 'bw-muted', gx(L), GRAPH.y + 18, '+L', 'middle', COLORS.distance);
-      }
-    } else {
-      rich(layer, 'bw-muted', 392, 62, `L = ${chosen.text} jauh di luar gambar`, 'end', COLORS.distance);
-      rich(layer, 'bw-muted', 392, 75, `(${sig(L / sigma, 3)} kali σ)`, 'end', COLORS.distance);
+    if (!visible) {
+      rich(layer, 'bw-muted', 392, 60, `L = ${chosen.text} jauh di luar gambar`, 'end', COLORS.distance);
+      rich(layer, 'bw-muted', 392, 73, `(${sig(L / sigma, 3)} kali σ)`, 'end', COLORS.distance);
     }
+    const unit = lengthUnit(half);
+    rich(layer, 'bw-small', 392, 206, `posisi x (${unit.unit})`, 'end');
+
+    drawFrame = (view) => {
+      const side = GRAPH.width / 2;
+      const { depth, height } = TROUGH;
+      const area = (points: Vec3[], color: string, bias: number) => view.face([[points[0][0], 0, 0], ...points, [points[points.length - 1][0], 0, 0]], color, { bias });
+      // trough of water in front of the graph
+      floor(view, -side - 3, side + 3, -height, depth, '#475569', depth / 2, 4);
+      view.face([[-side, -height, 0], [side, -height, 0], [side, 0, 0], [-side, 0, 0]], '#0f2a44', { bias: BEHIND / 2 });
+      view.face([[-side, -height, depth], [side, -height, depth], [side, 0, depth], [-side, 0, depth]], '#38bdf8', { opacity: 0.08, bias: 300 });
+      view.face([[-side, 0, 0], [side, 0, 0], [side, 0, depth], [-side, 0, depth]], '#38bdf8', { opacity: 0.06, bias: 300 });
+      view.line([[-side, 0, 0], [side, 0, 0], [side, 0, depth], [-side, 0, depth], [-side, 0, 0]], '#cbd5e1', 1, { bias: 301 });
+      for (const { walk, across } of particles) {
+        const at = share * WALK_STEPS;
+        const i = Math.min(WALK_STEPS - 1, Math.floor(at));
+        const x = (walk[i] + (walk[i + 1] - walk[i]) * (at - i)) * finalSigma;
+        if (Math.abs(x) <= half) view.ball([gx(x), -height / 2, depth * across], 2.6, '#facc15');
+      }
+      // axis
+      const step = niceBelow(half / unit.size / 1.6);
+      const count = Math.floor(half / unit.size / step + 1e-9);
+      for (let k = -count; k <= count; k++) {
+        const x = gx(k * step * unit.size);
+        view.line([[x, -height, depth], [x, -height - 5, depth]], '#94a3b8', 1);
+        if (Math.abs(x) <= side - 6) view.label([x, -height - 5, depth], 'bw-small', num(k * step, stepDigits(step)), { dy: 9 });
+      }
+      // profile
+      const now = curve(t, -half, half);
+      area(now, '#143a5c', -900);
+      if (visible) for (const s of [-1, 1]) area(curve(t, s * L, s * half), '#8a4a1c', -800);
+      view.line(curve(t / 4, -half, half), COLORS.earlier, 1.6, { dash: '5 4', bias: -700 });
+      view.line(now, COLORS.profile, 2.2, { bias: -650 });
+      // sigma, drawn at the height of the curve one sigma from the centre
+      const ySigma = gy(profile(D, t, sigma));
+      const bar = (from: Vec3, to: Vec3) => view.line([from, to], '#e2e8f0', 2, { bias: 400 });
+      bar([0, ySigma, 0], [gx(sigma), ySigma, 0]);
+      bar([gx(sigma), ySigma - 4, 0], [gx(sigma), ySigma + 4, 0]);
+      bar([0, ySigma - 4, 0], [0, ySigma + 4, 0]);
+      // label right of the bar, moved past the +L marker when that would cross it
+      const crossed = visible && gx(L) > gx(sigma) - 5 && gx(L) < gx(sigma) + 16;
+      view.label([crossed ? Math.max(gx(L), gx(sigma)) : gx(sigma), ySigma, 0], 'bw-text', 'σ', { dx: 5, dy: 1, anchor: 'start' });
+      if (!visible) return;
+      // L markers, across the graph and the trough
+      const close = gx(L) < 16; // one shared label above the peak when the two markers nearly coincide
+      const markerTop = GRAPH.height - (close ? 2 : 20);
+      for (const s of [-1, 1]) {
+        view.line([[gx(s * L), markerTop, 0], [gx(s * L), 0, 0], [gx(s * L), 0, depth]], COLORS.distance, 1.6, { dash: '5 4', bias: 390 });
+        if (!close) view.label([gx(s * L), markerTop, 0], 'bw-muted', s < 0 ? '−L' : '+L', { dy: -4, fill: COLORS.distance });
+      }
+      if (close) view.label([0, GRAPH.height, 0], 'bw-muted', '±L', { dy: -4, fill: COLORS.distance });
+    };
+    picture.redraw();
 
     // times for the four distances
     rich(layer, 'bw-strong', 8, 226, 'Waktu difusi t = L²/(2D): jarak 10 kali, waktu 100 kali');
@@ -199,6 +212,8 @@ export function createScene(host: HTMLElement): Scene<ProfileValues> {
     },
     reset() {
       played = null;
+      picture.resetView();
+      if (current) render();
     },
     destroy() {
       root.remove();

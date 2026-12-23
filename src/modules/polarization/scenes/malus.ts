@@ -1,14 +1,15 @@
 // Dasar level: unpolarised light passes an ideal polariser (axis vertical, 0 deg) and then an analyser turned by theta.
-// After the polariser the intensity is I0/2; after the analyser (I0/2) cos^2(theta) (Malus). Polarisers are drawn face-on
-// with lines along their transmission axis; double arrows on the beam show the vibration direction of the electric field,
-// with length proportional to its amplitude. Bars show intensities as a percentage of I0. Static scene.
+// After the polariser the intensity is I0/2; after the analyser (I0/2) cos^2(theta) (Malus). Polarisers are discs across the
+// beam with lines along their transmission axis; double arrows on the beam show the vibration direction of the electric field,
+// with length proportional to its amplitude. Bars show intensities as a percentage of I0. Static scene that can be turned.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { malus, unpolarisedThrough } from '../../../core/physics/polarization';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, doubleArrow, mountSvg, pctText, polariserDisc } from './view';
+import { COLORS, beamPicture, beamX, bench, doubleArrow, mountSvg, pctText, polariser } from './view';
 
-const BEAM_Y = 88;
+const BEAM_Y = 82;
+const BENCH_Y = -44;
 const POL1_X = 135;
 const ANALYSER_X = 265;
 const DISC_R = 30;
@@ -30,40 +31,43 @@ export function computeMalus({ angle }: MalusValues) {
 
 export function createScene(host: HTMLElement): Scene<MalusValues> {
   const { root, svg } = mountSvg(host, 'Cahaya tak terpolarisasi melewati polarisator lalu penganalisis yang diputar; intensitasnya ditampilkan sebagai batang');
-  svg.append(svgEl('text', { class: 'pl-muted', x: 10, y: 14 }, 'Polarisator dilihat dari depan; garis = arah sumbu transmisi'));
+  svg.append(svgEl('text', { class: 'pl-muted', x: 10, y: 14 }, 'Garis pada polarisator = arah sumbu transmisi. Geser gambar untuk memutar.'));
 
-  // beam segments: opacity follows the intensity in each segment
-  const segIn = svgEl('line', { x1: 33, x2: POL1_X - DISC_R, y1: BEAM_Y, y2: BEAM_Y, stroke: COLORS.beam, 'stroke-width': 6, opacity: 0.9 });
-  const segMid = svgEl('line', { x1: POL1_X + DISC_R, x2: ANALYSER_X - DISC_R, y1: BEAM_Y, y2: BEAM_Y, stroke: COLORS.beam, 'stroke-width': 6 });
-  const segOut = svgEl('line', { x1: ANALYSER_X + DISC_R, x2: 362, y1: BEAM_Y, y2: BEAM_Y, stroke: COLORS.beam, 'stroke-width': 6 });
-  svg.append(
-    segIn, segMid, segOut,
-    svgEl('circle', { cx: 24, cy: BEAM_Y, r: 9, fill: COLORS.beam }),
-    svgEl('rect', { x: 362, y: BEAM_Y - 16, width: 18, height: 32, rx: 2, fill: '#64748b' }),
-    svgEl('text', { class: 'pl-muted', x: 371, y: BEAM_Y + 30, 'text-anchor': 'middle' }, 'detektor'),
-  );
-  // unpolarised light: vibrations in every direction perpendicular to the beam
-  for (const a of [0, 45, 90, 135]) svg.append(doubleArrow(72, BEAM_Y, 14, a));
-  svg.append(
-    polariserDisc(POL1_X, BEAM_Y, DISC_R, 0),
-    doubleArrow(200, BEAM_Y, ARROW_HALF, 0),
-    svgEl('line', { class: 'pl-dash', x1: ANALYSER_X, x2: ANALYSER_X, y1: BEAM_Y - DISC_R - 9, y2: BEAM_Y + DISC_R + 9 }),
-  );
-  const analyser = svgEl('g');
-  const outArrow = svgEl('g');
-  svg.append(analyser, outArrow);
+  const picture = beamPicture(svg, BEAM_Y, (view) => {
+    const { angle } = values;
+    const r = computeMalus(values);
+    const [first, second] = [beamX(POL1_X), beamX(ANALYSER_X)];
+    // beam segments: opacity follows the intensity in each segment
+    const beam = (x0: number, x1: number, opacity: number) => view.line([[x0, 0, 0], [x1, 0, 0]], COLORS.beam, 6, { opacity: Number(opacity.toFixed(3)), bias: -20 });
+    beam(beamX(33), first, 0.9);
+    beam(first, second, 0.15 + 0.75 * r.afterPolariser);
+    beam(second, beamX(362), 0.15 + 0.75 * r.afterAnalyser);
 
-  svg.append(
-    svgEl('text', { class: 'pl-muted', x: 72, y: 50, 'text-anchor': 'middle' }, 'tak terpolarisasi'),
-    svgEl('text', { class: 'pl-muted', x: 200, y: 50, 'text-anchor': 'middle' }, 'terpolarisasi'),
-    svgEl('text', { class: 'pl-muted', x: 72, y: BEAM_Y + 34, 'text-anchor': 'middle' }, 'I₀'),
-    svgEl('text', { class: 'pl-muted', x: 200, y: BEAM_Y + 34, 'text-anchor': 'middle' }, 'I₀/2'),
-    svgEl('text', { class: 'pl-text', x: POL1_X, y: BEAM_Y + 50, 'text-anchor': 'middle' }, 'polarisator (0°)'),
-  );
-  const outLabel = svgEl('text', { class: 'pl-muted', x: 318, y: 50, 'text-anchor': 'middle' });
-  const outIntensity = svgEl('text', { class: 'pl-muted', x: 318, y: BEAM_Y + 34, 'text-anchor': 'middle' }, '(I₀/2) cos²θ');
-  const analyserLabel = svgEl('text', { class: 'pl-text', x: ANALYSER_X, y: BEAM_Y + 50, 'text-anchor': 'middle' });
-  svg.append(outLabel, outIntensity, analyserLabel);
+    bench(view, BENCH_Y);
+    view.line([[beamX(24), BENCH_Y, 0], [beamX(24), 0, 0]], '#94a3b8', 3, { bias: -50 });
+    view.ball([beamX(24), 0, 0], 10, COLORS.beam);
+    view.box([beamX(371), BENCH_Y / 2 + 8, 0], [16, 16 - BENCH_Y, 30], '#64748b');
+
+    // unpolarised light: vibrations in every direction perpendicular to the beam
+    for (const a of [0, 45, 90, 135]) doubleArrow(view, beamX(72), 14, a);
+    polariser(view, first, DISC_R, 0, BENCH_Y);
+    doubleArrow(view, beamX(200), ARROW_HALF, 0);
+    view.line([[second, DISC_R + 9, 0], [second, -DISC_R - 9, 0]], 'var(--c-stage-muted)', 1, { dash: '3 3', bias: 6 });
+    polariser(view, second, DISC_R, angle, BENCH_Y);
+    doubleArrow(view, beamX(318), ARROW_HALF * r.amplitude, angle);
+
+    const above = (stageX: number, text: string) => view.label([beamX(stageX), 38, 0], 'pl-muted', text);
+    above(66, 'tak terpolarisasi');
+    above(200, 'terpolarisasi');
+    above(328, r.afterAnalyser < 5e-4 ? 'tidak ada cahaya' : 'terpolarisasi');
+    const below = (stageX: number, text: string) => view.label([beamX(stageX), -30, 0], 'pl-muted', text);
+    below(72, 'I₀');
+    below(200, 'I₀/2');
+    below(320, '(I₀/2) cos²θ');
+    view.label([first, BENCH_Y, 0], 'pl-text', 'polarisator (0°)', { dy: 19 });
+    view.label([second, BENCH_Y, 0], 'pl-text', `penganalisis (${formatNumber(angle, 0)}°)`, { dy: 19 });
+    view.label([beamX(371), BENCH_Y, 0], 'pl-muted', 'detektor', { dy: 19 });
+  });
 
   // intensity bars, percent of I0
   svg.append(svgEl('text', { class: 'pl-muted', x: 10, y: BAR.top - 8 }, 'Intensitas cahaya (% dari I₀)'));
@@ -87,17 +91,11 @@ export function createScene(host: HTMLElement): Scene<MalusValues> {
   );
 
   let readout: Readout;
+  let values: MalusValues;
 
-  function update(values: MalusValues): Readout {
+  function describe(): Readout {
     const { angle } = values;
     const r = computeMalus(values);
-
-    analyser.replaceChildren(polariserDisc(ANALYSER_X, BEAM_Y, DISC_R, angle));
-    outArrow.replaceChildren(doubleArrow(318, BEAM_Y, ARROW_HALF * r.amplitude, angle));
-    segMid.setAttribute('opacity', (0.15 + 0.75 * r.afterPolariser).toFixed(3));
-    segOut.setAttribute('opacity', (0.15 + 0.75 * r.afterAnalyser).toFixed(3));
-    outLabel.textContent = r.afterAnalyser < 5e-4 ? 'tidak ada cahaya' : 'terpolarisasi';
-    analyserLabel.textContent = `penganalisis (${formatNumber(angle, 0)}°)`;
 
     [1, r.afterPolariser, r.afterAnalyser].forEach((fraction, i) => {
       rows[i].bar.setAttribute('width', (BAR.width * fraction).toFixed(1));
@@ -107,7 +105,7 @@ export function createScene(host: HTMLElement): Scene<MalusValues> {
     const cos2Text = formatFixed(r.cos2, 3);
     info.textContent = `I = (I₀/2) cos²θ = 50,0 % × ${cos2Text} = ${pctText(r.afterAnalyser)} % dari I₀`;
 
-    readout = {
+    return {
       formulaHtml:
         'I<sub>1</sub> = I<sub>0</sub> / 2,   I<sub>2</sub> = I<sub>1</sub> cos²θ<br>' +
         `I<sub>2</sub> = 50,0 % × cos²${angleText}° = 50,0 % × ${cos2Text} = <b>${pctText(r.afterAnalyser)} %</b> dari I<sub>0</sub>`,
@@ -127,13 +125,20 @@ export function createScene(host: HTMLElement): Scene<MalusValues> {
         'Polarisator pertama selalu meneruskan separuh cahaya tak terpolarisasi. Polarisator dianggap ideal (tanpa rugi).',
       done: true,
     };
-    return readout;
   }
 
   return {
-    update,
+    update(next) {
+      values = next;
+      readout = describe();
+      picture.redraw();
+      return readout;
+    },
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (readout) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

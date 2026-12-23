@@ -3,9 +3,8 @@
 // segment gets the current that really flows through it (total current on the rails, branch current in a branch).
 import { network, type Layout, type Network } from '../../../core/physics/circuits';
 import type { Readout, Scene } from '../../../core/types';
-import { svgEl } from '../../../core/svg';
 import type { Flow, Pt } from './view';
-import { addText, chain, createBattery, createFlow, drawNode, drawResistor, drawWire, mountSvg, num, zigzag } from './view';
+import { addText, chain, createCircuit, createFlow, mountSvg, num } from './view';
 
 export interface NetworkValues {
   layout: string;
@@ -44,7 +43,7 @@ interface LabelSpot {
 
 interface Build {
   segments: Segment[];
-  resistors: Pt[][];
+  resistors: [Pt, Pt][];
   nodes: Pt[];
   labels: LabelSpot[];
 }
@@ -53,17 +52,17 @@ const total = (n: Network): number => n.total.current;
 const branch = (k: 0 | 1 | 2) => (n: Network): number => n.resistors[k].current;
 
 function leftColumnUp(): Pt[] {
-  return [[BX, BAT_Y - 8], [BX, TOP]];
+  return [[BX, BAT_Y], [BX, TOP]];
 }
 
 function leftColumnDown(): Pt[] {
-  return [[BX, BOTTOM], [BX, BAT_Y + 8], [BX, BAT_Y - 8]];
+  return [[BX, BOTTOM], [BX, BAT_Y]];
 }
 
 function buildLayout(layout: Layout): Build {
   if (layout === 'seri') {
-    const z = [zigzag([90, TOP], [150, TOP]), zigzag([190, TOP], [250, TOP]), zigzag([290, TOP], [350, TOP])];
-    const loop = chain(leftColumnUp(), z[0], z[1], z[2], [[370, TOP], [370, BOTTOM]], leftColumnDown().slice(0, 2));
+    const z: [Pt, Pt][] = [[[90, TOP], [150, TOP]], [[190, TOP], [250, TOP]], [[290, TOP], [350, TOP]]];
+    const loop = chain(leftColumnUp(), z[0], z[1], z[2], [[370, TOP], [370, BOTTOM]], [[BX, BOTTOM]]);
     return {
       segments: [{ points: loop, closed: true, current: total }],
       resistors: z,
@@ -74,7 +73,7 @@ function buildLayout(layout: Layout): Build {
   const sideLabels = (xs: number[]): LabelSpot[] => xs.map((x) => ({ x: x + 13, y: 135, anchor: 'start' as const }));
   if (layout === 'paralel') {
     const xs = [126, 216, 306];
-    const z = xs.map((x) => zigzag([x, 120], [x, 180]));
+    const z = xs.map((x): [Pt, Pt] => [[x, 120], [x, 180]]);
     const segments: Segment[] = [
       { points: chain(leftColumnUp(), [[xs[0], TOP]]), closed: false, current: total },
       { points: [[xs[0], TOP], [xs[1], TOP]], closed: false, current: (n) => n.resistors[1].current + n.resistors[2].current },
@@ -92,9 +91,9 @@ function buildLayout(layout: Layout): Build {
     };
   }
   // campuran: R1 on the top rail, then R2 and R3 side by side
-  const z1 = zigzag([105, TOP], [165, TOP]);
-  const z2 = zigzag([225, 120], [225, 180]);
-  const z3 = zigzag([315, 120], [315, 180]);
+  const z1: [Pt, Pt] = [[105, TOP], [165, TOP]];
+  const z2: [Pt, Pt] = [[225, 120], [225, 180]];
+  const z3: [Pt, Pt] = [[315, 120], [315, 180]];
   return {
     segments: [
       { points: chain(leftColumnUp(), z1, [[225, TOP]]), closed: false, current: total },
@@ -118,59 +117,42 @@ const LAYOUT_TITLE: Record<Layout, string> = {
 
 const LAYOUT_NAME: Record<Layout, string> = { seri: 'Seri', paralel: 'Paralel', campuran: 'Campuran (R₁ seri dengan R₂ ∥ R₃)' };
 
-interface ResistorLabel {
-  name: SVGTextElement;
-  voltage: SVGTextElement;
-  current: SVGTextElement;
-}
-
 export function createScene(host: HTMLElement): Scene<NetworkValues> {
   const { root, svg } = mountSvg(host, 'Tiga resistor pada satu baterai dengan susunan seri, paralel, atau campuran dan titik-titik arus yang bergerak');
-  const wires = svgEl('g');
-  const resistorLayer = svgEl('g');
-  const batteryLayer = svgEl('g');
-  const dots = svgEl('g');
-  const labelLayer = svgEl('g');
-  const fixed = svgEl('g');
-  svg.append(wires, resistorLayer, batteryLayer, dots, labelLayer, fixed);
-
-  const battery = createBattery(batteryLayer, BX, BAT_Y, -1);
-  battery.setPolarity('up');
-  const title = addText(fixed, 'ck-muted', 10, 18, '');
-  const batteryText = addText(fixed, 'ck-strong', 60, 176, '');
-  const totalsText = addText(fixed, 'ck-strong', 200, 258, '', 'middle');
-  addText(fixed, 'ck-muted', 200, 284, 'Titik = arah arus (dari kutub +); makin cepat bila arus makin besar', 'middle');
+  const picture = createCircuit(svg, { top: 36, bottom: 252 }, (circuit) => {
+    for (const { points, closed } of build.segments) circuit.wire(closed ? [...points, points[0]] : points);
+    for (const [x, y] of build.nodes) circuit.node(x, y);
+    for (const [from, to] of build.resistors) circuit.resistor(from, to);
+    circuit.battery(BX, BAT_Y, 'up', -1);
+    for (const flow of flows) circuit.dots(flow.dots());
+    build.labels.forEach(({ x, y, anchor }, k) => {
+      const { voltage, current } = calc.resistors[k];
+      circuit.text('ck-strong', x, y, `R${'₁₂₃'[k]} = ${num(values[(['r1', 'r2', 'r3'] as const)[k]])} Ω`, anchor);
+      circuit.text('ck-volt', x, y, `V = ${num(voltage)} V`, anchor, 13);
+      circuit.text('ck-amp', x, y, `I = ${num(current)} A`, anchor, 26);
+    });
+    circuit.text('ck-strong', 64, 190, `V = ${num(values.voltage)} V`);
+  });
+  const title = addText(svg, 'ck-muted', 10, 18, '');
+  const totalsText = addText(svg, 'ck-strong', 200, 274, '', 'middle');
+  addText(svg, 'ck-muted', 200, 292, 'Titik = arah arus (dari kutub +); makin cepat bila arus makin besar', 'middle');
 
   let layout: Layout | null = null;
   let build: Build;
   let flows: Flow[] = [];
-  let labels: ResistorLabel[] = [];
   let values!: NetworkValues;
   let calc!: Network;
   let started = false;
-  let cached!: Readout;
+  let cached: Readout | undefined;
 
   function rebuild(next: Layout): void {
     layout = next;
     build = buildLayout(next);
-    wires.replaceChildren();
-    resistorLayer.replaceChildren();
-    dots.replaceChildren();
-    labelLayer.replaceChildren();
-    flows = [];
-    for (const segment of build.segments) {
-      drawWire(wires, segment.closed ? [...segment.points, segment.points[0]] : segment.points);
-      const flow = createFlow(dots);
+    flows = build.segments.map((segment) => {
+      const flow = createFlow();
       flow.setPath(segment.points, segment.closed);
-      flows.push(flow);
-    }
-    for (const points of build.resistors) drawResistor(resistorLayer, points);
-    for (const [x, y] of build.nodes) drawNode(wires, x, y);
-    labels = build.labels.map((spot) => ({
-      name: addText(labelLayer, 'ck-strong', spot.x, spot.y, '', spot.anchor),
-      voltage: addText(labelLayer, 'ck-volt', spot.x, spot.y + 13, '', spot.anchor),
-      current: addText(labelLayer, 'ck-amp', spot.x, spot.y + 26, '', spot.anchor),
-    }));
+      return flow;
+    });
     title.textContent = LAYOUT_TITLE[next];
   }
 
@@ -233,39 +215,32 @@ export function createScene(host: HTMLElement): Scene<NetworkValues> {
     return { formulaHtml: formula, items, note };
   }
 
-  function draw(): void {
-    flows.forEach((flow, i) => flow.setCurrent(build.segments[i].current(calc)));
-    calc.resistors.forEach((s, k) => {
-      const sub = '₁₂₃'[k];
-      labels[k].name.textContent = `R${sub} = ${num(values[(['r1', 'r2', 'r3'] as const)[k]])} Ω`;
-      labels[k].voltage.textContent = `V = ${num(s.voltage)} V`;
-      labels[k].current.textContent = `I = ${num(s.current)} A`;
-    });
-    batteryText.textContent = `V = ${num(values.voltage)} V`;
-    totalsText.textContent = `R total = ${num(calc.total.resistance)} Ω  ·  I = ${num(calc.total.current)} A  ·  P = ${num(calc.total.power)} W`;
-  }
-
   return {
     update(next: NetworkValues) {
       values = next;
       const wanted = toLayout(values.layout);
       if (wanted !== layout) rebuild(wanted);
       calc = computeNetwork(values);
-      draw();
+      flows.forEach((flow, i) => flow.setCurrent(build.segments[i].current(calc)));
+      totalsText.textContent = `R total = ${num(calc.total.resistance)} Ω  ·  I = ${num(calc.total.current)} A  ·  P = ${num(calc.total.power)} W`;
+      picture.redraw();
       cached = readout();
       return cached;
     },
     tick(dt: number) {
       for (const flow of flows) flow.advance(dt);
+      picture.redraw();
       if (!started) {
         started = true;
         cached = readout();
       }
-      return cached;
+      return cached ?? readout();
     },
     reset() {
       started = false;
       for (const flow of flows) flow.reset();
+      picture.resetView();
+      if (cached) picture.redraw();
     },
     destroy() {
       root.remove();

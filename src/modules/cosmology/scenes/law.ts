@@ -1,11 +1,13 @@
-// Dasar level: Hubble's law v = H0 d. Top: a row of galaxies at 100..400 Mpc seen from our galaxy, each with an arrow whose
+// Dasar level: Hubble's law v = H0 d. Top, in 3D: a row of galaxies at 100..400 Mpc seen from our galaxy, each with an arrow whose
 // length is proportional to its recession speed (same scale at every H0), the chosen galaxy highlighted. Bottom left: the v-d
 // chart (fixed axes that fit every slider corner, 0..400 Mpc and 0..32.000 km/s) with the line v = H0 d and the chosen point.
 // Bottom right: a schematic spectrum bar (400..800 nm) and a zoomed bar (650..730 nm) with the rest and observed H-alpha line.
 // Every number comes from core/physics/cosmology.ts. Static scene.
 import { H_ALPHA_NM, SPEED_OF_LIGHT_KMS, lowRedshift, mpcToMly, observedWavelength, recessionSpeed } from '../../../core/physics/cosmology';
+import { arc, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
 import { COLORS, MODEL_NOTE, arrow, axes, cx, cy, fixed, mountSvg, pathOf, px, rich, sig, ticks, type Chart } from './view';
 
 export interface LawValues {
@@ -15,7 +17,7 @@ export interface LawValues {
   distance: number;
 }
 
-const ROW = { x0: 26, x1: 316, y: 46, dMax: 400 };
+const ROW = { x0: -150, x1: 140, dMax: 400 }; // px from the middle of the row
 const ARROW_PER_KMS = 46 / 32000;
 const CHART: Chart = { x0: 50, x1: 212, y0: 238, y1: 118, xMax: 400, yMax: 32000 };
 const FULL = { x0: 240, x1: 390, y: 136, h: 12, l0: 400, l1: 800 };
@@ -23,10 +25,27 @@ const ZOOM = { x0: 240, x1: 390, y: 196, h: 16, l0: 650, l1: 730 };
 
 const rowX = (d: number): number => ROW.x0 + (d / ROW.dMax) * (ROW.x1 - ROW.x0);
 
-/** A small elliptical galaxy symbol. */
-function galaxy(layer: SVGElement, x: number, y: number, color: string, big = false): void {
-  layer.append(svgEl('ellipse', { cx: px(x), cy: px(y), rx: big ? 8 : 6, ry: big ? 4 : 3, fill: color, 'fill-opacity': 0.9, transform: `rotate(-20 ${px(x)} ${px(y)})` }));
-  layer.append(svgEl('circle', { cx: px(x), cy: px(y), r: big ? 2 : 1.5, fill: '#ffffff' }));
+/** Ring of a galaxy: a circle in a plane that leans back and to the side. */
+const ring = (x: number, r: number): Vec3[] => arc([x, 0, 0], r).map(([px0, py0]): Vec3 => {
+  const [across, along] = [px0 - x, py0];
+  return [x + across * 0.95 - along * 0.15, across * 0.25 + along * 0.55, across * 0.2 - along * 0.8];
+});
+
+/** A small spiral galaxy: a leaning disc, two arms and a bright core. */
+function galaxy(view: View3d, x: number, color: string, big = false): void {
+  const r = big ? 13 : 10;
+  view.face(ring(x, r), shade(color, 0.45), { bias: -10 });
+  view.face(ring(x, r * 0.62), shade(color, 0.7), { bias: -9 });
+  const outer = ring(x, 1);
+  for (const start of [0, 24]) {
+    const arm = Array.from({ length: 22 }, (_, i): Vec3 => {
+      const [ux, uy, uz] = outer[(start + i) % 48];
+      const size = r * (0.25 + (0.7 * i) / 21);
+      return [x + (ux - x) * size, uy * size, uz * size];
+    });
+    view.line(arm, color, 1.4, { bias: -8 });
+  }
+  view.ball([x, 0, 0], big ? 3.2 : 2.5, '#ffffff', { bias: 5 });
 }
 
 export function createScene(host: HTMLElement): Scene<LawValues> {
@@ -61,10 +80,37 @@ export function createScene(host: HTMLElement): Scene<LawValues> {
   defs.append(full, zoom);
   const layer = svgEl('g');
   svg.append(defs, layer);
+  let values: LawValues;
   let readout: Readout;
 
+  const picture = createPicture3d(svg, { cx: 180, cy: 47, scale: 1, yaw: 0.1, pitch: 0.24 }, (view) => {
+    const { hubble: H0, distance: d } = values;
+    const v = recessionSpeed(H0, d);
+    const base = -21;
+    view.box([0, base - 2, 0], [ROW.x1 - ROW.x0 + 24, 4, 26], '#475569', { bias: -500 });
+    for (const t of [0, 100, 200, 300, 400]) {
+      const x = rowX(t);
+      view.line([[x, base, -13], [x, base, 13], [x, base - 4, 13]], '#cbd5e1', 1, { bias: -400 });
+      view.label([x, base - 4, 13], 'cs-small', t === 400 ? '400 Mpc' : t === 0 ? '0 (kita)' : String(t), { dy: 10 });
+    }
+    // our galaxy as an empty ring; arrows run just above the galaxies, starting at each galaxy, so they never cover a galaxy
+    view.line(ring(ROW.x0, 9), COLORS.galaxy, 1.5);
+    const lift = 13;
+    for (const g of [100, 200, 300, 400]) {
+      if (Math.abs(g - d) < 50) continue;
+      const x = rowX(g);
+      galaxy(view, x, COLORS.galaxy);
+      view.arrow([x, lift, 0], [x + recessionSpeed(H0, g) * ARROW_PER_KMS, lift, 0], COLORS.arrow, 2.5, { bias: 50 });
+    }
+    const gx = rowX(d);
+    galaxy(view, gx, COLORS.chosen, true);
+    view.arrow([gx, lift, 0], [gx + v * ARROW_PER_KMS, lift, 0], COLORS.chosen, 3, { bias: 60 });
+    view.label([gx, lift, 0], 'cs-text', `${fixed(v, 0)} km/s`, { dy: -7, fill: COLORS.chosen });
+  }, 'cs-halo', { yaw: 0.1, pitch: [0.12, 0.32] });
+
   return {
-    update(values: LawValues) {
+    update(next: LawValues) {
+      values = next;
       const H0 = values.hubble;
       const d = values.distance;
       const v = recessionSpeed(H0, d);
@@ -74,27 +120,8 @@ export function createScene(host: HTMLElement): Scene<LawValues> {
       layer.replaceChildren();
 
       // ---- galaxy row
-      rich(layer, 'cs-muted', 8, 13, 'Galaksi menjauh dari kita. Panah: laju (makin jauh, makin cepat).');
-      layer.append(svgEl('line', { class: 'cs-axis', x1: ROW.x0, x2: ROW.x1, y1: ROW.y + 22, y2: ROW.y + 22 }));
-      for (const t of [0, 100, 200, 300, 400]) {
-        const x = rowX(t);
-        layer.append(svgEl('line', { class: 'cs-axis', x1: px(x), x2: px(x), y1: ROW.y + 19, y2: ROW.y + 25 }));
-        rich(layer, 'cs-small', x, ROW.y + 35, t === 400 ? '400 Mpc' : t === 0 ? '0 (kita)' : String(t), t === 0 ? 'start' : 'middle');
-      }
-      // our galaxy as a ring; arrows run just above the galaxies, starting at each galaxy, so they never cover a galaxy
-      layer.append(svgEl('circle', { cx: ROW.x0, cy: ROW.y, r: 5, fill: 'none', stroke: COLORS.galaxy, 'stroke-width': 1.5 }));
-      const lift = 9;
-      for (const g of [100, 200, 300, 400]) {
-        if (Math.abs(g - d) < 50) continue;
-        const x = rowX(g);
-        galaxy(layer, x, ROW.y, COLORS.galaxy);
-        arrow(layer, x, ROW.y - lift, x + recessionSpeed(H0, g) * ARROW_PER_KMS, ROW.y - lift, COLORS.arrow, 2.5);
-      }
-      const gx = rowX(d);
-      galaxy(layer, gx, ROW.y, COLORS.chosen, true);
-      arrow(layer, gx, ROW.y - lift, gx + v * ARROW_PER_KMS, ROW.y - lift, COLORS.chosen, 3);
-      const labelX = Math.min(Math.max(gx, 60), 340);
-      rich(layer, 'cs-text', labelX, ROW.y - 18, `${fixed(v, 0)} km/s`, 'middle', COLORS.chosen);
+      rich(layer, 'cs-muted', 8, 13, 'Makin jauh galaksinya, makin cepat menjauh (panah).');
+      picture.redraw();
 
       // ---- v-d chart
       rich(layer, 'cs-small', CHART.x0 - 4, CHART.y1 - 8, 'v (km/s)', 'end');
@@ -164,7 +191,10 @@ export function createScene(host: HTMLElement): Scene<LawValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (values) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

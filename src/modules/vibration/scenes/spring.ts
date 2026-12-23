@@ -8,7 +8,7 @@ import type { Scene } from '../../../core/types';
 import { COLORS, REAL_SECONDS, createGraph, createRig, mountSvg, niceRange, rateNote, sample } from './view';
 
 export const CYCLES = 4;
-const LANE_Y = 72;
+const FLOOR_Y = 90; // screen height of the floor
 
 export interface SpringValues {
   mass: number;
@@ -24,7 +24,7 @@ export function computeSpring({ mass, k }: SpringValues) {
 
 export function createScene(host: HTMLElement): Scene<SpringValues> {
   const { root, svg } = mountSvg(host, 'Balok pada pegas bergetar bolak-balik dan grafik posisinya terhadap waktu');
-  const rig = createRig(svg, LANE_Y);
+  const rig = createRig(svg, FLOOR_Y, () => ({ x: stateAt(Math.min(t, calc.duration)).x, mass: values.mass, amplitude: values.amplitude, symmetric: true }));
   const graph = createGraph(svg, { x: 52, y: 150, width: 326, height: 100, yLabel: 'x (m): posisi dari titik seimbang' });
   const curve = graph.addCurve(COLORS.position);
   const periodLine = svgEl('line', { stroke: '#f8fafc', 'stroke-width': 1.5 });
@@ -45,7 +45,7 @@ export function createScene(host: HTMLElement): Scene<SpringValues> {
   function draw() {
     const time = Math.min(t, calc.duration);
     const { x } = stateAt(time);
-    rig.setDisplacement(x, values.mass);
+    rig.redraw();
     curve.setSolid(sample((s) => stateAt(s).x, time, Math.max(1, Math.round(time * 40))));
     curve.setDot(time, x);
     timeLabel.textContent = `t = ${formatFixed(time, 2)} s`;
@@ -85,7 +85,6 @@ export function createScene(host: HTMLElement): Scene<SpringValues> {
   function layout() {
     calc = computeSpring(values);
     rate = calc.duration / REAL_SECONDS;
-    rig.setAmplitude(values.amplitude, true);
     graph.setXMax(calc.duration);
     const range = niceRange([-values.amplitude, values.amplitude * 1.4], 0.04); // headroom for the period bar
     graph.setYRange(range.lo, range.hi, range.step);
@@ -120,6 +119,7 @@ export function createScene(host: HTMLElement): Scene<SpringValues> {
     reset() {
       t = 0;
       done = false;
+      rig.resetView();
       if (values) draw();
     },
     destroy() {

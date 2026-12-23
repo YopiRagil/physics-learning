@@ -2,17 +2,20 @@
 // the number of drawn molecules represents the amount (12 per mol) and their drawn speed scales with sqrt(T). Positions
 // come from a closed formula (straight flight folded back by the walls, a triangle wave), not from integration, and the
 // start positions and directions are a fixed seeded sequence, so the same slider values always give the same picture.
+// The box is a thin 3D case: the drawn motion is two-dimensional (parallel to the front), each molecule keeps its own depth.
 // The pressure P = n R T / V comes from core/physics/gas.ts.
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
 import { idealPressure } from '../../../core/physics/gas';
 import { AVOGADRO_CONSTANT } from '../../../core/physics/constants';
 import { GAS_CONSTANT } from '../../../core/physics/thermo';
+import { BEHIND, createPicture3d, floor } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3 } from '../../../core/view3d';
 import { mountSvg } from './view';
 
-const BOX = { x: 24, y: 50, height: 140 };
-const PX_PER_LITER = 6; // box width in px per liter, so the drawn area is proportional to the volume
+const BOX = { left: -176, height: 140, depth: 44 }; // px, around the middle of the stage
+const PX_PER_LITER = 6; // box width in px per liter, so the drawn front area (at a fixed depth) is proportional to the volume
 const PER_MOL = 12; // drawn molecules per mol (they only represent the amount)
 const MAX_MOLECULES = 36; // 3 mol, the largest slider value
 const MOLECULE_R = 3.2;
@@ -55,6 +58,9 @@ const POOL = (() => {
   });
 })();
 
+/** Fixed depth of molecule i inside the thin box, evenly spread (golden-ratio sequence). */
+const depthOf = (i: number): number => (((i * 0.618034) % 1) - 0.5) * (BOX.depth - 2 * MOLECULE_R - 4);
+
 /** Triangle-wave reflection: where a point that flew straight to `position` ends up inside [0, length] after bouncing off both walls. */
 function fold(position: number, length: number): number {
   const period = 2 * length;
@@ -78,21 +84,12 @@ export function computeBox({ moles, temperature, volume }: BoxValues) {
 export function createScene(host: HTMLElement): Scene<BoxValues> {
   const { root, svg } = mountSvg(host, 'Kotak berisi molekul gas yang memantul, dengan piston yang dapat digeser dan batang tekanan');
 
-  const bottom = BOX.y + BOX.height;
-  const gasFill = svgEl('rect', { x: BOX.x, y: BOX.y, height: BOX.height, fill: '#38bdf8', opacity: 0.08 });
-  const molecules = POOL.map(() => svgEl('circle', { r: MOLECULE_R, fill: '#7dd3fc', visibility: 'hidden' }));
-  const walls = svgEl('path', { class: 'gs-wall' });
-  const piston = svgEl('rect', { y: BOX.y - 4, width: 8, height: BOX.height + 8, fill: '#94a3b8', stroke: 'var(--c-stage-text)', 'stroke-width': 1.5 });
-  const rod = svgEl('line', { class: 'gs-wall', y1: BOX.y + BOX.height / 2, y2: BOX.y + BOX.height / 2 });
-  const handle = svgEl('rect', { y: BOX.y + BOX.height / 2 - 10, width: 8, height: 20, rx: 2, fill: '#94a3b8', stroke: 'var(--c-stage-text)', 'stroke-width': 1.5 });
-  const dimension = svgEl('path', { class: 'gs-axis' });
-  const dimensionLabel = svgEl('text', { class: 'gs-muted', y: bottom + 24, 'text-anchor': 'middle' });
   const title = svgEl('text', { class: 'gs-strong', x: 10, y: 16 });
   const subtitle = svgEl('text', { class: 'gs-muted', x: 10, y: 34 });
   const pressureLabel = svgEl('text', { class: 'gs-strong', x: GAUGE.x, y: GAUGE.y - 6 });
   const fill = svgEl('rect', { x: GAUGE.x, y: GAUGE.y, height: GAUGE.height, fill: '#fb923c' });
   svg.append(
-    title, subtitle, gasFill, ...molecules, walls, piston, rod, handle, dimension, dimensionLabel, pressureLabel,
+    title, subtitle, pressureLabel,
     svgEl('text', { class: 'gs-muted', x: GAUGE.x + GAUGE.width, y: GAUGE.y - 6, 'text-anchor': 'end' }, 'skala logaritmik'),
     svgEl('rect', { x: GAUGE.x, y: GAUGE.y, width: GAUGE.width, height: GAUGE.height, fill: 'none', stroke: 'var(--c-stage-muted)', 'stroke-width': 1 }),
     fill,
@@ -107,46 +104,54 @@ export function createScene(host: HTMLElement): Scene<BoxValues> {
     );
   }
 
+  const picture = createPicture3d(svg, { cx: 200, cy: 123, scale: 1, yaw: 0, pitch: 0.24 }, (view) => {
+    const width = values.volume * PX_PER_LITER;
+    const [left, right] = [BOX.left, BOX.left + width];
+    const [low, high] = [-BOX.height / 2, BOX.height / 2];
+    const [back, front] = [-BOX.depth / 2, BOX.depth / 2];
+    const frame = (path: Vec3[], bias: number) => view.line(path, '#cbd5e1', 1.8, { bias });
+
+    // glass case: solid floor and left end, back wall tinted, the rest only edges
+    floor(view, left - 5, right, low, BOX.depth, '#475569', 0, 5);
+    view.box([left - 2.5, 0, 0], [5, BOX.height, BOX.depth], '#64748b', { bias: BEHIND / 2 });
+    view.face([[left, low, back], [right, low, back], [right, high, back], [left, high, back]], '#38bdf8', { opacity: 0.1, bias: BEHIND / 2 });
+    frame([[left, high, back], [right, high, back]], BEHIND / 2);
+    frame([[left, high, front], [right, high, front]], 300);
+    frame([[left, low, front], [right, low, front]], 300);
+
+    const lengthX = width - 2 * MOLECULE_R;
+    const lengthY = BOX.height - 2 * MOLECULE_R;
+    for (let i = 0; i < calc.drawn; i += 1) {
+      const m = POOL[i];
+      const speed = SPEED_SCALE * calc.speedFactor * m.factor;
+      const x = left + MOLECULE_R + fold(m.u * lengthX + speed * Math.cos(m.angle) * t, lengthX);
+      const y = high - MOLECULE_R - fold(m.v * lengthY + speed * Math.sin(m.angle) * t, lengthY);
+      view.ball([x, y, depthOf(i)], MOLECULE_R, '#7dd3fc');
+    }
+
+    // the piston hides molecules only when it is turned toward the viewer
+    const toward = view.at([1, 0, 0]).depth > view.at([0, 0, 0]).depth ? 200 : -200;
+    view.box([right + 4, 0, 0], [8, BOX.height, BOX.depth], '#94a3b8', { bias: toward });
+    view.box([right + 22, 0, 0], [28, 7, 7], '#cbd5e1', { bias: 2 * toward });
+    view.box([right + 40, 0, 0], [8, 26, 26], '#94a3b8', { bias: 3 * toward });
+
+    const mark = low - 12;
+    view.line([[left, mark + 4, front], [left, mark, front], [right, mark, front], [right, mark + 4, front]], '#94a3b8', 1);
+    view.label([left + width / 2, mark, front], 'gs-muted', `V = ${formatNumber(values.volume, 0)} L`, { dy: 11 });
+  }, 'gs-halo', { yaw: 0.25, pitch: [0.12, 0.32] });
+
   let values: BoxValues;
   let calc: ReturnType<typeof computeBox>;
   let readoutNow: Readout;
-  let width = 0; // px
   let t = 0; // s of screen time
 
   function layout(): void {
-    width = values.volume * PX_PER_LITER;
-    const right = BOX.x + width;
-    gasFill.setAttribute('width', String(width));
-    walls.setAttribute('d', `M ${right} ${BOX.y} L ${BOX.x} ${BOX.y} L ${BOX.x} ${bottom} L ${right} ${bottom}`);
-    piston.setAttribute('x', String(right));
-    rod.setAttribute('x1', String(right + 8));
-    rod.setAttribute('x2', String(right + 36));
-    handle.setAttribute('x', String(right + 36));
-    dimension.setAttribute('d', `M ${BOX.x} ${bottom + 8} L ${BOX.x} ${bottom + 14} L ${right} ${bottom + 14} L ${right} ${bottom + 8}`);
-    dimensionLabel.setAttribute('x', String(BOX.x + width / 2));
-    dimensionLabel.textContent = `V = ${formatNumber(values.volume, 0)} L`;
     title.textContent = `n = ${formatFixed(values.moles, 1)} mol  ·  T = ${formatNumber(values.temperature, 0)} K  ·  V = ${formatNumber(values.volume, 0)} L`;
     subtitle.textContent = `Faktor laju gambar √(T / 300 K) = ${formatFixed(calc.speedFactor, 2)}`;
     const kPa = calc.pressure / 1000;
     const share = Math.min(1, Math.max(0, Math.log10(kPa / GAUGE.minKPa) / GAUGE.decades));
     fill.setAttribute('width', (GAUGE.width * share).toFixed(1));
     pressureLabel.textContent = `Tekanan P = ${formatNumber(kPa, 1)} kPa`;
-  }
-
-  function draw(): void {
-    const lengthX = width - 2 * MOLECULE_R;
-    const lengthY = BOX.height - 2 * MOLECULE_R;
-    molecules.forEach((circle, i) => {
-      const shown = i < calc.drawn;
-      circle.setAttribute('visibility', shown ? 'visible' : 'hidden');
-      if (!shown) return;
-      const m = POOL[i];
-      const speed = SPEED_SCALE * calc.speedFactor * m.factor;
-      const x = BOX.x + MOLECULE_R + fold(m.u * lengthX + speed * Math.cos(m.angle) * t, lengthX);
-      const y = BOX.y + MOLECULE_R + fold(m.v * lengthY + speed * Math.sin(m.angle) * t, lengthY);
-      circle.setAttribute('cx', x.toFixed(1));
-      circle.setAttribute('cy', y.toFixed(1));
-    });
   }
 
   function makeReadout(): Readout {
@@ -179,18 +184,19 @@ export function createScene(host: HTMLElement): Scene<BoxValues> {
       calc = computeBox(values);
       t = 0;
       layout();
-      draw();
+      picture.redraw();
       readoutNow = makeReadout();
       return readoutNow;
     },
     tick(dt: number): Readout {
       t += dt;
-      draw();
+      picture.redraw();
       return readoutNow;
     },
     reset(): void {
       t = 0;
-      if (values) draw();
+      picture.resetView();
+      if (values) picture.redraw();
     },
     destroy(): void {
       root.remove();

@@ -1,7 +1,7 @@
-// Shared drawing helpers for the Earth, Moon and Sun scenes (SVG, viewBox 0 0 400 300): colours, text with a halo, arrows, half-lit
-// disks, and number formatting (Indonesian decimals, real minus sign, hours and minutes).
+// Shared drawing helpers for the Earth, Moon and Sun scenes (SVG, viewBox 0 0 400 300): colours, text with a halo, lines, disks,
+// and number formatting (Indonesian decimals, real minus sign, hours and minutes).
 import { formatFixed } from '../../../core/format';
-import { arrowPoints, mountSvgRoot, svgEl } from '../../../core/svg';
+import { mountSvgRoot, svgEl } from '../../../core/svg';
 
 export const COLORS = {
   sun: '#facc15',
@@ -19,7 +19,6 @@ const STYLE = `
 .ss-muted { fill: var(--c-stage-muted); font: 10px var(--font-body); }
 .ss-strong { fill: var(--c-stage-text); font: 700 12px var(--font-body); }
 .ss-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.ss-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .ss-dim { stroke: var(--c-stage-muted); stroke-width: 1.2; fill: none; }
 `;
 
@@ -45,34 +44,12 @@ export function label(
   layer.append(svgEl('text', attrs, content));
 }
 
-/** A filled arrow from (x0, y0) to its tip at (x1, y1). */
-export function arrow(layer: SVGElement, x0: number, y0: number, x1: number, y1: number, color: string, thickness = 2): void {
-  const points = arrowPoints(x0, y0, x1, y1, thickness);
-  if (points) layer.append(svgEl('polygon', { points, fill: color }));
-}
-
 export function line(layer: SVGElement, x1: number, y1: number, x2: number, y2: number, cls: string): void {
   layer.append(svgEl('line', { class: cls, x1: px(x1), y1: px(y1), x2: px(x2), y2: px(y2) }));
 }
 
-export function stroke(layer: SVGElement, x1: number, y1: number, x2: number, y2: number, color: string, width: number): void {
-  layer.append(svgEl('line', { x1: px(x1), y1: px(y1), x2: px(x2), y2: px(y2), stroke: color, 'stroke-width': width }));
-}
-
 export function disk(layer: SVGElement, x: number, y: number, r: number, fill: string, attrs: Record<string, string | number> = {}): void {
   layer.append(svgEl('circle', { cx: px(x), cy: px(y), r: px(r), fill, ...attrs }));
-}
-
-/** A disk whose half facing the direction (dx, dy) (a unit vector on the screen) is lit. */
-export function halfLitDisk(layer: SVGElement, x: number, y: number, r: number, dx: number, dy: number, lit: string, dark: string): void {
-  disk(layer, x, y, r, dark);
-  // from one end of the terminator, clockwise over the lit side, to the other end
-  layer.append(
-    svgEl('path', {
-      d: `M${px(x + dy * r)},${px(y - dx * r)} A${px(r)},${px(r)} 0 0 1 ${px(x - dy * r)},${px(y + dx * r)} Z`,
-      fill: lit,
-    }),
-  );
 }
 
 /** Fixed decimals with a real minus sign. */

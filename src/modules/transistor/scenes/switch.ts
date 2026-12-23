@@ -1,12 +1,15 @@
 // Menengah level: the transistor as a switch. An input voltage Vin drives the base through Rb (Vbe = 0.7 V constant, so
 // Ib = (Vin - 0.7 V) / Rb), and a lamp modelled as a fixed 1 kOhm load sits in the collector (Vcc = 10 V). fromInputVoltage()
-// in core/physics/transistor.ts gives the region; the lamp glows with the power share (Ic / Ic,sat)^2 and is fully lit in
+// in core/physics/transistor.ts gives the region. The circuit is drawn as solid parts on a board; the lamp glows with the power share (Ic / Ic,sat)^2 and is fully lit in
 // saturation.
 import { formatNumber } from '../../../core/format';
 import { BASE_EMITTER_VOLTAGE, SATURATION_VOLTAGE, fromInputVoltage } from '../../../core/physics/transistor';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, REGION_COLOR, REGION_NAME, type Box, dot, drawArrow, drawBattery, drawGround, drawLamp, drawLoadLine, drawNpn, drawResistor, drawWire, eng, engText, fixed, mountSvg, rich, sig3 } from './view';
+import type { View3d } from '../../../core/view3d';
+import { createBoard, type Spot } from './board';
+import { COLORS, REGION_COLOR, REGION_NAME, type Box, dot, drawLoadLine, eng, engText, fixed, mountSvg, rich, sig3 } from './view';
 
 export interface SwitchValues {
   input: number; // V
@@ -16,6 +19,7 @@ export interface SwitchValues {
 
 const SUPPLY = 10; // V
 const COLLECTOR_RESISTOR = 1000; // ohm (the lamp, modelled as a fixed resistance)
+const MIDDLE: Spot = [118, 63]; // the board turns about this point
 const PLOT: Box = { x: 58, y: 134, width: 322, height: 118 };
 
 const LAMP_TEXT = { cutoff: 'padam', active: 'menyala sebagian', saturation: 'menyala penuh' } as const;
@@ -25,6 +29,33 @@ export function createScene(host: HTMLElement): Scene<SwitchValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let shown: { values: SwitchValues; op: ReturnType<typeof fromInputVoltage>; glow: number };
+  const picture = createPicture3d(svg, { cx: MIDDLE[0], cy: MIDDLE[1], scale: 1, yaw: 0.12, pitch: 0.2 }, (view) => drawCircuit(view), 'tr-halo', { yaw: 0.22, pitch: [0.05, 0.35] });
+
+  function drawCircuit(view: View3d): void {
+    const { values, op, glow } = shown;
+    const board = createBoard(view, MIDDLE);
+    board.slab(6, 5, 232, 121);
+    const t = board.npn(140, 77);
+    const cx = t.collector[0];
+    board.wire([[130, 14], [166, 14]]);
+    board.wire([[cx, 14], t.collector]);
+    board.lamp(cx, 32, glow);
+    board.wire([t.emitter, [cx, 105]]);
+    board.ground(cx, 105);
+    board.wire([[26, 90], [26, 77], [44, 77]]);
+    board.resistor([42, 77], [92, 77]);
+    board.wire([[92, 77], t.base]);
+    board.battery(26, 95);
+    board.ground(26, 111);
+    board.label(126, 18, 'tr-text', `V_{cc} = ${formatNumber(SUPPLY, 0)} V`, 'end');
+    board.label(cx - 16, 38, 'tr-text', 'lampu, R_{c} = 1 kΩ', 'end');
+    board.label(66, 66, 'tr-text', `R_{b} = ${formatNumber(values.resistor, 0)} kΩ`);
+    board.label(40, 102, 'tr-text', `V_{in} = ${fixed(values.input, 1)} V`, 'start');
+    if (op.baseCurrent > 0) board.arrow([94, 77], [118, 77], COLORS.base);
+    if (op.collectorCurrent > 0) board.arrow([cx + 26, 24], [cx + 26, 46], COLORS.collector);
+    board.label(cx + 12, 98, 'tr-text', `V_{ce} = ${fixed(op.collectorVoltage, 2)} V`, 'start');
+  }
 
   return {
     update(values: SwitchValues) {
@@ -39,28 +70,8 @@ export function createScene(host: HTMLElement): Scene<SwitchValues> {
       const share = op.collectorCurrent / op.saturationCurrent;
       layer.replaceChildren();
 
-      // circuit
-      const t = drawNpn(layer, 140, 80);
-      const cx = t.collector[0];
-      drawWire(layer, [[130, 16], [166, 16]]);
-      drawWire(layer, [[cx, 16], [cx, 23]]);
-      drawLamp(layer, cx, 34, share * share);
-      drawWire(layer, [[cx, 45], t.collector]);
-      drawWire(layer, [t.emitter, [cx, 112]]);
-      drawGround(layer, cx, 112);
-      drawBattery(layer, 30, 96);
-      drawWire(layer, [[30, 91], [30, 80], [44, 80]]);
-      drawResistor(layer, 44, 90, 80);
-      drawWire(layer, [[90, 80], t.base]);
-      drawWire(layer, [[30, 101], [30, 112]]);
-      drawGround(layer, 30, 112);
-      rich(layer, 'tr-text', 126, 20, `V_{cc} = ${formatNumber(SUPPLY, 0)} V`, 'end');
-      rich(layer, 'tr-text', cx - 16, 40, 'lampu, R_{c} = 1 kΩ', 'end');
-      rich(layer, 'tr-text', 67, 70, `R_{b} = ${formatNumber(values.resistor, 0)} kΩ`, 'middle');
-      rich(layer, 'tr-text', 44, 104, `V_{in} = ${fixed(vin, 1)} V`);
-      if (ib > 0) drawArrow(layer, 94, 80, 110, 80, COLORS.base);
-      if (op.collectorCurrent > 0) drawArrow(layer, cx + 22, 26, cx + 22, 44, COLORS.collector);
-      rich(layer, 'tr-text', cx + 12, 100, `V_{ce} = ${fixed(op.collectorVoltage, 2)} V`);
+      shown = { values, op, glow: share * share };
+      picture.redraw();
 
       // results on the right
       const regionLabel = svgEl('text', { class: 'tr-big tr-halo', x: 240, y: 26 });
@@ -123,7 +134,10 @@ export function createScene(host: HTMLElement): Scene<SwitchValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (shown) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

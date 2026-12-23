@@ -1,10 +1,13 @@
-// Dasar level: one logic gate. The chosen gate (AND, OR, NOT, NAND, NOR, XOR, XNOR) is drawn with its standard symbol (a bubble
-// on the inverting gates), the input and output wires colored by logic level, and beside it the truth table from
+// Dasar level: one logic gate. The chosen gate (AND, OR, NOT, NAND, NOR, XOR, XNOR) is a solid in the shape of its standard symbol
+// (a bubble on the inverting gates) on a board, the input and output wires colored by logic level, and beside it the truth table from
 // core/physics/digital-logic.ts with the current row highlighted. NOT uses only input A; its table has two rows. Static scene.
 import { GATE_IDS, GATE_INPUTS, type Bit, type GateId, gateOutput, truthTable } from '../../../core/physics/digital-logic';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, drawBit, drawWire, levelTextColor, mountSvg, px, rich } from './view';
+import type { View3d } from '../../../core/view3d';
+import { createBoard } from './board';
+import { COLORS, drawWire, levelColor, levelTextColor, mountSvg, px, rich, type Pt } from './view';
 
 export interface GatesValues {
   gate: string;
@@ -44,6 +47,8 @@ const Y_A = 78;
 const Y_B = 122;
 const OUT_END = 232;
 const TABLE_X = 286;
+const DEPTH = 18; // px, thickness of the gate
+const BODY_COLOR = '#64748b';
 
 function toGate(value: string): GateId {
   return GATE_IDS.find((g) => g === value) ?? 'and';
@@ -53,30 +58,29 @@ function toBit(value: string | number): Bit {
   return Number(value) === 1 ? 1 : 0;
 }
 
-/** Draws the gate body; returns the x of the output tip (before any bubble) and where the input wires end. */
-function drawGateBody(layer: SVGElement, gate: GateId): { tip: number; inputEnd: number } {
-  if (gate === 'not') {
-    layer.append(svgEl('path', { class: 'dl-gate', d: `M ${BODY_X} 64 L 164 ${MID} L ${BODY_X} 136 Z` }));
-    return { tip: 164, inputEnd: BODY_X };
-  }
+/** Points of a quadratic curve from p0 to p2 with control point p1, both ends included. */
+function bend(p0: Pt, p1: Pt, p2: Pt, parts = 8): Pt[] {
+  return Array.from({ length: parts + 1 }, (_, i): Pt => {
+    const u = i / parts;
+    const mix = (k: 0 | 1) => (1 - u) ** 2 * p0[k] + 2 * u * (1 - u) * p1[k] + u * u * p2[k];
+    return [mix(0), mix(1)];
+  });
+}
+
+/** Outline of the gate body, the x of its output tip (before any bubble) and where the input wires end. */
+function gateBody(gate: GateId): { outline: Pt[]; tip: number; inputEnd: number } {
+  if (gate === 'not') return { outline: [[BODY_X, 64], [164, MID], [BODY_X, 136]], tip: 164, inputEnd: BODY_X };
   if (gate === 'and' || gate === 'nand') {
-    layer.append(svgEl('path', { class: 'dl-gate', d: `M ${BODY_X} ${TOP} H 140 A 40 40 0 0 1 140 ${BOTTOM} H ${BODY_X} Z` }));
-    return { tip: 180, inputEnd: BODY_X };
+    const nose = Array.from({ length: 13 }, (_, i): Pt => [140 + 40 * Math.sin((Math.PI * i) / 12), MID - 40 * Math.cos((Math.PI * i) / 12)]);
+    return { outline: [[BODY_X, TOP], ...nose, [BODY_X, BOTTOM]], tip: 180, inputEnd: BODY_X };
   }
-  // OR family: concave back, pointed front
-  layer.append(
-    svgEl('path', {
-      class: 'dl-gate',
-      d: `M ${BODY_X} ${TOP} Q ${BODY_X + 25} ${MID} ${BODY_X} ${BOTTOM} Q 156 ${BOTTOM} 186 ${MID} Q 156 ${TOP} ${BODY_X} ${TOP} Z`,
-    }),
-  );
-  // the back curve at the input heights lies 8.7 px right of its ends
-  let inputEnd = BODY_X + 8.7;
-  if (gate === 'xor' || gate === 'xnor') {
-    layer.append(svgEl('path', { class: 'dl-part', d: `M ${BODY_X - 10} ${TOP} Q ${BODY_X + 15} ${MID} ${BODY_X - 10} ${BOTTOM}` }));
-    inputEnd = BODY_X - 10 + 8.7;
-  }
-  return { tip: 186, inputEnd };
+  // OR family: concave back, pointed front; the back curve at the input heights lies 8.7 px right of its ends
+  const outline = [
+    ...bend([BODY_X, TOP], [156, TOP], [186, MID]),
+    ...bend([186, MID], [156, BOTTOM], [BODY_X, BOTTOM]).slice(1),
+    ...bend([BODY_X, BOTTOM], [BODY_X + 25, MID], [BODY_X, TOP]).slice(1, -1),
+  ];
+  return { outline, tip: 186, inputEnd: BODY_X + 8.7 - (gate === 'xor' || gate === 'xnor' ? 10 : 0) };
 }
 
 /** Text of the Boolean expression with the current values filled in, for the formula panel. */
@@ -99,6 +103,36 @@ export function createScene(host: HTMLElement): Scene<GatesValues> {
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let shown: { gate: GateId; a: Bit; b: Bit; out: Bit };
+  const picture = createPicture3d(svg, { cx: 140, cy: MID, scale: 1, yaw: 0.2, pitch: 0.28 }, (view) => drawCircuit(view), '', { yaw: 0.3, pitch: [0.05, 0.5] });
+
+  function drawCircuit(view: View3d): void {
+    const { gate, a, b, out } = shown;
+    const board = createBoard(view, [140, MID]);
+    board.slab(6, 48, 274, 152);
+    const { outline, tip, inputEnd } = gateBody(gate);
+    const outStart = INVERTED[gate] ? tip + 10 : tip;
+    board.wire([[outStart - 4, MID], [OUT_END, MID]], levelColor(out));
+    const inputs: [string, number, Bit][] = GATE_INPUTS[gate] === 1 ? [['A', MID, a]] : [['A', Y_A, a], ['B', Y_B, b]];
+    for (const [name, y, bit] of inputs) {
+      board.wire([[42, y], [inputEnd + 4, y]], levelColor(bit));
+      board.bit(34, y, bit);
+      board.label(16, y + 4, 'dl-strong', name);
+    }
+    board.solid(outline, DEPTH, BODY_COLOR);
+    if (gate === 'xor' || gate === 'xnor') {
+      // the second back curve, as a thin bent plate
+      const back = bend([BODY_X - 10, TOP], [BODY_X + 15, MID], [BODY_X - 10, BOTTOM]);
+      for (let i = 1; i < back.length; i += 1) {
+        const [p, q] = [back[i - 1], back[i]];
+        view.face([board.at(...p, 0), board.at(...q, 0), board.at(...q, 17), board.at(...p, 17)], '#475569', { bias: 5 });
+      }
+      view.line(back.map(([x, y]) => board.at(x, y, 17)), '#cbd5e1', 2.4, { bias: 20 });
+    }
+    if (INVERTED[gate]) board.ball(tip + 5, MID, 5.5, '#cbd5e1');
+    board.bit(OUT_END + 8, MID, out);
+    board.label(OUT_END + 26, MID + 4, 'dl-strong', 'Q');
+  }
 
   return {
     update(values: GatesValues) {
@@ -109,31 +143,11 @@ export function createScene(host: HTMLElement): Scene<GatesValues> {
       const out = gateOutput(gate, a, single ? 0 : b);
       layer.replaceChildren();
 
-      // gate and wires
-      rich(layer, 'dl-big', 140, 34, `Gerbang ${NAME[gate]}`, 'middle');
-      const { tip, inputEnd } = drawGateBody(layer, gate);
-      let outStart = tip;
-      if (INVERTED[gate]) {
-        layer.append(svgEl('circle', { class: 'dl-gate', cx: tip + 5, cy: MID, r: 5 }));
-        outStart = tip + 10;
-      }
-      if (single) {
-        drawWire(layer, [[46, MID], [inputEnd, MID]], a);
-        rich(layer, 'dl-strong', 14, MID + 4, 'A', 'middle');
-        drawBit(layer, 34, MID, a);
-      } else {
-        drawWire(layer, [[46, Y_A], [inputEnd, Y_A]], a);
-        drawWire(layer, [[46, Y_B], [inputEnd, Y_B]], b);
-        rich(layer, 'dl-strong', 14, Y_A + 4, 'A', 'middle');
-        rich(layer, 'dl-strong', 14, Y_B + 4, 'B', 'middle');
-        drawBit(layer, 34, Y_A, a);
-        drawBit(layer, 34, Y_B, b);
-      }
-      drawWire(layer, [[outStart, MID], [OUT_END, MID]], out);
-      drawBit(layer, OUT_END + 12, MID, out);
-      rich(layer, 'dl-strong', OUT_END + 30, MID + 4, 'Q', 'middle');
-      rich(layer, 'dl-text', 140, 170, expressionFor(gate), 'middle');
-      if (single) rich(layer, 'dl-muted', 140, 186, 'NOT hanya memakai A; B tidak dipakai.', 'middle');
+      shown = { gate, a, b, out };
+      picture.redraw();
+      rich(layer, 'dl-big', 140, 30, `Gerbang ${NAME[gate]}`, 'middle');
+      rich(layer, 'dl-text', 140, 178, expressionFor(gate), 'middle');
+      if (single) rich(layer, 'dl-muted', 140, 192, 'NOT hanya memakai A; B tidak dipakai.', 'middle');
 
       // truth table
       const rows = truthTable(gate);
@@ -192,7 +206,10 @@ export function createScene(host: HTMLElement): Scene<GatesValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (shown) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

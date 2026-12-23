@@ -13,9 +13,11 @@ import {
   temperatureChange,
   waterDensity,
 } from '../../../core/physics/thermal-expansion';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, changeColor, factor, fixed, mountSvg, pathOf, px, rich, sig, signed } from './view';
+import type { View3d } from '../../../core/view3d';
+import { COLORS, changeColor, factor, fixed, mountSvg, pathOf, px, revolve, rich, sig, signed, stageSpace } from './view';
 
 export interface LiquidValues {
   liquid: string;
@@ -27,8 +29,9 @@ export interface LiquidValues {
 
 /** Colours are markers only. */
 const LIQUID_COLOR: Record<string, string> = { ethanol: '#c084fc', glycerin: '#fbbf24', mercury: '#a1a1aa', water: '#38bdf8' };
-const NECK = { x0: 52, x1: 72, brim: 40, bottom: 104 };
-const CUP = { x0: 114, x1: 144, bottom: 190, top: 124 };
+const NECK = { x: 60, r: 10, brim: 40, bottom: 104 };
+const BODY = { r: 42, bottom: 188 };
+const CUP = { x: 129, r: 14, bottom: 188, top: 122 };
 /** Pixels for 1 % of V0, in the neck and in the cup. */
 const PER_PERCENT = 26;
 const CHART = { x0: 240, x1: 388, y0: 190, y1: 34, tMax: 40 };
@@ -53,6 +56,9 @@ export function createScene(host: HTMLElement): Scene<LiquidValues> {
   );
   const layer = svgEl('g');
   svg.append(layer);
+  const space = stageSpace(90, 130);
+  let paint: (view: View3d) => void = () => {};
+  const picture = createPicture3d(svg, space.camera, (view) => paint(view), 'te-halo', { yaw: 0.35, pitch: [0.1, 0.3] });
   let readout: Readout;
 
   return {
@@ -74,43 +80,44 @@ export function createScene(host: HTMLElement): Scene<LiquidValues> {
       rich(layer, 'te-muted', 8, 14, `Penuh pada 20 °C: V_{0} = ${V0} mL`);
       const dropPx = over < 0 ? (-over / V0) * 100 * PER_PERCENT : 0;
       const surface = NECK.brim + dropPx;
-      layer.append(
-        svgEl('path', {
-          d: `M${NECK.x0} ${px(surface)}V${NECK.bottom}L18 190H106L${NECK.x1} ${NECK.bottom}V${px(surface)}Z`,
-          fill: color,
-          'fill-opacity': 0.6,
-        }),
-        svgEl('path', {
-          d: `M${NECK.x0} ${NECK.brim}V${NECK.bottom}L18 190H106L${NECK.x1} ${NECK.bottom}V${NECK.brim}`,
-          fill: 'none',
-          stroke: COLORS.glass,
-          'stroke-width': 2,
-          'stroke-linejoin': 'round',
-        }),
-        svgEl('line', { x1: NECK.x0, x2: NECK.x1, y1: px(surface), y2: px(surface), stroke: '#ffffff', 'stroke-width': 1.5 }),
-      );
-      for (const p of [0, 1, 2]) {
-        const y = NECK.brim + p * PER_PERCENT;
-        layer.append(svgEl('line', { class: 'te-axis', x1: NECK.x0 - 7, x2: NECK.x0 - 2, y1: y, y2: y }));
-        rich(layer, 'te-muted', NECK.x0 - 10, y + 3, p === 0 ? '0' : `−${fixed((p * V0) / 100, 0)} mL`, 'end');
-      }
-      rich(layer, 'te-text', 62, 180, liq.name, 'middle');
-
-      // ---- measuring cup for the overflow
       const fillPx = over > 0 ? (over / V0) * 100 * PER_PERCENT : 0;
-      if (fillPx > 0) {
-        layer.append(svgEl('rect', { x: CUP.x0, y: px(CUP.bottom - fillPx), width: CUP.x1 - CUP.x0, height: px(fillPx), fill: color, 'fill-opacity': 0.8 }));
-        layer.append(
-          svgEl('path', { d: `M${NECK.x1} ${NECK.brim}C100 ${NECK.brim - 6} 128 50 129 ${CUP.top - 8}`, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-dasharray': '2 6', 'stroke-linecap': 'round' }),
-        );
-      }
-      layer.append(svgEl('path', { d: `M${CUP.x0} ${CUP.top}V${CUP.bottom}H${CUP.x1}V${CUP.top}`, fill: 'none', stroke: COLORS.glass, 'stroke-width': 2 }));
-      for (const p of [0, 1, 2]) {
-        const y = CUP.bottom - p * PER_PERCENT;
-        layer.append(svgEl('line', { class: 'te-axis', x1: CUP.x1 + 2, x2: CUP.x1 + 7, y1: y, y2: y }));
-        rich(layer, 'te-muted', CUP.x1 + 10, y + 3, p === 0 ? '0' : `${fixed((p * V0) / 100, 0)} mL`);
-      }
-      rich(layer, 'te-muted', (CUP.x0 + CUP.x1) / 2, 204, 'tumpahan', 'middle');
+      paint = (view) => {
+        const { at, column, glass, mark, text } = space;
+        const foot = at(NECK.x, BODY.bottom);
+        const shoulder = BODY.bottom - NECK.bottom;
+        view.box(at(92, BODY.bottom + 3), [172, 6, 100], '#334155', { bias: -3000 });
+        // liquid up to its surface, then the glass around it
+        revolve(view, foot, 'y', [[0, BODY.r - 2], [shoulder, NECK.r - 1]], color, { bias: -500 });
+        column(view, NECK.x, NECK.bottom, surface, NECK.r - 1, color, { bias: -300 });
+        revolve(view, foot, 'y', [[0, BODY.r], [shoulder, NECK.r]], '#e2e8f0', { opacity: 0.08, bias: 100 });
+        glass(view, NECK.x, NECK.bottom, NECK.brim, NECK.r);
+        for (const p of [0, 1, 2]) {
+          const y = NECK.brim + p * PER_PERCENT;
+          mark(view, NECK.x - NECK.r - 7, y, NECK.x - NECK.r - 2, y, COLORS.before, 1);
+          text(view, 'te-muted', NECK.x - NECK.r - 9, y + 3, p === 0 ? '0' : `−${fixed((p * V0) / 100, 0)} mL`, 'end');
+        }
+        text(view, 'te-text', NECK.x, 172, liq.name, 'middle');
+
+        // ---- measuring cup for the overflow
+        column(view, CUP.x, CUP.bottom, CUP.bottom - fillPx, CUP.r - 1, color, { bias: -300 });
+        glass(view, CUP.x, CUP.bottom, CUP.top, CUP.r);
+        if (fillPx > 0) {
+          for (let i = 0; i <= 8; i += 1) {
+            // drops along a curve from the brim into the cup
+            const [u, w] = [i / 8, 1 - i / 8];
+            const x = w * w * (NECK.x + NECK.r) + 2 * w * u * CUP.x + u * u * CUP.x;
+            const y = w * w * NECK.brim + 2 * w * u * (NECK.brim - 4) + u * u * (CUP.top + 4);
+            view.ball(at(x, y), 1.8, color, { bias: 300 });
+          }
+        }
+        for (const p of [0, 1, 2]) {
+          const y = CUP.bottom - p * PER_PERCENT;
+          mark(view, CUP.x + CUP.r + 2, y, CUP.x + CUP.r + 7, y, COLORS.before, 1);
+          text(view, 'te-muted', CUP.x + CUP.r + 10, y + 3, p === 0 ? '0' : `${fixed((p * V0) / 100, 0)} mL`);
+        }
+        text(view, 'te-muted', CUP.x, CUP.bottom + 17, 'tumpahan', 'middle');
+      };
+      picture.redraw();
 
       // ---- chart: volume of the liquid and of the inside of the flask
       const temps = Array.from({ length: 81 }, (_, i) => i / 2);
@@ -206,7 +213,10 @@ export function createScene(host: HTMLElement): Scene<LiquidValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      picture.redraw();
+    },
     destroy() {
       root.remove();
     },

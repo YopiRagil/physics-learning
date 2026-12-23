@@ -1,4 +1,4 @@
-// Lanjut level: a laser cavity. Top: the full mirror (R1 = 1), the rod of length L and the output mirror R2, with the output
+// Lanjut level: a laser cavity in 3D. Top: the round full mirror (R1 = 1), the rod of length L and the output mirror R2, with the output
 // beam whose thickness grows with the output power (no beam at or below threshold). Bottom left: output power against pump rate
 // (axis wide enough to show both the threshold and the 300 % pump), the threshold line and the chosen point. Bottom right:
 // threshold gain g_th = alpha + ln(1/(R1 R2))/(2L), threshold inversion, threshold pump rate, pump rate, round-trip gain without
@@ -21,9 +21,11 @@ import {
   ROD_RADIUS,
   type LaserMedium,
 } from '../../../core/physics/laser';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, MEDIA_NOTE, fixed, laserColor, mediumOf, mountSvg, powerText, powerParts, px, photon, rich, sci, sig, sigOrSci, shortName, visibilityText, wavelengthNm } from './view';
+import type { Vec3, View3d } from '../../../core/view3d';
+import { COLORS, MEDIA_NOTE, bar, fixed, laserColor, mediumOf, mountSvg, powerText, powerParts, px, photon, rich, sci, sig, sigOrSci, shortName, visibilityText, wavelengthNm } from './view';
 
 export interface CavityValues {
   medium: string;
@@ -43,7 +45,9 @@ const LIGHT_SPEED = 70;
 const PACKETS = 5;
 const GLOW = 8;
 const GLOW_TIME = 1.8;
-const CAV = { x0: 40, axisY: 60, half: 28, pxPerCm: 12 };
+const CAV = { x0: 40, half: 25, pxPerCm: 12 };
+const MIDDLE = 216; // stage x about which the cavity turns
+const BEAM_END = 392;
 
 /** Largest output power of a medium over the slider ranges (R2 50..99 %, L 5..20 cm, pump 300 %), for the beam thickness. */
 const maxPower = new Map<string, number>();
@@ -67,6 +71,52 @@ export function createScene(host: HTMLElement): Scene<CavityValues> {
   let readout: Readout;
   let values: CavityValues;
   let time: number = 0; // s since Mulai
+  let shown: { four: boolean; R2: number; above: boolean; color: string; beam: number };
+  const picture = createPicture3d(svg, { cx: MIDDLE, cy: 58, scale: 1, yaw: 0.2, pitch: 0.22 }, (view) => drawCavity(view), 'ls-halo', { yaw: 0.15, pitch: [0.05, 0.32] });
+
+  function drawCavity(view: View3d): void {
+    const { four, R2, above, color, beam } = shown;
+    const at = (x: number, y = 0, z = 0): Vec3 => [x - MIDDLE, y, z];
+    const rodX0 = CAV.x0 + 12;
+    const rodX1 = rodX0 + values.length * CAV.pxPerCm;
+    const m2x = rodX1 + 8;
+    bar(view, at(CAV.x0), at(CAV.x0 + 6), CAV.half, COLORS.mirror, { bias: -400 });
+    bar(view, at(rodX0), at(rodX1), 12, four ? COLORS.yagRod : COLORS.rubyRod, { opacity: 0.5 });
+    bar(view, at(m2x), at(m2x + 6), CAV.half, COLORS.mirror, { opacity: 0.25 + 0.7 * R2, bias: 400 });
+    if (above) {
+      // light bouncing between the mirrors
+      for (const y of [-4, 4]) view.line([at(CAV.x0 + 6, y), at(m2x, y)], color, 1.5, { opacity: 0.8, bias: 100, ...(four ? { dash: '4 3' } : {}) });
+      const from = CAV.x0 + 8;
+      const size = 16;
+      const way = m2x - 2 - from - size;
+      for (let i = 0; i < PACKETS; i += 1) {
+        const s = (time * LIGHT_SPEED + (2 * way * i) / PACKETS) % (2 * way);
+        if (s < way) photon(view, at(from + s, 4), size, 0, '#ffffff', { dashed: four });
+        else photon(view, at(from + size + (2 * way - s), -4), size, Math.PI, '#ffffff', { dashed: four });
+      }
+      // the output beam, white marks run along it
+      const [start, end] = [at(m2x + 6), at(BEAM_END - 9)];
+      view.line([start, end], color, beam, { bias: 500, ...(four ? { dash: '6 8' } : {}) });
+      const marks = (time * LIGHT_SPEED) % 24;
+      for (let x = m2x + 8 + marks; x < BEAM_END - 18; x += 24) view.line([at(x), at(x + 9)], '#ffffff', Math.max(1, beam / 3), { bias: 501, opacity: 0.55 });
+      const wing = beam / 2 + 4;
+      view.face([at(BEAM_END), at(BEAM_END - 9, wing), at(BEAM_END - 9, -wing)], color, { bias: 502 });
+    } else {
+      // spontaneous photons leave the rod in all directions
+      for (let i = 0; i < GLOW; i += 1) {
+        const clock = time / GLOW_TIME + i / GLOW;
+        const birth = Math.floor(clock) * GLOW + i;
+        const age = clock % 1;
+        const angle = birth * 2.4;
+        const x = rodX0 + 6 + (rodX1 - rodX0 - 12) * ((birth * 0.618034) % 1);
+        photon(view, at(x + Math.cos(angle) * age * 16, Math.sin(angle) * age * 16, 26 * age * Math.sin(birth * 1.7)), 14, angle, color, { dashed: four, opacity: Math.min(1, 4 * (1 - age)) });
+      }
+    }
+    const under = -CAV.half - 1;
+    view.label(at(CAV.x0 + 3, under), 'ls-small', 'R_{1}', { dy: 13 });
+    view.label(at(m2x + 3, under), 'ls-small', 'R_{2}', { dy: 13 });
+    view.label(at((rodX0 + rodX1) / 2, under), 'ls-small', `L = ${values.length} cm`, { dy: 13 });
+  }
 
   const render = (): Readout => {
     const m = mediumOf(values.medium);
@@ -93,69 +143,13 @@ export function createScene(host: HTMLElement): Scene<CavityValues> {
 
     // ---- cavity
     rich(layer, 'ls-muted', 8, 13, `Rongga ${shortName(m)}: R_{1} = 100 %, R_{2} = ${values.reflectivity} %, L = ${values.length} cm`);
-    const rodX0 = CAV.x0 + 12;
-    const rodX1 = rodX0 + values.length * CAV.pxPerCm;
-    const m2x = rodX1 + 8;
-    const top = CAV.axisY - CAV.half;
-    layer.append(svgEl('rect', { x: CAV.x0, y: top, width: 6, height: 2 * CAV.half, fill: COLORS.mirror }));
-    layer.append(svgEl('rect', { x: px(m2x), y: top, width: 6, height: 2 * CAV.half, fill: COLORS.mirror, 'fill-opacity': px(0.25 + 0.7 * R2) }));
-    layer.append(
-      svgEl('rect', {
-        x: px(rodX0),
-        y: CAV.axisY - 12,
-        width: px(rodX1 - rodX0),
-        height: 24,
-        rx: 3,
-        fill: four ? COLORS.yagRod : COLORS.rubyRod,
-        'fill-opacity': 0.45,
-        stroke: four ? COLORS.yagRod : COLORS.rubyRod,
-      }),
-    );
-    // light bouncing between the mirrors when lasing
+    shown = { four, R2, above, color: lc, beam: 2 + 12 * Math.sqrt(P / largestPower(m)) };
+    picture.redraw();
     if (above) {
-      const attrs: Record<string, string | number> = { x1: CAV.x0 + 6, x2: px(m2x), stroke: lc, 'stroke-width': 1.5, opacity: 0.8 };
-      if (four) attrs['stroke-dasharray'] = '4 3';
-      layer.append(svgEl('line', { ...attrs, y1: CAV.axisY - 4, y2: CAV.axisY - 4 }), svgEl('line', { ...attrs, y1: CAV.axisY + 4, y2: CAV.axisY + 4 }));
-    }
-    if (above) {
-      const from = CAV.x0 + 8;
-      const span = m2x - 2 - from;
-      const size = 16;
-      const way = span - size;
-      for (let i = 0; i < PACKETS; i += 1) {
-        const s = (time * LIGHT_SPEED + (2 * way * i) / PACKETS) % (2 * way);
-        if (s < way) photon(layer, from + s, CAV.axisY - 4, size, 0, '#ffffff', 0, four);
-        else photon(layer, from + size + (2 * way - s), CAV.axisY + 4, size, Math.PI, '#ffffff', 0, four);
-      }
+      rich(layer, 'ls-text', BEAM_END, 113, `berkas keluar: P = ${powerText(P)}`, 'end', four ? undefined : lc);
+      if (four) rich(layer, 'ls-small', BEAM_END, 125, '1064 nm: inframerah, tidak tampak', 'end');
     } else {
-      for (let i = 0; i < GLOW; i += 1) {
-        const clock = time / GLOW_TIME + i / GLOW;
-        const birth = Math.floor(clock) * GLOW + i;
-        const age = clock % 1;
-        const angle = birth * 2.4;
-        const start = rodX0 + 6 + (rodX1 - rodX0 - 12) * ((birth * 0.618034) % 1);
-        const g = svgEl('g', { opacity: px(Math.min(1, 4 * (1 - age))) });
-        photon(g, start + Math.cos(angle) * age * 16, CAV.axisY + Math.sin(angle) * age * 16, 14, angle, lc, 0, four);
-        layer.append(g);
-      }
-    }
-    rich(layer, 'ls-small', CAV.x0 + 3, top + 2 * CAV.half + 12, 'R_{1}', 'middle');
-    rich(layer, 'ls-small', m2x + 3, top + 2 * CAV.half + 12, 'R_{2}', 'middle');
-    rich(layer, 'ls-small', (rodX0 + rodX1) / 2, top + 2 * CAV.half + 12, `L = ${values.length} cm`, 'middle');
-
-    const beamX0 = m2x + 6;
-    const beamX1 = 392;
-    if (above) {
-      const thickness = 2 + 12 * Math.sqrt(P / largestPower(m));
-      const attrs: Record<string, string | number> = { x1: px(beamX0), x2: beamX1 - 8, y1: CAV.axisY, y2: CAV.axisY, stroke: lc, 'stroke-width': px(thickness) };
-      if (four) attrs['stroke-dasharray'] = '6 3';
-      layer.append(svgEl('line', attrs));
-      layer.append(svgEl('line', { x1: px(beamX0), x2: beamX1 - 8, y1: CAV.axisY, y2: CAV.axisY, stroke: '#ffffff', 'stroke-width': px(Math.max(1, thickness / 3)), 'stroke-opacity': 0.55, 'stroke-dasharray': '9 15', 'stroke-dashoffset': px(-((time * LIGHT_SPEED) % 24)) }));
-      layer.append(svgEl('polygon', { points: `${beamX1},${CAV.axisY} ${beamX1 - 9},${px(CAV.axisY - thickness / 2 - 4)} ${beamX1 - 9},${px(CAV.axisY + thickness / 2 + 4)}`, fill: lc }));
-      rich(layer, 'ls-text', beamX1, 112, `berkas keluar: P = ${powerText(P)}`, 'end', four ? undefined : lc);
-      if (four) rich(layer, 'ls-small', beamX1, 124, '1064 nm: inframerah, tidak tampak', 'end');
-    } else {
-      rich(layer, 'ls-text', beamX1, 112, atThreshold ? 'tepat di ambang: belum ada berkas' : 'tidak ada berkas: di bawah ambang', 'end', COLORS.loss);
+      rich(layer, 'ls-text', BEAM_END, 113, atThreshold ? 'tepat di ambang: belum ada berkas' : 'tidak ada berkas: di bawah ambang', 'end', COLORS.loss);
     }
 
     // ---- chart of P against W
@@ -249,6 +243,7 @@ export function createScene(host: HTMLElement): Scene<CavityValues> {
     },
     reset() {
       time = 0;
+      picture.resetView();
       if (values) render();
     },
     destroy() {

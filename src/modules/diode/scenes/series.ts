@@ -1,11 +1,14 @@
 // Menengah level: a battery E in series with a resistor R and a forward silicon diode (ideal Shockley model, Is = 1 pA, 300 K).
 // The operating point is where the load line I = (E - V) / R meets the diode curve; it is found by operatingPoint() in
-// core/physics/diode.ts and drawn on a plot of I against the diode voltage, together with a small circuit diagram.
+// core/physics/diode.ts and drawn on a plot of I against the diode voltage, together with the circuit as solid parts on a board.
 import { formatNumber } from '../../../core/format';
 import { diodeCurrent, operatingPoint } from '../../../core/physics/diode';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, type Box, type Pt, addText, dot, drawBattery, drawClipped, drawDiode, drawFrame, drawResistor, drawWire, eng, engText, linear, mountSvg, xTicks, yTicks } from './view';
+import type { View3d } from '../../../core/view3d';
+import { createBoard } from './board';
+import { COLORS, type Box, type Pt, addText, dot, drawClipped, drawFrame, eng, engText, linear, mountSvg, xTicks, yTicks } from './view';
 
 export interface SeriesValues {
   source: number; // V
@@ -23,21 +26,29 @@ export function createScene(host: HTMLElement): Scene<SeriesValues> {
   svg.append(layer);
   let readout: Readout;
 
-  function drawCircuit(e: number, r: number, vd: number, vr: number, current: number): void {
-    const left = 34;
-    const right = 196;
-    const top = 26;
-    const bottom = 84;
+  let shown: { e: number; r: number; current: number };
+  const picture = createPicture3d(svg, { cx: 111, cy: 48, scale: 1, yaw: 0.15, pitch: 0.25 }, (view) => drawCircuit(view), 'dd-halo', { yaw: 0.25, pitch: [0.05, 0.4] });
+
+  function drawCircuit(view: View3d): void {
+    const { e, r, current } = shown;
+    const board = createBoard(view, [111, 48]);
+    const [left, right, top, bottom] = [36, 190, 28, 84];
     const mid = (top + bottom) / 2;
-    drawWire(layer, [[left, mid - 6], [left, top], [70, top]]);
-    drawResistor(layer, 70, 128, top);
-    drawDiode(layer, 128, right, top, 166);
-    drawWire(layer, [[right, top], [right, bottom], [left, bottom], [left, mid + 6]]);
-    drawBattery(layer, left, mid);
-    addText(layer, 'dd-strong', left + 16, mid + 4, `E = ${formatNumber(e, 0)} V`);
-    addText(layer, 'dd-text', 99, top - 11, `R = ${formatNumber(r, 0)} Ω`, 'middle');
-    addText(layer, 'dd-text', 166, top - 11, 'dioda', 'middle');
-    addText(layer, 'dd-muted', 115, bottom - 6, `arus I = ${engText(current, 'A')} →`, 'middle');
+    board.slab(16, 3, 206, 94);
+    board.wire([[left, mid], [left, top], [70, top]]);
+    board.resistor([66, top], [130, top]);
+    board.wire([[130, top], [right, top], [right, bottom], [left, bottom], [left, mid]]);
+    board.diode(162, top);
+    board.battery(left, mid);
+    // round the loop from + to −: to the left along the bottom wire
+    view.arrow(board.at(150, bottom), board.at(80, bottom), '#facc15', 2.5, { bias: 100 });
+    board.label(left + 16, mid + 2, 'dd-strong', `E = ${formatNumber(e, 0)} V`, 'start');
+    board.label(98, top - 12, 'dd-text', `R = ${formatNumber(r, 0)} Ω`);
+    board.label(162, top - 14, 'dd-text', 'dioda');
+    board.label(130, bottom - 9, 'dd-text', `arus I = ${engText(current, 'A')}`);
+  }
+
+  function drawResults(vd: number, vr: number, current: number): void {
     // the three results on the right of the circuit
     for (const [cls, y, sub, rest] of [['dd-strong', 32, 'd', `${formatNumber(vd, 3)} V`], ['dd-text', 50, 'R', engText(vr, 'V')]] as const) {
       const text = svgEl('text', { class: `${cls} dd-halo`, x: 214, y });
@@ -108,7 +119,9 @@ export function createScene(host: HTMLElement): Scene<SeriesValues> {
       const op = operatingPoint(e, r, TEMPERATURE);
       const rough = (e - ROUGH_DROP) / r;
       layer.replaceChildren();
-      drawCircuit(e, r, op.voltage, op.resistorVoltage, op.current);
+      shown = { e, r, current: op.current };
+      picture.redraw();
+      drawResults(op.voltage, op.resistorVoltage, op.current);
       drawPlot(e, r, op.voltage, op.current);
       readout = {
         formulaHtml:
@@ -130,7 +143,10 @@ export function createScene(host: HTMLElement): Scene<SeriesValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (shown) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

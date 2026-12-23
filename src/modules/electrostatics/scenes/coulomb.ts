@@ -1,9 +1,10 @@
 // Dasar level: Coulomb force between two point charges, F = k q1 q2 / r^2, with a force-versus-distance graph.
-// Static scene: it only redraws when a slider changes.
+// Static scene: it only redraws when a slider changes or the learner turns it.
 import { COULOMB_CONSTANT } from '../../../core/physics/constants';
 import { coulombForce, coulombKind } from '../../../core/physics/electric';
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { createPicture3d, floor } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
 import { COLORS, chargeColor, chargeSign, chargeText, mountSvg } from './view';
 
@@ -15,7 +16,8 @@ const Q_MAX = 10;
 
 // Drawing geometry (viewBox 0 0 400 300).
 const CENTER_X = 200;
-const BODY_Y = 100;
+const BODY_Y = 96;
+const FLOOR = -44; // world px below the charges
 const SEP_MIN = 90;
 const SEP_MAX = 240;
 const ARROW_LENGTH = 34;
@@ -70,20 +72,7 @@ function formatForce(value: number): string {
 export function createScene(host: HTMLElement): Scene<CoulombValues> {
   const { root, svg } = mountSvg(host, 'Dua muatan titik saling menarik atau menolak, dengan grafik gaya terhadap jarak');
 
-  const bodyA = svgEl('circle', { cy: BODY_Y });
-  const bodyB = svgEl('circle', { cy: BODY_Y });
-  const signA = svgEl('text', { class: 'es-sign', 'text-anchor': 'middle', y: BODY_Y + 6 });
-  const signB = svgEl('text', { class: 'es-sign', 'text-anchor': 'middle', y: BODY_Y + 6 });
-  const nameA = svgEl('text', { class: 'es-strong', 'text-anchor': 'middle', y: BODY_Y + 40 });
-  const nameB = svgEl('text', { class: 'es-strong', 'text-anchor': 'middle', y: BODY_Y + 40 });
-  const arrowA = svgEl('polygon', { fill: COLORS.total });
-  const arrowB = svgEl('polygon', { fill: COLORS.total });
-  const labelA = svgEl('text', { class: 'es-strong', 'text-anchor': 'middle' }, 'F');
-  const labelB = svgEl('text', { class: 'es-strong', 'text-anchor': 'middle' }, 'F');
   const kindLabel = svgEl('text', { class: 'es-strong', x: 200, y: 22, 'text-anchor': 'middle' });
-  const dimLine = svgEl('line', { class: 'es-dim', y1: 156, y2: 156 });
-  const dimLabel = svgEl('text', { class: 'es-text', y: 172, 'text-anchor': 'middle' });
-
   // The curve shape is F proportional to 1 / r^2, normalised to its value at r = 0.1 m.
   const curve = svgEl('polyline', { fill: 'none', stroke: 'var(--c-trail)', 'stroke-width': 2 });
   const curvePoints: string[] = [];
@@ -100,9 +89,6 @@ export function createScene(host: HTMLElement): Scene<CoulombValues> {
   svg.append(
     svgEl('text', { class: 'es-muted', x: 10, y: 18 }, 'Dua muatan titik'),
     kindLabel,
-    bodyA, bodyB, signA, signB, nameA, nameB,
-    arrowA, arrowB, labelA, labelB,
-    dimLine, dimLabel,
     svgEl('text', { class: 'es-muted', x: GRAPH.x0, y: GRAPH.yTop - 12 }, 'Besar gaya F terhadap jarak r (pada muatan saat ini)'),
     svgEl('path', { class: 'es-axis', d: `M${GRAPH.x0},${GRAPH.yTop - 4} V${GRAPH.yBottom} H${GRAPH.x1}` }),
     svgEl('text', { class: 'es-muted', x: GRAPH.x0 - 6, y: GRAPH.yBottom + 4, 'text-anchor': 'end' }, '0 N'),
@@ -120,50 +106,31 @@ export function createScene(host: HTMLElement): Scene<CoulombValues> {
 
   const xOfR = (r: number): number => GRAPH.x0 + ((r - R_MIN) / (R_MAX - R_MIN)) * (GRAPH.x1 - GRAPH.x0);
 
-  function draw(): void {
-    const sep = SEP_MIN + ((values.r - R_MIN) / (R_MAX - R_MIN)) * (SEP_MAX - SEP_MIN);
-    const xa = CENTER_X - sep / 2;
-    const xb = CENTER_X + sep / 2;
-    const bodies: [SVGCircleElement, SVGTextElement, SVGTextElement, number, number, string][] = [
-      [bodyA, signA, nameA, xa, values.q1, 'q₁'],
-      [bodyB, signB, nameB, xb, values.q2, 'q₂'],
-    ];
-    for (const [body, sign, name, x, q, label] of bodies) {
-      body.setAttribute('cx', String(x));
-      body.setAttribute('r', String(chargeRadius(q)));
-      body.setAttribute('fill', chargeColor(q));
-      sign.setAttribute('x', String(x));
-      sign.textContent = chargeSign(q);
-      name.setAttribute('x', String(x));
-      name.textContent = `${label} = ${chargeText(q, 'µC')}`;
-    }
-
-    kindLabel.textContent = KIND_TEXT[calc.kind];
-    const ay = BODY_Y - Math.max(chargeRadius(values.q1), chargeRadius(values.q2)) - 18;
-    if (calc.kind === 'nol') {
-      arrowA.setAttribute('points', '');
-      arrowB.setAttribute('points', '');
-      labelA.textContent = '';
-      labelB.textContent = '';
-    } else {
+  const picture = createPicture3d(svg, { cx: CENTER_X, cy: BODY_Y, scale: 1, yaw: 0.15, pitch: 0.22 }, (view) => {
+    const half = (SEP_MIN + ((values.r - R_MIN) / (R_MAX - R_MIN)) * (SEP_MAX - SEP_MIN)) / 2;
+    floor(view, -184, 184, FLOOR, 76, '#334155');
+    // one height for both arrows, just above the larger charge
+    const arrowY = Math.max(chargeRadius(values.q1), chargeRadius(values.q2)) + 18;
+    const bodies: [number, number, string][] = [[-half, values.q1, 'q₁'], [half, values.q2, 'q₂']];
+    for (const [x, q, name] of bodies) {
+      view.cylinder([x, FLOOR, 0], 9, 3, '#94a3b8');
+      view.line([[x, FLOOR + 3, 0], [x, -chargeRadius(q), 0]], '#e2e8f0', 3, { opacity: 0.7 }); // insulating stand
+      view.ball([x, 0, 0], chargeRadius(q), chargeColor(q), { bias: 20 });
+      view.label([x, 0, 0], 'es-sign', chargeSign(q), { dy: 6 });
+      view.label([x, FLOOR, 38], 'es-strong', `${name} = ${chargeText(q, 'µC')}`, { dy: -4 });
+      if (calc.kind === 'nol') continue;
       // Repulsion: each charge is pushed away from the other. Attraction: each is pulled toward the other.
-      const dirA = calc.kind === 'tolak' ? -1 : 1; // direction of the force on the left charge (-1 = left); the right one gets the opposite
-      const thickness = arrowThickness(calc.magnitude);
-      arrowA.setAttribute('points', arrowPoints(xa, ay, xa + dirA * ARROW_LENGTH, ay, thickness));
-      arrowB.setAttribute('points', arrowPoints(xb, ay, xb - dirA * ARROW_LENGTH, ay, thickness));
-      labelA.textContent = 'F';
-      labelB.textContent = 'F';
-      labelA.setAttribute('x', String(xa + (dirA * ARROW_LENGTH) / 2));
-      labelB.setAttribute('x', String(xb - (dirA * ARROW_LENGTH) / 2));
-      labelA.setAttribute('y', String(ay - 14));
-      labelB.setAttribute('y', String(ay - 14));
+      const direction = Math.sign(x) * (calc.kind === 'tolak' ? 1 : -1);
+      view.arrow([x, arrowY, 0], [x + direction * ARROW_LENGTH, arrowY, 0], COLORS.total, arrowThickness(calc.magnitude), { bias: 40 });
+      view.label([x + (direction * ARROW_LENGTH) / 2, arrowY, 0], 'es-strong', 'F', { dy: -12 });
     }
+    view.line([[-half, FLOOR, 0], [half, FLOOR, 0]], 'var(--c-stage-muted)', 1, { dash: '3 3', bias: -100 });
+    view.label([0, FLOOR, 38], 'es-text', `r = ${formatFixed(values.r, 2)} m`, { dy: 20 });
+  }, 'es-halo', { yaw: 0.3, pitch: [0.08, 0.36] });
 
-    dimLine.setAttribute('x1', String(xa));
-    dimLine.setAttribute('x2', String(xb));
-    dimLabel.setAttribute('x', String(CENTER_X));
-    dimLabel.textContent = `r = ${formatFixed(values.r, 2)} m`;
-
+  function draw(): void {
+    picture.redraw();
+    kindLabel.textContent = KIND_TEXT[calc.kind];
     const atMin = computeCoulomb({ q1: values.q1, q2: values.q2, r: R_MIN }).magnitude;
     topLabel.textContent = `${formatForce(atMin)} N`;
     marker.setAttribute('cx', String(xOfR(values.r)));
@@ -206,7 +173,10 @@ export function createScene(host: HTMLElement): Scene<CoulombValues> {
     tick(): Readout {
       return readout();
     },
-    reset(): void {},
+    reset(): void {
+      picture.resetView();
+      if (calc) picture.redraw();
+    },
     destroy(): void {
       root.remove();
     },

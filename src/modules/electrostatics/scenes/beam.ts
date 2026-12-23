@@ -5,8 +5,10 @@
 import { ELECTRON_MASS, ELEMENTARY_CHARGE, PROTON_MASS, SPEED_OF_LIGHT } from '../../../core/physics/constants';
 import { beamDeflection, energyGain, joulesToElectronvolts, type BeamResult } from '../../../core/physics/electric';
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
-import { setSvgText, svgEl } from '../../../core/svg';
+import { createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3 } from '../../../core/view3d';
 import { COLORS, mountSvg } from './view';
 
 // Fixed tube geometry, in m (stated on the page).
@@ -35,10 +37,10 @@ const PARTICLES: Record<ParticleId, ParticleKind> = {
   proton: { id: 'proton', name: 'Proton', charge: ELEMENTARY_CHARGE, mass: PROTON_MASS },
 };
 
-// Drawing geometry (viewBox 0 0 400 300). One scale for both axes, so the picture is to scale.
+// Drawing geometry in world px, x from the middle of the stage and y up from the axis of the tube. One scale for both axes, so
+// the picture is to scale.
 const PX_PER_M = 2100;
-const CY = 150;
-const X_CATHODE = 30;
+const X_CATHODE = -170;
 const X_ANODE = X_CATHODE + GUN_GAP * PX_PER_M;
 const X_PLATE_END = X_ANODE + PLATE_LENGTH * PX_PER_M;
 const X_SCREEN = X_PLATE_END + SCREEN_DISTANCE * PX_PER_M;
@@ -47,7 +49,9 @@ const HALF_GAP_PX = (PLATE_GAP * PX_PER_M) / 2;
 const DURATION = 4; // s of real (screen) time for one run
 
 const pxX = (xMeters: number): number => X_CATHODE + xMeters * PX_PER_M;
-const pxY = (yMeters: number): number => CY - yMeters * PX_PER_M;
+const DEPTH = 22; // px, half the depth of the plates
+const SCREEN = { half: 109, depth: 30, thickness: 5 }; // px
+const point = ({ x, y }: { x: number; y: number }): Vec3 => [pxX(x), y * PX_PER_M, 0];
 
 /** Result of computeBeam: the particle kind, everything beamDeflection returns, plus energies and the slow-down factor. */
 export interface BeamCalc extends BeamResult {
@@ -101,48 +105,12 @@ const polarityText = (sign: number): string => (sign > 0 ? '+' : sign < 0 ? '−
 export function createScene(host: HTMLElement): Scene<BeamValues> {
   const { root, svg } = mountSvg(host, 'Partikel bermuatan dipercepat lalu dibelokkan dua pelat sejajar menuju layar');
 
-  const cathode = svgEl('rect', { x: X_CATHODE - 2, y: CY - 28, width: 4, height: 56 });
-  const anodeTop = svgEl('rect', { x: X_ANODE - 2, y: CY - 28, width: 4, height: 23 });
-  const anodeBottom = svgEl('rect', { x: X_ANODE - 2, y: CY + 5, width: 4, height: 23 });
-  const cathodeSign = svgEl('text', { class: 'es-strong', x: X_CATHODE, y: CY - 34, 'text-anchor': 'middle' });
-  const anodeSign = svgEl('text', { class: 'es-strong', x: X_ANODE, y: CY - 34, 'text-anchor': 'middle' });
-  const plateTop = svgEl('rect', { x: X_ANODE, y: CY - HALF_GAP_PX - 4, width: X_PLATE_END - X_ANODE, height: 4 });
-  const plateBottom = svgEl('rect', { x: X_ANODE, y: CY + HALF_GAP_PX, width: X_PLATE_END - X_ANODE, height: 4 });
-  const plateTopSign = svgEl('text', { class: 'es-strong', x: X_PLATE_CENTER, y: CY - HALF_GAP_PX - 9, 'text-anchor': 'middle' });
-  const plateBottomSign = svgEl('text', { class: 'es-strong', x: X_PLATE_CENTER, y: CY + HALF_GAP_PX + 17, 'text-anchor': 'middle' });
-  const accelLabel = svgEl('text', { class: 'es-muted', x: (X_CATHODE + X_ANODE) / 2, y: CY + 46, 'text-anchor': 'middle' });
-  const deflectLabel = svgEl('text', { class: 'es-muted', x: X_PLATE_CENTER, y: CY + 62, 'text-anchor': 'middle' });
   const timeLabel = svgEl('text', { class: 'es-strong', x: 390, y: 18, 'text-anchor': 'end' });
   const slowLabel = svgEl('text', { class: 'es-muted', x: 390, y: 31, 'text-anchor': 'end' });
-  const axisLine = svgEl('line', { class: 'es-dim', x1: X_CATHODE, y1: CY, x2: X_SCREEN, y2: CY });
-  const apparent = svgEl('line', { stroke: 'var(--c-stage-muted)', 'stroke-width': 1, 'stroke-dasharray': '2 3' });
-  const trail = svgEl('polyline', { fill: 'none', stroke: 'var(--c-trail)', 'stroke-width': 2, 'stroke-linejoin': 'round' });
-  const particleDot = svgEl('circle', { r: 4.5, fill: COLORS.total, stroke: '#78350f', 'stroke-width': 1.2 });
-  // Placed left of the screen's tick labels so it never covers them.
-  const impactLabel = svgEl('text', { class: 'es-strong es-halo', x: X_SCREEN - 40, 'text-anchor': 'end' });
-
-  const screen = svgEl('g');
-  screen.append(svgEl('rect', { x: X_SCREEN, y: 36, width: 4, height: 228, fill: '#475569' }));
-  for (let n = -5; n <= 5; n += 1) {
-    const y = CY - n * 0.01 * PX_PER_M;
-    screen.append(svgEl('line', { class: 'es-tick', x1: X_SCREEN - (n % 2 === 0 ? 7 : 4), y1: y, x2: X_SCREEN, y2: y }));
-    if (n % 2 === 0) screen.append(svgEl('text', { class: 'es-muted', x: X_SCREEN - 10, y: y + 3.5, 'text-anchor': 'end' }, n > 0 ? `+${n}` : String(n)));
-  }
-  screen.append(svgEl('text', { class: 'es-muted', x: X_SCREEN + 4, y: 280, 'text-anchor': 'end' }, 'layar (cm)'));
-
   svg.append(
     svgEl('text', { class: 'es-muted', x: 10, y: 18 }, 'Dipercepat lalu dibelokkan (berskala)'),
     timeLabel,
     slowLabel,
-    axisLine,
-    cathode, anodeTop, anodeBottom, cathodeSign, anodeSign,
-    plateTop, plateBottom, plateTopSign, plateBottomSign,
-    accelLabel, deflectLabel,
-    screen,
-    apparent,
-    trail,
-    particleDot,
-    impactLabel,
     svgEl('text', { class: 'es-muted', x: 200, y: 292, 'text-anchor': 'middle' }, 'Garis putus: arah keluar pelat, diperpanjang ke tengah pelat'),
   );
 
@@ -154,55 +122,47 @@ export function createScene(host: HTMLElement): Scene<BeamValues> {
 
   const tauNow = () => (Math.min(t, DURATION) / DURATION) * calc.totalTime;
 
-  function drawStatic(): void {
+  const picture = createPicture3d(svg, { cx: 200, cy: 156, scale: 1, yaw: 0.24, pitch: 0.14 }, (view) => {
     const gunSign = -Math.sign(calc.kind.charge); // left electrode: negative for an electron, positive for a proton
-    cathode.setAttribute('fill', polarityColor(gunSign));
-    anodeTop.setAttribute('fill', polarityColor(-gunSign));
-    anodeBottom.setAttribute('fill', polarityColor(-gunSign));
-    cathodeSign.textContent = polarityText(gunSign);
-    cathodeSign.style.fill = polarityColor(gunSign); // inline style: the es-strong class would override a fill attribute
-    anodeSign.textContent = polarityText(-gunSign);
-    anodeSign.style.fill = polarityColor(-gunSign); // inline style: the es-strong class would override a fill attribute
     const topSign = Math.sign(values.deflectVoltage);
-    plateTop.setAttribute('fill', polarityColor(topSign));
-    plateBottom.setAttribute('fill', polarityColor(-topSign));
-    plateTopSign.textContent = polarityText(topSign);
-    plateBottomSign.textContent = polarityText(-topSign);
-    plateTopSign.style.fill = polarityColor(topSign); // inline style: the es-strong class would override a fill attribute
-    plateBottomSign.style.fill = polarityColor(-topSign); // inline style: the es-strong class would override a fill attribute
-    accelLabel.textContent = `V = ${formatNumber(values.accelVoltage, 0)} V`;
-    setSvgText(deflectLabel, `V_d = ${values.deflectVoltage > 0 ? '+' : ''}${formatNumber(values.deflectVoltage, 0)} V`);
-    slowLabel.textContent = `τ = waktu sebenarnya, gerak diperlambat ≈ ${formatSci(calc.slowdown, 1)} kali`;
+    const sign = (at: Vec3, polarity: number, dy: number) => view.label(at, 'es-strong', polarityText(polarity), { dy, fill: polarityColor(polarity) });
+    // the gun: a full plate and a plate with a slit
+    view.box([X_CATHODE - 2, 0, 0], [4, 56, 2 * DEPTH], polarityColor(gunSign));
+    for (const side of [1, -1]) view.box([X_ANODE - 2, side * 16.5, 0], [4, 23, 2 * DEPTH], polarityColor(-gunSign), { bias: side * -0.1 });
+    sign([X_CATHODE, 28, 0], gunSign, -9);
+    sign([X_ANODE, 28, 0], -gunSign, -9);
+    view.label([(X_CATHODE + X_ANODE) / 2, -28, DEPTH], 'es-muted', `V = ${formatNumber(values.accelVoltage, 0)} V`, { dy: 16 });
+    // the two plates
+    for (const side of [1, -1]) view.box([X_PLATE_CENTER + 2, side * (HALF_GAP_PX + 2), 0], [X_PLATE_END - X_ANODE - 4, 4, 2 * DEPTH], polarityColor(side * topSign));
+    sign([X_PLATE_CENTER, HALF_GAP_PX + 4, -DEPTH], topSign, -7);
+    sign([X_PLATE_CENTER, -HALF_GAP_PX - 4, DEPTH], -topSign, 14);
+    view.label([X_PLATE_CENTER, -HALF_GAP_PX - 4, DEPTH], 'es-muted', `V_d = ${values.deflectVoltage > 0 ? '+' : ''}${formatNumber(values.deflectVoltage, 0)} V`, { dy: 42 });
 
-    const impactY = pxY(calc.screenDeflection);
-    apparent.setAttribute('x1', String(X_PLATE_CENTER));
-    apparent.setAttribute('y1', String(CY));
-    apparent.setAttribute('x2', String(X_SCREEN));
-    apparent.setAttribute('y2', impactY.toFixed(1));
-    apparent.style.display = Math.abs(calc.screenDeflection) < 1e-9 ? 'none' : '';
-  }
+    // the screen with its scale in cm on the near edge
+    view.box([X_SCREEN + SCREEN.thickness / 2, 0, 0], [SCREEN.thickness, 2 * SCREEN.half, 2 * SCREEN.depth], '#475569', { bias: -300 });
+    for (let n = -5; n <= 5; n += 1) {
+      const y = n * 0.01 * PX_PER_M;
+      view.line([[X_SCREEN, y, SCREEN.depth], [X_SCREEN, y, SCREEN.depth - (n % 2 === 0 ? 2 * SCREEN.depth : 14)]], '#cbd5e1', n % 2 === 0 ? 0.7 : 1, { bias: -200, opacity: 0.7 });
+      if (n % 2 === 0) view.label([X_SCREEN, y, -SCREEN.depth], 'es-muted', n > 0 ? `+${n}` : String(n), { dx: -4, dy: 3.5, anchor: 'end' });
+    }
+    view.label([X_SCREEN, -SCREEN.half, 0], 'es-muted', 'layar (cm)', { dy: 15 });
 
-  function drawMotion(): void {
+    view.line([[X_CATHODE, 0, 0], [X_SCREEN, 0, 0]], 'var(--c-stage-muted)', 1, { dash: '3 3', bias: 50 });
+    const impact = point({ x: GUN_GAP + PLATE_LENGTH + SCREEN_DISTANCE, y: calc.screenDeflection });
+    if (Math.abs(calc.screenDeflection) >= 1e-9) view.line([[X_PLATE_CENTER, 0, 0], impact], 'var(--c-stage-muted)', 1, { dash: '2 3', bias: 50 });
+
     const tau = tauNow();
     const steps = 80;
-    const points: string[] = [];
-    for (let i = 0; i <= steps; i += 1) {
-      const p = positionAt(calc, (tau * i) / steps);
-      points.push(`${pxX(p.x).toFixed(1)},${pxY(p.y).toFixed(1)}`);
-    }
-    trail.setAttribute('points', points.join(' '));
-    const now = positionAt(calc, tau);
-    particleDot.setAttribute('cx', pxX(now.x).toFixed(1));
-    particleDot.setAttribute('cy', pxY(now.y).toFixed(1));
-    timeLabel.textContent = `τ = ${formatFixed(tau * 1e9, 1)} ns`;
+    view.line(Array.from({ length: steps + 1 }, (_, i) => point(positionAt(calc, (tau * i) / steps))), 'var(--c-trail)', 2.2, { bias: 60 });
+    view.ball(point(positionAt(calc, tau)), 5, COLORS.total, { bias: 70 });
+    // Placed left of the screen's tick labels so it never covers them.
+    if (t >= DURATION) view.label(impact, 'es-strong', `Y = ${signedFixed(calc.screenDeflection * 1000, 1)} mm`, { dx: -42, dy: calc.screenDeflection >= 0 ? -10 : 18, anchor: 'end' });
+  }, 'es-halo', { yaw: 0.34, pitch: [0.04, 0.18] });
 
-    const reached = t >= DURATION;
-    impactLabel.style.display = reached ? '' : 'none';
-    if (reached) {
-      impactLabel.textContent = `Y = ${signedFixed(calc.screenDeflection * 1000, 1)} mm`;
-      const y = pxY(calc.screenDeflection);
-      impactLabel.setAttribute('y', Math.min(272, Math.max(52, y + 4)).toFixed(1));
-    }
+  function draw(): void {
+    picture.redraw();
+    slowLabel.textContent = `τ = waktu sebenarnya, gerak diperlambat ≈ ${formatSci(calc.slowdown, 1)} kali`;
+    timeLabel.textContent = `τ = ${formatFixed(tauNow() * 1e9, 1)} ns`;
   }
 
   function readout(): Readout {
@@ -245,21 +205,21 @@ export function createScene(host: HTMLElement): Scene<BeamValues> {
       calc = computeBeam(values);
       t = 0;
       done = false;
-      drawStatic();
-      drawMotion();
+      draw();
       return readout();
     },
     tick(dt: number): Readout {
       if (!done) {
         t = Math.min(DURATION, t + dt);
-        drawMotion();
+        draw();
       }
       return readout();
     },
     reset(): void {
       t = 0;
       done = false;
-      if (calc) drawMotion();
+      picture.resetView();
+      if (calc) draw();
     },
     destroy(): void {
       root.remove();

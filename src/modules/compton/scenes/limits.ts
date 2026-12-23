@@ -1,4 +1,4 @@
-// Lanjut level: limits of Compton scattering. Plot of the scattered photon energy E' and the electron kinetic energy K against theta
+// Lanjut level: limits of Compton scattering. Plot, as solid bands on a board, of the scattered photon energy E' and the electron kinetic energy K against theta
 // for the chosen E, with the selected angle, the largest K (Compton edge) and the backscatter energy E'(180 deg). Below: relativistic
 // electron speed and the limits as numbers. Numbers come from core/physics/compton.ts. Static scene.
 import {
@@ -11,9 +11,11 @@ import {
   transferredFraction,
 } from '../../../core/physics/compton';
 import { SPEED_OF_LIGHT } from '../../../core/physics/constants';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, MODEL_NOTE, fixed, fromKev, kev, line, mountSvg, px, rich, toKev } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, MODEL_NOTE, board, fixed, fromKev, kev, line, mountSvg, ribbon, rich, toKev } from './view';
 
 export interface LimitsValues {
   /** Incident photon energy, keV. */
@@ -22,7 +24,8 @@ export interface LimitsValues {
   angle: number;
 }
 
-const CHART = { x0: 46, x1: 326, y0: 40, y1: 188 };
+/** The board with the plot: size in px and the depths of its front, of the space between the two bands and of the front band. */
+const CHART = { width: 280, height: 142, back: -12, middle: 0, front: 12 };
 
 /** Tick step (1, 2 or 5 times a power of ten) that gives at most five intervals up to `max`. */
 function tickStep(max: number): number {
@@ -37,10 +40,61 @@ export function createScene(host: HTMLElement): Scene<LimitsValues> {
   );
   const layer = svgEl('g');
   svg.append(layer);
+  let values: LimitsValues;
   let readout: Readout;
 
+  const picture = createPicture3d(svg, { cx: 186, cy: 183, scale: 1, yaw: 0.14, pitch: 0.15 }, (view) => {
+    const E = values.energy;
+    const energy = fromKev(E);
+    const { width, height, back, middle, front } = CHART;
+    const step = tickStep(E);
+    const top = Math.ceil(E / step - 1e-9) * step;
+    const [x0, x1] = [-width / 2, width / 2];
+    const xOf = (deg: number) => x0 + (deg / 180) * width;
+    const yOf = (value: number) => (value / top) * height;
+    board(view, x0, x1, 0, height, back);
+    view.box([0, -2, (back + front) / 2], [width, 4, front - back], '#475569', { bias: -5000 });
+    for (let i = 0; i * step <= top * (1 + 1e-9); i++) {
+      const y = yOf(i * step);
+      view.line([[x0, y, back], [x1, y, back]], '#475569', 0.8, { bias: -4000 });
+      view.label([x0, y, back], 'cp-muted', fixed(i * step, 0), { dx: -7, dy: 3.5, anchor: 'end' });
+    }
+    for (const deg of [0, 45, 90, 135, 180]) view.label([xOf(deg), 0, front], 'cp-muted', `${deg}°`, { dy: 16 });
+    view.label([x1, 0, front], 'cp-muted', 'sudut θ', { dx: 20, dy: 16, anchor: 'start' });
+
+    // ---- limits and curves
+    const edgeY = yOf(toKev(comptonEdge(energy)));
+    const backY = yOf(toKev(backscatterEnergy(energy)));
+    const curve = (f: (deg: number) => number) => {
+      const points: [number, number][] = [];
+      for (let deg = 0; deg <= 180; deg += 5) points.push([xOf(deg), yOf(toKev(f(deg)))]);
+      return points;
+    };
+    ribbon(view, curve((deg) => scatteredEnergy(energy, deg)), back, middle, COLORS.photonOut);
+    ribbon(view, curve((deg) => electronKineticEnergy(energy, deg)), middle, front, COLORS.electron, 1000);
+    view.line([[x0, edgeY, front], [x1 + 4, edgeY, front]], COLORS.electron, 1, { dash: '3 3', bias: 1500 });
+    view.ball([x1, backY, middle], 3, COLORS.photonOut, { bias: 1600 });
+    view.ball([x1, edgeY, front], 3, COLORS.electron, { bias: 1600 });
+    // the two labels on the right are kept at least 14 px apart
+    const between = (edgeY + backY) / 2;
+    const half = Math.max(7, Math.abs(edgeY - backY) / 2);
+    const edgeAbove = edgeY >= backY;
+    view.label([x1, between + (edgeAbove ? half : -half), front], 'cp-text', 'K_{maks}', { dx: 9, dy: 4, anchor: 'start', fill: COLORS.electron });
+    view.label([x1, between + (edgeAbove ? -half : half), front], 'cp-text', "E'(180°)", { dx: 9, dy: 4, anchor: 'start', fill: COLORS.photonOut });
+
+    // ---- chosen angle
+    const chosen = xOf(values.angle);
+    const pane: Vec3[] = [[chosen, 0, back], [chosen, 0, front], [chosen, height, front], [chosen, height, back]];
+    view.face(pane, COLORS.angle, { opacity: 0.25, bias: 1700 });
+    view.line([pane[1], pane[2]], COLORS.angle, 1.2, { dash: '3 3', bias: 1710 });
+    view.ball([chosen, yOf(toKev(scatteredEnergy(energy, values.angle))), middle], 5, COLORS.photonOut, { bias: 1800 });
+    view.ball([chosen, yOf(toKev(electronKineticEnergy(energy, values.angle))), front], 5, COLORS.electron, { bias: 1810 });
+    view.label([chosen, height, back], 'cp-strong', `θ = ${values.angle}°`, { dy: -7, fill: COLORS.angle });
+  }, 'cp-halo', { yaw: 0.1, pitch: [0.1, 0.24] });
+
   return {
-    update(values: LimitsValues) {
+    update(next: LimitsValues) {
+      values = next;
       const E = values.energy;
       const theta = values.angle;
       const none = theta === 0;
@@ -62,63 +116,15 @@ export function createScene(host: HTMLElement): Scene<LimitsValues> {
       const edgeFraction = fixed(transferredFraction(energy, 180), 4);
       const halfRest = fixed(toKev(ELECTRON_REST_ENERGY) / 2, 1);
 
+      picture.redraw();
       layer.replaceChildren();
-
-      // ---- axes
-      const { x0, x1, y0, y1 } = CHART;
-      const step = tickStep(E);
-      const top = Math.ceil(E / step - 1e-9) * step;
-      const xOf = (deg: number) => x0 + (deg / 180) * (x1 - x0);
-      const yOf = (value: number) => y1 - (value / top) * (y1 - y0);
-      rich(layer, 'cp-muted', 8, 14, 'Energi (keV)');
       line(layer, 'cp-axis', 176, 10, 192, 10);
       layer.lastElementChild?.setAttribute('style', `stroke:${COLORS.photonOut};stroke-width:3`);
       rich(layer, 'cp-text', 196, 14, "E' foton hambur", 'start', COLORS.photonOut);
       line(layer, 'cp-axis', 300, 10, 316, 10);
       layer.lastElementChild?.setAttribute('style', `stroke:${COLORS.electron};stroke-width:3`);
       rich(layer, 'cp-text', 320, 14, 'K elektron', 'start', COLORS.electron);
-      line(layer, 'cp-axis', x0, y0, x0, y1);
-      line(layer, 'cp-axis', x0, y1, x1, y1);
-      for (let i = 0; i * step <= top * (1 + 1e-9); i++) {
-        const y = yOf(i * step);
-        line(layer, 'cp-axis', x0 - 4, y, x0, y);
-        rich(layer, 'cp-muted', x0 - 7, y + 3.5, fixed(i * step, 0), 'end');
-      }
-      for (const deg of [0, 45, 90, 135, 180]) {
-        line(layer, 'cp-axis', xOf(deg), y1, xOf(deg), y1 + 4);
-        rich(layer, 'cp-muted', xOf(deg), y1 + 15, `${deg}°`, 'middle');
-      }
-      rich(layer, 'cp-muted', 345, y1 + 15, 'sudut θ');
-
-      // ---- limits and curves
-      const edgeY = yOf(edge);
-      const backY = yOf(back);
-      layer.append(svgEl('line', { class: 'cp-guide', x1: x0, y1: px(edgeY), x2: x1 + 4, y2: px(edgeY), style: `stroke:${COLORS.electron}` }));
-      const curve = (f: (deg: number) => number) => {
-        const points: string[] = [];
-        for (let deg = 0; deg <= 180; deg += 2) points.push(`${px(xOf(deg))},${px(yOf(toKev(f(deg))))}`);
-        return points.join(' ');
-      };
-      layer.append(
-        svgEl('polyline', { class: 'cp-wave', stroke: COLORS.photonOut, points: curve((deg) => scatteredEnergy(energy, deg)) }),
-        svgEl('polyline', { class: 'cp-wave', stroke: COLORS.electron, points: curve((deg) => electronKineticEnergy(energy, deg)) }),
-        svgEl('circle', { cx: x1, cy: px(backY), r: 3, fill: COLORS.photonOut }),
-        svgEl('circle', { cx: x1, cy: px(edgeY), r: 3, fill: COLORS.electron }),
-      );
-      // the two labels on the right are kept at least 14 px apart
-      const middle = (edgeY + backY) / 2;
-      const half = Math.max(7, Math.abs(edgeY - backY) / 2);
-      const edgeAbove = edgeY <= backY;
-      rich(layer, 'cp-text', x1 + 9, middle + (edgeAbove ? -half : half) + 4, 'K_{maks}', 'start', COLORS.electron);
-      rich(layer, 'cp-text', x1 + 9, middle + (edgeAbove ? half : -half) + 4, "E'(180°)", 'start', COLORS.photonOut);
-
-      // ---- chosen angle
-      line(layer, 'cp-guide', xOf(theta), y0 - 6, xOf(theta), y1);
-      layer.append(
-        svgEl('circle', { cx: px(xOf(theta)), cy: px(yOf(Eout)), r: 5, fill: COLORS.photonOut, stroke: '#ffffff', 'stroke-width': 1.5 }),
-        svgEl('circle', { cx: px(xOf(theta)), cy: px(yOf(K)), r: 5, fill: COLORS.electron, stroke: '#ffffff', 'stroke-width': 1.5 }),
-      );
-      rich(layer, 'cp-strong', xOf(theta), y0 - 10, `θ = ${theta}°`, 'middle', COLORS.angle);
+      rich(layer, 'cp-muted', 8, 14, 'Energi (keV)');
 
       // ---- numbers
       rich(layer, 'cp-strong', 8, 222, `Pada θ = ${theta}°, E = ${eText} keV`);
@@ -157,7 +163,10 @@ export function createScene(host: HTMLElement): Scene<LimitsValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (values) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

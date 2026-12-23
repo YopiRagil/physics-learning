@@ -1,7 +1,8 @@
 // Shared drawing helpers for the magnetic-field scenes (SVG, viewBox 0 0 400 300): number formatting with SI prefixes or
-// three significant digits, text with a halo, arrows, and the symbols for a current out of (dot) or into (cross) the page.
+// three significant digits, text with a halo, and a round solid bar.
 import { formatFixed } from '../../../core/format';
-import { arrowPoints, mountSvgRoot, svgEl } from '../../../core/svg';
+import { mountSvgRoot, svgEl } from '../../../core/svg';
+import { shade, type PaintOptions, type Vec3, type View3d } from '../../../core/view3d';
 
 export const COLORS = {
   field: '#38bdf8',
@@ -19,9 +20,6 @@ const STYLE = `
 .mf-strong { fill: var(--c-stage-text); font: 700 12px var(--font-body); }
 .mf-big { fill: var(--c-stage-text); font: 700 14px var(--font-body); }
 .mf-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.mf-edge { fill: none; stroke: ${COLORS.current}; stroke-width: 3; stroke-linecap: round; }
-.mf-fieldline { fill: none; stroke: ${COLORS.field}; stroke-width: 1.2; }
-.mf-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .mf-tick { stroke: var(--c-stage-muted); stroke-width: 1; }
 .mf-curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 `;
@@ -39,32 +37,37 @@ export function addText(layer: SVGElement, cls: string, x: number, y: number, co
   return text;
 }
 
-/** A filled arrow from (x0, y0) to the tip (x1, y1); nothing is drawn for a zero-length arrow. */
-export function addArrow(layer: SVGElement, x0: number, y0: number, x1: number, y1: number, color: string, thickness = 4): void {
-  const points = arrowPoints(x0, y0, x1, y1, thickness);
-  if (points) layer.append(svgEl('polygon', { points, fill: color }));
+const add = (p: Vec3, q: Vec3, k = 1): Vec3 => [p[0] + q[0] * k, p[1] + q[1] * k, p[2] + q[2] * k];
+
+/** Unit vector from `from` to `to` and two directions across it. */
+function frame(from: Vec3, to: Vec3): [Vec3, Vec3, Vec3] {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]) || 1;
+  const a: Vec3 = [(to[0] - from[0]) / length, (to[1] - from[1]) / length, (to[2] - from[2]) / length];
+  const flat = Math.hypot(a[0], a[2]);
+  const u: Vec3 = flat < 1e-6 ? [1, 0, 0] : [-a[2] / flat, 0, a[0] / flat];
+  return [a, u, [a[1] * u[2] - a[2] * u[1], a[2] * u[0] - a[0] * u[2], a[0] * u[1] - a[1] * u[0]]];
 }
 
-/** A small open chevron pointing along (dx, dy) at (x, y), used on field lines. */
-export function addChevron(layer: SVGElement, x: number, y: number, dx: number, dy: number, color: string, size = 5, opacity = 1): void {
-  const length = Math.hypot(dx, dy) || 1;
-  const ux = dx / length;
-  const uy = dy / length;
-  const bx = x - ux * size;
-  const by = y - uy * size;
-  const d = `M${(bx - uy * size).toFixed(1)} ${(by + ux * size).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}L${(bx + uy * size).toFixed(1)} ${(by - ux * size).toFixed(1)}`;
-  layer.append(svgEl('path', { d, fill: 'none', stroke: color, 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity }));
-}
-
-/** A conductor seen end-on: a circle with a dot (current out of the page) or a cross (current into the page). */
-export function addConductor(layer: SVGElement, x: number, y: number, r: number, out: boolean): void {
-  layer.append(svgEl('circle', { cx: x, cy: y, r, fill: '#1e293b', stroke: COLORS.current, 'stroke-width': 2 }));
-  if (out) {
-    layer.append(svgEl('circle', { cx: x, cy: y, r: Math.max(1.6, r * 0.28), fill: COLORS.current }));
-  } else {
-    const s = r * 0.55;
-    layer.append(svgEl('path', { d: `M${x - s} ${y - s}L${x + s} ${y + s}M${x - s} ${y + s}L${x + s} ${y - s}`, stroke: COLORS.current, 'stroke-width': 2, 'stroke-linecap': 'round' }));
+/** Round solid bar between two points; only the sides facing the camera are drawn, all at the depth of its middle. */
+export function drum(view: View3d, from: Vec3, to: Vec3, radius: number, color: string, { bias = 0, opacity }: PaintOptions = {}): void {
+  const [axis, u, w] = frame(from, to);
+  const depth = (p: Vec3) => view.at(p).depth;
+  const middle = depth([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2]);
+  const facing = (d: Vec3) => depth(d) - depth([0, 0, 0]);
+  const paint = (corners: Vec3[], light: number, extra: number) => {
+    const own = corners.reduce((sum, p) => sum + depth(p), 0) / corners.length;
+    view.face(corners, shade(color, light), { bias: middle - own + bias + extra, opacity });
+  };
+  const parts = 16;
+  const out = (i: number): Vec3 => add(add([0, 0, 0], u, Math.cos((2 * Math.PI * i) / parts)), w, Math.sin((2 * Math.PI * i) / parts));
+  for (let i = 0; i < parts; i += 1) {
+    const normal = out(i + 0.5);
+    if (facing(normal) < 0) continue;
+    const [p, q] = [out(i), out(i + 1)];
+    paint([add(from, p, radius), add(from, q, radius), add(to, q, radius), add(to, p, radius)], 0.55 + 0.25 * facing(normal) + 0.35 * Math.max(0, normal[1]), 0);
   }
+  const near = facing(axis) > 0 ? to : from;
+  paint(Array.from({ length: parts }, (_, i) => add(near, out(i), radius)), 0.75, 0.01);
 }
 
 const SUPERSCRIPT: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };

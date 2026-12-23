@@ -3,7 +3,8 @@ import { energy, separation } from '../../../core/physics/double-pendulum';
 import type { Params, State } from '../../../core/physics/double-pendulum';
 import { formatSci } from '../../../core/format';
 import type { Scene } from '../../../core/types';
-import { COLORS, atRest, distance, drawPendulum, drawTrail, fixed, mountKit, plain, playedScene, runAt } from './view';
+import { createView3d, type Camera } from '../../../core/view3d';
+import { COLORS, atRest, distance, drawPendulum, drawStand, drawTrail, fixed, mountStage, plain, playedScene, runAt } from './view';
 
 interface Values {
   start: string;
@@ -13,8 +14,8 @@ interface Values {
 
 const STARTS: Record<string, [number, number]> = { kecil: [10, 10], sedang: [60, 60], besar: [120, -10] };
 const NUDGE = 0.01; // degrees, for the sensitivity readout
-const FRAME = { x: 108, y: 138, scale: 38 };
-const BASE = 232;
+const FRAME = { scale: 38 };
+const BARS = { x: 309, y: 230, apart: 51, width: 30, depth: 24 };
 const FULL = 160; // height of the total-energy bar, px
 
 /** Energies in joules, with the potential energy measured from the lowest position (both rods straight down). */
@@ -26,8 +27,13 @@ function energies(p: Params, s: State): { kinetic: number; potential: number; to
 }
 
 export function createScene(host: HTMLElement): Scene<Values> {
-  const kit = mountKit(host, 'Bandul ganda dengan batang energi kinetik, potensial, dan total');
-  return playedScene<Values>(kit, { start: 'besar', mass: '1', length: '1' }, ({ start, mass, length }, time) => {
+  const camera: Camera = { cx: 108, cy: 134, scale: 1, yaw: 0.22, pitch: 0.16 };
+  const stage = mountStage(host, 'Bandul ganda dengan batang energi kinetik, potensial, dan total', camera, { yaw: 0.4, pitch: [0.08, 0.36] });
+  const { kit, view } = stage;
+  // the bars turn together with the pendulum, about their own middle
+  const barCamera: Camera = { ...camera, cx: BARS.x, cy: BARS.y };
+  const barView = createView3d(barCamera, (_layer, cls, x, y, content, anchor, fill) => kit.text(x, y, content, cls, anchor, fill));
+  return playedScene<Values>(stage, { start: 'besar', mass: '1', length: '1' }, ({ start, mass, length }, time) => {
     const p: Params = { m1: 1, m2: Number(mass), l1: 1, l2: Number(length) };
     const [theta1, theta2] = STARTS[start];
     const run = runAt(p, atRest(theta1, theta2), time);
@@ -36,14 +42,16 @@ export function createScene(host: HTMLElement): Scene<Values> {
     const now = energies(p, state);
     const initial = energies(p, run.states[0]).total;
 
-    drawTrail(kit, FRAME, p, run, COLORS.lower, 2, true);
-    drawPendulum(kit, FRAME, p, run.shown, {
+    drawStand(view, 107, 4);
+    drawTrail(view, FRAME, p, run, COLORS.lower, 2, true);
+    drawPendulum(view, FRAME, p, run.shown, {
       rod: COLORS.rod,
       upper: COLORS.upper,
       lower: COLORS.lower,
       radius1: 7,
       radius2: 7 * Math.cbrt(p.m2),
     });
+    view.paint(kit.layer);
 
     kit.text(10, 18, `t = ${fixed(time, 1)} s`, 'k-strong');
     kit.text(10, 270, `m₁ = 1 kg, l₁ = 1 m`, 'k-text', 'start', COLORS.upper);
@@ -55,15 +63,17 @@ export function createScene(host: HTMLElement): Scene<Values> {
       ['Total', now.total, COLORS.total],
     ];
     kit.text(308, 28, 'Energi (J)', 'k-text', 'middle');
-    kit.line(234, BASE - FULL, 386, BASE - FULL, COLORS.total, 1, '4 3');
+    Object.assign(barCamera, { yaw: camera.yaw, pitch: camera.pitch });
+    barView.box([0, -3, 0], [156, 6, 40], '#334155', { bias: -3000 });
+    barView.line([[-76, FULL, 0], [76, FULL, 0]], COLORS.total, 1, { dash: '4 3', bias: -1000 });
     bars.forEach(([name, value, color], i) => {
-      const x = 258 + i * 51;
+      const x = (i - 1) * BARS.apart;
       const height = (value / initial) * FULL;
-      kit.rect(x - 16, BASE - height, 32, height, color, 'none', 2);
-      kit.text(x, BASE - height - 6, fixed(value, 2), 'k-text', 'middle');
-      kit.text(x, BASE + 15, name, 'k-muted', 'middle');
+      barView.box([x, height / 2, 0], [BARS.width, height, BARS.depth], color);
+      barView.label([x, height, 0], 'k-text', fixed(value, 2), { dy: -9 });
+      barView.label([x, 0, 20], 'k-muted', name, { dy: 18 });
     });
-    kit.line(234, BASE, 386, BASE, '#94a3b8', 1);
+    barView.paint(kit.layer);
 
     return {
       formulaHtml: `E = EK + EP = <b>${fixed(initial, 2)} J</b>, tetap selama bandul bergerak`,

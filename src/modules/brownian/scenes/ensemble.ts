@@ -1,11 +1,14 @@
 // Dasar level: 60 particles start at one point and spread by Brownian motion. The walks are simulated once per slider setting
-// with a fixed seed (240 Gaussian steps from 0 to T) and the animation interpolates between the steps. The dashed circle has the
-// theoretical rms radius sqrt(4 D t). One run lasts 12 s on screen, then the clock stops (Mulai/Ulang). The stage scale follows
-// the final radius, so the picture looks alike for every setting and the scale bar carries the size.
+// with a fixed seed (240 Gaussian steps from 0 to T) and the animation interpolates between the steps. The particles are balls
+// on a round dish of liquid seen obliquely from above; the motion is two-dimensional, along the surface. The dashed circle has the
+// theoretical rms radius sqrt(4 D t). One run lasts 12 s on screen, then the clock stops (Mulai/Ulang). The stage scale follows the
+// farthest particle, so the picture looks alike for every setting and the scale bar carries the size.
 import { diffusionCoefficient, rmsDisplacement, seededRandom, simulateWalk, type Walk } from '../../../core/physics/brownian';
+import { arc, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, SEED, diffusionFormula, fixed, fluidById, line, mountSvg, num, pathData, px, rich, scaleBar, sig, toUm, toUm2 } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, SEED, diffusionFormula, dish, fixed, fluidById, line, mountSvg, num, pathData, rich, scaleBar, sig, toUm, toUm2 } from './view';
 
 export interface EnsembleValues {
   /** Particle radius, um. */
@@ -21,11 +24,7 @@ const RUN_SECONDS = 12;
 /** The particle whose trail is drawn. */
 const TRACKED = 0;
 
-const FIELD = { x: 8, y: 22, size: 240 };
-const CX = FIELD.x + FIELD.size / 2;
-const CY = FIELD.y + FIELD.size / 2;
-/** Half the field in units of the final theoretical radius. */
-const HALF_IN_RADII = 2;
+const DISH = { x: 128, y: 140, radius: 113 };
 const GRAPH = { x: 284, y: 142, w: 104, h: 100 };
 
 export function createScene(host: HTMLElement): Scene<EnsembleValues> {
@@ -34,14 +33,21 @@ export function createScene(host: HTMLElement): Scene<EnsembleValues> {
     'Enam puluh partikel mulai dari satu titik lalu menyebar acak; lingkaran putus-putus berjari-jari akar 4Dt membesar makin lambat',
   );
   const backdrop = svgEl('g');
-  const trail = svgEl('path', { class: 'bw-curve', stroke: COLORS.tracked, 'stroke-width': 1.2, opacity: 0.85 });
-  trail.style.strokeWidth = '1.2';
-  const circle = svgEl('circle', { class: 'bw-dash', cx: CX, cy: CY, r: 0, stroke: COLORS.theory });
-  const dots = Array.from({ length: COUNT }, (_, i) =>
-    svgEl('circle', { r: i === TRACKED ? 3.6 : 2.6, fill: i === TRACKED ? COLORS.tracked : COLORS.particle, stroke: '#0f172a', 'stroke-width': 0.6 }),
-  );
   const layer = svgEl('g');
-  svg.append(backdrop, trail, circle, ...dots.slice(1), dots[TRACKED], layer);
+  svg.append(backdrop, layer);
+  const picture = createPicture3d(svg, { cx: DISH.x, cy: DISH.y, scale: 1, yaw: 0, pitch: 0.85 }, (view) => {
+    dish(view, DISH.radius);
+    const place = (p: { x: number; y: number }, height = 0): Vec3 => [p.x * scale, height, -p.y * scale];
+    view.line([[-6, 0, 0], [6, 0, 0]], '#94a3b8', 1, { bias: -400 });
+    view.line([[0, 0, -6], [0, 0, 6]], '#94a3b8', 1, { bias: -400 });
+    const now = positions(t);
+    const own = walks[TRACKED];
+    const steps = Math.floor((t / values.time) * STEPS + 1e-9);
+    const trail = Array.from({ length: steps + 1 }, (_, i) => place({ x: own.x[i], y: own.y[i] }));
+    view.line([...trail, place(now[TRACKED])], COLORS.tracked, 1.3, { opacity: 0.9, bias: -300 });
+    if (t > 0) view.line(arc([0, 0, 0], rmsDisplacement(diffusion, t, 2) * scale, 0, 2 * Math.PI, 'level'), COLORS.theory, 1.8, { dash: '5 4', bias: -200 });
+    now.forEach((p, i) => (i === TRACKED ? view.ball(place(p, 4), 4.4, COLORS.tracked, { bias: 300 }) : view.ball(place(p, 3), 3.2, COLORS.particle)));
+  }, 'bw-halo');
 
   let values: EnsembleValues = { radius: 0.5, fluid: 'water', time: 10 };
   let diffusion = 1;
@@ -58,7 +64,8 @@ export function createScene(host: HTMLElement): Scene<EnsembleValues> {
     walks = Array.from({ length: COUNT }, () => simulateWalk(diffusion, values.time / STEPS, STEPS, random));
     sampleRms = Array.from({ length: STEPS + 1 }, (_, i) => rms(walks.map((w) => ({ x: w.x[i], y: w.y[i] }))));
     finalRadius = rmsDisplacement(diffusion, values.time, 2);
-    scale = FIELD.size / 2 / (HALF_IN_RADII * finalRadius);
+    const farthest = Math.max(...walks.flatMap((w) => w.x.map((x, i) => Math.hypot(x, w.y[i]))));
+    scale = (DISH.radius - 6) / farthest;
     graphTop = 1.12 * Math.max(finalRadius, ...sampleRms);
     drawBackdrop();
   }
@@ -91,9 +98,7 @@ export function createScene(host: HTMLElement): Scene<EnsembleValues> {
     backdrop.replaceChildren();
     const fluid = fluidById(values.fluid);
     rich(backdrop, 'bw-strong', 8, 14, `60 partikel, r = ${fixed(values.radius, 1)} µm, cairan: ${fluid.name.toLowerCase()}`);
-    backdrop.append(svgEl('rect', { class: 'bw-frame', x: FIELD.x, y: FIELD.y, width: FIELD.size, height: FIELD.size, rx: 4 }));
-    line(backdrop, 'bw-grid', CX - 6, CY, CX + 6, CY);
-    line(backdrop, 'bw-grid', CX, CY - 6, CX, CY + 6);
+    rich(backdrop, 'bw-small', 8, 27, 'cawan cairan dilihat miring dari atas');
     scaleBar(backdrop, 12, 274, scale, 90);
     const ratio = values.time / RUN_SECONDS;
     rich(backdrop, 'bw-small', 8, 293, `1 detik animasi = ${sig(ratio)} s waktu nyata. Ukuran titik tidak berskala.`);
@@ -112,17 +117,8 @@ export function createScene(host: HTMLElement): Scene<EnsembleValues> {
     const now = positions(t);
     const sample = rms(now);
     const theory = rmsDisplacement(diffusion, t, 2);
-    dots.forEach((dot, i) => {
-      dot.setAttribute('cx', px(CX + now[i].x * scale));
-      dot.setAttribute('cy', px(CY - now[i].y * scale));
-    });
-    circle.setAttribute('r', px(theory * scale));
     const steps = Math.floor((t / values.time) * STEPS + 1e-9);
-    const own = walks[TRACKED];
-    const pts = [];
-    for (let i = 0; i <= steps; i++) pts.push({ x: CX + own.x[i] * scale, y: CY - own.y[i] * scale });
-    pts.push({ x: CX + now[TRACKED].x * scale, y: CY - now[TRACKED].y * scale });
-    trail.setAttribute('d', pathData(pts));
+    picture.redraw();
 
     layer.replaceChildren();
     rich(layer, 'bw-strong', 262, 34, `t = ${sig(t)} s`);
@@ -185,6 +181,7 @@ export function createScene(host: HTMLElement): Scene<EnsembleValues> {
     },
     reset() {
       t = 0;
+      picture.resetView();
       if (walks.length) draw();
     },
     destroy() {

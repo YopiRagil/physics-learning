@@ -23,8 +23,6 @@ const STYLE = `
 .ca-curve-wide { fill: none; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; opacity: 0.35; }
 .ca-cursor { stroke: var(--c-stage-text); stroke-width: 1; opacity: 0.55; }
 .ca-dot { stroke: #0f172a; stroke-width: 1.5; }
-.ca-ref { fill: none; stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.6; }
-.ca-arrow { stroke: #0f172a; stroke-width: 0.8; stroke-linejoin: round; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string) {

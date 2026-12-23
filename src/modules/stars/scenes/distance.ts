@@ -1,25 +1,31 @@
 // Lanjut level: how distance changes the flux, the apparent magnitude, the parallax and the light travel time of a star.
 import { formatNumber } from '../../../core/format';
 import { apparentMagnitude, flux, LIGHT_YEAR, parallax, PARSEC, SUN_LUMINOSITY } from '../../../core/physics/stars';
+import { arc } from '../../../core/picture3d';
 import type { Readout, Scene } from '../../../core/types';
-import { clamp, COLORS, createStarKit, sig, signed } from './view';
+import { attachOrbit, type Camera, type Vec3 } from '../../../core/view3d';
+import { clamp, COLORS, createStarStage, sig, signed } from './view';
 
 interface Values {
   star: string;
   distance: number;
 }
 
-const SUN_X = 62;
-const MID_Y = 85;
-const ORBIT = 42;
+// World origin: the middle of the stage, on the line from the Sun to the star.
+const SUN_X = -138;
+const ORBIT = 40;
+const RAIL = -61; // height of the distance scale
 /** Rough magnitude limit of the naked eye under a dark sky. */
 const EYE_LIMIT = 6;
 
-const starX = (parsec: number) => 120 + (Math.log10(parsec) / 3) * 240;
+const starX = (parsec: number) => -76 + (Math.log10(parsec) / 3) * 240;
 const magX = (magnitude: number) => 20 + ((magnitude + 12) / 33) * 360;
 
 export function createScene(host: HTMLElement): Scene<Values> {
-  const kit = createStarKit(host, 'Bintang pada jarak tertentu dengan sudut paralaks, dan skala magnitudo semu');
+  // Turned a little, so that the orbit of the Earth, which stands across the line to the star, opens up.
+  const camera: Camera = { cx: 200, cy: 86, scale: 1, yaw: 0.26, pitch: 0.1 };
+  const { kit, view, svg, star } = createStarStage(host, 'Bintang pada jarak tertentu dengan sudut paralaks, dan skala magnitudo semu', camera);
+  const orbit = attachOrbit(svg, camera, () => void draw(), { yaw: 0.25, pitch: [0.06, 0.22] });
   let values: Values = { star: '1', distance: 10 };
 
   const draw = (): Readout => {
@@ -32,34 +38,34 @@ export function createScene(host: HTMLElement): Scene<Values> {
 
     kit.clear();
     const x = starX(d);
-    kit.orbit(SUN_X, MID_Y, 11, ORBIT);
-    kit.line(SUN_X, MID_Y, x, MID_Y, 'var(--c-stage-muted)', 1, '4 3');
-    kit.line(SUN_X, MID_Y - ORBIT, x, MID_Y, COLORS.earth, 1.2);
-    kit.line(SUN_X, MID_Y + ORBIT, x, MID_Y, COLORS.earth, 1.2);
-    // Angle mark between the Sun line and the Earth line, at the star.
-    const drawnAngle = Math.atan2(ORBIT, x - SUN_X);
-    const arc = 30;
-    kit.path(
-      `M ${x - arc} ${MID_Y} A ${arc} ${arc} 0 0 1 ${(x - arc * Math.cos(drawnAngle)).toFixed(1)} ${(MID_Y - arc * Math.sin(drawnAngle)).toFixed(1)}`,
-      COLORS.marker,
-      2,
-    );
-    kit.circle(SUN_X, MID_Y, 6, '#facc15');
-    kit.text(SUN_X - 14, MID_Y + 4, 'Matahari', 'k-muted', 'end');
-    kit.circle(SUN_X, MID_Y - ORBIT, 4, COLORS.earth);
-    kit.text(SUN_X, MID_Y - ORBIT - 9, 'Bumi', 'k-muted', 'middle');
-    kit.circle(SUN_X, MID_Y + ORBIT, 4, COLORS.earth);
-    kit.text(SUN_X, MID_Y + ORBIT + 16, '6 bulan kemudian', 'k-muted', 'middle');
-    kit.star(x, MID_Y, 4 + Math.log10(solarLum) + 2, COLORS.sun, 4);
-    const labelX = clamp(x, 185, 300);
-    kit.text(labelX, 30, `${formatNumber(d, 0)} pc = ${sig(lightYears)} tahun cahaya`, 'k-strong', 'middle');
-    kit.text(labelX, 124, `paralaks p = ${sig(angle)}″`, 'k-text', 'middle', COLORS.marker);
-
-    kit.line(starX(1), 148, starX(1000), 148, 'var(--c-stage-muted)', 1);
-    for (const tick of [1, 10, 100, 1000]) {
-      kit.line(starX(tick), 145, starX(tick), 151, 'var(--c-stage-muted)', 1);
-      kit.text(starX(tick), 162, `${formatNumber(tick, 0)} pc`, 'k-muted', 'middle');
+    const circle = Array.from({ length: 49 }, (_, i): Vec3 => [SUN_X, ORBIT * Math.cos((Math.PI * i) / 24), ORBIT * Math.sin((Math.PI * i) / 24)]);
+    view.face(circle, COLORS.earth, { opacity: 0.1, stroke: 'none', bias: -100 });
+    view.line(circle, '#94a3b8', 1, { bias: -90 });
+    view.line([[SUN_X, 0, 0], [x, 0, 0]], '#94a3b8', 1, { dash: '4 3', bias: -50 });
+    for (const [side, name, dy] of [[1, 'Bumi', -9], [-1, '6 bulan kemudian', 15]] as const) {
+      const earth: Vec3 = [SUN_X, side * ORBIT, 0];
+      view.line([earth, [x, 0, 0]], COLORS.earth, 1.2, { bias: -40 });
+      view.ball(earth, 5, COLORS.earth);
+      view.label(earth, 'k-muted', name, { dy });
     }
+    // Angle mark between the Sun line and the Earth line, at the star.
+    view.line(arc([x, 0, 0], 30, Math.PI - Math.atan2(ORBIT, x - SUN_X), Math.PI), COLORS.marker, 2, { bias: 20 });
+    view.ball([SUN_X, 0, 0], 8, '#facc15');
+    view.label([SUN_X, 0, 0], 'k-muted', 'Matahari', { dx: -14, dy: 4, anchor: 'end' });
+    star([x, 0, 0], 5 + Math.log10(solarLum) + 2, COLORS.sun, 4, 50);
+    const labelX = clamp(x, -15, 100);
+    view.label([labelX, 0, 0], 'k-text', `paralaks p = ${sig(angle)}″`, { dy: 39, fill: COLORS.marker });
+
+    // distance scale under the star
+    const [first, last] = [starX(1), starX(1000)];
+    view.box([(first + last) / 2, RAIL - 2, 0], [last - first + 16, 4, 16], '#475569', { bias: -300 });
+    for (const tick of [1, 10, 100, 1000]) {
+      view.line([[starX(tick), RAIL, -8], [starX(tick), RAIL, 8], [starX(tick), RAIL - 4, 8]], '#cbd5e1', 1, { bias: -200 });
+      view.label([starX(tick), RAIL - 4, 8], 'k-muted', `${formatNumber(tick, 0)} pc`, { dy: 12 });
+    }
+    view.line([[x, 0, 0], [x, RAIL, 0]], '#94a3b8', 0.8, { dash: '2 3', bias: -150 });
+    view.paint(kit.layer);
+    kit.text(clamp(200 + x, 185, 300), 20, `${formatNumber(d, 0)} pc = ${sig(lightYears)} tahun cahaya`, 'k-strong', 'middle');
 
     kit.text(20, 186, 'Magnitudo semu bolometrik (makin kecil, makin terang)', 'k-muted');
     kit.rect(20, 210, 360, 6, '#475569');
@@ -94,7 +100,10 @@ export function createScene(host: HTMLElement): Scene<Values> {
       return draw();
     },
     tick: draw,
-    reset: () => void draw(),
+    reset() {
+      orbit.reset();
+      draw();
+    },
     destroy: kit.destroy,
   };
 }

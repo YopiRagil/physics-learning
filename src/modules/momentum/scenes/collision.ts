@@ -4,15 +4,16 @@
 import { collide1D } from '../../../core/physics/momentum';
 import type { Collision1DResult } from '../../../core/physics/momentum';
 import { formatFixed, formatNumber } from '../../../core/format';
+import { createPicture3d, flash, floor } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { arrowInStage, COLORS, createFlash, mountSvg } from './view';
+import { COLORS, insideStage, mountSvg } from './view';
 
 const K = 24; // px per (m/s) per screen second
 const T_CONTACT = 1; // screen seconds until the bodies touch
 const MIN_POST = 0.2;
 const MAX_POST = 1.4;
-const FLOOR_Y = 188;
+const FLOOR_Y = 172; // screen height of the floor
 const XC = 222; // x where the bodies touch
 const MARGIN = 6;
 const ARROW_PER_SPEED = 12; // px per m/s
@@ -47,13 +48,6 @@ const heightOf = (m: number): number => 0.75 * widthOf(m);
 export function createScene(host: HTMLElement): Scene<CollisionValues> {
   const { root, svg } = mountSvg(host, 'Dua benda bertumbukan pada satu garis lurus, dengan batang momentum sebelum dan sesudah');
 
-  const cart1 = svgEl('rect', { fill: COLORS.body1, stroke: '#0c4a6e', 'stroke-width': 1.5, rx: 4 });
-  const cart2 = svgEl('rect', { fill: COLORS.body2, stroke: '#7c2d12', 'stroke-width': 1.5, rx: 4 });
-  const cart1Text = svgEl('text', { class: 'mo-cart-text', 'text-anchor': 'middle' });
-  const cart2Text = svgEl('text', { class: 'mo-cart-text', 'text-anchor': 'middle' });
-  const arrow1 = svgEl('polygon', { fill: COLORS.body1 });
-  const arrow2 = svgEl('polygon', { fill: COLORS.body2 });
-  const flash = createFlash();
   const timeLabel = svgEl('text', { class: 'mo-strong', x: 390, y: 16, 'text-anchor': 'end' });
   const legend1 = svgEl('text', { class: 'mo-text', x: 26, y: 38 });
   const legend2 = svgEl('text', { class: 'mo-text', x: 26, y: 56 });
@@ -79,13 +73,28 @@ export function createScene(host: HTMLElement): Scene<CollisionValues> {
     svgEl('rect', { x: 10, y: 29, width: 10, height: 10, fill: COLORS.body1 }),
     svgEl('rect', { x: 10, y: 47, width: 10, height: 10, fill: COLORS.body2 }),
     legend1, legend2,
-    svgEl('line', { class: 'mo-floor', x1: 0, y1: FLOOR_Y + 1.5, x2: 400, y2: FLOOR_Y + 1.5 }),
-    cart1, cart2, cart1Text, cart2Text, arrow1, arrow2, flash.el,
     svgEl('line', { class: 'mo-axis', x1: BAR_ZERO, y1: 202, x2: BAR_ZERO, y2: 252 }),
     ...rowGroups.map((r) => r.group),
     keBefore, keAfter, keLabel,
     svgEl('text', { class: 'mo-muted', x: 10, y: 294 }, 'Atas: momentum (garis tebal = total, kanan = positif). Bawah: energi kinetik.'),
   );
+
+  const picture = createPicture3d(svg, { cx: 200, cy: FLOOR_Y, scale: 1, yaw: 0.06, pitch: 0.25 }, (view) => {
+    const s = stateAt(t);
+    floor(view, -198, 198, 0, 72, COLORS.ground);
+    const cart = (left: number, m: number, speed: number, color: string) => {
+      const [width, height] = [widthOf(m), heightOf(m)];
+      const x = left + width / 2 - 200;
+      view.box([x, height / 2 + 3, 0], [width, height - 6, 44], color);
+      for (const dx of [-1, 1]) view.wheel([x + dx * (width / 2 - 9), 5, 23], 5, 4, '#334155', { bias: 40, turn: -x / 5 });
+      view.label([x, height / 2, 22], 'mo-strong', `${formatNumber(m, 1)} kg`, { dy: 2 });
+      const y = height + 12;
+      view.arrow([x, y, 0], [insideStage(x + speed * ARROW_PER_SPEED), y, 0], color, 5, { bias: 300 });
+    };
+    cart(s.x1r - widthOf(values.m1), values.m1, s.u1, COLORS.body1);
+    cart(s.x2l, values.m2, s.u2, COLORS.body2);
+    flash(view, [XC - 200, 18, 0], (t - T_CONTACT) / 0.35, COLORS.impulse);
+  }, 'mo-halo', { yaw: 0.06, pitch: [0.1, 0.3] });
 
   // Assigned by the first update(), before anything is drawn.
   let values!: CollisionValues;
@@ -143,32 +152,9 @@ export function createScene(host: HTMLElement): Scene<CollisionValues> {
 
   function draw(): void {
     const s = stateAt(t);
-    const w1 = widthOf(values.m1);
-    const h1 = heightOf(values.m1);
-    const w2 = widthOf(values.m2);
-    const h2 = heightOf(values.m2);
-    const x1 = s.x1r - w1;
-    cart1.setAttribute('x', x1.toFixed(1));
-    cart1.setAttribute('y', (FLOOR_Y - h1).toFixed(1));
-    cart1.setAttribute('width', String(w1));
-    cart1.setAttribute('height', h1.toFixed(1));
-    cart2.setAttribute('x', s.x2l.toFixed(1));
-    cart2.setAttribute('y', (FLOOR_Y - h2).toFixed(1));
-    cart2.setAttribute('width', String(w2));
-    cart2.setAttribute('height', h2.toFixed(1));
-    const c1 = x1 + w1 / 2;
-    const c2 = s.x2l + w2 / 2;
-    cart1Text.setAttribute('x', c1.toFixed(1));
-    cart1Text.setAttribute('y', (FLOOR_Y - h1 / 2 + 4).toFixed(1));
-    cart1Text.textContent = `${formatNumber(values.m1, 1)} kg`;
-    cart2Text.setAttribute('x', c2.toFixed(1));
-    cart2Text.setAttribute('y', (FLOOR_Y - h2 / 2 + 4).toFixed(1));
-    cart2Text.textContent = `${formatNumber(values.m2, 1)} kg`;
-    arrow1.setAttribute('points', arrowInStage(c1, FLOOR_Y - h1 - 16, c1 + s.u1 * ARROW_PER_SPEED, FLOOR_Y - h1 - 16, 5));
-    arrow2.setAttribute('points', arrowInStage(c2, FLOOR_Y - h2 - 16, c2 + s.u2 * ARROW_PER_SPEED, FLOOR_Y - h2 - 16, 5));
+    picture.redraw();
     legend1.textContent = `Benda 1: m = ${formatNumber(values.m1, 1)} kg, v = ${formatFixed(s.u1, 2)} m/s`;
     legend2.textContent = `Benda 2: m = ${formatNumber(values.m2, 1)} kg, v = ${formatFixed(s.u2, 2)} m/s`;
-    flash.set(XC, FLOOR_Y - 14, (t - T_CONTACT) / 0.35);
     timeLabel.textContent = `t = ${formatFixed(t, 2)} s`;
   }
 
@@ -227,6 +213,7 @@ export function createScene(host: HTMLElement): Scene<CollisionValues> {
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (calc) {
         drawBars();
         draw();

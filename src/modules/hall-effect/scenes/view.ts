@@ -1,10 +1,10 @@
-// Shared drawing helpers for the hall-effect scenes (SVG, viewBox 0 0 400 300): text with subscripts and a halo, arrows, the
-// symbol for a field out of the page, carriers with their sign, and number formatting (Indonesian decimals, real minus sign,
+// Shared drawing helpers for the hall-effect scenes (SVG, viewBox 0 0 400 300): text with subscripts and a halo, and
+// number formatting (Indonesian decimals, real minus sign,
 // three significant digits, SI prefixes and scientific notation). Slider values are converted to SI here so every scene
 // converts the same way (current mA -> A, field mT -> T, thickness μm -> m).
 import { formatFixed } from '../../../core/format';
 import { MATERIALS, SLAB_WIDTH, type Material } from '../../../core/physics/hall-effect';
-import { arrowPoints, mountSvgRoot, svgEl } from '../../../core/svg';
+import { mountSvgRoot, svgEl } from '../../../core/svg';
 
 export const COLORS = {
   current: '#fbbf24',
@@ -90,28 +90,6 @@ export function rich(
   });
   layer.append(text);
   return text;
-}
-
-/** A filled arrow from (x0, y0) to the tip (x1, y1); nothing is drawn for a zero-length arrow. */
-export function arrow(layer: SVGElement, x0: number, y0: number, x1: number, y1: number, color: string, thickness = 3): void {
-  const points = arrowPoints(x0, y0, x1, y1, thickness);
-  if (points) layer.append(svgEl('polygon', { points, fill: color }));
-}
-
-/** Symbol for a field out of the page: a circle with a dot. */
-export function fieldOut(layer: SVGElement, x: number, y: number, r = 4, opacity = 1): void {
-  layer.append(
-    svgEl('circle', { cx: px(x), cy: px(y), r, fill: 'none', stroke: COLORS.field, 'stroke-width': 1.2, opacity }),
-    svgEl('circle', { cx: px(x), cy: px(y), r: Math.max(1, r * 0.3), fill: COLORS.field, opacity }),
-  );
-}
-
-/** A charge carrier (circle with − or +). */
-export function carrier(layer: SVGElement, x: number, y: number, sign: -1 | 1, r = 6): void {
-  layer.append(
-    svgEl('circle', { cx: px(x), cy: px(y), r, fill: sign < 0 ? COLORS.electron : COLORS.hole, stroke: '#0f172a', 'stroke-width': 1 }),
-    svgEl('text', { class: 'he-sign', x: px(x), y: px(y + 3.2), 'text-anchor': 'middle' }, sign < 0 ? '−' : '+'),
-  );
 }
 
 /** Fixed decimals with a real minus sign. */

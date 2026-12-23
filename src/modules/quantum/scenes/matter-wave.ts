@@ -1,13 +1,16 @@
 // Lanjut level: electrons through a double slit. An electron accelerated through V has momentum p = sqrt(2 m e V) and
 // de Broglie wavelength lambda = h / p. Electrons arrive one at a time as single dots whose positions follow the double-slit
 // intensity (same formula as the Waves module); the pattern builds up as more arrive. The dots are drawn with a seeded random
-// generator, so every run with the same sliders gives the same picture.
+// generator, so every run with the same sliders gives the same picture. Above the flat strip and histogram stands the set-up in 3D;
+// the bands on its screen get brighter with the electrons counted there.
 import { ELECTRON_MASS, ELEMENTARY_CHARGE, SPEED_OF_LIGHT } from '../../../core/physics/constants';
 import { deBroglieWavelength, momentumFromPotential } from '../../../core/physics/quantum';
 import { doubleSlitIntensity } from '../../../core/physics/waves';
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import type { Vec3 } from '../../../core/view3d';
 import { COLORS, mountSvg } from './view';
 
 const SLIT_WIDTH = 0.1e-6; // m, fixed
@@ -17,6 +20,8 @@ const DURATION = 8; // s of screen time for one run
 const SEED = 20240617;
 const BINS = 170;
 const STRIP = { x0: 40, x1: 380, y: 112, height: 30 };
+const BANDS = 34; // on the screen of the 3D set-up; each holds BINS / BANDS bins
+const SCREEN = { x: 140, half: 26, depth: 84 };
 const HIST = { x0: 40, x1: 380, base: 238, height: 82 };
 
 const xOfUm = (um: number): number => STRIP.x0 + ((um + WINDOW_UM) / (2 * WINDOW_UM)) * (STRIP.x1 - STRIP.x0);
@@ -102,27 +107,10 @@ export function createScene(host: HTMLElement): Scene<MatterWaveValues> {
     );
   }
 
-  // Schematic (not to scale): source, wall with two slits, screen.
-  const schematic = svgEl('g');
-  schematic.append(
-    svgEl('circle', { cx: 34, cy: 58, r: 6, fill: COLORS.electron }),
-    svgEl('text', { class: 'qm-muted', x: 34, y: 80, 'text-anchor': 'middle' }, 'sumber'),
-    svgEl('line', { x1: 42, y1: 58, x2: 150, y2: 58, stroke: 'var(--c-stage-muted)', 'stroke-width': 1, 'stroke-dasharray': '2 3' }),
-    svgEl('rect', { x: 150, y: 30, width: 6, height: 22, fill: '#475569' }),
-    svgEl('rect', { x: 150, y: 56, width: 6, height: 5, fill: '#475569' }),
-    svgEl('rect', { x: 150, y: 65, width: 6, height: 22, fill: '#475569' }),
-    svgEl('text', { class: 'qm-muted', x: 153, y: 26, 'text-anchor': 'middle' }, 'dua celah'),
-    svgEl('line', { x1: 156, y1: 54, x2: 330, y2: 40, stroke: 'var(--c-stage-muted)', 'stroke-width': 1 }),
-    svgEl('line', { x1: 156, y1: 63, x2: 330, y2: 76, stroke: 'var(--c-stage-muted)', 'stroke-width': 1 }),
-    svgEl('rect', { x: 330, y: 30, width: 6, height: 58, fill: '#475569' }),
-    svgEl('text', { class: 'qm-muted', x: 333, y: 26, 'text-anchor': 'middle' }, 'layar'),
-    svgEl('text', { class: 'qm-muted', x: 10, y: 104 }, 'skema tidak berskala'),
-  );
-
   svg.append(
     svgEl('text', { class: 'qm-muted', x: 10, y: 18 }, 'Celah ganda elektron'),
     counter,
-    schematic,
+    svgEl('text', { class: 'qm-muted', x: 10, y: 104 }, 'skema tidak berskala'),
     stripBox,
     dots,
     histogram,
@@ -144,6 +132,31 @@ export function createScene(host: HTMLElement): Scene<MatterWaveValues> {
   let t = 0;
   let done = false;
   let drawnCount = -1;
+  let counts: number[] = [];
+
+  // Set-up, not to scale: electron gun, wall with two slits, screen.
+  const picture = createPicture3d(svg, { cx: 196, cy: 60, scale: 1, yaw: 0.3, pitch: 0.16 }, (view) => {
+    view.box([-164, 0, 0], [30, 18, 18], '#64748b');
+    view.box([-146, 0, 0], [8, 8, 8], COLORS.electron, { bias: 10 });
+    view.label([-164, 9, 0], 'qm-muted', 'sumber', { dy: -9 });
+    view.line([[-140, 0, 0], [-43, 0, 0]], '#94a3b8', 1, { dash: '2 3' });
+    const depth = 56;
+    for (const [low, high] of [[6, 26], [-2.5, 2.5], [-26, -6]]) view.box([-40, (low + high) / 2, 0], [5, high - low, depth], '#64748b', { bias: low });
+    for (const side of [-1, 1]) view.box([-40, 0, side * (depth / 2 + 4)], [5, 52, 8], '#64748b', { bias: side * 30 });
+    view.label([-40, 26, 0], 'qm-muted', 'dua celah', { dy: -8 });
+    for (const up of [-1, 1]) view.line([[-37, up * 4.2, 0], [SCREEN.x - 3, up * 18, 0]], '#94a3b8', 1, { bias: 60 });
+    view.box([SCREEN.x, 0, 0], [6, 2 * SCREEN.half + 4, SCREEN.depth], '#475569');
+    const perBand = BINS / BANDS;
+    const totals = Array.from({ length: BANDS }, (_, i) => counts.slice(i * perBand, (i + 1) * perBand).reduce((a, b) => a + b, 0));
+    const full = histMax * perBand;
+    totals.forEach((count, i) => {
+      if (count === 0) return;
+      const [low, high] = [i, i + 1].map((k) => SCREEN.half * ((2 * k) / BANDS - 1));
+      const at = (y: number, z: number): Vec3 => [SCREEN.x - 3.2, y, z * (SCREEN.depth / 2 - 3)];
+      view.face([at(low, -1), at(high, -1), at(high, 1), at(low, 1)], COLORS.electron, { opacity: Math.min(1, count / full), stroke: 'none', bias: 50 });
+    });
+    view.label([SCREEN.x, SCREEN.half, 0], 'qm-muted', 'layar', { dy: -10 });
+  }, 'qm-halo', { yaw: 0.2, pitch: [0.08, 0.22] });
 
   function prepare(): void {
     arrivals = sampleArrivals(calc.slits, TOTAL);
@@ -171,7 +184,7 @@ export function createScene(host: HTMLElement): Scene<MatterWaveValues> {
     const n = arrivedNow();
     if (n === drawnCount) return;
     drawnCount = n;
-    const counts: number[] = new Array<number>(BINS).fill(0);
+    counts = new Array<number>(BINS).fill(0);
     let path = '';
     for (let i = 0; i < n; i += 1) {
       const um = arrivals[i];
@@ -187,6 +200,7 @@ export function createScene(host: HTMLElement): Scene<MatterWaveValues> {
     });
     shape += `L${HIST.x1} ${HIST.base}Z`;
     histogram.setAttribute('d', shape);
+    picture.redraw();
     counter.textContent = `Elektron tiba: ${formatNumber(n, 0)} / ${formatNumber(TOTAL, 0)}`;
   }
 
@@ -242,6 +256,7 @@ export function createScene(host: HTMLElement): Scene<MatterWaveValues> {
     reset() {
       t = 0;
       done = false;
+      picture.resetView();
       if (calc) {
         drawnCount = -1;
         draw();

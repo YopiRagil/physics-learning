@@ -1,10 +1,8 @@
 // Shared drawing helpers for the capacitor scenes (SVG, viewBox 0 0 400 300): engineering-unit formatting, charge marks,
-// a battery symbol, wires, a resistor zigzag, dots that travel along a wire path and a small graph. Everything is
-// positioned from plain numbers so no element can leave the stage.
+// dots that travel along a wire path in space and a small graph. The solid parts are in solids.ts.
 import { formatNumber } from '../../../core/format';
 import { mountSvgRoot, svgEl } from '../../../core/svg';
-
-export type Pt = [number, number];
+import type { Vec3, View3d } from '../../../core/view3d';
 
 export const COLORS = { plus: '#f87171', minus: '#60a5fa', voltage: '#38bdf8', current: '#fbbf24' };
 
@@ -14,18 +12,8 @@ const STYLE = `
 .cp-strong { fill: var(--c-stage-text); font: 700 12px var(--font-body); }
 .cp-big { fill: var(--c-stage-text); font: 700 14px var(--font-body); }
 .cp-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
-.cp-wire { fill: none; stroke: #94a3b8; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.cp-resistor { fill: none; stroke: #fb923c; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.cp-switch { fill: none; stroke: #e2e8f0; stroke-width: 3; stroke-linecap: round; }
-.cp-pivot { fill: #94a3b8; }
-.cp-dot { fill: #fbbf24; stroke: #1e293b; stroke-width: 0.8; }
-.cp-batt { stroke: #e2e8f0; stroke-linecap: round; }
-.cp-plate { fill: #e2e8f0; stroke: #94a3b8; stroke-width: 1; }
-.cp-cap { stroke: #e2e8f0; stroke-width: 4; stroke-linecap: round; }
-.cp-slab { stroke: #e2e8f0; stroke-width: 1.2; }
-.cp-field { stroke: #facc15; stroke-width: 1.4; fill: none; }
-.cp-field-head { fill: #facc15; }
-.cp-sign { stroke: #0b1220; stroke-width: 1.4; stroke-linecap: round; }
+.cp-sign { fill: #0b1220; font: 700 9px var(--font-body); }
+.cp-sign.cp-halo { stroke: none; }
 .cp-tick { stroke: var(--c-stage-muted); stroke-width: 1; }
 .cp-guide { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .cp-curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
@@ -88,81 +76,6 @@ export function addText(layer: SVGElement, cls: string, x: number, y: number, co
   return text;
 }
 
-function pointsAttr(points: Pt[]): string {
-  return points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-}
-
-/** A wire (grey polyline) through the given points. */
-export function drawWire(layer: SVGElement, points: Pt[]): SVGPolylineElement {
-  const line = svgEl('polyline', { class: 'cp-wire', points: pointsAttr(points) });
-  layer.append(line);
-  return line;
-}
-
-/** Resistor symbol from a to b (horizontal): straight leads and a zigzag in between. Includes both end points. */
-export function zigzag(a: Pt, b: Pt, amplitude = 7, teeth = 5, lead = 9): Pt[] {
-  const length = b[0] - a[0];
-  const span = length - 2 * lead;
-  const points: Pt[] = [a, [a[0] + lead, a[1]]];
-  for (let i = 0; i < teeth; i += 1) {
-    for (const k of [0.25, 0.75]) {
-      points.push([a[0] + lead + (span * (i + k)) / teeth, a[1] + (k < 0.5 ? amplitude : -amplitude)]);
-    }
-  }
-  points.push([b[0] - lead, b[1]], b);
-  return points;
-}
-
-export function drawResistor(layer: SVGElement, points: Pt[]): SVGPolylineElement {
-  const line = svgEl('polyline', { class: 'cp-resistor', points: pointsAttr(points) });
-  layer.append(line);
-  return line;
-}
-
-/** Joins point lists into one path, dropping consecutive duplicates. */
-export function chain(...parts: Pt[][]): Pt[] {
-  const out: Pt[] = [];
-  for (const part of parts) {
-    for (const pt of part) {
-      const last = out[out.length - 1];
-      if (!last || Math.hypot(pt[0] - last[0], pt[1] - last[1]) > 0.01) out.push(pt);
-    }
-  }
-  return out;
-}
-
-/** Half the distance between a battery's two plates: the wire is open between y - BAT and y + BAT. */
-export const BAT = 8;
-
-/** A battery symbol on a vertical wire centered at (x, y), + plate (long) on top, with the + and − signs on the right. */
-export function drawBattery(layer: SVGElement, x: number, y: number): SVGGElement {
-  const group = svgEl('g');
-  group.append(
-    svgEl('line', { class: 'cp-batt', x1: x - 15, x2: x + 15, y1: y - BAT, y2: y - BAT, 'stroke-width': 2.5 }),
-    svgEl('line', { class: 'cp-batt', x1: x - 8, x2: x + 8, y1: y + BAT, y2: y + BAT, 'stroke-width': 4.5 }),
-    svgEl('text', { class: 'cp-strong', x: x + 20, y: y - BAT + 4.5, 'text-anchor': 'middle', style: `fill:${COLORS.plus}` }, '+'),
-    svgEl('text', { class: 'cp-strong', x: x + 20, y: y + BAT + 4, 'text-anchor': 'middle', style: `fill:${COLORS.minus}` }, '−'),
-  );
-  layer.append(group);
-  return group;
-}
-
-const MARK_RADIUS = 4.2;
-
-/** A charge mark: a filled circle with a + or − drawn inside, centered at (cx, cy). */
-export function drawChargeMark(layer: SVGElement, cx: number, cy: number, positive: boolean): SVGGElement {
-  const group = svgEl('g');
-  const r = MARK_RADIUS - 1.6;
-  let d = `M ${cx - r} ${cy} L ${cx + r} ${cy}`;
-  if (positive) d += ` M ${cx} ${cy - r} L ${cx} ${cy + r}`;
-  group.append(
-    svgEl('circle', { cx, cy, r: MARK_RADIUS, fill: positive ? COLORS.plus : COLORS.minus }),
-    svgEl('path', { class: 'cp-sign', d }),
-  );
-  layer.append(group);
-  return group;
-}
-
 /** Number of charge marks (1 to `limit`) for a charge in coulombs, on a logarithmic scale from `low` (about 1 mark) to `high` (`limit` marks). */
 export function markCount(charge: number, low: number, high: number, limit: number): number {
   const fraction = (Math.log10(charge) - Math.log10(low)) / (Math.log10(high) - Math.log10(low));
@@ -174,41 +87,30 @@ const DOT_SPACING = 26;
 
 export interface Flow {
   /** Sets the route of the dots (an open path). Keeps the phase. */
-  setPath(points: Pt[]): void;
+  setPath(points: Vec3[]): void;
   /** Signed speed along the path direction, px/s. Zero hides the dots. */
   setSpeed(speed: number): void;
   /** Moves the dots by dt seconds at the current speed. */
   advance(dt: number): void;
   /** Puts the dots back at their start positions. */
   reset(): void;
+  draw(view: View3d): void;
 }
 
-/** Evenly spaced dots that move along a polyline and wrap around at its end. */
-export function createFlow(parent: SVGElement): Flow {
-  const group = svgEl('g');
-  parent.append(group);
-  const dots: SVGCircleElement[] = [];
-  let points: Pt[] = [];
+/** Evenly spaced dots that move along a path in space and wrap around at its end. */
+export function createFlow(): Flow {
+  let points: Vec3[] = [];
   let cumulative: number[] = [0];
-  let length = 0;
-  let count = 0;
   let phase = 0; // 0..1 of the path length
   let speed = 0;
+  const total = () => cumulative[cumulative.length - 1];
 
-  function pointAt(distance: number): Pt {
+  function pointAt(distance: number): Vec3 {
     let i = 1;
     while (i < cumulative.length - 1 && cumulative[i] < distance) i += 1;
-    const span = cumulative[i] - cumulative[i - 1] || 1;
-    const f = (distance - cumulative[i - 1]) / span;
-    return [points[i - 1][0] + (points[i][0] - points[i - 1][0]) * f, points[i - 1][1] + (points[i][1] - points[i - 1][1]) * f];
-  }
-
-  function place(): void {
-    for (let i = 0; i < count; i += 1) {
-      const [x, y] = pointAt(((phase + i / count) % 1) * length);
-      dots[i].setAttribute('cx', x.toFixed(1));
-      dots[i].setAttribute('cy', y.toFixed(1));
-    }
+    const f = (distance - cumulative[i - 1]) / (cumulative[i] - cumulative[i - 1] || 1);
+    const [a, b] = [points[i - 1], points[i]];
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
   }
 
   return {
@@ -216,32 +118,34 @@ export function createFlow(parent: SVGElement): Flow {
       points = next;
       cumulative = [0];
       for (let i = 1; i < points.length; i += 1) {
-        cumulative.push(cumulative[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+        const [a, b] = [points[i - 1], points[i]];
+        cumulative.push(cumulative[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]));
       }
-      length = cumulative[cumulative.length - 1];
-      count = length < 2 ? 0 : Math.max(1, Math.round(length / DOT_SPACING));
-      while (dots.length < count) {
-        const dot = svgEl('circle', { class: 'cp-dot', r: 3.2 });
-        group.append(dot);
-        dots.push(dot);
-      }
-      while (dots.length > count) dots.pop()?.remove();
-      place();
     },
     setSpeed(next) {
       speed = next;
-      group.setAttribute('visibility', speed === 0 ? 'hidden' : 'visible');
     },
     advance(dt) {
-      if (speed === 0 || count === 0) return;
-      phase = (((phase + (speed * dt) / length) % 1) + 1) % 1;
-      place();
+      if (speed !== 0) phase = (((phase + (speed * dt) / total()) % 1) + 1) % 1;
     },
     reset() {
       phase = 0;
-      place();
+    },
+    draw(view) {
+      if (speed === 0) return;
+      const count = Math.max(1, Math.round(total() / DOT_SPACING));
+      for (let i = 0; i < count; i += 1) view.ball(pointAt(((phase + i / count) % 1) * total()), 3.2, COLORS.current, { bias: 3 });
     },
   };
+}
+
+/** Charge marks (balls with their sign) evenly spread along x on the front edge of a plate. */
+export function chargeRow(view: View3d, x0: number, length: number, y: number, z: number, count: number, positive: boolean): void {
+  for (let i = 0; i < count; i += 1) {
+    const at: Vec3 = [x0 + (length * (i + 0.5)) / count, y, z];
+    view.ball(at, 4.2, positive ? COLORS.plus : COLORS.minus, { bias: 200 });
+    view.label(at, 'cp-sign', positive ? '+' : '−', { dy: 3.2 });
+  }
 }
 
 export interface GraphSpec {

@@ -92,7 +92,7 @@ const dasar: LevelConfig = {
       heading: 'Catatan model',
       body: [
         'Orbit Bumi digambar sebagai lingkaran, dan ukuran benda tidak menurut skala. Orbit yang sebenarnya sedikit lonjong.',
-        'Penampang Bumi di layar melalui kedua kutub dan arah Matahari. Di gambar itu sumbu tampak miring sebesar δ. Saat ekuinoks sumbu tampak tegak karena miringnya ke arah samping, bukan karena kemiringannya hilang.',
+        'Gambar Bumi memperlihatkan kedua kutub dan arah Matahari sekaligus. Di gambar itu sumbu tampak miring sebesar δ. Saat ekuinoks sumbu tampak tegak karena miringnya ke arah samping, bukan karena kemiringannya hilang.',
         'Panjang siang dihitung untuk pusat Matahari. Matahari sebenarnya dianggap terbit saat tepi atasnya terlihat, dan udara membelokkan cahayanya. Jadi siang yang sebenarnya beberapa menit lebih panjang, dan di dekat lingkaran kutub bisa lebih dari satu jam. Karena itu batas siang polar dan malam polar yang sebenarnya sedikit bergeser.',
         'Deklinasi dihitung untuk tahun biasa (365 hari) dengan rumus pendekatan. Karena rumusnya pendekatan, δ pada 21 sampai 23 Juni terbaca 23,45° sampai 23,46°, sedikit di atas kemiringan sumbu 23,44°. Tanggal ekuinoks dan titik balik Matahari bisa bergeser sekitar satu hari dari tahun ke tahun.',
         ROUNDING,

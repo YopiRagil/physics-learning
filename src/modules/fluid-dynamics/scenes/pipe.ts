@@ -2,7 +2,8 @@
 // A dot at position x moves at v = Q / A(x), the real speed, so dots speed up in the narrow part.
 // The pipe is not to scale: 8 m long, diameters drawn enlarged.
 import { circleArea } from '../../../core/physics/flow';
-import { svgEl } from '../../../core/svg';
+import { arc } from '../../../core/picture3d';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
 
 /** What setGeometry() needs: narrow-part diameter (cm), flow rate (m^3/s) and the fill color (default sky blue). */
 export interface PipeGeometry {
@@ -14,6 +15,10 @@ export interface PipeGeometry {
 /** Small controller returned by createPipe. */
 export interface Pipe {
   setGeometry(next: PipeGeometry): void;
+  /** Adds the see-through pipe with its water dots to a picture. */
+  draw(view: View3d): void;
+  /** Drawn radius, px, at x (m along the pipe). */
+  radius(x: number): number;
   tick(dt: number): void;
   reset(): void;
 }
@@ -22,11 +27,13 @@ export const PIPE = { x0: 30, x1: 370, length: 8, wideDiameter: 10 };
 export const PX_PER_M = (PIPE.x1 - PIPE.x0) / PIPE.length;
 /** Measuring sections (m along the pipe): one in the wide part, one in the narrow part. */
 export const SECTION_X = { wide: 1, narrow: 4 };
-const RADIUS_PX_PER_CM = 1.2; // drawn radius per cm of diameter
 const TAPER = { wideEnd: 2, narrowStart: 3, narrowEnd: 5, wideStart: 6 }; // m along the pipe
-const WALL_STEP = 0.1; // m between points of the drawn outline
+const WALL_X = [0, 2, 2.2, 2.4, 2.6, 2.8, 3, 5, 5.2, 5.4, 5.6, 5.8, 6, 8]; // m, rings that shape the drawn wall
+const STRIPS = 14; // around the pipe
+const RING_COLOR = '#94a3b8';
 
-export const xPx = (meters: number): number => PIPE.x0 + meters * PX_PER_M;
+/** Place along the pipe in the picture, px from the middle of the stage. */
+export const xPx = (meters: number): number => PIPE.x0 - 200 + meters * PX_PER_M;
 
 const smooth = (t: number): number => t * t * (3 - 2 * t);
 
@@ -39,42 +46,36 @@ export function diameterAt(x: number, narrow: number, wide = PIPE.wideDiameter):
   return wide;
 }
 
-/** Drawn radius (px) at x (m). */
-export const radiusPx = (x: number, narrow: number): number => diameterAt(x, narrow) * RADIUS_PX_PER_CM;
-
 /** Cross-section area (m^2) at x (m). */
 export const areaAt = (x: number, narrow: number): number => circleArea(diameterAt(x, narrow) / 100);
 
-/**
- * Draws the pipe into `svg` with its axis at height `cy` and returns a small controller:
- * setGeometry({ narrow, flow, color }), tick(dt), reset().
- */
-export function createPipe(svg: SVGSVGElement, { cy, count = 36 }: { cy: number; count?: number }): Pipe {
-  const body = svgEl('path', { 'fill-opacity': 0.28 });
-  const walls = svgEl('path', { class: 'fd-wall' });
-  svg.append(body, walls);
-  const dots: SVGCircleElement[] = [];
-  const lanes: number[] = [];
-  for (let i = 0; i < count; i += 1) {
-    dots.push(svgEl('circle', { class: 'fd-dot', r: 2.4 }));
-    lanes.push((((i * 0.618034) % 1) * 1.6) - 0.8); // fixed sideways position as a fraction of the radius
-  }
-  svg.append(...dots);
-
+/** A pipe along the x axis at height `y`, drawn `pxPerCm` px of radius per cm of diameter. */
+export function createPipe({ y, pxPerCm, count = 36 }: { y: number; pxPerCm: number; count?: number }): Pipe {
+  // fixed place of each dot in the cross-section: part of the radius and angle
+  const lanes = Array.from({ length: count }, (_, i) => ({ part: 0.85 * Math.sqrt((i * 0.754878) % 1), angle: i * 2.399963 }));
   let narrow = PIPE.wideDiameter;
   let flow = 0;
+  let color = '#38bdf8';
   const positions: number[] = new Array<number>(count).fill(0);
+  const radius = (x: number): number => diameterAt(x, narrow) * pxPerCm;
+  const wall = (x: number, angle: number): Vec3 => [xPx(x), y + radius(x) * Math.sin(angle), radius(x) * Math.cos(angle)];
 
-  function drawOutline() {
-    const top: string[] = [];
-    const bottom: string[] = [];
-    for (let x = 0; x <= PIPE.length + 1e-9; x += WALL_STEP) {
-      const r = radiusPx(x, narrow);
-      top.push(`${xPx(x).toFixed(1)},${(cy - r).toFixed(1)}`);
-      bottom.push(`${xPx(x).toFixed(1)},${(cy + r).toFixed(1)}`);
+  function draw(view: View3d): void {
+    for (let i = 0; i < STRIPS; i += 1) {
+      const [a0, a1] = [(2 * Math.PI * i) / STRIPS, (2 * Math.PI * (i + 1)) / STRIPS];
+      const middle = (a0 + a1) / 2;
+      const strip = [...WALL_X.map((x) => wall(x, a0)), ...WALL_X.map((x) => wall(x, a1)).reverse()];
+      const near = Math.cos(middle) > 0;
+      view.face(strip, shade(color, 0.75 + 0.45 * Math.sin(middle)), { opacity: near ? 0.32 : 0.5, bias: near ? 300 : -300 });
     }
-    body.setAttribute('d', `M${top.join(' L')} L${bottom.slice().reverse().join(' L')} Z`);
-    walls.setAttribute('d', `M${top.join(' L')} M${bottom.join(' L')}`);
+    positions.forEach((x, i) => {
+      const r = lanes[i].part * radius(x);
+      view.ball([xPx(x), y + r * Math.sin(lanes[i].angle), r * Math.cos(lanes[i].angle)], 2.4, '#e0f2fe');
+    });
+    for (const x of [0, PIPE.length]) {
+      view.line(arc([0, 0, 0], radius(x)).map(([c, s]): Vec3 => [xPx(x), y + s, c]), RING_COLOR, 2, { bias: 310 });
+    }
+    for (const side of [1, -1]) view.line(WALL_X.map((x): Vec3 => [xPx(x), y + side * radius(x), 0]), RING_COLOR, 2, { bias: 310 });
   }
 
   /** Places the dots one equal volume apart, which is what a steady stream of tracer dots looks like. */
@@ -93,24 +94,15 @@ export function createPipe(svg: SVGSVGElement, { cy, count = 36 }: { cy: number;
     }
   }
 
-  function render() {
-    for (let i = 0; i < count; i += 1) {
-      const x = positions[i];
-      dots[i].setAttribute('cx', xPx(x).toFixed(1));
-      dots[i].setAttribute('cy', (cy + lanes[i] * radiusPx(x, narrow)).toFixed(1));
-    }
-  }
-
   return {
     setGeometry(next) {
       narrow = next.narrow;
       flow = next.flow;
-      const color = next.color ?? '#38bdf8';
-      body.setAttribute('fill', color);
-      drawOutline();
+      color = next.color ?? '#38bdf8';
       seed();
-      render();
     },
+    draw,
+    radius,
     tick(dt) {
       const steps = Math.max(1, Math.ceil(dt * 240));
       const h = dt / steps;
@@ -122,11 +114,7 @@ export function createPipe(svg: SVGSVGElement, { cy, count = 36 }: { cy: number;
         }
         positions[i] = x;
       }
-      render();
     },
-    reset() {
-      seed();
-      render();
-    },
+    reset: seed,
   };
 }

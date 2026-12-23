@@ -1,9 +1,10 @@
-// Lanjut level: the radii around a non-rotating black hole drawn to scale (in units of r_s), an observer at r = x r_s, the
+// Lanjut level: the radii around a non-rotating black hole drawn to scale in 3D (in units of r_s), an observer at r = x r_s, the
 // Newtonian tidal estimate over 2 m, the Hawking temperature and the weak-field bending of light passing at b = 10 r_s.
 import { formatFixed, formatNumber } from '../../../core/format';
 import { SOLAR_MASS, hawkingTemperature, lightBending, schwarzschildRadius, tidalAcceleration, timeDilation } from '../../../core/physics/blackhole';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, createStage, lengthParts, lengthText, sig4 } from './view';
+import { attachOrbit, type Camera } from '../../../core/view3d';
+import { COLORS, ballCircles, createStage, drawHole, facing, levelRing, lengthParts, lengthText, sig4 } from './view';
 
 interface AnatomyValues {
   mass: string;
@@ -21,8 +22,6 @@ const HEIGHT = 2; // m, separation of the two points in the tidal estimate
 const MIN_TIDAL_RADIUS = 200; // m, below this 2 m is not small compared with r
 const PHOTON_SPHERE = 1.5; // in r_s
 const INNER_ORBIT = 3; // in r_s
-const CX = 56;
-const CY = 128;
 const RS_PX = 15.5;
 
 function orbitNote(x: number): string {
@@ -33,7 +32,11 @@ function orbitNote(x: number): string {
 }
 
 export function createScene(host: HTMLElement): Scene<AnatomyValues> {
-  const stage = createStage(host, 'Cakrawala, bola foton, orbit stabil terdalam, dan posisi pengamat di sekitar lubang hitam, digambar sesuai skala');
+  // World origin: the centre of the hole. The first view keeps the distances along x at full length.
+  const camera: Camera = { cx: 60, cy: 124, scale: 1, yaw: 0, pitch: 0.42 };
+  const stage = createStage(host, 'Cakrawala, bola foton, orbit stabil terdalam, dan posisi pengamat di sekitar lubang hitam, digambar sesuai skala', camera);
+  const { view } = stage;
+  const orbit = attachOrbit(stage.svg, camera, () => void draw(values), { yaw: 0.15, pitch: [0.2, 0.5] });
 
   function draw({ mass, x }: AnatomyValues): Readout {
     const kg = Number(mass) * SOLAR_MASS;
@@ -43,24 +46,29 @@ export function createScene(host: HTMLElement): Scene<AnatomyValues> {
     const tidalHorizon = rs >= MIN_TIDAL_RADIUS ? sig4(tidalAcceleration(kg, rs, HEIGHT)) : null;
     const bend = lightBending(kg, 10 * rs);
     const bendText = formatNumber(bend, 4);
-    const dotX = CX + x * RS_PX;
+    const dotX = x * RS_PX;
     const distance = formatFixed(x, 1);
 
     stage.clear();
     stage.label(200, 17, NAMES[mass] ?? `Lubang hitam ${mass} massa Matahari`, 'bh-strong', 'middle');
     stage.label(200, 33, 'Jarak dari pusat sesuai skala, dalam satuan r_{s}', 'bh-muted', 'middle');
 
-    stage.line(CX, CY, 378, CY, '#475569', 1, '2 3');
+    view.line([[0, 0, 0], [322, 0, 0]], '#64748b', 1, { dash: '2 3', bias: -200 });
     for (const tick of [5, 10, 15, 20]) {
-      stage.line(CX + tick * RS_PX, CY - 3, CX + tick * RS_PX, CY + 3, '#94a3b8', 1);
-      stage.label(CX + tick * RS_PX, CY + 18, `${tick} r_{s}`, 'bh-muted', 'middle');
+      view.line([[tick * RS_PX, 0, -7], [tick * RS_PX, 0, 7]], '#94a3b8', 1);
+      view.label([tick * RS_PX, 0, 0], 'bh-muted', `${tick} r_{s}`, { dy: 18 });
     }
-    stage.ring(CX, CY, INNER_ORBIT * RS_PX, COLORS.orbit, '5 3');
-    stage.ring(CX, CY, PHOTON_SPHERE * RS_PX, COLORS.photon, '2 3');
-    stage.circle(CX, CY, RS_PX, COLORS.hole, COLORS.horizon);
-    stage.line(dotX, 68, dotX, CY, COLORS.observer, 1);
-    stage.circle(dotX, CY, 4.5, COLORS.observer, '#0f172a');
-    stage.label(Math.min(dotX, 325), 62, `pengamat: r = ${distance} r_{s}`, 'bh-text', 'middle', COLORS.observer);
+    levelRing(view, [0, 0, 0], INNER_ORBIT * RS_PX, COLORS.orbit, 2);
+    // the photon sphere: a clear shell around the hole
+    const shell = PHOTON_SPHERE * RS_PX;
+    ballCircles(view, [0, 0, 0], shell, COLORS.photon, -1, { opacity: 0.6, bias: -8 });
+    drawHole(view, camera, [0, 0, 0], RS_PX);
+    view.face(facing(camera, [0, 0, 0], shell), COLORS.photon, { opacity: 0.14, stroke: COLORS.photon, bias: -5 });
+    ballCircles(view, [0, 0, 0], shell, COLORS.photon, 1, { opacity: 0.55, bias: 6 });
+    view.line([[dotX, 0, 0], [dotX, 58, 0]], COLORS.observer, 1, { bias: 40 });
+    view.ball([dotX, 0, 0], 5, COLORS.observer, { bias: 45 });
+    view.label([Math.min(dotX, 262), 58, 0], 'bh-text', `pengamat: r = ${distance} r_{s}`, { dy: -6, fill: COLORS.observer });
+    view.paint(stage.layer);
 
     const legend: [string, string][] = [
       [COLORS.horizon, `Cakrawala r_{s} = ${lengthText(rs)}`],
@@ -110,7 +118,10 @@ export function createScene(host: HTMLElement): Scene<AnatomyValues> {
       return draw(values);
     },
     tick: () => draw(values),
-    reset() {},
+    reset() {
+      orbit.reset();
+      draw(values);
+    },
     destroy: stage.destroy,
   };
 }

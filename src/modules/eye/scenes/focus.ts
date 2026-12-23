@@ -1,20 +1,20 @@
 // Dasar level: accommodation of a reduced eye. The eye lens needs P = 1/d_o + 1/d_i (d_i = 17 mm) to put an object on the
 // retina; relaxed (object at infinity) it has 1/d_i, and it can add at most 1/near point. An object closer than the near
-// point cannot be focused: the eye stays at its strongest power and the image falls behind the retina. Static scene.
+// point cannot be focused: the eye stays at its strongest power and the image falls behind the retina. Static scene that can be turned.
 import { formatFixed, formatNumber } from '../../../core/format';
 import {
   RETINA_DISTANCE, accommodationFor, canFocus, eyePowerFor, imageDistance, lensPower, maxAccommodation,
 } from '../../../core/physics/eye';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import {
-  COLORS, type EyeGeometry, drawEye, drawScale, eyeRays, focusPlace, focusX, logScale, mmText, mountSvg, ray, setState, signedDiopter,
-} from './view';
+import { COLORS, type EyeGeometry, eyePicture, focusPlace, focusX, logScale, mmText, mountSvg, signedDiopter, zoneMark } from './view';
 
 const AY = 132;
 const EYE: EyeGeometry = { lensX: 250, retinaX: 340, axisY: AY, lensHalf: 26, rx: 49, ry: 46, pxPerMm: 18 };
 const RAY_H = 19;
-const SCALE_Y = 214;
+const SCALE_Y = 208;
+const TOO_NEAR_TOP = 72;
+const DEPTH = 56; // px, of the ruler and the zone on it
 const toX = logScale(10, 500, 225, 20); // near objects on the right, next to the eye
 
 export interface FocusValues {
@@ -40,55 +40,45 @@ export function computeFocus({ distance, near }: FocusValues) {
 
 export function createScene(host: HTMLElement): Scene<FocusValues> {
   const { root, svg } = mountSvg(host, 'Mata tereduksi melihat benda: lensa mata, retina, sinar, dan titik dekat');
-  const band = svgEl('g');
-  const scale = svgEl('g');
-  const eyeLayer = svgEl('g');
-  const rays = svgEl('g');
-  const marks = svgEl('g');
   const title = svgEl('text', { class: 'ey-strong ey-halo', x: 10, y: 16 });
   const detail = svgEl('text', { class: 'ey-text ey-halo', x: 10, y: 31 });
   const place = svgEl('text', { class: 'ey-muted ey-halo', x: 10, y: 46 });
-  const state = svgEl('text', { class: 'ey-state ey-halo', x: (EYE.lensX + EYE.retinaX) / 2, y: AY - EYE.ry - 8, 'text-anchor': 'middle' });
-  svg.append(band, scale, eyeLayer, rays, marks, title, detail, place, state);
+  svg.append(title, detail, place);
   svg.append(
-    svgEl('line', { class: 'ey-axis', x1: 10, y1: AY, x2: EYE.lensX - 4, y2: AY, 'stroke-dasharray': '2 3' }),
-    svgEl('text', { class: 'ey-small ey-halo', x: EYE.lensX, y: AY + EYE.ry + 14, 'text-anchor': 'middle' }, 'lensa mata'),
-    svgEl('text', { class: 'ey-small ey-halo', x: EYE.retinaX + 4, y: AY + EYE.ry + 14, 'text-anchor': 'middle' }, 'retina'),
-    svgEl('rect', { x: 10, y: 240, width: 9, height: 9, fill: COLORS.tooNear, stroke: COLORS.blurred, 'stroke-width': 0.8 }),
-    svgEl('text', { class: 'ey-muted', x: 23, y: 248 }, 'lebih dekat dari titik dekat: tidak bisa difokuskan'),
-    svgEl('text', { class: 'ey-muted', x: 10, y: 266 }, 'Model mata tereduksi: satu lensa, 17 mm ke retina (mata tidak berskala).'),
-    svgEl('text', { class: 'ey-muted', x: 10, y: 281 }, 'Jarak benda berskala logaritmik; geseran titik fokus dibesar-besarkan.'),
+    svgEl('rect', { ...zoneMark(COLORS.blurred), y: 248 }),
+    svgEl('text', { class: 'ey-muted', x: 23, y: 256 }, 'lebih dekat dari titik dekat: tidak bisa difokuskan'),
+    svgEl('text', { class: 'ey-muted', x: 10, y: 272 }, 'Model mata tereduksi: satu lensa, 17 mm ke retina (mata tidak berskala).'),
+    svgEl('text', { class: 'ey-muted', x: 10, y: 287 }, 'Jarak benda berskala logaritmik; geseran titik fokus dibesar-besarkan.'),
   );
-  drawScale(scale, toX, [10, 25, 50, 100, 250, 500], SCALE_Y, 20, 225);
 
   let readout: Readout;
+  let values: FocusValues;
 
-  function update(values: FocusValues): Readout {
+  const picture = eyePicture(svg, AY, (parts, view) => {
     const { distance, near } = values;
     const r = computeFocus(values);
-    band.replaceChildren();
-    eyeLayer.replaceChildren();
-    rays.replaceChildren();
-    marks.replaceChildren();
-
+    parts.ruler(toX, [10, 25, 50, 100, 250, 500], SCALE_Y, 20, 225, DEPTH);
     // region closer than the near point
     const xn = toX(near);
-    band.append(
-      svgEl('rect', { x: xn.toFixed(1), y: 70, width: (225 - xn).toFixed(1), height: SCALE_Y - 70, fill: COLORS.tooNear }),
-      svgEl('line', { x1: xn.toFixed(1), y1: 66, x2: xn.toFixed(1), y2: SCALE_Y, stroke: COLORS.blurred, 'stroke-width': 1, 'stroke-dasharray': '3 3' }),
-      svgEl('text', { class: 'ey-small ey-halo', x: (xn - 3).toFixed(1), y: 72, 'text-anchor': 'end' }, `titik dekat ${formatNumber(near, 0)} cm`),
-    );
+    parts.zone(xn, 225, TOO_NEAR_TOP, SCALE_Y, DEPTH, COLORS.blurred);
+    view.label(parts.at(xn, TOO_NEAR_TOP, DEPTH / 2), 'ey-small', `titik dekat ${formatNumber(near, 0)} cm`, { dx: -4, dy: 3, anchor: 'end' });
 
-    drawEye(eyeLayer, EYE, r.eyePower);
+    parts.eye(EYE, r.eyePower);
+    parts.axis(10, EYE.lensX - 4, AY);
     const xo = toX(distance);
-    for (const s of [-1, 1]) ray(rays, xo, AY, EYE.lensX, AY + s * RAY_H);
-    ray(rays, xo, AY, EYE.lensX, AY);
-    eyeRays(rays, EYE, RAY_H, focusX(EYE, r.image));
-    marks.append(
-      svgEl('circle', { cx: xo.toFixed(1), cy: AY, r: 3.5, fill: COLORS.object }),
-      svgEl('text', { class: 'ey-small ey-halo', x: Math.max(24, xo).toFixed(1), y: AY + 17, 'text-anchor': 'middle' }, 'benda'),
-    );
+    for (const s of [-1, 0, 1]) parts.ray(xo, AY, EYE.lensX, AY + s * RAY_H);
+    parts.eyeRays(EYE, RAY_H, focusX(EYE, r.image));
+    view.line([parts.at(xo, SCALE_Y), parts.at(xo, AY)], '#94a3b8', 2.5, { bias: 30 });
+    view.ball(parts.at(xo, AY), 5, COLORS.object, { bias: 80 });
+    view.label(parts.at(xo, AY), 'ey-small', 'benda', { dy: 18 });
+    view.label(parts.at(EYE.lensX, AY + EYE.ry), 'ey-small', 'lensa mata', { dx: 6, dy: 14 });
+    view.label(parts.at(EYE.retinaX, AY + EYE.ry), 'ey-small', 'retina', { dx: 4, dy: 14 });
+    parts.state((EYE.lensX + EYE.retinaX) / 2, AY - EYE.ry - 8, r.clear);
+  });
 
+  function describe(): Readout {
+    const { distance, near } = values;
+    const r = computeFocus(values);
     const neededText = signedDiopter(r.needed, 1);
     const relaxedText = signedDiopter(r.relaxed, 1);
     const accText = formatFixed(r.accommodation, 2);
@@ -99,9 +89,8 @@ export function createScene(host: HTMLElement): Scene<FocusValues> {
       ? `Lensa mata ${neededText} D (rileks ${signedDiopter(r.relaxed, 2)} D, akomodasi +${accText} D)`
       : `Perlu ${neededText} D, lensa mata paling kuat ${signedDiopter(r.strongest, 1)} D`;
     place.textContent = `Sinar bertemu ${placeText}.`;
-    setState(state, r.clear);
 
-    readout = {
+    return {
       formulaHtml:
         `P = 1/d<sub>o</sub> + 1/d<sub>i</sub> = 1/${formatFixed(r.d, 2)} m + 1/${formatFixed(RETINA_DISTANCE, 3)} m = ${accText} D + ${formatFixed(r.relaxed, 2)} D ≈ <b>${neededText} D</b><br>` +
         (r.clear
@@ -124,13 +113,20 @@ export function createScene(host: HTMLElement): Scene<FocusValues> {
         'Model mata tereduksi: satu lensa dengan jarak tetap 17 mm ke retina (nilai buku teks yang dibulatkan) dan titik jauh di tak hingga. Ini model fisika, bukan pemeriksaan mata.',
       done: true,
     };
-    return readout;
   }
 
   return {
-    update,
+    update(next) {
+      values = next;
+      readout = describe();
+      picture.redraw();
+      return readout;
+    },
     tick: () => readout,
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (readout) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

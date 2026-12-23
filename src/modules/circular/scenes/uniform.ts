@@ -1,11 +1,13 @@
-// Dasar level: a ball on a string moves in a circle at constant speed on a smooth table (seen from above). The speed
+// Dasar level: a ball on a string moves in a circle at constant speed on a smooth table, drawn in 3D. The speed
 // arrow is tangent to the circle, the acceleration arrow and the string tension point to the centre: the tension is the
 // centripetal force, F = m v^2 / r. The angle comes from theta = (2 pi / T) t (core/physics/circular.ts), not from integration.
 import { formatFixed } from '../../../core/format';
 import { angleAt, uniformCircle } from '../../../core/physics/circular';
+import { arc, around, BEHIND, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, REAL_SECONDS, clamp, createArrow, formatForce, mountSvg, onCircle, placeLabel, rateNote, tangent } from './view';
+import type { Vec3 } from '../../../core/view3d';
+import { COLORS, REAL_SECONDS, clamp, formatForce, mountSvg, rateNote } from './view';
 
 export const REVOLUTIONS = 3;
 
@@ -15,9 +17,8 @@ const T_MIN = 1;
 const V_MAX = (2 * Math.PI * R_MAX) / T_MIN; // 18.85 m/s
 const A_MAX = ((2 * Math.PI) / T_MIN) ** 2 * R_MAX; // 118.4 m/s^2
 
-// Drawing geometry (viewBox 0 0 400 300).
-const CX = 200;
-const CY = 156;
+// Drawing geometry: the world origin is the middle of the table top.
+const TABLE_RADIUS = 150;
 const pxRadius = (r: number): number => 25 + 25 * r; // 0.5 m -> 37.5 px, 3 m -> 100 px
 const ballRadius = (m: number): number => 6 + 4 * m; // 0.1 kg -> 6.4 px, 2 kg -> 14 px
 
@@ -34,23 +35,41 @@ export function computeUniform({ radius, period, mass }: UniformValues) {
 }
 
 export function createScene(host: HTMLElement): Scene<UniformValues> {
-  const { root, svg } = mountSvg(host, 'Benda pada tali berputar beraturan, dilihat dari atas, dengan panah kecepatan dan panah percepatan ke pusat');
-  const orbit = svgEl('circle', { class: 'ci-guide', cx: CX, cy: CY });
-  const string = svgEl('line', { stroke: '#e2e8f0', 'stroke-width': 2, x1: CX, y1: CY });
-  const peg = svgEl('circle', { cx: CX, cy: CY, r: 4, fill: '#94a3b8' });
-  const ball = svgEl('circle', { class: 'ci-ball' });
-  svg.append(orbit, string, peg, ball);
-  const velocity = createArrow(svg, COLORS.velocity, 5);
-  const centripetal = createArrow(svg, COLORS.centripetal, 5);
-  const velocityLabel = svgEl('text', { class: 'ci-strong ci-halo' });
-  const centripetalLabel = svgEl('text', { class: 'ci-strong ci-halo' });
+  const { root, svg } = mountSvg(host, 'Benda pada tali berputar beraturan di atas meja, dengan panah kecepatan dan panah percepatan ke pusat');
   const timeLabel = svgEl('text', { class: 'ci-strong', x: 390, y: 18, 'text-anchor': 'end' });
-  svg.append(velocityLabel, centripetalLabel);
   svg.append(
-    svgEl('text', { class: 'ci-muted', x: 10, y: 18 }, 'Benda pada tali, dilihat dari atas'),
+    svgEl('text', { class: 'ci-muted', x: 10, y: 18 }, 'Benda pada tali di meja licin'),
     svgEl('text', { class: 'ci-muted', x: 200, y: 292, 'text-anchor': 'middle' }, 'Tali menarik benda ke pusat: gaya tali = gaya sentripetal'),
     timeLabel,
   );
+
+  const picture = createPicture3d(svg, { cx: 200, cy: 152, scale: 1, yaw: 0, pitch: 0.8 }, (view) => {
+    const angle = angleAt(values.period, Math.min(t, calc.duration));
+    const radiusPx = pxRadius(values.radius);
+    const ballPx = ballRadius(values.mass);
+    const center: Vec3 = [0, ballPx, 0];
+    const at = around(center, radiusPx, angle, 'level');
+    /** Point at a distance along the tangent (counter-clockwise) and toward the centre, seen from the ball. */
+    const from = (ahead: number, inward: number): Vec3 => [
+      at[0] - ahead * Math.sin(angle) - inward * Math.cos(angle),
+      at[1],
+      at[2] - ahead * Math.cos(angle) + inward * Math.sin(angle),
+    ];
+    view.cylinder([0, -10, 0], TABLE_RADIUS, 10, '#475569', { bias: BEHIND });
+    view.line(arc([0, 0, 0], radiusPx, 0, 2 * Math.PI, 'level'), '#cbd5e1', 1.2, { dash: '3 3', bias: BEHIND / 2 });
+    view.cylinder([0, 0, 0], 4, ballPx + 4, '#94a3b8');
+    view.line([center, at], '#e2e8f0', 2);
+    view.ball(at, ballPx, '#f97316');
+    // Velocity: along the tangent; the length grows with sqrt(v) so slow motion is still visible.
+    const lengthV = 10 + 32 * Math.sqrt(calc.speed / V_MAX);
+    view.arrow(from(ballPx, 0), from(ballPx + lengthV, 0), COLORS.velocity, 5, { bias: 200 });
+    view.label(from(ballPx + lengthV + 10, 0), 'ci-strong', 'v', { dy: 4 });
+    // Acceleration and tension: toward the centre, kept short enough not to reach the peg.
+    const lengthA = clamp(10 + 36 * Math.sqrt(calc.acceleration / A_MAX), 4, radiusPx - ballPx - 8);
+    view.arrow(from(0, ballPx), from(0, ballPx + lengthA), COLORS.centripetal, 5, { bias: 200 });
+    // The label sits beside the arrow because the string lies along the same line.
+    view.label(from(-18, ballPx + lengthA), 'ci-strong', 'a, F', { dy: 4 });
+  }, 'ci-halo', { pitch: [0.3, 1.45] });
 
   let values: UniformValues;
   let calc: ReturnType<typeof computeUniform>;
@@ -61,39 +80,11 @@ export function createScene(host: HTMLElement): Scene<UniformValues> {
   function layout() {
     calc = computeUniform(values);
     rate = Math.max(1, calc.duration / REAL_SECONDS);
-    const radiusPx = pxRadius(values.radius);
-    orbit.setAttribute('r', radiusPx.toFixed(1));
-    ball.setAttribute('r', ballRadius(values.mass).toFixed(1));
   }
 
   function draw() {
-    const time = Math.min(t, calc.duration);
-    const angle = angleAt(values.period, time);
-    const radiusPx = pxRadius(values.radius);
-    const ballPx = ballRadius(values.mass);
-    const pos = onCircle(CX, CY, radiusPx, angle);
-    ball.setAttribute('cx', pos.x.toFixed(1));
-    ball.setAttribute('cy', pos.y.toFixed(1));
-    string.setAttribute('x2', pos.x.toFixed(1));
-    string.setAttribute('y2', pos.y.toFixed(1));
-    timeLabel.textContent = `t = ${formatFixed(time, 2)} s`;
-
-    // Velocity arrow: tangent to the circle, starting at the edge of the ball; length grows with sqrt(v) so slow motion is still visible.
-    const tan = tangent(angle);
-    const lengthV = 10 + 32 * Math.sqrt(calc.speed / V_MAX);
-    const startV = { x: pos.x + tan.x * ballPx, y: pos.y + tan.y * ballPx };
-    const tipV = { x: startV.x + tan.x * lengthV, y: startV.y + tan.y * lengthV };
-    velocity.set(startV.x, startV.y, tipV.x, tipV.y);
-    placeLabel(velocityLabel, 'v', tipV.x + tan.x * 10, tipV.y + tan.y * 10 + 4);
-
-    // Acceleration / tension arrow: from the ball edge toward the centre, kept short enough not to reach the centre peg.
-    const inward = { x: -Math.cos(angle), y: Math.sin(angle) };
-    const lengthA = clamp(10 + 36 * Math.sqrt(calc.acceleration / A_MAX), 4, radiusPx - ballPx - 8);
-    const startA = { x: pos.x + inward.x * ballPx, y: pos.y + inward.y * ballPx };
-    const tipA = { x: startA.x + inward.x * lengthA, y: startA.y + inward.y * lengthA };
-    centripetal.set(startA.x, startA.y, tipA.x, tipA.y);
-    // The label sits beside the arrow (perpendicular offset) because the string lies along the same line.
-    placeLabel(centripetalLabel, 'a, F', tipA.x + inward.x * 4 + inward.y * 16, tipA.y + inward.y * 4 - inward.x * 16 + 4);
+    picture.redraw();
+    timeLabel.textContent = `t = ${formatFixed(Math.min(t, calc.duration), 2)} s`;
   }
 
   function readout(): Readout {
@@ -147,6 +138,7 @@ export function createScene(host: HTMLElement): Scene<UniformValues> {
     reset(): void {
       t = 0;
       done = false;
+      picture.resetView();
       if (values) draw();
     },
     destroy(): void {

@@ -1,4 +1,5 @@
 // Lanjut level: a body orbiting a central mass. Shows potential energy, escape speed and Kepler's third law.
+// Drawn in 3D on a board that lies in the orbital plane; the edge of the board is the edge of the stage the note speaks about.
 // All energies are per kilogram of the orbiting body. The central body is modelled as a uniform
 // sphere with Earth's mean density, so its radius follows from its mass.
 import { G, EARTH_MEAN_DENSITY } from '../../../core/physics/constants';
@@ -10,8 +11,11 @@ import {
   stepOrbit,
 } from '../../../core/physics/gravity';
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
-import { svgEl } from '../../../core/svg';
+import { arc, BEHIND, createPicture3d } from '../../../core/picture3d';
+import { mountSvgRoot, svgEl } from '../../../core/svg';
 import type { Readout, ReadoutItem, Scene } from '../../../core/types';
+import type { Camera, Vec3 } from '../../../core/view3d';
+import { lineAround, litBall } from '../../../core/globe3d';
 
 // Slider units. Keep in sync with the manifest sliders (M in 1e24 kg, r0 in 1e6 m, v0 in km/s).
 const MASS_UNIT = 1e24;
@@ -21,24 +25,19 @@ const SPEED_UNIT = 1e3;
 const MIN_CLEARANCE = 1.2; // the start distance is never closer than 1.2 radii of the central body
 const NEAR_CIRCULAR = 0.02; // eccentricity below this is described as "hampir lingkaran"
 
-// Drawing geometry (viewBox 0 0 400 300). The view radius is fixed from the start distance.
-const CX = 200;
-const CY = 150;
-const STAGE_HALF_WIDTH = 200; // half of the viewBox width
-const STAGE_HALF_HEIGHT = 150; // half of the viewBox height
+// Drawing geometry: a level board with the central mass in the middle. The view radius is fixed from the start distance.
+const STAGE_HALF_WIDTH = 200; // half of the board, left to right
+const STAGE_HALF_HEIGHT = 150; // half of the board, front to back
+const GRID = 50; // drawing units between the lines on the board
 const VIEW_HALF = 140; // drawing units from the center to the edge of the usable view
 const VIEW_FACTOR = 1.8; // view radius = 1.8 x start distance
-const OFFSTAGE_FACTOR = 1.8; // beyond 1.8 view radii the body is outside every corner of the stage
+const OFFSTAGE_FACTOR = 1.8; // beyond 1.8 view radii the body is outside every corner of the board
 const SECONDS_PER_ORBIT = 12; // real seconds for one circular orbit at the start distance
 const MAX_TRAIL_POINTS = 2000;
 
 const STYLE = `
-.orb-text { fill: var(--c-stage-text); font: 12px var(--font-body); }
 .orb-muted { fill: var(--c-stage-muted); font: 11px var(--font-body); }
-.orb-center { fill: var(--c-body-a); }
-.orb-trail { stroke: var(--c-trail); stroke-width: 1.5; fill: none; }
-.orb-start { fill: none; stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 2 3; }
-.orb-body { fill: var(--c-body-b); transform: translate(calc(var(--bx, 0) * 1px), calc(var(--by, 0) * 1px)); }
+.orb-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
 `;
 
 /** Slider values of this level (ids from the manifest): M in 1e24 kg, r0 in 1e6 m, v0 in km/s. */
@@ -124,27 +123,25 @@ function typeLabel(calc: OrbitCalc): string {
 }
 
 export function createScene(host: HTMLElement): Scene<OrbitValues> {
-  const root = document.createElement('div');
-  root.style.cssText = 'width:100%;height:100%;';
-  const style = document.createElement('style');
-  style.textContent = STYLE;
+  const { root, svg } = mountSvgRoot(host, 'Benda mengorbit sebuah massa pusat', STYLE);
+  svg.append(
+    svgEl('text', { class: 'orb-muted orb-halo', x: 10, y: 18 }, 'Bidang orbit dilihat miring dari atas'),
+    svgEl('text', { class: 'orb-muted orb-halo', x: 10, y: 290 }, 'Lingkaran putus-putus = jarak awal'),
+  );
 
-  const svg = svgEl('svg', {
-    viewBox: '0 0 400 300',
-    preserveAspectRatio: 'xMidYMid meet',
-    role: 'img',
-    'aria-label': 'Benda mengorbit sebuah massa pusat',
-  });
-  svg.style.cssText = 'width:100%;height:100%;display:block;';
-
-  const startMark = svgEl('circle', { class: 'orb-start', cx: CX, cy: CY });
-  const center = svgEl('circle', { class: 'orb-center', cx: CX, cy: CY });
-  const trail = svgEl('polyline', { class: 'orb-trail' });
-  const body = svgEl('circle', { class: 'orb-body', cx: CX, cy: CY, r: 5 });
-  const caption = svgEl('text', { class: 'orb-muted', x: 10, y: 18 });
-  svg.append(startMark, center, trail, body, caption);
-  root.append(style, svg);
-  host.append(root);
+  const camera: Camera = { cx: 200, cy: 152, scale: 0.92, yaw: 0, pitch: 0.8 };
+  const picture = createPicture3d(svg, camera, (view) => {
+    const center: Vec3 = [0, 0, 0];
+    const [w, h] = [STAGE_HALF_WIDTH, STAGE_HALF_HEIGHT];
+    view.face([[-w, 0, -h], [w, 0, -h], [w, 0, h], [-w, 0, h]], '#1e3a5f', { opacity: 0.4, stroke: '#64748b', bias: 2 * BEHIND });
+    for (let x = GRID - w; x < w; x += GRID) view.line([[x, 0, -h], [x, 0, h]], '#2f4668', 0.8, { bias: BEHIND });
+    for (let z = GRID - h; z < h; z += GRID) view.line([[-w, 0, z], [w, 0, z]], '#2f4668', 0.8, { bias: BEHIND });
+    lineAround(view, center, arc(center, calc.r0Clamped * scale, 0, 2 * Math.PI, 'level'), '#94a3b8', 1, { dash: '2 3' });
+    litBall(view, camera, center, Math.max(4, calc.R * scale), 'lamp', '#3b82f6');
+    lineAround(view, center, trailPoints.map(([x, y]): Vec3 => [x, 0, -y]), '#38bdf8', 1.5);
+    const [x, y] = toBoard(state.x, state.y);
+    view.ball([x, 0, -y], 5, '#f97316', { bias: 5 });
+  }, 'orb-halo');
 
   let values!: OrbitValues; // assigned by the first update()
   let calc!: OrbitCalc; // set by initialise()
@@ -155,38 +152,31 @@ export function createScene(host: HTMLElement): Scene<OrbitValues> {
   let timeScale = 1; // simulated seconds per real second
   let trailPoints: [number, number][] = [];
 
-  function toScreen(x: number, y: number): [number, number] {
-    return [CX + x * scale, CY - y * scale];
+  /** Place on the board in drawing units: x to the right, y away from the viewer. */
+  function toBoard(x: number, y: number): [number, number] {
+    return [x * scale, y * scale];
   }
 
   function render() {
-    const [sx, sy] = toScreen(state.x, state.y);
-    svg.style.setProperty('--bx', (sx - CX).toFixed(2));
-    svg.style.setProperty('--by', (sy - CY).toFixed(2));
+    const [sx, sy] = toBoard(state.x, state.y);
     const last = trailPoints[trailPoints.length - 1];
     if (!last || Math.hypot(sx - last[0], sy - last[1]) >= 0.8) {
       trailPoints.push([sx, sy]);
       if (trailPoints.length > MAX_TRAIL_POINTS) trailPoints.shift();
-      trail.setAttribute('points', trailPoints.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '));
     }
+    picture.redraw();
   }
 
   function initialise() {
     calc = computeOrbit(values);
     const viewRadius = VIEW_FACTOR * calc.r0Clamped;
     scale = VIEW_HALF / viewRadius;
-    const mass = values.M * MASS_UNIT;
     const circularPeriod = (2 * Math.PI * calc.r0Clamped) / calc.vCircular;
     timeScale = circularPeriod / SECONDS_PER_ORBIT;
     state = { x: calc.r0Clamped, y: 0, vx: 0, vy: values.v0 * SPEED_UNIT };
     elapsed = 0;
     status = 'ready';
     trailPoints = [];
-    trail.setAttribute('points', '');
-    center.setAttribute('r', Math.max(4, calc.R * scale).toFixed(2));
-    startMark.setAttribute('r', (calc.r0Clamped * scale).toFixed(2));
-    caption.textContent = `Dilihat dari atas · lingkaran putus-putus = jarak awal`;
-    return mass;
   }
 
   function distance() {
@@ -196,8 +186,8 @@ export function createScene(host: HTMLElement): Scene<OrbitValues> {
   function readout(): Readout {
     const distNow = distance();
     const speedNow = Math.hypot(state.vx, state.vy);
-    const [sx, sy] = toScreen(state.x, state.y);
-    const onStage = Math.abs(sx - CX) <= STAGE_HALF_WIDTH && Math.abs(sy - CY) <= STAGE_HALF_HEIGHT;
+    const [sx, sy] = toBoard(state.x, state.y);
+    const onStage = Math.abs(sx) <= STAGE_HALF_WIDTH && Math.abs(sy) <= STAGE_HALF_HEIGHT;
     let message: string;
     if (status === 'crashed') message = 'Menabrak permukaan.';
     else if (status === 'escaped') message = 'Lepas dari gravitasi.';
@@ -273,6 +263,7 @@ export function createScene(host: HTMLElement): Scene<OrbitValues> {
       return readout();
     },
     reset() {
+      picture.resetView();
       if (values) {
         initialise();
         render();

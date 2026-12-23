@@ -1,7 +1,9 @@
 // Scene root, shared styles, charge colors and small drawing helpers for the three electric-potential scenes (SVG, 400x300).
 // Charge colors match the electrostatics module: red for positive, blue for negative, grey for zero.
 import { formatNumber } from '../../../core/format';
+import { arc } from '../../../core/picture3d';
 import { mountSvgRoot, svgEl } from '../../../core/svg';
+import type { Camera, Vec3, View3d } from '../../../core/view3d';
 
 export const COLORS = {
   positive: '#ef4444',
@@ -26,7 +28,6 @@ const STYLE = `
 .ep-dim { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .ep-box { fill: none; stroke: var(--c-border); stroke-opacity: 0.5; }
 .ep-curve { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
-.ep-zero { fill: none; stroke: #ffffff; stroke-width: 1.6; stroke-dasharray: 5 3; }
 .ep-probe-ring { fill: none; stroke: #facc15; stroke-width: 1.8; stroke-dasharray: 5 3; }
 `;
 
@@ -79,4 +80,29 @@ export function addText(layer: SVGElement, cls: string, x: number, y: number, co
 /** Polyline points attribute from pixel points. */
 export function pointsAttr(points: [number, number][]): string {
   return points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+}
+
+/** Point on a circle around the origin that always faces the camera (the outline of a ball), `angle` counter-clockwise from the right. */
+export function rimPoint(camera: Camera, radius: number, angle: number): Vec3 {
+  const [across, up] = [radius * Math.cos(angle), radius * Math.sin(angle)];
+  const [cos, sin] = [Math.cos(camera.yaw), Math.sin(camera.yaw)];
+  return [across * cos + up * sin * Math.sin(camera.pitch), up * Math.cos(camera.pitch), across * sin - up * cos * Math.sin(camera.pitch)];
+}
+
+export interface ShellLook {
+  fill: number; // opacity of the inside
+  line: number; // opacity of the outline
+  width?: number;
+  dash?: string;
+  equator?: boolean;
+  bias?: number;
+}
+
+/** See-through ball around the origin: its outline, and its equator so that it reads as a ball. */
+export function shell(view: View3d, camera: Camera, radius: number, color: string, look: ShellLook): void {
+  const rim = Array.from({ length: 49 }, (_, i) => rimPoint(camera, radius, (i * 2 * Math.PI) / 48));
+  const { bias = 0, width = 1, dash } = look;
+  if (look.fill > 0) view.face(rim, color, { opacity: look.fill, bias, stroke: 'none' });
+  view.line(rim, color, width, { opacity: look.line, bias, dash });
+  if (look.equator) view.line(arc([0, 0, 0], radius, 0, 2 * Math.PI, 'level'), color, width * 0.8, { opacity: look.line * 0.7, bias, dash });
 }

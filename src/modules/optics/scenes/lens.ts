@@ -1,16 +1,20 @@
 // Lanjut level: ray diagram of a thin lens or a spherical mirror with the three principal rays. The picture follows
 // imageOf() (1/f = 1/s + 1/s', M = -s'/s) exactly; rays and the image are clipped to the stage. Light comes from the left.
+// In 3D the lens or mirror is a round body around the axis; all rays lie in the upright plane through the axis (z = 0).
 import { imageOf } from '../../../core/physics/optics';
 import type { ImageResult, OpticKind } from '../../../core/physics/optics';
 import { formatFixed } from '../../../core/format';
-import { arrowPoints, svgEl } from '../../../core/svg';
+import { createPicture3d } from '../../../core/picture3d';
+import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, clipSegment, mountSvg } from './view';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
+import { COLORS, beam, clipSegment, mountSvg } from './view';
+import type { Vec } from './view';
 
 const EX = 200; // x of the lens or mirror
 const AY = 150; // y of the principal axis
 const K = 6; // pixels per cm, both directions
-const HALF = 76; // half-height of the drawn lens or mirror, px
+const HALF = 76; // radius of the drawn lens or mirror, px
 const FAR = 900;
 
 export interface LensValues {
@@ -42,18 +46,11 @@ const plain = (v: number, d = 1): string => (v < 0 ? `−${formatFixed(-v, d)}` 
 export function createScene(host: HTMLElement): Scene<LensValues> {
   const { root, svg } = mountSvg(host, 'Diagram sinar pada lensa atau cermin dengan benda, tiga sinar istimewa, dan bayangan');
 
-  const elementLayer = svgEl('g');
-  const markerLayer = svgEl('g');
-  const legendRay2 = svgEl('text', { class: 'op-muted', x: 153, y: 292 });
-  const rayLayer = svgEl('g');
-  const objectArrow = svgEl('polygon', { fill: COLORS.object });
-  const imageArrow = svgEl('polygon', { fill: COLORS.image, stroke: COLORS.image, 'stroke-width': 1 });
-  const objectLabel = svgEl('text', { class: 'op-muted op-halo', 'text-anchor': 'middle' }, 'benda');
-  const imageLabel = svgEl('text', { class: 'op-muted op-halo', 'text-anchor': 'middle' }, 'bayangan');
-  const titleLabel = svgEl('text', { class: 'op-strong', x: 10, y: 16 });
-  const detailLabel = svgEl('text', { class: 'op-text', x: 10, y: 31 });
-  const natureLabel = svgEl('text', { class: 'op-strong', x: 390, y: 16, 'text-anchor': 'end', fill: COLORS.image });
-  const noteLabel = svgEl('text', { class: 'op-muted', x: 390, y: 31, 'text-anchor': 'end' });
+  const legendRay2 = svgEl('text', { class: 'op-muted op-halo', x: 153, y: 292 });
+  const titleLabel = svgEl('text', { class: 'op-strong op-halo', x: 10, y: 16 });
+  const detailLabel = svgEl('text', { class: 'op-text op-halo', x: 10, y: 31 });
+  const natureLabel = svgEl('text', { class: 'op-strong op-halo', x: 390, y: 16, 'text-anchor': 'end', fill: COLORS.image });
+  const noteLabel = svgEl('text', { class: 'op-muted op-halo', x: 390, y: 31, 'text-anchor': 'end' });
 
   const legend = [
     ['① sejajar sumbu', COLORS.ray1, 10],
@@ -62,64 +59,94 @@ export function createScene(host: HTMLElement): Scene<LensValues> {
   ] as const;
   const legendNodes = legend.flatMap(([text, color, x]) => [
     svgEl('rect', { x, y: 284, width: 9, height: 9, fill: color }),
-    svgEl('text', { class: 'op-muted', x: x + 13, y: 292 }, text),
+    svgEl('text', { class: 'op-muted op-halo', x: x + 13, y: 292 }, text),
   ]);
 
   svg.append(
-    svgEl('line', { class: 'op-axis', x1: 0, y1: AY, x2: 400, y2: AY }),
-    elementLayer, rayLayer, objectArrow, imageArrow, markerLayer, objectLabel, imageLabel,
     titleLabel, detailLabel, natureLabel, noteLabel, ...legendNodes, legendRay2,
   );
+
+  const picture = createPicture3d(svg, { cx: EX, cy: AY, scale: 1, yaw: 0.24, pitch: 0.18 }, (view) => {
+    view.line([[-196, 0, 0], [196, 0, 0]], '#94a3b8', 1, { bias: 100 });
+    drawElement(view);
+    drawRays(view);
+  }, 'op-halo', { yaw: 0.45, pitch: [0.1, 0.6] });
 
   // Assigned by the first update(), before anything is drawn.
   let values!: LensValues;
   let calc!: ImageResult;
 
-  function line(color: string, x0: number, y0: number, x1: number, y1: number, dashed = false): void {
+  /** World point of a point in the flat ray diagram (stage px, y down). */
+  const flat = (x: number, y: number): Vec => ({ x: x - EX, y: AY - y });
+
+  function line(view: View3d, color: string, x0: number, y0: number, x1: number, y1: number, dashed = false): void {
     const seg = clipSegment(x0, y0, x1, y1);
-    if (!seg) return;
-    rayLayer.append(svgEl('line', {
-      x1: seg[0].toFixed(1), y1: seg[1].toFixed(1), x2: seg[2].toFixed(1), y2: seg[3].toFixed(1),
-      stroke: color, 'stroke-width': 1.6, 'stroke-linecap': 'round', ...(dashed ? { 'stroke-dasharray': '4 3', opacity: 0.8 } : {}),
-    }));
+    if (seg) beam(view, flat(seg[0], seg[1]), flat(seg[2], seg[3]), color, dashed ? '4 3' : undefined);
   }
 
-  function drawElement(): void {
-    elementLayer.replaceChildren();
-    markerLayer.replaceChildren();
+  /** Round surface around the axis: x(r) for r from 0 to HALF, drawn as rings of small faces. */
+  function dome(view: View3d, profile: (part: number) => number, color: string, opacity: number, bias: number): void {
+    const [rings, sectors] = [3, 20];
+    const at = (part: number, i: number): Vec3 => {
+      const angle = (2 * Math.PI * i) / sectors;
+      return [profile(part), HALF * part * Math.cos(angle), HALF * part * Math.sin(angle)];
+    };
+    for (let k = 0; k < rings; k += 1) {
+      for (let i = 0; i < sectors; i += 1) {
+        const light = 0.85 + 0.3 * Math.cos((2 * Math.PI * (i + 0.5)) / sectors) * ((k + 1) / rings);
+        view.face([at(k / rings, i), at((k + 1) / rings, i), at((k + 1) / rings, i + 1), at(k / rings, i + 1)], shade(color, light), { opacity, bias });
+      }
+    }
+    view.line(Array.from({ length: 41 }, (_, i) => at(1, i / 2)), color, 1.8, { bias: bias + 1 });
+  }
+
+  function drawElement(view: View3d): void {
     const kind = values.device as OpticKind;
-    const stroke = { fill: 'none', stroke: COLORS.glass, 'stroke-width': 2.5, 'stroke-linejoin': 'round' };
-    if (kind === 'convexLens') {
-      elementLayer.append(svgEl('path', { ...stroke, d: `M ${EX} ${AY - HALF} Q ${EX + 15} ${AY} ${EX} ${AY + HALF} Q ${EX - 15} ${AY} ${EX} ${AY - HALF} Z`, fill: COLORS.glass, 'fill-opacity': 0.18 }));
-    } else if (kind === 'concaveLens') {
-      elementLayer.append(svgEl('path', { ...stroke, d: `M ${EX - 8} ${AY - HALF} L ${EX + 8} ${AY - HALF} Q ${EX} ${AY} ${EX + 8} ${AY + HALF} L ${EX - 8} ${AY + HALF} Q ${EX} ${AY} ${EX - 8} ${AY - HALF} Z`, fill: COLORS.glass, 'fill-opacity': 0.18 }));
+    if (kind === 'convexLens' || kind === 'concaveLens') {
+      const thickness = kind === 'convexLens' ? (part: number) => 8 * (1 - part ** 2) : (part: number) => 4 + 4 * part ** 2;
+      dome(view, thickness, COLORS.glass, 0.16, -200);
+      dome(view, (part) => -thickness(part), COLORS.glass, 0.16, -100);
     } else {
       const bulge = kind === 'concaveMirror' ? 8 : -8; // the reflecting surface faces left
-      elementLayer.append(svgEl('path', { ...stroke, stroke: '#cbd5e1', 'stroke-width': 3, d: `M ${EX - bulge} ${AY - HALF} Q ${EX + bulge} ${AY} ${EX - bulge} ${AY + HALF}` }));
-      for (let y = AY - HALF + 6; y < AY + HALF; y += 12) {
-        elementLayer.append(svgEl('line', { x1: EX + 2, y1: y, x2: EX + 10, y2: y + 6, stroke: 'var(--c-stage-muted)', 'stroke-width': 1 }));
-      }
+      dome(view, (part) => 5 - bulge * part ** 2, '#475569', 1, -200);
+      dome(view, (part) => -bulge * part ** 2, '#cbd5e1', 0.85, -100);
     }
     const f = calc.f;
     const mark = (x: number, text: string): void => {
-      markerLayer.append(
-        svgEl('line', { x1: x, y1: AY - 4, x2: x, y2: AY + 4, stroke: 'var(--c-stage-text)', 'stroke-width': 1.5 }),
-        svgEl('text', { class: 'op-muted op-halo', x, y: AY + 16, 'text-anchor': 'middle' }, text),
-      );
+      view.line([[x, -4, 0], [x, 4, 0]], '#e2e8f0', 1.6, { bias: 320 });
+      view.label([x, 0, 0], 'op-muted', text, { dy: 16 });
     };
     if (kind === 'convexLens' || kind === 'concaveLens') {
-      mark(EX - f * K, 'F');
-      mark(EX + f * K, 'F′');
+      mark(-f * K, 'F');
+      mark(f * K, 'F′');
     } else {
       // Mirror: focus at distance |f| from the mirror; on the light side for a concave mirror, behind for a convex one.
       const sideSign = f > 0 ? -1 : 1;
-      mark(EX + sideSign * Math.abs(f) * K, 'F');
-      mark(EX + sideSign * 2 * Math.abs(f) * K, 'C');
+      mark(sideSign * Math.abs(f) * K, 'F');
+      mark(sideSign * 2 * Math.abs(f) * K, 'C');
     }
   }
 
-  function drawRays(): void {
-    rayLayer.replaceChildren();
+  /** Solid arrow standing on the axis at x with its tip at height `tip` (negative: upside down). */
+  function solidArrow(view: View3d, x: number, tip: number, color: string, opacity?: number): void {
+    const length = Math.abs(tip);
+    if (length < 0.5) return;
+    const up = Math.sign(tip);
+    const head = Math.min(11, length * 0.6);
+    const half = Math.min(6, length * 0.45); // a small image keeps the shape of an arrow
+    view.box([x, (up * (length - head)) / 2, 0], [half * 0.7, length - head, half], color, { opacity, bias: 330 });
+    view.prism([[x - half, up * (length - head)], [x + half, up * (length - head)], [x, tip]], 0, half * 1.3, color, { opacity, bias: 331 });
+  }
+
+  /** The image and its place in the flat ray diagram; `fits` is false when it lies outside the picture. */
+  function imagePlace(): { x: number; y: number; fits: boolean } | null {
+    if (calc.atInfinity) return null;
+    const x = EX + (calc.mirror ? -1 : 1) * calc.sPrime * K;
+    const y = AY - calc.hImage * K;
+    return { x, y, fits: x > 4 && x < 396 && y > 40 && y < 292 };
+  }
+
+  function drawRays(view: View3d): void {
     const { f, mirror } = calc;
     const s = values.distance;
     const h = values.height;
@@ -131,9 +158,9 @@ export function createScene(host: HTMLElement): Scene<LensValues> {
     ];
     if (!calc.atInfinity) hits.push({ y: AY - ((-h * f) / (s - f)) * K, color: COLORS.ray3 }); // 3: through (or towards) the focus
 
-    const image = calc.atInfinity ? null : { x: EX + (mirror ? -1 : 1) * calc.sPrime * K, y: AY - calc.hImage * K };
+    const image = imagePlace();
     hits.forEach((hit, i) => {
-      line(hit.color, tip.x, tip.y, EX, hit.y);
+      line(view, hit.color, tip.x, tip.y, EX, hit.y);
       let dx: number;
       let dy: number;
       if (i === 2) {
@@ -149,32 +176,19 @@ export function createScene(host: HTMLElement): Scene<LensValues> {
         dy = h * K;
       }
       const len = Math.hypot(dx, dy) || 1;
-      line(hit.color, EX, hit.y, EX + (dx / len) * FAR, hit.y + (dy / len) * FAR);
-      if (image && !calc.real) line(hit.color, EX, hit.y, image.x, image.y, true); // virtual image: dashed extension behind the element
+      line(view, hit.color, EX, hit.y, EX + (dx / len) * FAR, hit.y + (dy / len) * FAR);
+      if (image && !calc.real) line(view, hit.color, EX, hit.y, image.x, image.y, true); // virtual image: dashed extension behind the element
     });
 
-    objectArrow.setAttribute('points', arrowPoints(tip.x, AY, tip.x, tip.y, 3));
-    objectLabel.setAttribute('x', tip.x.toFixed(1));
-    objectLabel.setAttribute('y', Math.max(48, tip.y - 8).toFixed(1));
+    solidArrow(view, tip.x - EX, AY - tip.y, COLORS.object);
+    view.label([tip.x - EX, AY - tip.y, 0], 'op-muted', 'benda', { dy: -8 });
     // Image arrow: only when it fits in the picture.
-    const fits = image !== null && image.x > 4 && image.x < 396 && image.y > 40 && image.y < 292;
-    if (image && fits) {
-      imageArrow.setAttribute('points', arrowPoints(image.x, AY, image.x, image.y, 3));
-      imageArrow.setAttribute('fill-opacity', calc.real ? '1' : '0.35');
-      imageArrow.setAttribute('stroke-dasharray', calc.real ? '' : '3 2');
-      imageLabel.setAttribute('x', Math.min(370, Math.max(30, image.x)).toFixed(1));
-      const objectLabelY = Math.max(48, tip.y - 8);
-      let imageLabelY = image.y < AY ? Math.max(48, image.y - 8) : Math.min(276, image.y + 14);
-      // A virtual image can stand right next to the object: put its label on the line above so both stay readable.
-      if (Math.abs(image.x - tip.x) < 46 && Math.abs(imageLabelY - objectLabelY) < 11) {
-        imageLabelY = objectLabelY >= 59 ? objectLabelY - 11 : objectLabelY + 11;
-      }
-      imageLabel.setAttribute('y', imageLabelY.toFixed(1));
-      imageLabel.setAttribute('visibility', 'visible');
-    } else {
-      imageArrow.setAttribute('points', '');
-      imageLabel.setAttribute('visibility', 'hidden');
-    }
+    if (!image?.fits) return;
+    solidArrow(view, image.x - EX, AY - image.y, COLORS.image, calc.real ? undefined : 0.45);
+    let below = image.y < AY ? Math.max(48 - image.y, -8) : Math.min(276 - image.y, 14); // label distance under the tip, px
+    // A virtual image can stand right next to the object: put its label on the line above so both stay readable.
+    if (Math.abs(image.x - tip.x) < 46 && Math.abs(image.y + below - (tip.y - 8)) < 11) below = tip.y - image.y - (tip.y - 8 >= 59 ? 19 : -3);
+    view.label([image.x - EX, AY - image.y, 0], 'op-muted', 'bayangan', { dy: below });
   }
 
   function drawLabels(): void {
@@ -189,8 +203,7 @@ export function createScene(host: HTMLElement): Scene<LensValues> {
       noteLabel.textContent = 'benda tepat di fokus';
     } else {
       natureLabel.textContent = `${calc.real ? 'nyata' : 'maya'}, ${calc.upright ? 'tegak' : 'terbalik'}, ${calc.size}`;
-      const offScreen = imageArrow.getAttribute('points') === '';
-      noteLabel.textContent = offScreen ? 'bayangan di luar gambar' : `M = ${signed(calc.magnification, 2)}`;
+      noteLabel.textContent = imagePlace()?.fits ? `M = ${signed(calc.magnification, 2)}` : 'bayangan di luar gambar';
     }
   }
 
@@ -229,15 +242,17 @@ export function createScene(host: HTMLElement): Scene<LensValues> {
     update(next: LensValues): Readout {
       values = next;
       calc = computeLens(values);
-      drawElement();
-      drawRays();
+      picture.redraw();
       drawLabels();
       return readout();
     },
     tick(): Readout {
       return readout();
     },
-    reset(): void {},
+    reset(): void {
+      picture.resetView();
+      if (calc) picture.redraw();
+    },
     destroy(): void {
       root.remove();
     },

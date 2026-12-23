@@ -24,7 +24,6 @@ const STYLE = `
 .at-halo { paint-order: stroke; stroke: var(--c-stage); stroke-width: 3px; stroke-linejoin: round; }
 .at-dash { stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .at-axis { stroke: var(--c-stage-muted); stroke-width: 1; fill: none; }
-.at-orbit { fill: none; stroke: var(--c-stage-muted); stroke-width: 1; stroke-dasharray: 2 3; }
 `;
 
 export function mountSvg(host: HTMLElement, ariaLabel: string): { root: HTMLDivElement; svg: SVGSVGElement } {
@@ -67,7 +66,7 @@ export function sig3(value: number): string {
 export function photonColor(nm: number): { css: string; name: string | null; region: 'ultraungu' | 'tampak' | 'inframerah' } {
   const name = visibleColor(nm * 1e-9);
   const rgb = name ? lightRgb(nm) : nm < 380 ? COLORS.uv : COLORS.ir;
-  return { css: `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`, name, region: name ? 'tampak' : nm < 380 ? 'ultraungu' : 'inframerah' };
+  return { css: `#${rgb.map((part) => Math.round(part).toString(16).padStart(2, '0')).join('')}`, name, region: name ? 'tampak' : nm < 380 ? 'ultraungu' : 'inframerah' };
 }
 
 export interface Diagram {
@@ -77,13 +76,33 @@ export interface Diagram {
   highlight(picked: Map<number, string>): void;
 }
 
+const LABEL_GAP = 11;
+
+/** Height (px) of a level energy (eV) between yTop (E = 0) and yBottom (n = 1), linear in the energy. */
+export const energyHeight = (ev: number, yTop: number, yBottom: number): number => yTop + (-ev / HYDROGEN_IONIZATION_EV) * (yBottom - yTop);
+
+/**
+ * Heights of the labels of an energy diagram. The upper levels crowd together, so only levels 1 to 3 and the picked ones get
+ * labels, at least LABEL_GAP apart; the label of the ionisation line is left out when they need its place.
+ */
+export function placeLabels(isPicked: (n: number) => boolean, y: (ev: number) => number): { heights: Map<number, number>; crowdsTop: boolean } {
+  const labeled = LEVELS.filter((n) => isPicked(n) || n <= 3);
+  const crowdsTop = labeled.some((n) => y(levelEnergy(n)) - y(0) < LABEL_GAP);
+  let previousY = crowdsTop ? -Infinity : y(0);
+  const heights = new Map<number, number>();
+  for (const n of [...labeled].sort((a, b) => b - a)) { // top to bottom = high n to low n
+    previousY = Math.max(y(levelEnergy(n)), previousY + LABEL_GAP);
+    heights.set(n, previousY);
+  }
+  return { heights, crowdsTop };
+}
+
 /**
  * Hydrogen energy-level diagram for n = 1 to 6 with the ionisation line (E = 0). Linear energy scale, so the upper levels
- * crowd together: only levels 1 to 3 and the picked levels get labels, pushed at least LABEL_GAP apart.
+ * crowd together (see placeLabels).
  */
 export function createDiagram(svg: SVGSVGElement, box: { x0: number; x1: number; yTop: number; yBottom: number }): Diagram {
-  const LABEL_GAP = 11;
-  const y = (ev: number): number => box.yTop + (-ev / HYDROGEN_IONIZATION_EV) * (box.yBottom - box.yTop);
+  const y = (ev: number): number => energyHeight(ev, box.yTop, box.yBottom);
   const ionLine = svgEl('line', { class: 'at-dash', x1: box.x0, x2: box.x1, y1: box.yTop, y2: box.yTop });
   const ionLabels = [
     svgEl('text', { class: 'at-muted', x: box.x0 - 5, y: box.yTop + 3.5, 'text-anchor': 'end' }, 'n = ∞'),
@@ -103,16 +122,8 @@ export function createDiagram(svg: SVGSVGElement, box: { x0: number; x1: number;
   return {
     y,
     highlight(picked) {
-      const labeled = LEVELS.filter((n) => picked.has(n) || n <= 3);
-      const crowdsTop = labeled.some((n) => y(levelEnergy(n)) - box.yTop < LABEL_GAP);
+      const { heights: labelY, crowdsTop } = placeLabels((n) => picked.has(n), y);
       ionLabels.forEach((label) => { label.style.display = crowdsTop ? 'none' : ''; });
-      let previousY = crowdsTop ? -Infinity : box.yTop;
-      const labelY = new Map<number, number>();
-      for (const n of [...labeled].sort((a, b) => b - a)) { // top to bottom = high n to low n
-        const ly = Math.max(y(levelEnergy(n)), previousY + LABEL_GAP);
-        labelY.set(n, ly);
-        previousY = ly;
-      }
       for (const n of LEVELS) {
         const color = picked.get(n);
         lines.get(n)!.setAttribute('stroke', color ?? 'var(--c-stage-muted)');

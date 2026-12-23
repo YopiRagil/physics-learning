@@ -1,20 +1,22 @@
 // Menengah level: a spaceship of proper length L0 passes an observer's ruler. The observer measures L = L0 / gamma along the
-// motion (the height does not change), drawn on the ruler's scale with the rest length as a dashed outline. Below, a bullet
+// motion (the height does not change), drawn on the ruler's scale with the rest length as a dashed outline. Ship and ruler are solid;
+// the first view has no turn about the vertical axis, so the lengths along the motion are true. Below, a bullet
 // fired forward from the ship at beta' (as measured on the ship): the ordinary sum beta + beta' can pass c, the relativistic
 // w = (beta + beta') / (1 + beta beta') never does (core/physics/relativity.ts). Positions come from formulas, not integration.
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
 import { addVelocities, contractedLength, gamma } from '../../../core/physics/relativity';
 import { SPEED_OF_LIGHT } from '../../../core/physics/constants';
+import { createPicture3d } from '../../../core/picture3d';
 import { arrowPoints, svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import { shade, type Vec3, type View3d } from '../../../core/view3d';
 import { COLORS, mountSvg } from './view';
 
 const PX_PER_M = 2.4; // ruler scale: 10 m = 24 px, so a 100 m ship is 240 px long
-const RULER_X = 10;
-const RULER_Y = 124;
-const SHIP_TOP = 52;
-const SHIP_BOTTOM = 82;
-const SHIP_MIDDLE = (SHIP_TOP + SHIP_BOTTOM) / 2;
+// World origin: the middle of the stage, on the axis of the ship.
+const RULER_X = -190;
+const RULER_Y = -50; // height of the top of the ruler
+const HULL = 15; // radius of the ship, px
 const PASS_SECONDS = 6; // animation seconds for one pass; the speed on screen does not represent beta
 const FADE = 0.12; // fraction of a pass spent fading in and out at the ends
 const BAR_X = 20;
@@ -53,49 +55,42 @@ function computeLength({ beta, length, bullet }: LengthValues): LengthCalc {
   };
 }
 
-/** Outline of a ship with a pointed nose to the right, spanning x0..x1 px. */
-function shipPoints(x0: number, x1: number): string {
-  const nose = 0.18 * (x1 - x0);
-  return [
-    [x0, SHIP_TOP],
-    [x1 - nose, SHIP_TOP],
-    [x1, SHIP_MIDDLE],
-    [x1 - nose, SHIP_BOTTOM],
-    [x0, SHIP_BOTTOM],
-  ]
-    .map(([x, y]) => `${x.toFixed(1)},${y}`)
-    .join(' ');
+const NOSE = 0.18; // part of the length taken by the pointed nose
+
+/** Ship lying along x from x0 to x1: a round hull with a cone in front and two windows. Only x is squeezed by the motion. */
+function drawShip(view: View3d, x0: number, x1: number, window: { rx: number; r: number }, opacity: number): void {
+  const parts = 14;
+  const shoulder = x1 - NOSE * (x1 - x0);
+  const at = (x: number, r: number, i: number): Vec3 => {
+    const a = (2 * Math.PI * i) / parts;
+    return [x, r * Math.cos(a), r * Math.sin(a)];
+  };
+  for (let i = 0; i < parts; i += 1) {
+    const color = shade(COLORS.orange, 0.72 + 0.35 * Math.cos((2 * Math.PI * (i + 0.5)) / parts));
+    view.face([at(x0, HULL, i), at(shoulder, HULL, i), at(shoulder, HULL, i + 1), at(x0, HULL, i + 1)], color, { opacity });
+    view.face([at(shoulder, HULL, i), [x1, 0, 0], at(shoulder, HULL, i + 1)], color, { opacity });
+  }
+  view.face(Array.from({ length: parts }, (_, i) => at(x0, HULL, i)), shade(COLORS.orange, 0.5), { opacity });
+  for (const part of [0.3, 0.55]) {
+    const pane = Array.from({ length: 16 }, (_, i): Vec3 => {
+      const a = (Math.PI * i) / 8;
+      const y = window.r * Math.sin(a);
+      return [x0 + part * (x1 - x0) + window.rx * Math.cos(a), y, Math.sqrt(HULL ** 2 - y ** 2) + 0.3];
+    });
+    view.face(pane, '#1e293b', { opacity, bias: 100 });
+  }
 }
 
-/** A horizontal dimension line from x0 to x1 at y with small end ticks. */
-function dimensionPath(x0: number, x1: number, y: number): string {
-  return `M${x0.toFixed(1)} ${y - 4}V${y + 4}M${x0.toFixed(1)} ${y}H${x1.toFixed(1)}M${x1.toFixed(1)} ${y - 4}V${y + 4}`;
+/** A dimension line along x at height y with small end ticks. */
+function drawDimension(view: View3d, x0: number, x1: number, y: number, color: string, opacity: number): void {
+  view.line([[x0, y, 0], [x1, y, 0]], color, 1.5, { opacity, bias: 200 });
+  for (const x of [x0, x1]) view.line([[x, y - 4, 0], [x, y + 4, 0]], color, 1.5, { opacity, bias: 200 });
 }
 
 const clamp = (value: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, value));
 
 export function createScene(host: HTMLElement): Scene<LengthValues> {
   const { root, svg } = mountSvg(host, 'Pesawat yang melintas di depan penggaris, diukur pengamat lebih pendek, dan batang kecepatan peluru yang dibandingkan dengan laju cahaya');
-
-  // Fixed ruler: a tick every 10 m, a long tick and a label every 50 m.
-  const ruler = svgEl('g');
-  ruler.append(svgEl('line', { class: 'rl-axis', x1: RULER_X, y1: RULER_Y, x2: 390, y2: RULER_Y }));
-  for (let k = 0; k <= 15; k += 1) {
-    const x = RULER_X + k * 10 * PX_PER_M;
-    const long = k % 5 === 0;
-    ruler.append(svgEl('line', { class: 'rl-axis', x1: x, y1: RULER_Y, x2: x, y2: RULER_Y + (long ? 10 : 6) }));
-    if (long) ruler.append(svgEl('text', { class: 'rl-muted', x, y: RULER_Y + 22, 'text-anchor': 'middle' }, k === 0 ? '0' : `${k * 10} m`));
-  }
-
-  const ghost = svgEl('polygon', { class: 'rl-ghost' });
-  const ghostDimension = svgEl('path', { fill: 'none', stroke: COLORS.grey, 'stroke-width': 1.5 });
-  const ghostLabel = svgEl('text', { class: 'rl-text', y: 38, 'text-anchor': 'middle' });
-  const shipGroup = svgEl('g');
-  const ship = svgEl('polygon', { fill: COLORS.orange, stroke: '#7c2d12', 'stroke-width': 1.5, 'stroke-linejoin': 'round' });
-  const windows = [svgEl('ellipse', { cy: SHIP_MIDDLE, fill: '#0f172a', 'fill-opacity': 0.75 }), svgEl('ellipse', { cy: SHIP_MIDDLE, fill: '#0f172a', 'fill-opacity': 0.75 })];
-  shipGroup.append(ship, ...windows);
-  const shipDimension = svgEl('path', { fill: 'none', stroke: COLORS.orange, 'stroke-width': 1.5 });
-  const shipLabel = svgEl('text', { class: 'rl-strong', y: 107, 'text-anchor': 'middle' });
 
   const trackOne = svgEl('rect', { class: 'rl-track', x: BAR_X, y: ROW_ONE_Y, width: BAR_WIDTH, height: BAR_HEIGHT });
   const trackTwo = svgEl('rect', { class: 'rl-track', x: BAR_X, y: ROW_TWO_Y, width: BAR_WIDTH, height: BAR_HEIGHT });
@@ -113,13 +108,6 @@ export function createScene(host: HTMLElement): Scene<LengthValues> {
 
   svg.append(
     svgEl('text', { class: 'rl-muted', x: 200, y: 16, 'text-anchor': 'middle' }, 'Garis putus-putus: panjang diam L₀. Oranye: panjang menurut pengamat.'),
-    ruler,
-    ghost,
-    ghostDimension,
-    ghostLabel,
-    shipGroup,
-    shipDimension,
-    shipLabel,
     svgEl('text', { class: 'rl-muted', x: 200, y: 160, 'text-anchor': 'middle' }, 'Penggaris pengamat (diam): satu garis = 10 m'),
     svgEl('line', { class: 'rl-guide', x1: 10, y1: 170, x2: 390, y2: 170 }),
     svgEl('text', { class: 'rl-muted', x: BAR_X, y: 186 }, 'Peluru ditembakkan ke depan dari pesawat'),
@@ -145,39 +133,42 @@ export function createScene(host: HTMLElement): Scene<LengthValues> {
   let calc!: LengthCalc;
   let tau = 0; // animation seconds since the start
 
-  function draw(): void {
+  const picture = createPicture3d(svg, { cx: 200, cy: 70, scale: 1, yaw: 0, pitch: 0.24 }, (view) => {
+    // Fixed ruler right under the ship: a mark every 10 m, a long mark and a label every 50 m.
+    view.box([0, RULER_Y - 4, 0], [380, 8, 26], '#64748b', { bias: -1000 });
+    for (let k = 0; k <= 15; k += 1) {
+      const x = RULER_X + k * 10 * PX_PER_M;
+      const long = k % 5 === 0;
+      view.line([[x, RULER_Y, long ? -13 : 0], [x, RULER_Y, 13], [x, RULER_Y - (long ? 8 : 4), 13]], '#e2e8f0', long ? 1.4 : 0.9, { bias: -900 });
+      if (long) view.label([x, RULER_Y - 8, 13], 'rl-muted', k === 0 ? '0' : `${k * 10} m`, { dy: 12 });
+    }
+
     const restWidth = values.length * PX_PER_M;
     const width = calc.contracted * PX_PER_M;
     const phase = (tau / PASS_SECONDS + 0.5) % 1; // a pass starts in the middle so the first picture is complete
-    const center = restWidth / 2 + 14 + phase * (372 - restWidth);
-    const x0 = center - width / 2;
-    const x1 = center + width / 2;
+    const center = restWidth / 2 - 186 + phase * (372 - restWidth);
     const opacity = Math.min(1, phase / FADE, (1 - phase) / FADE);
-
-    ghost.setAttribute('points', shipPoints(center - restWidth / 2, center + restWidth / 2));
-    ghost.setAttribute('opacity', opacity.toFixed(2));
-    ghostDimension.setAttribute('d', dimensionPath(center - restWidth / 2, center + restWidth / 2, 44));
-    ghostDimension.setAttribute('opacity', opacity.toFixed(2));
-    ghostLabel.setAttribute('x', clamp(center, 60, 340).toFixed(1));
-    ghostLabel.setAttribute('opacity', opacity.toFixed(2));
-    ship.setAttribute('points', shipPoints(x0, x1));
-    shipGroup.setAttribute('opacity', opacity.toFixed(2));
+    const [ghost0, ghost1] = [center - restWidth / 2, center + restWidth / 2];
+    const [x0, x1] = [center - width / 2, center + width / 2];
+    const shoulder = ghost1 - NOSE * restWidth;
+    const outline: Vec3[] = [[ghost0, HULL, 0], [shoulder, HULL, 0], [ghost1, 0, 0], [shoulder, -HULL, 0], [ghost0, -HULL, 0], [ghost0, HULL, 0]];
+    view.line(outline, COLORS.grey, 1.5, { dash: '4 3', opacity, bias: 150 });
+    for (const x of [ghost0, shoulder]) {
+      const ring = Array.from({ length: 25 }, (_, i): Vec3 => [x, HULL * Math.cos((Math.PI * i) / 12), HULL * Math.sin((Math.PI * i) / 12)]);
+      view.line(ring, COLORS.grey, 1, { dash: '3 3', opacity });
+    }
     const radius = Math.min(7, 0.09 * restWidth); // round windows at rest, squeezed along the motion only
-    windows.forEach((window, i) => {
-      window.setAttribute('cx', (x0 + width * (0.3 + 0.25 * i)).toFixed(1));
-      window.setAttribute('rx', (radius / calc.gamma).toFixed(2));
-      window.setAttribute('ry', radius.toFixed(2));
-    });
-    shipDimension.setAttribute('d', dimensionPath(x0, x1, 96));
-    shipDimension.setAttribute('opacity', opacity.toFixed(2));
-    shipLabel.setAttribute('x', clamp(center, 60, 340).toFixed(1));
-    shipLabel.setAttribute('opacity', opacity.toFixed(2));
-  }
+    drawShip(view, x0, x1, { rx: radius / calc.gamma, r: radius }, opacity);
+    drawDimension(view, ghost0, ghost1, 24, COLORS.grey, opacity);
+    drawDimension(view, x0, x1, -24, COLORS.orange, opacity);
+    if (opacity < 0.4) return;
+    const middle = clamp(center, -140, 140);
+    view.label([middle, 24, 0], 'rl-text', `L₀ = ${formatNumber(values.length, 0)} m`, { dy: -6 });
+    view.label([middle, -24, 0], 'rl-strong', `L = ${formatNumber(calc.contracted, 2)} m`, { dy: 14 });
+  }, 'rl-halo', { yaw: 0.25, pitch: [0.1, 0.38] });
 
   function layout(): void {
     const { beta, bullet } = values;
-    ghostLabel.textContent = `L₀ = ${formatNumber(values.length, 0)} m`;
-    shipLabel.textContent = `L = ${formatNumber(calc.contracted, 2)} m`;
     shipBar.setAttribute('width', (BAR_WIDTH * beta).toFixed(1));
     bulletBar.setAttribute('x', (BAR_X + BAR_WIDTH * beta).toFixed(1));
     bulletBar.setAttribute('width', (BAR_WIDTH * Math.min(bullet, 1 - beta)).toFixed(1));
@@ -223,17 +214,18 @@ export function createScene(host: HTMLElement): Scene<LengthValues> {
       calc = computeLength(values);
       tau = 0;
       layout();
-      draw();
+      picture.redraw();
       return readout();
     },
     tick(dt: number): Readout {
       tau += dt;
-      draw();
+      picture.redraw();
       return readout();
     },
     reset(): void {
       tau = 0;
-      if (calc) draw();
+      picture.resetView();
+      if (calc) picture.redraw();
     },
     destroy(): void {
       root.remove();

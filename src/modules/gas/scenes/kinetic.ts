@@ -1,15 +1,18 @@
 // Menengah level: the Maxwell-Boltzmann speed distribution of one gas at one temperature. Three markers show the most
 // probable speed v_mp, the mean speed and the rms speed (always v_mp < mean < rms); the mean kinetic energy (3/2) k T
-// is the same for every gas at the same temperature. Static scene: it redraws when a slider changes.
+// is the same for every gas at the same temperature. Static scene: the curve is the front of
+// a solid 3D shape that the learner can turn; it redraws when a slider changes.
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
 import { ELEMENTARY_CHARGE } from '../../../core/physics/constants';
 import { GASES, maxwellDensity, meanKineticEnergy, meanSpeed, moleculeMass, mostProbableSpeed, vrms } from '../../../core/physics/gas';
+import { createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { PLOT, createPlot, curvePoints, gasLabel, mountSvg, speedAxisMax } from './view';
+import { PLOT, PLOT_CAMERA, PLOT_LIMITS, appendAxisTitles, createPlot, gasLabel, mountSvg, plotRange, speedAxisMax } from './view';
 
 const COLORS = { curve: '#38bdf8', mostProbable: '#a3e635', mean: '#facc15', rms: '#f472b6' };
 const LEGEND = { x: 240, firstY: PLOT.y + 14, rowHeight: 15 };
+const DEPTH = 30; // px, thickness of the solid under the curve
 
 /** Slider values of this level (keys are the slider ids in the manifest). */
 export interface KineticValues {
@@ -40,29 +43,23 @@ export function computeKinetic({ gas, temperature }: KineticValues) {
 
 export function createScene(host: HTMLElement): Scene<KineticValues> {
   const { root, svg } = mountSvg(host, 'Kurva sebaran laju molekul gas Maxwell-Boltzmann dengan penanda laju paling mungkin, rata-rata, dan rms');
-  const plot = createPlot(svg);
+  appendAxisTitles(svg);
 
-  const area = svgEl('polygon', { fill: COLORS.curve, 'fill-opacity': 0.15 });
-  const curve = svgEl('polyline', { class: 'gs-curve', stroke: COLORS.curve });
-  plot.append(area);
-  // Marker lines inside the plot; their legend sits in the empty upper right of the plot (the curve is low there).
+  // The legend of the marker lines sits in the empty upper right of the plot (the curve is low there).
   const markers = [
     { color: COLORS.mostProbable, dash: '2 3', base: 'v', sub: 'mp', key: 'mostProbable' as const },
     { color: COLORS.mean, dash: '7 3', base: 'v̄', sub: '', key: 'mean' as const },
     { color: COLORS.rms, dash: '', base: 'v', sub: 'rms', key: 'rms' as const },
   ].map((def, i) => {
     const y = LEGEND.firstY + i * LEGEND.rowHeight;
-    const line = svgEl('line', { y1: PLOT.y, y2: PLOT.y + PLOT.height, stroke: def.color, 'stroke-width': 1.5, 'stroke-dasharray': def.dash });
     const sample = svgEl('line', { x1: LEGEND.x, x2: LEGEND.x + 18, y1: y - 4, y2: y - 4, stroke: def.color, 'stroke-width': 2, 'stroke-dasharray': def.dash });
-    const text = svgEl('text', { class: 'gs-text', x: LEGEND.x + 24, y }, def.base);
+    const text = svgEl('text', { class: 'gs-text gs-halo', x: LEGEND.x + 24, y }, def.base);
     if (def.sub) text.append(svgEl('tspan', { 'font-size': '70%', dy: 3 }, def.sub));
     const value = svgEl('tspan', { dy: def.sub ? -3 : 0 });
     text.append(value);
-    plot.append(line);
     svg.append(sample, text);
-    return { ...def, line, value };
+    return { ...def, value };
   });
-  plot.append(curve);
   const title = svgEl('text', { class: 'gs-strong', x: 10, y: 16 });
   const energyLine = svgEl('text', { class: 'gs-text', x: 10, y: 277 });
   svg.append(
@@ -72,9 +69,22 @@ export function createScene(host: HTMLElement): Scene<KineticValues> {
     svgEl('text', { class: 'gs-muted', x: 10, y: 292 }, 'Sama untuk semua gas pada suhu yang sama; yang berbeda: lajunya.'),
   );
 
+  const picture = createPicture3d(svg, { ...PLOT_CAMERA }, (view) => {
+    const plot = createPlot(view, plotRange(calc.xMax, calc.peak), DEPTH);
+    plot.axes();
+    plot.hump({ temperature: values.temperature, mass: calc.mass, z: 0, depth: DEPTH, color: COLORS.curve });
+    for (const { key, color, dash } of markers) {
+      const [x, y] = plot.at(calc[key], maxwellDensity(calc[key], values.temperature, calc.mass));
+      view.line([[x, 0, 0], [x, PLOT.height, 0]], color, 1.8, { dash, bias: 200 });
+      view.line([[x, y, 0], [x, y, -DEPTH]], color, 1.4, { dash, bias: 200 });
+    }
+  }, 'gs-halo', PLOT_LIMITS);
+
+  let values: KineticValues;
+  let calc: ReturnType<typeof computeKinetic>;
   let readoutNow: Readout;
 
-  function makeReadout(temperature: number, calc: ReturnType<typeof computeKinetic>): Readout {
+  function makeReadout(temperature: number): Readout {
     const { gas } = calc;
     return {
       formulaHtml:
@@ -101,25 +111,22 @@ export function createScene(host: HTMLElement): Scene<KineticValues> {
 
   return {
     update(next: KineticValues): Readout {
-      const calc = computeKinetic(next);
-      plot.setRange(calc.xMax, calc.peak);
-      curve.setAttribute('points', plot.polyline(curvePoints(next.temperature, calc.mass, calc.xMax)));
-      area.setAttribute('points', plot.area(next.temperature, calc.mass, 0, calc.xMax));
-      for (const marker of markers) {
-        const x = plot.px(calc[marker.key]).toFixed(1);
-        marker.line.setAttribute('x1', x);
-        marker.line.setAttribute('x2', x);
-        marker.value.textContent = `\u00a0= ${formatFixed(calc[marker.key], 1)} m/s`;
-      }
+      values = next;
+      calc = computeKinetic(next);
+      picture.redraw();
+      for (const marker of markers) marker.value.textContent = `\u00a0= ${formatFixed(calc[marker.key], 1)} m/s`;
       title.textContent = `${gasLabel(calc.gas)} pada ${formatNumber(next.temperature, 0)} K`;
       energyLine.textContent = `= ${formatSci(calc.energy, 3)} J = ${formatFixed(calc.energyEv, 4)} eV pada ${formatNumber(next.temperature, 0)} K`;
-      readoutNow = makeReadout(next.temperature, calc);
+      readoutNow = makeReadout(next.temperature);
       return readoutNow;
     },
     tick(): Readout {
       return readoutNow;
     },
-    reset(): void {},
+    reset(): void {
+      picture.resetView();
+      if (values) picture.redraw();
+    },
     destroy(): void {
       root.remove();
     },
