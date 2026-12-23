@@ -1,10 +1,13 @@
-// Menengah level: the Moon on its orbit seen from above Earth's north pole (the half facing the Sun is lit), and the Moon's face as
-// seen from Earth with north up. The terminator on the face is half an ellipse with semi-axis R |cos E|, so the lit area equals the
-// illuminated fraction. Numbers come from core/physics/solar-system.ts. Static scene.
+// Menengah level, drawn in 3D: the Moon on its orbit seen from the north side (the half facing the Sun is lit), and the Moon's face as
+// seen from Earth with north up. The face is a ball lit from the direction given by the elongation, always seen from Earth, so its lit
+// area equals the illuminated fraction; only the orbit turns with the learner. Numbers come from core/physics/solar-system.ts. Static scene.
 import { moonElongation, moonIlluminatedFraction, moonPhaseName, moonriseHour } from '../../../core/physics/solar-system';
+import { arc, around, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, ROUNDING_NOTE, arrow, clock, disk, fixed, halfLitDisk, label, line, mountSvg, px } from './view';
+import { createView3d, type Camera, type Vec3 } from '../../../core/view3d';
+import { lineAround, litBall } from '../../../core/globe3d';
+import { COLORS, ROUNDING_NOTE, clock, fixed, label, mountSvg } from './view';
 
 export interface PhasesValues {
   /** Age of the Moon since new moon, days. */
@@ -12,10 +15,12 @@ export interface PhasesValues {
 }
 
 const DEG = Math.PI / 180;
-const EARTH = { x: 128, y: 150, r: 11 };
-const ORBIT_R = 62;
-const MOON_R = 8;
-const FACE = { x: 306, y: 150, r: 56 };
+const EARTH: Vec3 = [0, 0, 0];
+const EARTH_R = 13;
+const ORBIT_R = 74;
+const MOON_R = 9;
+const TO_SUN: Vec3 = [-1, 0, 0]; // the Sun is far to the left: parallel rays
+const FACE = { x: 312, y: 150, r: 56 };
 
 export function createScene(host: HTMLElement): Scene<PhasesValues> {
   const { root, svg } = mountSvg(
@@ -26,49 +31,36 @@ export function createScene(host: HTMLElement): Scene<PhasesValues> {
   svg.append(layer);
   let readout: Readout;
 
-  function drawOrbit(elongation: number): void {
-    // the Sun is far to the left: parallel rays
-    disk(layer, 8, EARTH.y, 14, COLORS.sun);
-    label(layer, 'ss-muted', 4, EARTH.y + 30, 'Matahari');
-    for (const dy of [-76, -46, 46, 76]) arrow(layer, 6, EARTH.y + dy, 44, EARTH.y + dy, COLORS.sun, 1);
-    disk(layer, EARTH.x, EARTH.y, ORBIT_R, 'none', { class: 'ss-guide' });
+  let elongation = 0; // degrees
+  const camera: Camera = { cx: 134, cy: 142, scale: 1, yaw: 0, pitch: 0.75 };
+  const picture = createPicture3d(svg, camera, (view) => {
+    litBall(view, camera, [-114, 0, 0], 14, 'glow', COLORS.sun);
+    view.label([-114, 0, 0], 'ss-muted', 'Matahari', { dy: -20 });
+    for (const z of [-92, -56, 56, 92]) view.arrow([-126, 0, z], [-88, 0, z], COLORS.sun, 1);
+    lineAround(view, EARTH, arc(EARTH, ORBIT_R, 0, 2 * Math.PI, 'level'), '#94a3b8', 1, { dash: '3 3' });
 
-    // counterclockwise from the Sun direction: first quarter is at the bottom of this view
-    const e = elongation * DEG;
-    const mx = EARTH.x - ORBIT_R * Math.cos(e);
-    const my = EARTH.y + ORBIT_R * Math.sin(e);
-    const below = my >= EARTH.y - 0.5;
-    line(layer, EARTH.x, EARTH.y, mx, my, 'ss-dim');
-    halfLitDisk(layer, EARTH.x, EARTH.y, EARTH.r, -1, 0, COLORS.day, COLORS.night);
-    halfLitDisk(layer, mx, my, MOON_R, -1, 0, COLORS.moonLit, COLORS.moonDark);
-    disk(layer, mx, my, MOON_R, 'none', { stroke: '#94a3b8', 'stroke-width': 1 });
-    label(layer, 'ss-text', EARTH.x, below ? EARTH.y - 17 : EARTH.y + 26, 'Bumi', 'middle', COLORS.day);
-    label(layer, 'ss-text', mx, below ? my + 21 : my - 13, 'Bulan', 'middle');
-  }
+    // counterclockwise from the Sun direction: first quarter is at the near side of this view
+    const moon = around(EARTH, ORBIT_R, Math.PI + elongation * DEG, 'level');
+    lineAround(view, EARTH, [EARTH, moon], '#94a3b8', 1.2);
+    litBall(view, camera, EARTH, EARTH_R, TO_SUN, COLORS.day, COLORS.night);
+    litBall(view, camera, moon, MOON_R, TO_SUN, COLORS.moonLit, COLORS.moonDark);
+    const below = view.at(moon).y >= view.at(EARTH).y - 0.5;
+    view.label(EARTH, 'ss-text', 'Bumi', { dy: below ? -19 : 28, fill: COLORS.day });
+    view.label(moon, 'ss-text', 'Bulan', { dy: below ? 22 : -14 });
+  }, 'ss-halo', { yaw: 0.45, pitch: [0.35, 1.1] });
 
-  function drawFace(elongation: number): void {
-    const { x, y, r } = FACE;
-    const cos = Math.cos(elongation * DEG);
-    const waxing = elongation <= 180;
-    disk(layer, x, y, r, COLORS.moonDark);
-    // limb from the north to the south point on the lit side, then back along the terminator
-    const limbSweep = waxing ? 1 : 0;
-    const terminatorSweep = cos > 0 === waxing ? 0 : 1;
-    layer.append(
-      svgEl('path', {
-        d:
-          `M${px(x)},${px(y - r)} A${r},${r} 0 0 ${limbSweep} ${px(x)},${px(y + r)} ` +
-          `A${(r * Math.abs(cos)).toFixed(3)},${r} 0 0 ${terminatorSweep} ${px(x)},${px(y - r)} Z`,
-        fill: COLORS.moonLit,
-      }),
-    );
-    disk(layer, x, y, r, 'none', { stroke: '#94a3b8', 'stroke-width': 1 });
+  const faceCamera: Camera = { cx: FACE.x, cy: FACE.y, scale: 1, yaw: 0, pitch: 0 };
+  const faceView = createView3d(faceCamera, (target, cls, x, y, content, anchor, fill) => label(target, cls, x, y, content, anchor, fill));
+  function drawFace(): void {
+    // at new moon the light comes from behind the Moon, at first quarter from the right
+    litBall(faceView, faceCamera, EARTH, FACE.r, [Math.sin(elongation * DEG), 0, -Math.cos(elongation * DEG)], COLORS.moonLit, COLORS.moonDark);
+    faceView.paint(layer);
   }
 
   return {
     update(values: PhasesValues) {
       const { age } = values;
-      const elongation = moonElongation(age);
+      elongation = moonElongation(age);
       const lit = fixed(moonIlluminatedFraction(age) * 100, 1);
       const name = moonPhaseName(age);
       const rise = clock(moonriseHour(age));
@@ -77,11 +69,11 @@ export function createScene(host: HTMLElement): Scene<PhasesValues> {
 
       layer.replaceChildren();
       label(layer, 'ss-strong', 8, 17, `Umur Bulan: ${ageText} hari`);
-      label(layer, 'ss-muted', 8, 33, 'Dilihat dari atas kutub utara Bumi');
+      label(layer, 'ss-muted', 8, 33, 'Dilihat miring dari sisi utara Bumi');
       label(layer, 'ss-strong', FACE.x, 17, name, 'middle', COLORS.sun);
       label(layer, 'ss-text', FACE.x, 33, `Bagian terang: ${lit} %`, 'middle');
-      drawOrbit(elongation);
-      drawFace(elongation);
+      picture.redraw();
+      drawFace();
       label(layer, 'ss-muted', FACE.x, 224, 'Wajah Bulan dari belahan', 'middle');
       label(layer, 'ss-muted', FACE.x, 237, 'bumi utara (utara di atas)', 'middle');
       label(layer, 'ss-text', 8, 261, `Elongasi: ${eText}°. Bulan terbit sekitar pukul ${rise} waktu Matahari.`);
@@ -110,7 +102,10 @@ export function createScene(host: HTMLElement): Scene<PhasesValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (readout) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

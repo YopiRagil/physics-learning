@@ -1,10 +1,13 @@
-// Dasar level: Earth on its orbit seen from above the north pole (the axis keeps its direction all year), next to a cross-section of
-// Earth through the poles and the noon point of the chosen latitude, with parallel sunrays and the noon altitude angle. In that
-// section the axis leans by the declination, not by the full tilt. Numbers come from core/physics/solar-system.ts. Static scene.
+// Dasar level, drawn in 3D: Earth on its orbit seen from the north side (the axis keeps its direction all year), next to a globe seen
+// at right angles to the plane through the poles and the noon point of the chosen latitude, with parallel sunrays and the noon altitude
+// angle. In that plane the axis leans by the declination, not by the full tilt. Both pictures turn together. Numbers come from core/physics/solar-system.ts. Static scene.
 import { AXIAL_TILT, dateOfDay, dayLength, noonAltitude, solarDeclination } from '../../../core/physics/solar-system';
+import { arc, around, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, ROUNDING_NOTE, arrow, disk, fixed, halfLitDisk, hoursMinutes, label, mountSvg, px, signed, stroke } from './view';
+import { createView3d, type Camera, type Vec3, type View3d } from '../../../core/view3d';
+import { lineAround, litBall, parallel, surfaceLine } from '../../../core/globe3d';
+import { COLORS, ROUNDING_NOTE, fixed, hoursMinutes, label, mountSvg, signed } from './view';
 
 export interface SeasonsValues {
   /** Day of the year, 1..365. */
@@ -14,24 +17,28 @@ export interface SeasonsValues {
 }
 
 const DEG = Math.PI / 180;
-const ORBIT = { x: 88, y: 158, r: 56 };
-const EARTH_R = 9;
-const GLOBE = { x: 312, y: 158, r: 58 };
-const RAY_X = 224;
+const ORIGIN: Vec3 = [0, 0, 0];
+const ORBIT_R = 60;
+const EARTH_R = 10;
+const GLOBE_R = 58;
+const TO_SUN: Vec3 = [-1, 0, 0]; // from the globe
+const RAY_START = -92;
+/** The axis on the orbit: it leans by the full tilt toward +x, where the Sun is on the June solstice. */
+const AXIS: Vec3 = [Math.sin(AXIAL_TILT * DEG), Math.cos(AXIAL_TILT * DEG), 0];
 /** Marked dates: June solstice, September equinox, December solstice, March equinox. */
 const JUNE = 172;
 const MARKS = [
-  { day: JUNE, text: ['21', 'Juni'], dx: -20, dy: -2 },
-  { day: 266, text: ['23 September'], dx: 0, dy: 24 },
-  { day: 355, text: ['21', 'Desember'], dx: 50, dy: -2 },
-  { day: 80, text: ['21 Maret'], dx: 0, dy: -17 },
+  { day: JUNE, text: ['21', 'Juni'], dx: -24, dy: -2 },
+  { day: 266, text: ['23 September'], dx: 0, dy: 26 },
+  { day: 355, text: ['21', 'Desember'], dx: 36, dy: -2 },
+  { day: 80, text: ['21 Maret'], dx: 0, dy: -18 },
 ];
 
 /** Earth's place on the orbit (counterclockwise, June solstice on the left, where the axis leans toward the Sun). */
-function orbitPoint(day: number): { x: number; y: number } {
-  const angle = Math.PI + (2 * Math.PI * (day - JUNE)) / 365;
-  return { x: ORBIT.x + ORBIT.r * Math.cos(angle), y: ORBIT.y - ORBIT.r * Math.sin(angle) };
-}
+const orbitPoint = (day: number): Vec3 => around(ORIGIN, ORBIT_R, Math.PI + (2 * Math.PI * (day - JUNE)) / 365, 'level');
+
+/** Point `along` a direction from `p`. */
+const move = (p: Vec3, d: Vec3, along: number): Vec3 => [p[0] + d[0] * along, p[1] + d[1] * along, p[2] + d[2] * along];
 
 function latitudeName(latitude: number): string {
   if (latitude === 0) return '0° (ekuator)';
@@ -48,83 +55,84 @@ function seasonText(declination: number): string {
 export function createScene(host: HTMLElement): Scene<SeasonsValues> {
   const { root, svg } = mountSvg(
     host,
-    'Orbit Bumi mengelilingi Matahari dengan arah sumbu yang tetap, dan penampang Bumi dengan sinar Matahari sejajar serta sudut tinggi Matahari saat tengah hari',
+    'Orbit Bumi mengelilingi Matahari dengan arah sumbu yang tetap, dan bola Bumi dari samping dengan sinar Matahari sejajar serta sudut tinggi Matahari saat tengah hari',
   );
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+  let shown = { day: JUNE, latitude: 0, declination: 0, altitude: 0 };
 
-  function drawOrbit(day: number): void {
-    disk(layer, ORBIT.x, ORBIT.y, ORBIT.r, 'none', { class: 'ss-guide' });
+  const camera: Camera = { cx: 96, cy: 146, scale: 1, yaw: 0, pitch: 0.8 };
+  const globeCamera: Camera = { cx: 312, cy: 154, scale: 1, yaw: 0, pitch: 0 };
+  const globeView = createView3d(globeCamera, (target, cls, x, y, content, anchor, fill) => label(target, cls, x, y, content, anchor, fill));
+  const picture = createPicture3d(svg, camera, (view) => {
+    drawOrbit(view, shown.day);
+    // the globe turns with the orbit but is seen almost from the side
+    globeCamera.yaw = camera.yaw + 0.2;
+    globeCamera.pitch = camera.pitch - 0.62;
+    drawGlobe(globeView, shown.latitude, shown.declination, shown.altitude);
+    globeView.paint(picture.layer);
+  }, 'ss-halo', { yaw: 0.4, pitch: [0.65, 1.15] });
+
+  function drawOrbit(view: View3d, day: number): void {
+    lineAround(view, ORIGIN, arc(ORIGIN, ORBIT_R, 0, 2 * Math.PI, 'level'), '#94a3b8', 1, { dash: '3 3' });
     // direction of motion, between the September and December marks
-    const a = orbitPoint(306);
-    const b = orbitPoint(314);
-    arrow(layer, a.x, a.y, b.x, b.y, '#94a3b8', 1);
-    disk(layer, ORBIT.x, ORBIT.y, 11, COLORS.sun);
-    label(layer, 'ss-muted', ORBIT.x, ORBIT.y + 24, 'Matahari', 'middle');
+    view.arrow(orbitPoint(306), orbitPoint(314), '#94a3b8', 1);
+    litBall(view, camera, ORIGIN, 12, 'glow', COLORS.sun);
+    view.label(ORIGIN, 'ss-muted', 'Matahari', { dy: 25 });
     for (const mark of MARKS) {
       const p = orbitPoint(mark.day);
-      disk(layer, p.x, p.y, 3, '#94a3b8');
-      mark.text.forEach((t, i) => label(layer, 'ss-muted', p.x + mark.dx, p.y + mark.dy + i * 12, t, 'middle'));
+      view.ball(p, 2.5, '#94a3b8', { bias: -EARTH_R });
+      mark.text.forEach((line, i) => view.label(p, 'ss-muted', line, { dx: mark.dx, dy: mark.dy + i * 12 }));
     }
     const e = orbitPoint(day);
-    halfLitDisk(layer, e.x, e.y, EARTH_R, (ORBIT.x - e.x) / ORBIT.r, (ORBIT.y - e.y) / ORBIT.r, COLORS.day, COLORS.night);
-    arrow(layer, e.x, e.y, e.x + 23, e.y, COLORS.axis, 2);
+    litBall(view, camera, e, EARTH_R, [-e[0] / ORBIT_R, 0, -e[2] / ORBIT_R], COLORS.day, COLORS.night);
+    surfaceLine(view, camera, e, EARTH_R, parallel(AXIS, 0), '#0f172a', 0.8);
+    view.line([move(e, AXIS, -EARTH_R - 7), move(e, AXIS, -EARTH_R)], COLORS.axis, 2);
+    view.arrow(move(e, AXIS, EARTH_R), move(e, AXIS, EARTH_R + 17), COLORS.axis, 2);
   }
 
-  function drawGlobe(latitude: number, declination: number, altitude: number): void {
-    const { x: cx, y: cy, r } = GLOBE;
-    /** Point at `radius` in the direction `angle` (degrees) from the Sun direction (left), positive toward north. */
-    const at = (angle: number, radius = r) => ({ x: cx - radius * Math.cos(angle * DEG), y: cy - radius * Math.sin(angle * DEG) });
+  function drawGlobe(view: View3d, latitude: number, declination: number, altitude: number): void {
+    /** Point in the plane of the poles and the Sun, at `angle` (degrees) from the Sun direction, positive toward north. */
+    const at = (angle: number, radius = GLOBE_R): Vec3 => [-radius * Math.cos(angle * DEG), radius * Math.sin(angle * DEG), 0];
+    const axis = at(90 - declination, 1);
     const noon = at(latitude - declination);
-    const midnight = at(180 - latitude - declination);
 
-    for (const dy of [-46, -23, 0, 23, 46]) {
+    for (const height of [-46, -23, 0, 23, 46]) {
       // the ray that reaches the chosen place is drawn separately
-      if (altitude > 0 && Math.abs(cy + dy - noon.y) < 10) continue;
-      arrow(layer, RAY_X, cy + dy, cx - Math.sqrt(r * r - dy * dy) - 2, cy + dy, COLORS.sun, 1);
+      if (altitude > 0 && Math.abs(height - noon[1]) < 10) continue;
+      view.arrow([RAY_START, height, 0], [-Math.sqrt(GLOBE_R ** 2 - height ** 2) - 2, height, 0], COLORS.sun, 1);
     }
-    halfLitDisk(layer, cx, cy, r, -1, 0, COLORS.day, COLORS.night);
+    litBall(view, globeCamera, ORIGIN, GLOBE_R, TO_SUN, COLORS.day, COLORS.night);
+    // meridians, equator and the circle of latitude (its lit part is yellow)
+    for (let i = 0; i < 6; i += 1) surfaceLine(view, globeCamera, ORIGIN, GLOBE_R, parallel(parallel(axis, 0)[i * 4], 0, axis), '#0f172a', 0.5, { opacity: 0.35 });
+    surfaceLine(view, globeCamera, ORIGIN, GLOBE_R, parallel(axis, 0), '#0f172a', 1.3, { far: true });
+    const half = Math.acos(Math.min(1, Math.max(-1, -Math.tan(latitude * DEG) * Math.tan(declination * DEG)))); // half of the daylight arc
+    const circle = (from: number, to: number, color: string) =>
+      to - from > 1e-3 && surfaceLine(view, globeCamera, ORIGIN, GLOBE_R + 0.5, parallel(axis, latitude * DEG, TO_SUN, from, to), color, 2.5, { far: true, bias: 1 });
+    circle(half, 2 * Math.PI - half, '#94a3b8');
+    circle(-half, half, COLORS.sun);
 
-    // axis, equator and the circle of latitude seen edge-on (its lit part is yellow)
-    const north = at(90 - declination, r + 12);
-    const south = at(-90 - declination, r + 12);
-    stroke(layer, south.x, south.y, north.x, north.y, COLORS.axis, 2);
-    const n = at(90 - declination, r + 20);
-    const s = at(-90 - declination, r + 20);
-    label(layer, 'ss-text', n.x, n.y + 4, 'U', 'middle', COLORS.axis);
-    label(layer, 'ss-text', s.x, s.y + 4, 'S', 'middle', COLORS.axis);
-    const eq0 = at(-declination);
-    const eq1 = at(180 - declination);
-    layer.append(
-      svgEl('line', { x1: px(eq0.x), y1: px(eq0.y), x2: px(eq1.x), y2: px(eq1.y), stroke: '#0f172a', 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }),
-    );
-    stroke(layer, noon.x, noon.y, midnight.x, midnight.y, '#64748b', 2.5);
-    if (noon.x < cx) {
-      const t = midnight.x > cx ? (cx - noon.x) / (midnight.x - noon.x) : 1;
-      stroke(layer, noon.x, noon.y, noon.x + t * (midnight.x - noon.x), noon.y + t * (midnight.y - noon.y), COLORS.sun, 2.5);
+    for (const [end, name] of [[1, 'U'], [-1, 'S']] as const) {
+      view.line([move(ORIGIN, axis, end * GLOBE_R), move(ORIGIN, axis, end * (GLOBE_R + 12))], COLORS.axis, 2.5);
+      view.label(move(ORIGIN, axis, end * (GLOBE_R + 19)), 'ss-text', name, { dy: 4, fill: COLORS.axis });
     }
 
-    // horizon at the noon point, and the angle between it and the incoming ray
-    const up = latitude >= declination ? -1 : 1;
+    // horizon plane at the noon point, and the angle between it and the incoming ray
+    const up = latitude >= declination ? 1 : -1;
     const h = altitude * DEG;
     // unit vector along the horizon on the side of the Sun
-    const hx = -Math.cos(h);
-    const hy = -up * Math.sin(h);
-    stroke(layer, noon.x - 24 * hx, noon.y - 24 * hy, noon.x + 30 * hx, noon.y + 30 * hy, COLORS.place, 1.5);
+    const horizon: Vec3 = [-Math.cos(h), up * Math.sin(h), 0];
+    const [front, back] = [move(noon, horizon, 30), move(noon, horizon, -24)];
+    const shift = (p: Vec3, z: number): Vec3 => [p[0], p[1], z];
+    view.face([shift(front, -16), shift(back, -16), shift(back, 16), shift(front, 16)], COLORS.place, { opacity: 0.35, bias: 60 });
+    view.line([front, back], COLORS.place, 1.5, { bias: 62 });
     if (altitude > 0) {
-      arrow(layer, RAY_X, noon.y, noon.x - 3, noon.y, COLORS.sun, 2);
-      const arc = 17;
-      layer.append(
-        svgEl('path', {
-          d: `M${px(noon.x - arc)},${px(noon.y)} A${arc},${arc} 0 0 ${up < 0 ? 0 : 1} ${px(noon.x + arc * hx)},${px(noon.y + arc * hy)}`,
-          fill: 'none',
-          stroke: COLORS.place,
-          'stroke-width': 1.5,
-        }),
-      );
+      view.arrow([RAY_START, noon[1], 0], [noon[0] - 3, noon[1], 0], COLORS.sun, 2, { bias: 62 });
+      const angle = Array.from({ length: 17 }, (_, i): Vec3 => [noon[0] - 17 * Math.cos((h * i) / 16), noon[1] + up * 17 * Math.sin((h * i) / 16), 0]);
+      view.line(angle, COLORS.place, 1.5, { bias: 63 });
     }
-    disk(layer, noon.x, noon.y, 4, COLORS.place, { stroke: '#0f172a' });
+    view.ball(noon, 4, COLORS.place, { bias: 64 });
   }
 
   return {
@@ -143,12 +151,12 @@ export function createScene(host: HTMLElement): Scene<SeasonsValues> {
 
       layer.replaceChildren();
       label(layer, 'ss-strong', 8, 17, `${dateText} (hari ke-${day})`);
-      label(layer, 'ss-muted', 8, 33, 'Orbit dilihat dari atas kutub utara');
+      label(layer, 'ss-muted', 8, 33, 'Orbit dilihat miring dari sisi utara');
       label(layer, 'ss-strong', 218, 17, polar ? `Siang: ${h} jam (${polar})` : `Siang: ${h} jam ${m} menit`);
       label(layer, 'ss-text', 218, 33, `Matahari tengah hari: ${alt}°`, 'start', COLORS.place);
-      label(layer, 'ss-muted', 218, 48, `Penampang Bumi, lintang ${latitudeName(latitude)}`);
-      drawOrbit(day);
-      drawGlobe(latitude, declination, altitude);
+      label(layer, 'ss-muted', 218, 48, `Bumi, lintang ${latitudeName(latitude)}`);
+      shown = { day, latitude, declination, altitude };
+      picture.redraw();
       label(layer, 'ss-text', 8, 261, seasonText(declination));
       label(layer, 'ss-muted', 8, 277, 'Merah: sumbu Bumi (panah ke kutub utara). Hijau: tempatmu dan garis ufuknya.');
       label(layer, 'ss-muted', 8, 292, 'Kuning: sinar Matahari dan bagian siang di lintangmu. Tidak menurut skala.');
@@ -184,7 +192,10 @@ export function createScene(host: HTMLElement): Scene<SeasonsValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (readout) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

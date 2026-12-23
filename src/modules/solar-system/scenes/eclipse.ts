@@ -1,10 +1,13 @@
 // Lanjut level: the Sun's and the Moon's disks on the sky at new moon, both on one arcminute scale, for the most favourable place on
-// Earth; next to a side view of the Moon's orbit crossing the ecliptic at the node, drawn with equal scales so the 5.1 degree tilt is
-// true. Numbers come from core/physics/solar-system.ts. Static scene.
+// Earth; next to a 3D view of the plane of the Moon's orbit crossing the plane of the ecliptic at the node, drawn with equal scales so
+// the 5.1 degree tilt is true. The sky view always faces the learner, because it shows what is seen from Earth; only the planes turn. Numbers come from core/physics/solar-system.ts. Static scene.
 import { MOON_DISTANCE, newMoonOffset, solarEclipse, type EclipseKind, type MoonDistanceKey } from '../../../core/physics/solar-system';
+import { BEHIND, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
-import { COLORS, ROUNDING_NOTE, disk, fixed, label, line, mountSvg, px } from './view';
+import { createView3d, type Camera, type Vec3 } from '../../../core/view3d';
+import { litBall } from '../../../core/globe3d';
+import { COLORS, ROUNDING_NOTE, disk, fixed, label, line, mountSvg } from './view';
 
 export interface EclipseValues {
   /** "perigee", "mean" or "apogee". */
@@ -17,7 +20,10 @@ export interface EclipseValues {
 const SCALE = 2.2;
 const SUN = { x: 92, y: 206 };
 /** Side view: px per degree and the node. */
-const SIDE = { scale: 8, x: 212, y: 222 };
+const SIDE = { scale: 8, x: 212, y: 216 };
+/** Middle of the drawn planes, degrees along the ecliptic, and half of their width, px. */
+const SIDE_MIDDLE = 11;
+const SIDE_HALF = 34;
 
 const KIND_NAMES: Record<EclipseKind, string> = {
   none: 'Tidak ada gerhana',
@@ -45,11 +51,45 @@ function coveredText(fraction: number): string {
 export function createScene(host: HTMLElement): Scene<EclipseValues> {
   const { root, svg } = mountSvg(
     host,
-    'Piringan Matahari dan piringan Bulan di langit dengan skala sudut yang sama, dan gambar samping orbit Bulan yang miring terhadap ekliptika',
+    'Piringan Matahari dan piringan Bulan di langit dengan skala sudut yang sama, dan bidang orbit Bulan yang miring terhadap ekliptika',
   );
   const layer = svgEl('g');
   svg.append(layer);
   let readout: Readout;
+
+  // the sky, seen from Earth: 1 px is 1 / SCALE arcminute, the Moon is nearer than the Sun
+  const skyCamera: Camera = { cx: SUN.x, cy: SUN.y, scale: 1, yaw: 0, pitch: 0 };
+  const skyView = createView3d(skyCamera, (target, cls, x, y, content, anchor, fill) => label(target, cls, x, y, content, anchor, fill));
+
+  // the two planes: x along the ecliptic, y the distance from it, both SIDE.scale px per degree
+  let shown = { node: 0, sunRadius: 0, moonRadius: 0 };
+  const camera: Camera = { cx: SIDE.x + SIDE_MIDDLE * SIDE.scale, cy: SIDE.y, scale: 1, yaw: 0, pitch: 0.16 };
+  const picture = createPicture3d(svg, camera, (view) => {
+    const x = (deg: number) => (deg - SIDE_MIDDLE) * SIDE.scale;
+    const y = (deg: number) => (newMoonOffset(deg) / 60) * SIDE.scale;
+    const { node, sunRadius, moonRadius } = shown;
+    // each plane is cut at the node line, so the parts are painted in the right order from every side
+    for (const [from, to] of [[-1, 0], [0, 22]]) {
+      for (const [z0, z1] of [[-SIDE_HALF, 0], [0, SIDE_HALF]]) {
+        view.face([[x(from), 0, z0], [x(to), 0, z0], [x(to), 0, z1], [x(from), 0, z1]], '#64748b', { opacity: 0.4, bias: BEHIND });
+        view.face([[x(from), y(from), z0], [x(to), y(to), z0], [x(to), y(to), z1], [x(from), y(from), z1]], COLORS.orbit, { opacity: 0.4, bias: BEHIND / 2 });
+      }
+    }
+    view.line([[x(0), 0, -SIDE_HALF], [x(0), 0, SIDE_HALF]], COLORS.axis, 1.5, { dash: '3 3', bias: -100 });
+    view.line([[x(-1), 0, 0], [x(22), 0, 0]], '#cbd5e1', 1.2, { bias: -100 });
+    view.line(Array.from({ length: 24 }, (_, i): Vec3 => [x(i - 1), y(i - 1), 0]), COLORS.orbit, 1.5, { bias: -99 });
+    view.ball([x(0), 0, 0], 3, COLORS.axis, { bias: -50 });
+    view.label([x(0), 0, -SIDE_HALF], 'ss-muted', 'simpul', { dx: -8, dy: -10, anchor: 'start', fill: COLORS.axis });
+    view.label([x(22), 0, SIDE_HALF], 'ss-muted', 'bidang ekliptika', { dy: 12, anchor: 'end' });
+    view.label([x(22), y(22), -SIDE_HALF], 'ss-muted', 'orbit Bulan, miring 5,1°', { dy: -7, anchor: 'end', fill: COLORS.orbit });
+    litBall(view, camera, [x(node), 0, 0], (sunRadius / 60) * SIDE.scale, 'glow', COLORS.sun);
+    litBall(view, camera, [x(node), y(node), 0], (moonRadius / 60) * SIDE.scale, 'lamp', COLORS.moonLit, undefined, 5);
+    // u as a dimension line below the ecliptic, from the node to the Moon
+    const low = -22;
+    view.line([[x(0), low, 0], [x(node), low, 0]], '#94a3b8', 1.2);
+    for (const deg of [0, node]) view.line([[x(deg), low - 3, 0], [x(deg), low + 3, 0]], '#94a3b8', 1.2);
+    view.label([x(node / 2), low, 0], 'ss-text', `u = ${fixed(node, 1)}°`, { dy: 15 });
+  }, 'ss-halo', { yaw: 0.5, pitch: [0.1, 0.55] });
 
   return {
     update(values: EclipseValues) {
@@ -70,8 +110,10 @@ export function createScene(host: HTMLElement): Scene<EclipseValues> {
       label(layer, 'ss-text', 8, 33, `Matahari tertutup: ${covered} %`);
       label(layer, 'ss-muted', 8, 48, '1′ (menit busur) = 1/60 derajat');
       const moonY = SUN.y - r.bestSeparation * SCALE;
-      disk(layer, SUN.x, SUN.y, r.sunRadius * SCALE, COLORS.sun);
-      disk(layer, SUN.x, moonY, r.moonRadius * SCALE, COLORS.moonDark, r.kind === 'annular' ? {} : { stroke: '#94a3b8', 'stroke-width': 1 });
+      litBall(skyView, skyCamera, [0, 0, -100], r.sunRadius * SCALE, 'glow', COLORS.sun);
+      litBall(skyView, skyCamera, [0, r.bestSeparation * SCALE, 0], r.moonRadius * SCALE, 'lamp', '#475569', '#1e293b');
+      skyView.paint(layer);
+      if (r.kind !== 'annular') disk(layer, SUN.x, moonY, r.moonRadius * SCALE, 'none', { stroke: '#94a3b8', 'stroke-width': 1 });
       // the hidden edge of the Sun; left out for an annular eclipse, where it would break up the thin bright ring
       if (r.kind === 'partial' || r.kind === 'total') {
         disk(layer, SUN.x, SUN.y, r.sunRadius * SCALE - 0.5, 'none', { stroke: COLORS.sun, 'stroke-width': 1, 'stroke-dasharray': '3 3' });
@@ -95,24 +137,10 @@ export function createScene(host: HTMLElement): Scene<EclipseValues> {
       label(layer, 'ss-muted', 204, 106, 'Pergeseran terbesar (paralaks)');
       label(layer, 'ss-text', 204, 121, `${parallax}′`);
 
-      // ---- side view of the tilted orbit (equal scales, so the tilt is true)
-      label(layer, 'ss-muted', 204, 150, 'Orbit Bulan dari samping');
-      const sideX = (deg: number) => SIDE.x + deg * SIDE.scale;
-      const sideY = (deg: number) => SIDE.y - (newMoonOffset(deg) / 60) * SIDE.scale;
-      line(layer, sideX(-1), SIDE.y, sideX(22), SIDE.y, 'ss-dim');
-      const points = Array.from({ length: 24 }, (_, i) => `${px(sideX(i - 1))},${px(sideY(i - 1))}`).join(' ');
-      layer.append(svgEl('polyline', { points, fill: 'none', stroke: COLORS.orbit, 'stroke-width': 1.5 }));
-      disk(layer, sideX(0), SIDE.y, 3, COLORS.axis);
-      label(layer, 'ss-muted', sideX(0) - 8, SIDE.y - 10, 'simpul', 'start', COLORS.axis);
-      label(layer, 'ss-muted', sideX(22), SIDE.y + 16, 'ekliptika', 'end');
-      label(layer, 'ss-muted', sideX(22), sideY(22) - 8, 'orbit Bulan, miring 5,1°', 'end', COLORS.orbit);
-      disk(layer, sideX(u), SIDE.y, (r.sunRadius / 60) * SIDE.scale, COLORS.sun);
-      disk(layer, sideX(u), sideY(u), (r.moonRadius / 60) * SIDE.scale, COLORS.moonLit);
-      // u as a dimension line below the ecliptic, from the node to the Moon
-      const uy = SIDE.y + 23;
-      line(layer, sideX(0), uy, sideX(u), uy, 'ss-dim');
-      for (const x of [sideX(0), sideX(u)]) line(layer, x, uy - 3, x, uy + 3, 'ss-dim');
-      label(layer, 'ss-text', Math.max((sideX(0) + sideX(u)) / 2, sideX(0) + 20), uy + 15, `u = ${uText}°`, 'middle');
+      // ---- the tilted orbit (equal scales, so the tilt is true)
+      label(layer, 'ss-muted', 204, 146, 'Bidang orbit Bulan dari samping');
+      shown = { node: u, sunRadius: r.sunRadius, moonRadius: r.moonRadius };
+      picture.redraw();
 
       label(layer, 'ss-muted', 8, 277, 'Kiri: Matahari kuning, Bulan abu-abu gelap, dengan skala sudut yang sama.');
       label(layer, 'ss-muted', 8, 292, 'Kanan: Matahari kuning, Bulan putih. Semua sudut digambar dengan satu skala.');
@@ -144,7 +172,10 @@ export function createScene(host: HTMLElement): Scene<EclipseValues> {
     tick() {
       return readout;
     },
-    reset() {},
+    reset() {
+      picture.resetView();
+      if (readout) picture.redraw();
+    },
     destroy() {
       root.remove();
     },

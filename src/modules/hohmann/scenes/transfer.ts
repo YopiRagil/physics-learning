@@ -1,4 +1,4 @@
-// Dasar level: a satellite moves from a low circular Earth orbit to a high one along half an ellipse. The loop is: one low orbit,
+// Dasar level: a satellite moves from a low circular Earth orbit to a high one along half an ellipse, drawn in 3D. The loop is: one low orbit,
 // burn 1, half of the transfer ellipse, burn 2, one high orbit. One time compression is used for the whole loop, so the drawn speeds
 // can be compared; time stands still during the two flashes because the burns are treated as instantaneous. Distances from the
 // Earth's centre and the Earth itself are to scale, the satellite is not. Physics: core/physics/hohmann.ts.
@@ -11,16 +11,18 @@ import {
   visViva,
   type Hohmann,
 } from '../../../core/physics/hohmann';
+import { arc, createPicture3d } from '../../../core/picture3d';
 import { svgEl } from '../../../core/svg';
 import type { Readout, Scene } from '../../../core/types';
+import { lineAround, litBall, parallel, surfaceLine } from '../../../core/globe3d';
 import {
   COLORS,
   COLUMN_X,
-  CX,
-  CY,
+  ORBIT_LIMITS,
+  ORIGIN,
   VIEW_RADIUS,
   burnFlash,
-  dot,
+  drawCraft,
   drawTransfer,
   fixed,
   km,
@@ -29,9 +31,10 @@ import {
   legend,
   mountSvg,
   onCircle,
+  orbitCamera,
   signedKms,
   speedArrow,
-  toScreen,
+  toWorld,
   transferDirection,
   type Point,
 } from './view';
@@ -92,6 +95,28 @@ export function createScene(host: HTMLElement): Scene<TransferValues> {
   let rate = 1; // physical seconds per screen second
   let elapsed = 0; // screen seconds inside the loop
 
+  const camera = orbitCamera();
+  const picture = createPicture3d(svg, camera, (view) => {
+    const now = snapshot();
+    const earth = EARTH_RADIUS * scale;
+    litBall(view, camera, ORIGIN, earth, 'lamp', COLORS.earth);
+    for (const latitude of [-45, 0, 45]) surfaceLine(view, camera, ORIGIN, earth, parallel([0, 1, 0], (latitude * Math.PI) / 180), '#93c5fd', 0.6, { opacity: 0.6 });
+    lineAround(view, ORIGIN, arc(ORIGIN, r1 * scale, 0, 2 * Math.PI, 'level'), COLORS.orbit1, 1.5);
+    lineAround(view, ORIGIN, arc(ORIGIN, r2 * scale, 0, 2 * Math.PI, 'level'), COLORS.orbit2, 1.5);
+    drawTransfer(view, MU_EARTH, r1, r2, orbit.time, scale);
+    view.label(ORIGIN, 'hm-text', 'Bumi', { dy: 4 });
+    // burn labels sit below the axis; the satellite passes these points moving away (burn 1) and toward the viewer (burn 2)
+    const rim1 = r1 * scale;
+    const wide = rim1 < 60;
+    view.label([rim1, 0, 0], 'hm-text', `Δv₁ = ${kms(orbit.dv1)}`, { dx: wide ? 7 : -8, dy: 25, anchor: wide ? 'start' : 'end', fill: COLORS.burn });
+    view.label([-VIEW_RADIUS, 0, 0], 'hm-text', `Δv₂ = ${kms(orbit.dv2)}`, { dx: 11, dy: wide ? 25 : -20, anchor: 'start', fill: COLORS.burn });
+
+    const at = toWorld(now.position, scale);
+    if (now.phase === 'burn1' || now.phase === 'burn2') burnFlash(view, camera, at, Math.sin(Math.PI * now.flash));
+    speedArrow(view, at, now.direction, now.speed * ARROW_PX_PER_MS);
+    drawCraft(view, at, now.direction, 7);
+  }, 'hm-halo', ORBIT_LIMITS);
+
   function setup(): void {
     r1 = EARTH_RADIUS + values.low * 1000;
     r2 = EARTH_RADIUS + values.high * 1000;
@@ -128,17 +153,6 @@ export function createScene(host: HTMLElement): Scene<TransferValues> {
 
   function drawFixed(): void {
     fixedLayer.replaceChildren();
-    fixedLayer.append(svgEl('circle', { cx: CX, cy: CY, r: (EARTH_RADIUS * scale).toFixed(2), fill: COLORS.earth }));
-    fixedLayer.append(svgEl('circle', { class: 'hm-orbit', cx: CX, cy: CY, r: (r1 * scale).toFixed(2), stroke: COLORS.orbit1 }));
-    fixedLayer.append(svgEl('circle', { class: 'hm-orbit', cx: CX, cy: CY, r: (r2 * scale).toFixed(2), stroke: COLORS.orbit2 }));
-    drawTransfer(fixedLayer, MU_EARTH, r1, r2, orbit.time, scale);
-    label(fixedLayer, 'hm-text', CX, CY + 4, 'Bumi', 'middle');
-    // burn labels sit below the axis; the satellite passes these points moving up (burn 1) and down (burn 2)
-    const rim1 = r1 * scale;
-    const wide = rim1 < 60;
-    label(fixedLayer, 'hm-text', wide ? CX + rim1 + 7 : CX + rim1 - 8, CY + 25, `Δv₁ = ${kms(orbit.dv1)}`, wide ? 'start' : 'end', COLORS.burn);
-    label(fixedLayer, 'hm-text', CX - VIEW_RADIUS + 9, wide ? CY + 25 : CY - 20, `Δv₂ = ${kms(orbit.dv2)}`, 'start', COLORS.burn);
-
     legend(fixedLayer, COLUMN_X, 158, COLORS.orbit1, 'orbit awal');
     legend(fixedLayer, COLUMN_X, 173, COLORS.transfer, 'elips transfer');
     legend(fixedLayer, COLUMN_X, 188, COLORS.orbit2, 'orbit tujuan');
@@ -151,12 +165,8 @@ export function createScene(host: HTMLElement): Scene<TransferValues> {
   function draw(): Snapshot {
     const now = snapshot();
     movingLayer.replaceChildren();
-    const at = toScreen(now.position, scale);
+    picture.redraw();
     const burning = now.phase === 'burn1' || now.phase === 'burn2';
-    if (burning) burnFlash(movingLayer, at, Math.sin(Math.PI * now.flash));
-    speedArrow(movingLayer, at, now.direction, now.speed * ARROW_PX_PER_MS);
-    dot(movingLayer, at, 4, COLORS.craft);
-
     label(movingLayer, 'hm-strong', COLUMN_X, 40, PHASE_NAME[now.phase]);
     if (burning) {
       const [before, after] = now.phase === 'burn1' ? [orbit.v1, orbit.vDepart] : [orbit.vArrive, orbit.v2];
@@ -215,6 +225,7 @@ export function createScene(host: HTMLElement): Scene<TransferValues> {
     },
     reset() {
       elapsed = 0;
+      picture.resetView();
       if (orbit) draw();
     },
     destroy() {
