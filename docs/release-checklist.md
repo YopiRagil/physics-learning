@@ -2338,6 +2338,186 @@ Nilai acuan dari `src/core/physics/induction-cooker.ts`.
 
 - [ ] Pemeriksa fisika memeriksa panci presto dan diagram fase, pompa dan sifon, serta kompor induksi (`reviewed` masih false), termasuk nilai contoh yang tercatat di spec masing-masing.
 
+### 4dw. Lampu (diperiksa 2026-12-23)
+
+Nilai acuan dari `src/core/physics/lamps.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 800 lumen, 6 jam/hari, Rp1.500 | LED 8 W, Rp26.280 setahun; pijar 67 W, Rp219.000 |
+| **Menengah:** 220 V / 240 V | 720 / 968 lumen; umur 1.000 / 249 jam |
+| **Lanjut:** fosfor 91%, merah 40%, keping 60% | putih 3.200 K; 158 lm/W |
+
+- [ ] Pemeriksa fisika memeriksa modul lampu (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4dx. Layar (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/display.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 24 inci, 1920 × 1080, 0,6 m | 92 ppi; 1,59 menit busur; mulus dari 0,95 m |
+| **Menengah:** 0 V / 1,4 V, lampu 5.000 cd/m² | 405 / 40,5 cd/m² |
+| **Lanjut:** OLED 400 cd/m², ruang keluarga / matahari | kontras 1.256 / 2,3 |
+
+- [ ] Pemeriksa fisika memeriksa modul layar (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4dy. Kamera (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/camera.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 50 mm, sensor 36 × 24 mm, 4 m | 39,6°; bayangan 21,5 mm |
+| **Menengah:** f/5,6, 1/125 s, ISO 100, mendung | EV 11,9; selisih +0,1 stop; geser 4 cm |
+| **Lanjut:** 50 mm, f/1,8 / f/8, fokus 3 m | 2,83–3,20 m / 2,36–4,13 m; H 47,9 / 10,8 m |
+
+- [ ] Pemeriksa fisika memeriksa modul kamera (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4dz. Langit Biru dan Fatamorgana (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/sky.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** Matahari 90° / 10° / 0° | biru 80 / 29 / 0%; merah 95 / 76 / 15% |
+| **Menengah:** 450 nm dibanding 650 nm; arah 90° | 4,4 kali; polarisasi 100% |
+| **Lanjut:** aspal +20 °C, mata 1,5 m | 0,32°; genangan mulai 265 m |
+
+- [ ] Pemeriksa fisika memeriksa modul langit biru dan fatamorgana (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ea. Radar dan Antena (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/radar.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 60 km, pulsa 2 µs | gema 400 µs; beda terdekat 300 m |
+| **Menengah:** 5 m, 3 GHz | 41,7 dB; berkas 1,4° |
+| **Lanjut:** pesawat kecil, 1.300 kW, 3.000 m | jangkauan 173 km; cakrawala 244 km |
+
+- [ ] Pemeriksa fisika memeriksa modul radar dan antena (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4eb. Kereta Maglev (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/maglev.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 20 ton, celah 10 mm | 0,70 T; 11.170 A; tanpa kendali 2,7 kali tiap 23 ms |
+| **Menengah:** 0,26 m, 200 Hz | 104 m/s = 374 km/jam |
+| **Lanjut:** 300 km/jam, v₀ 20 km/jam | melayang 12,8 cm; hambatan 6,7% berat; terangkat mulai 10 km/jam |
+
+- [ ] Pemeriksa fisika memeriksa modul kereta maglev (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ec. Akustik Ruangan (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/room-acoustics.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** ruang 10 m: marmer / kayu / tirai / ubin | 16,3 / 1,55 / 0,20 / 0,07 s |
+| **Menengah:** 12.000 m³, 1.500 orang, tanpa panel | 1,99 s; jarak kritis 4,4 m |
+| **Lanjut:** 5 × 4 × 3 m, ragam (2, 1, 0) | 80,9 Hz; 21 ragam di bawah 120 Hz |
+
+- [ ] Pemeriksa fisika memeriksa modul akustik ruangan (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ed. Efek Magnus (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/magnus.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 25 m/s, 8 putaran per detik | C 0,153; 2,23 N; 53% berat |
+| **Menengah:** 27 m/s, 8 putaran per detik, 16°, arah 0° | bergeser 0,37 m di pagar, 2,17 m di gawang |
+| **Lanjut:** 10 m/s, 125 putaran per menit, 90° | 13,6 kN tiap rotor; dorongan 27,2 kN |
+
+- [ ] Pemeriksa fisika memeriksa modul efek magnus (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ee. Radiasi dan Karbon-14 (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/radiation.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** beta 5 cm / 10 cm | 166 / 45 cacahan per detik |
+| **Menengah:** 2 m, 60 menit, tanpa timbal | 25 µSv |
+| **Lanjut:** 17.000 / 34.000 tahun, tercampur 1% | terukur 16.450 / 30.110 tahun |
+
+- [ ] Pemeriksa fisika memeriksa modul radiasi dan karbon-14 (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ef. Partikel Elementer (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/elementary-particles.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** u u d | proton; muatan +1; 938 MeV |
+| **Menengah:** muon, 150% ambang | ambang 211,3 MeV; laju 74,5% c |
+| **Lanjut:** Z, momentum berapa pun | massa invarian 91,2 GeV |
+
+- [ ] Pemeriksa fisika memeriksa modul partikel elementer (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4eg. Interferometer dan Hologram (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/interferometer.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** hijau 532 nm, geseran 1.330 nm | 5 cincin; satu cincin tiap 266 nm |
+| **Menengah:** udara 1 atm, tabung 2 cm, laser / LED | 18,5 cincin / kejelasan 77% |
+| **Lanjut:** 632,8 nm, sudut acuan 30° / 60° | 1,27 µm = 790 / 1.369 garis tiap mm |
+
+- [ ] Pemeriksa fisika memeriksa modul Interferometer dan Hologram (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4eh. Osilator Terkopel (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/coupled-oscillators.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** pegas 1 N/m, tali 1 m dan 1 m, 1 kg | ω 3,13 dan 3,44 rad/s; berpindah tiap 10,3 s |
+| **Menengah:** k 20, k′ 4 N/m, mulai 5 cm dan 0 cm | 4,47 dan 5,29 rad/s; berulang tiap 7,7 s |
+| **Lanjut:** N 8, n 2, 20 N/m, 0,1 kg | 1,54 Hz; tertinggi 4,50 Hz; gelombang panjang 1,41 m/s |
+
+- [ ] Pemeriksa fisika memeriksa modul Osilator Terkopel (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ei. Gas Nyata (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/real-gas.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** CO₂, 0,3 L, 300 K | 57 bar; gas ideal 83 bar |
+| **Menengah:** CO₂, 90% suhu kritis, 1,5 kali volume kritis | 47 bar; 49% cair; titik kritis 301 K dan 73 bar |
+| **Lanjut:** N₂, 200 bar, 300 K, dengan penukar kalor | putaran pertama turun 36,5 K; mencair pada putaran ke-5; suhu inversi 852 K |
+
+- [ ] Pemeriksa fisika memeriksa modul Gas Nyata (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ej. Heisenberg dan Schrödinger (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/wave-function.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** elektron, Δx 0,5 nm, 1.000 km/s | Δp 1,05 × 10⁻²⁵ kg m/s; 116 km/s ke samping; ± 6,6° |
+| **Menengah:** 0,8 nm, 21 gelombang, 400 km/s | 2,31 nm setelah 30 fs; dua kali lebar pada 19,2 fs |
+| **Lanjut:** 0,5 eV, n = 2 / paket berayun n = 4 | 1,25 eV, Δx Δp 2,5 ħ / 2,25 eV, 0,5 ħ; ayunan 8,3 fs |
+
+- [ ] Pemeriksa fisika memeriksa modul Heisenberg dan Schrödinger (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ek. Persamaan Maxwell (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/maxwell.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 3 nC di dalam / di luar; arus 3 A | 339 / 0 V·m; 3,77 µT·m |
+| **Menengah:** 1 A, pelat 5 cm, lintasan 4 cm: celah / kawat | 3,2 / 5 µT |
+| **Lanjut:** hampa, 1.000 V/m | kedua hukum cocok pada 2,998 × 10⁸ m/s; S = 2.654 W/m² |
+
+- [ ] Pemeriksa fisika memeriksa modul Persamaan Maxwell (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).

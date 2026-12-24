@@ -850,6 +850,96 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Panaskan panci dengan medan magnet, cari tahu mengapa panci aluminium ditolak, dan isi ponsel tanpa kabel.',
     load: () => import('@/modules/induction-cooker/manifest'),
   },
+  {
+    id: 'lamps',
+    title: 'Lampu: Pijar sampai LED',
+    summary: 'Bandingkan biaya empat jenis lampu, naikkan tegangan kawat pijar, dan racik cahaya putih dari LED biru.',
+    load: () => import('@/modules/lamps/manifest'),
+  },
+  {
+    id: 'display',
+    title: 'Layar: Piksel, LCD, dan OLED',
+    summary: 'Lihat titik merah, hijau, dan biru melebur menjadi gambar, atur kristal cair dengan tegangan, dan cari tahu mengapa layar sulit dibaca di bawah matahari.',
+    load: () => import('@/modules/display/manifest'),
+  },
+  {
+    id: 'camera',
+    title: 'Kamera: Lensa, Pajanan, dan Fokus',
+    summary: 'Ganti lensa dan sensor, seimbangkan bukaan, rana, dan ISO, lalu atur seberapa tebal daerah yang tajam.',
+    load: () => import('@/modules/camera/manifest'),
+  },
+  {
+    id: 'sky-colors',
+    title: 'Langit Biru, Senja Merah, dan Fatamorgana',
+    summary: 'Turunkan Matahari sampai memerah, bandingkan hamburan udara dan awan, dan temukan genangan palsu di jalan panas.',
+    load: () => import('@/modules/sky-colors/manifest'),
+  },
+  {
+    id: 'radar',
+    title: 'Radar dan Antena',
+    summary: 'Ukur jarak pesawat dari gema gelombang radio, sempitkan berkas antena parabola, dan cari pesawat yang tersembunyi di balik cakrawala.',
+    load: () => import('@/modules/radar/manifest'),
+  },
+  {
+    id: 'maglev',
+    title: 'Kereta Maglev',
+    summary: 'Jaga celah magnet agar kereta melayang, jalankan gelombang magnet yang membawanya, dan temukan kelajuan saat kereta terangkat sendiri.',
+    load: () => import('@/modules/maglev/manifest'),
+  },
+  {
+    id: 'room-acoustics',
+    title: 'Akustik Ruangan',
+    summary: 'Tepuk tangan di ruang marmer dan ruang bertirai, rancang gedung untuk ceramah atau orkestra, dan cari tempat nada rendah menghilang.',
+    load: () => import('@/modules/room-acoustics/manifest'),
+  },
+  {
+    id: 'magnus',
+    title: 'Efek Magnus',
+    summary: 'Putar bola agar udara membelokkannya, lengkungkan tendangan bebas melewati pagar, dan dorong kapal dengan silinder berputar.',
+    load: () => import('@/modules/magnus/manifest'),
+  },
+  {
+    id: 'radiation',
+    title: 'Detektor Radiasi, Dosis, dan Karbon-14',
+    summary: 'Dengarkan pencacah Geiger, kecilkan dosis dengan waktu, jarak, dan penahan, lalu ukur umur tulang dari karbon-14.',
+    load: () => import('@/modules/radiation/manifest'),
+  },
+  {
+    id: 'elementary-particles',
+    title: 'Partikel Elementer',
+    summary: 'Rakit proton dari kuark, ubah energi menjadi partikel baru, dan temukan partikel yang sudah hilang dari jejaknya.',
+    load: () => import('@/modules/elementary-particles/manifest'),
+  },
+  {
+    id: 'interferometer',
+    title: 'Interferometer dan Hologram',
+    summary: 'Geser cermin sepersekian mikrometer dan lihat cincin cahaya berubah, ukur gas dengan menghitung cincin, lalu simpan benda tiga dimensi di pelat datar.',
+    load: () => import('@/modules/interferometer/manifest'),
+  },
+  {
+    id: 'coupled-oscillators',
+    title: 'Osilator Terkopel',
+    summary: 'Lihat dua bandul saling menitipkan ayunan lewat pegas, uraikan gerak rumit menjadi dua ragam sederhana, lalu getarkan sederet beban seperti atom dalam kristal.',
+    load: () => import('@/modules/coupled-oscillators/manifest'),
+  },
+  {
+    id: 'real-gas',
+    title: 'Gas Nyata',
+    summary: 'Lihat ukuran dan tarikan molekul mengacaukan rumus gas ideal, tekan gas sampai mencair, lalu dinginkan gas lewat katup sempit sampai menjadi cairan.',
+    load: () => import('@/modules/real-gas/manifest'),
+  },
+  {
+    id: 'wave-function',
+    title: 'Heisenberg dan Schrödinger',
+    summary: 'Sempitkan celah sampai arah elektron menjadi kabur, susun paket dari banyak gelombang, lalu lihat persamaan Schrödinger memutar fungsi gelombangnya.',
+    load: () => import('@/modules/wave-function/manifest'),
+  },
+  {
+    id: 'maxwell',
+    title: 'Persamaan Maxwell',
+    summary: 'Kenali empat hukum yang merangkum listrik dan magnet, temukan medan magnet di celah kapasitor, lalu cari satu-satunya laju yang membuat kedua medan saling menghidupi.',
+    load: () => import('@/modules/maxwell/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
