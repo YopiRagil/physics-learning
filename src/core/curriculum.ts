@@ -40,13 +40,13 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'listrik-magnet',
     title: 'Listrik dan magnet',
     blurb: 'Muatan, medan, dan induksi.',
-    moduleIds: ['electroscope', 'electrostatics', 'lightning', 'electric-potential', 'circuits', 'electric-meters', 'battery', 'electrolysis', 'fuel-cell', 'capacitor', 'piezoelectric', 'magnetism', 'magnetic-field', 'electromagnet', 'ferromagnet', 'eddy-current', 'induction-cooker', 'superconductor', 'maglev', 'charged-particle', 'aurora', 'hall-effect', 'inductor', 'ac', 'transformer', 'electric-motor', 'electric-car', 'loudspeaker', 'household-electricity', 'lamps', 'display', 'touchscreen', 'energy-sources', 'em', 'maxwell', 'microwave', 'modulation', 'radar', 'digital-signal'],
+    moduleIds: ['electroscope', 'electrostatics', 'lightning', 'electric-potential', 'circuits', 'electric-meters', 'battery', 'electrolysis', 'fuel-cell', 'capacitor', 'piezoelectric', 'neuron', 'magnetism', 'magnetic-field', 'electromagnet', 'ferromagnet', 'eddy-current', 'induction-cooker', 'superconductor', 'maglev', 'charged-particle', 'aurora', 'hall-effect', 'inductor', 'ac', 'transformer', 'electric-motor', 'electric-car', 'loudspeaker', 'household-electricity', 'lamps', 'display', 'touchscreen', 'energy-sources', 'em', 'maxwell', 'microwave', 'modulation', 'radar', 'digital-signal'],
   },
   {
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'wave-function', 'tunneling', 'qubit', 'atom', 'laser', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'cosmology', 'stars', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'elementary-particles'],
+    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'electron-microscope', 'wave-function', 'tunneling', 'qubit', 'entanglement', 'atom', 'laser', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'cosmology', 'big-bang', 'dark-matter', 'stars', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'elementary-particles'],
   },
 ];
 
@@ -155,6 +155,11 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   'non-newtonian': ['surface', 'fluid-dynamics'],
   'acoustic-levitation': ['sound', 'waves'],
   piezoelectric: ['electrostatics', 'capacitor'],
+  neuron: ['electric-potential', 'capacitor'],
+  'electron-microscope': ['quantum', 'optical-instruments', 'diffraction'],
+  'big-bang': ['cosmology', 'blackbody'],
+  'dark-matter': ['kepler', 'gravity', 'cosmology'],
+  entanglement: ['qubit', 'polarization'],
   superconductor: ['magnetism', 'eddy-current'],
   fusion: ['nuclear', 'charged-particle', 'tunneling'],
   'gravitational-wave': ['gravity', 'relativity', 'black-hole'],

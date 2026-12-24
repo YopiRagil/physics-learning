@@ -1030,6 +1030,36 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Tekan kristal sampai memercik, bandingkan muatan dan tegangan kuarsa dengan keramik PZT, lalu getarkan garpu kuarsa yang menjaga ketepatan jam.',
     load: () => import('@/modules/piezoelectric/manifest'),
   },
+  {
+    id: 'neuron',
+    title: 'Listrik pada Sel Saraf',
+    summary: 'Ikuti denyut listrik dari kaki ke otak, hitung tegangan istirahat dari konsentrasi ion, lalu jalankan persamaan Hodgkin–Huxley dan lihat gerbang salurannya membuka.',
+    load: () => import('@/modules/neuron/manifest'),
+  },
+  {
+    id: 'electron-microscope',
+    title: 'Mikroskop Elektron',
+    summary: 'Bandingkan virus dan atom yang dilihat dengan cahaya dan elektron, fokuskan berkas dengan kumparan magnet, lalu cari bukaan lensa terbaik dan pindai sebuah permukaan.',
+    load: () => import('@/modules/electron-microscope/manifest'),
+  },
+  {
+    id: 'big-bang',
+    title: 'Dentuman Besar dan Radiasi Latar',
+    summary: 'Ikuti alam semesta muda yang memuai dan mendingin sampai langitnya jernih, cocokkan suhu radiasi latar dengan data COBE, lalu hitung helium dan atom pertama.',
+    load: () => import('@/modules/big-bang/manifest'),
+  },
+  {
+    id: 'dark-matter',
+    title: 'Materi Gelap',
+    summary: 'Ikuti bintang yang terlalu cepat untuk galaksinya, hitung massa dari kurva rotasi, lalu timbang gugus galaksi dari cincin cahaya yang dibelokkannya.',
+    load: () => import('@/modules/dark-matter/manifest'),
+  },
+  {
+    id: 'entanglement',
+    title: 'Keterikatan Kuantum dan Uji Bell',
+    summary: 'Ukur pasangan foton yang hasilnya acak tetapi kompak, bandingkan dengan petunjuk tersembunyi, lalu lampaui batas 2 dalam uji Bell.',
+    load: () => import('@/modules/entanglement/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

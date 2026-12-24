@@ -2698,6 +2698,66 @@ Nilai acuan dari `src/core/physics/piezoelectric.ts`.
 
 - [ ] Pemeriksa fisika memeriksa modul Piezoelektrik (`reviewed` masih false), termasuk nilai contoh di spec.
 
+### 4fa. Listrik pada Sel Saraf (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/neuron.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** bermielin / tanpa mielin, 20 mV, 1,5 m; rangsang 10 mV | 30 ms / 1,5 s; tidak ada denyut (perlu 15 mV) |
+| **Menengah:** K⁺ 5 mM, Na⁺ 145 mM, 0,04, 37 °C: istirahat / puncak denyut | E K⁺ −89,1, Na⁺ +71,5, Cl⁻ −64,1 mV; V −67,3 / +53,7 mV |
+| **Lanjut:** satu rangsang 6 / 7 / 10 µA/cm²; dua rangsang 10 µA/cm², jarak 14 / 15 ms | tertinggi −59,8 / +35,3 / +39,1 mV; 1 / 2 denyut |
+
+- [ ] Pemeriksa fisika memeriksa modul Listrik pada Sel Saraf (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fb. Mikroskop Elektron (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/electron-microscope.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** virus 100 nm, cahaya 550 nm / elektron | rincian terkecil 240 nm, bentuknya hilang / 0,2 nm, jelas |
+| **Menengah:** 100 kV, 0,9 / 1,4 A, hampa | λ 3,7 pm; 54,8% laju cahaya; f 39 mm, fokus / 16,1 mm, sebelum sampel |
+| **Lanjut:** 100 kV, Cₛ 1 mm, 6 mrad; memindai lereng 50° / 70° | difraksi 0,38, aberasi 0,22, total 0,43 nm; 1,56 / 2,92 kali |
+
+- [ ] Pemeriksa fisika memeriksa modul Mikroskop Elektron (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fc. Dentuman Besar dan Radiasi Latar (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/big-bang.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 3 menit / 370 ribu tahun / sekarang | 992 juta K / 2.980 K, 973 nm, jernih / 2,73 K, 1,06 mm |
+| **Menengah:** z = 1.100; tebakan 2,5 / 2,725 K | 3.000 K, 966 nm; selisih 58 / 0,09 MJy/sr |
+| **Lanjut:** 0,75 MeV dan 180 s; atom 3.750 K, η 6,1 | neutron 12,3%, helium 24,7%; elektron bebas 48%, separuh pada 3.760 K |
+
+- [ ] Pemeriksa fisika memeriksa modul Dentuman Besar dan Radiasi Latar (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fd. Materi Gelap (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/dark-matter.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 60 ribu tahun cahaya, 210 km/s: tampak saja / ditambah materi gelap | batas lepas 167 km/s, lepas / tetap mengorbit, tampak 31% |
+| **Menengah:** 20 kpc, 6 × 10¹⁰ M☉, halo 200 km/s, inti 3 kpc; halo 0, 10 / 40 kpc | 210 km/s, 20,5 × 10¹⁰ M☉, tampak 29%; 148 / 80 km/s |
+| **Lanjut:** σ 1.000 / 500 km/s, z 0,2 dan 2 | cincin 24,3″ dan 5,9 × 10¹³ M☉ / 6,07″ dan 3,7 × 10¹² M☉ |
+
+- [ ] Pemeriksa fisika memeriksa modul Materi Gelap (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fe. Keterikatan Kuantum dan Uji Bell (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/entanglement.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** foton, beda sudut 0° / 30° / 45° / 90° | sama 40 / 32 / 20 / 0 dari 40 |
+| **Menengah:** 0° dan 22,5°, 400 pasangan: terjerat / petunjuk | 82,8% (teori 85,4%) / 76% (teori 75%) |
+| **Lanjut:** θ 22,5°, 2.000 pasangan: V 95% / petunjuk, V 100% | S = 2,65 ± 0,07 (teori 2,69) / 1,88 ± 0,08 |
+
+- [ ] Pemeriksa fisika memeriksa modul Keterikatan Kuantum dan Uji Bell (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).
