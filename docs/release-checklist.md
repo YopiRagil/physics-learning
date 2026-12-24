@@ -2578,6 +2578,30 @@ Nilai acuan dari `src/core/physics/trampoline.ts`.
 
 - [ ] Pemeriksa fisika memeriksa modul Trampolin dan Ayunan Taman (`reviewed` masih false), termasuk nilai contoh di spec.
 
+### 4eq. Mekanika Lagrange (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/lagrange.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 0,5 kg, 1,2 s, lengkungan 1 m | aksi sebenarnya 4,04 J s; jalurmu 5,07 J s |
+| **Menengah:** R 20 cm, 90 putaran/menit | batas 66,9 putaran/menit; diam di 56,5° |
+| **Lanjut:** 1 m, 50°, dorongan 1 m/s, semua arah sama | p 0,77 kg m²/s; sudut 16,6° sampai 50°; energi −5,8 J |
+
+- [ ] Pemeriksa fisika memeriksa modul Mekanika Lagrange (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4er. Spin dan Qubit (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/qubit.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 1.000 T/m; dua magnet 60° / 90° / 120° | jarak dua noda 0,21 mm; peluang 75 / 50 / 25% |
+| **Menengah:** H, Rz 60°, H, 200 pengukuran | peluang 75%; 149 kali 0; tanpa H terakhir 50% |
+| **Lanjut:** 3 qubit, 1 / 2 / 3 putaran; 2 qubit, 1 putaran | 78,1 / 94,5 / 33%; 100% |
+
+- [ ] Pemeriksa fisika memeriksa modul Spin dan Qubit (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).

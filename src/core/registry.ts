@@ -970,6 +970,18 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Ikuti energi yang berpindah saat melompat di trampolin, dorong ayunan pada saat yang tepat, lalu tinggikan ayunan sendiri dengan berdiri dan jongkok.',
     load: () => import('@/modules/trampoline/manifest'),
   },
+  {
+    id: 'lagrange',
+    title: 'Mekanika Lagrange',
+    summary: 'Bengkokkan jalur bola dan bandingkan aksinya, cari gerak manik dengan satu sudut saja, lalu temukan besaran kekal yang lahir dari simetri.',
+    load: () => import('@/modules/lagrange/manifest'),
+  },
+  {
+    id: 'qubit',
+    title: 'Spin dan Qubit',
+    summary: 'Lihat atom perak terbelah menjadi dua noda, putar panah qubit dengan gerbang, lalu perkuat jawaban yang benar dengan pencarian Grover.',
+    load: () => import('@/modules/qubit/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

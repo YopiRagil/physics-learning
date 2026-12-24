@@ -99,6 +99,8 @@ export const MODULE_CARDS: Record<string, ModuleCard> = {
   touchscreen: { hook: 'Mengapa layar ponsel mengenali jarimu, tetapi tidak sarung tangan wol?', icon: p('M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z') + c(12, 11, 3.5) + dot(12, 11, 1.2) },
   'electric-car': { hook: 'Mengapa mobil listrik bisa mengisi baterainya saat mengerem?', icon: p('M3 16v-4l3-1 3-4h6l3 4 3 1v4h-2M9 16h6M3 16h1M12.5 8l-2 3h3l-2 3') + c(6.5, 16.5, 2) + c(17.5, 16.5, 2) },
   trampoline: { hook: 'Mengapa ayunan bisa makin tinggi tanpa didorong?', icon: p('M3 21L8 3h8l5 18M12 3l4 12M13 16l6-2') + dot(15, 11, 2) },
+  lagrange: { hook: 'Apa istimewanya jalur parabola sebuah bola?', icon: p('M3 19C7 3 17 3 21 19M3 19C8 10 16 10 21 19') + dot(3, 19, 1.5) + dot(21, 19, 1.5) + dot(12, 7, 1.5) },
+  qubit: { hook: 'Mengapa atom perak hanya jatuh di dua tempat?', icon: c(12, 12, 9) + p('M3 12c3 3.5 15 3.5 18 0M12 12l5-6M17 10V6h-4') + dot(12, 12, 1.2) },
   superconductor: { hook: 'Mengapa magnet bisa melayang di atas pelat dingin?', icon: p('M8.5 4h7v5h-7zM12 4v5M4 16h16v4H4zM6 13c2-2 10-2 12 0') },
   fusion: { hook: 'Bagaimana meniru Matahari di Bumi?', icon: p('M3 12c0-3 4-5 9-5s9 2 9 5-4 5-9 5-9-2-9-5zM8.5 11.5c1 1.4 6 1.4 7 0') + dot(5.5, 12, 1.2) + dot(18.5, 12, 1.2) },
   'gravitational-wave': { hook: 'Bagaimana mendengar dua lubang hitam bertabrakan?', icon: dot(10, 12, 1.8) + dot(14, 12, 1.8) + p('M7 7.5a6.5 6.5 0 0 0 0 9M17 7.5a6.5 6.5 0 0 1 0 9M4 5a10 10 0 0 0 0 14M20 5a10 10 0 0 1 0 14') },

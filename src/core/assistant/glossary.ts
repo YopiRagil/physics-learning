@@ -80,6 +80,8 @@ export const GLOSSARY: Record<string, string> = {
   touchscreen: 'layar sentuh touchscreen elektrode kapasitansi medan listrik jari sarung tangan pena layar tetes air rata-rata berbobot titik hantu multi-sentuh pindai derau',
   'electric-car': 'mobil listrik baterai motor rem regeneratif energi gerak kWh per 100 km jangkauan hambatan udara hambatan gelinding tanjakan torsi daya motor roda gigi laju dasar pelemahan medan percepatan',
   trampoline: 'trampolin ayunan taman pantulan matras pegas energi potensial energi gerak mendorong ayunan resonansi tarikan tali memompa ayunan berdiri jongkok resonansi parametrik kiiking',
+  lagrange: 'mekanika Lagrange Lagrangian aksi stasioner aksi terkecil Euler Lagrange koordinat umum koordinat siklik manik cincin berputar bifurkasi simetri Noether momentum sudut kekal potensial efektif bandul kerucut',
+  qubit: 'spin qubit Stern Gerlach atom perak magneton Bohr superposisi bola Bloch gerbang kuantum Hadamard fase interferensi pengukuran kuantum dekoherensi komputer kuantum algoritma Grover amplitudo',
   superconductor: 'superkonduktor suhu kritis hambatan nol efek Meissner magnet melayang levitasi YBCO niobium nitrogen cair helium medan kritis SQUID sambungan Josephson kuantum fluks',
   fusion: 'fusi nuklir tokamak plasma deuterium tritium ITER dinding Coulomb faktor Gamow efek terowongan kriteria Lawson hasil kali tiga jari-jari Larmor donat menyala sendiri',
   'gravitational-wave': 'gelombang gravitasi LIGO lubang hitam bintang neutron regangan ruang waktu massa kicau chirp interferometer relativitas umum GW150914',

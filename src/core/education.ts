@@ -107,6 +107,8 @@ export const MODULE_STAGES: Record<string, readonly [Stage, Stage, Stage]> = {
   touchscreen: ['smp9', 'sma12', 'univ'],
   'electric-car': ['smp9', 'sma11', 'sma12'],
   trampoline: ['smp8', 'sma11', 'univ'],
+  lagrange: ['univ', 'univ', 'univ'],
+  qubit: ['sma12', 'univ', 'univ'],
   superconductor: ['sma12', 'univ', 'univ'],
   fusion: ['sma12', 'univ', 'univ'],
   'gravitational-wave': ['sma12', 'univ', 'univ'],

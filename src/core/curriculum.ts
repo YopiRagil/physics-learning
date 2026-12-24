@@ -16,7 +16,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['units', 'measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'friction', 'air-drag', 'circular', 'apparent-weight', 'gravity', 'kepler', 'solar-system', 'planets', 'sundial', 'calendar', 'comet', 'earth-interior', 'tectonics', 'tides', 'hohmann', 'gps', 'energy', 'roller-coaster', 'simple-machines', 'bicycle', 'elasticity', 'momentum', 'vehicle-safety', 'rocket', 'rotation', 'gyroscope', 'coriolis', 'statics', 'center-of-mass', 'bridge', 'double-pendulum'],
+    moduleIds: ['units', 'measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'friction', 'air-drag', 'circular', 'apparent-weight', 'gravity', 'kepler', 'solar-system', 'planets', 'sundial', 'calendar', 'comet', 'earth-interior', 'tectonics', 'tides', 'hohmann', 'gps', 'energy', 'roller-coaster', 'simple-machines', 'bicycle', 'elasticity', 'momentum', 'vehicle-safety', 'rocket', 'rotation', 'gyroscope', 'coriolis', 'statics', 'center-of-mass', 'bridge', 'double-pendulum', 'lagrange'],
   },
   {
     id: 'fluida',
@@ -46,7 +46,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'wave-function', 'tunneling', 'atom', 'laser', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'cosmology', 'stars', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'elementary-particles'],
+    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'wave-function', 'tunneling', 'qubit', 'atom', 'laser', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'cosmology', 'stars', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'elementary-particles'],
   },
 ];
 
@@ -145,6 +145,8 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   touchscreen: ['electrostatics', 'capacitor'],
   'electric-car': ['energy', 'electric-motor', 'battery'],
   trampoline: ['energy', 'pendulum'],
+  lagrange: ['energy', 'projectile', 'pendulum'],
+  qubit: ['quantum', 'wave-function'],
   superconductor: ['magnetism', 'eddy-current'],
   fusion: ['nuclear', 'charged-particle', 'tunneling'],
   'gravitational-wave': ['gravity', 'relativity', 'black-hole'],
