@@ -2758,6 +2758,30 @@ Nilai acuan dari `src/core/physics/entanglement.ts`.
 
 - [ ] Pemeriksa fisika memeriksa modul Keterikatan Kuantum dan Uji Bell (`reviewed` masih false), termasuk nilai contoh di spec.
 
+### 4ff. Mesin Jet (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/jet-engine.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 100 kg/s, keluar 600 m/s, pesawat 0 / 100 / 250 m/s | 60 / 50 / 35 kN |
+| **Menengah:** 25 kN, 250 m/s, rasio bypass 0 / 5 | keluar 875 / 354 m/s; efisiensi dorong 44 / 83%; 2.616 / 1.405 kg/jam |
+| **Lanjut:** r 30, 1.600 K, 88%; r 30, 1.200 K, 80 / 79% | 826, 1.062, 650 K; 53% (ideal 62%); 910 m/s; masih berjalan / tidak berjalan |
+
+- [ ] Pemeriksa fisika memeriksa modul Mesin Jet (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fg. Tomografi: Melihat Irisan (CT Scan) (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/tomography.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** dua kaleng, 0° / 90° | 1 bayangan, lolos 17% / 2 bayangan, 41% |
+| **Menengah:** 0,2, 0,4, 0,3, 0,1: baris / baris dan kolom / ditambah diagonal | 25 / 5 / 1 susunan cocok; baris atas lolos 30,1% |
+| **Lanjut:** 75 arah, 10⁶ foton: tanpa / dengan saringan; 12 arah; 10² foton | selisih 43,6 / 5,5%; 20,5%; 38,2% |
+
+- [ ] Pemeriksa fisika memeriksa modul Tomografi: Melihat Irisan (CT Scan) (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).

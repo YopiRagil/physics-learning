@@ -1060,6 +1060,18 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Ukur pasangan foton yang hasilnya acak tetapi kompak, bandingkan dengan petunjuk tersembunyi, lalu lampaui batas 2 dalam uji Bell.',
     load: () => import('@/modules/entanglement/manifest'),
   },
+  {
+    id: 'jet-engine',
+    title: 'Mesin Jet',
+    summary: 'Ikuti udara yang dihisap, dimampatkan, dibakar, dan disemburkan, bandingkan turbojet dengan turbofan, lalu telusuri siklus Brayton di dalam mesinnya.',
+    load: () => import('@/modules/jet-engine/manifest'),
+  },
+  {
+    id: 'tomography',
+    title: 'Tomografi: Melihat Irisan (CT Scan)',
+    summary: 'Putar sumber sinar mengelilingi kotak tertutup sampai isinya terlihat, pecahkan teka-teki empat balok dari jumlah sinarnya, lalu susun irisan dari sinogram.',
+    load: () => import('@/modules/tomography/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

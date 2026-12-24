@@ -34,7 +34,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'panas',
     title: 'Panas',
     blurb: 'Kalor, suhu, dan energi pada gas.',
-    moduleIds: ['temperature-scales', 'states-of-matter', 'phase-diagram', 'humidity', 'weather', 'thermo', 'thermal-expansion', 'heat-transfer', 'insulation', 'gas', 'real-gas', 'brownian', 'carnot', 'entropy', 'four-stroke', 'refrigerator', 'thermoelectric', 'greenhouse'],
+    moduleIds: ['temperature-scales', 'states-of-matter', 'phase-diagram', 'humidity', 'weather', 'thermo', 'thermal-expansion', 'heat-transfer', 'insulation', 'gas', 'real-gas', 'brownian', 'carnot', 'entropy', 'four-stroke', 'jet-engine', 'refrigerator', 'thermoelectric', 'greenhouse'],
   },
   {
     id: 'listrik-magnet',
@@ -46,7 +46,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'electron-microscope', 'wave-function', 'tunneling', 'qubit', 'entanglement', 'atom', 'laser', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'cosmology', 'big-bang', 'dark-matter', 'stars', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'elementary-particles'],
+    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'tomography', 'electron-microscope', 'wave-function', 'tunneling', 'qubit', 'entanglement', 'atom', 'laser', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'cosmology', 'big-bang', 'dark-matter', 'stars', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'elementary-particles'],
   },
 ];
 
@@ -160,6 +160,8 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   'big-bang': ['cosmology', 'blackbody'],
   'dark-matter': ['kepler', 'gravity', 'cosmology'],
   entanglement: ['qubit', 'polarization'],
+  'jet-engine': ['momentum', 'rocket', 'carnot'],
+  tomography: ['xray'],
   superconductor: ['magnetism', 'eddy-current'],
   fusion: ['nuclear', 'charged-particle', 'tunneling'],
   'gravitational-wave': ['gravity', 'relativity', 'black-hole'],

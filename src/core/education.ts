@@ -122,6 +122,8 @@ export const MODULE_STAGES: Record<string, readonly [Stage, Stage, Stage]> = {
   'big-bang': ['smp9', 'sma12', 'univ'],
   'dark-matter': ['smp9', 'sma11', 'univ'],
   entanglement: ['sma12', 'univ', 'univ'],
+  'jet-engine': ['smp8', 'sma11', 'univ'],
+  tomography: ['smp9', 'sma12', 'univ'],
   superconductor: ['sma12', 'univ', 'univ'],
   fusion: ['sma12', 'univ', 'univ'],
   'gravitational-wave': ['sma12', 'univ', 'univ'],
