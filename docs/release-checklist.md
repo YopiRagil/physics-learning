@@ -2458,6 +2458,66 @@ Nilai acuan dari `src/core/physics/elementary-particles.ts`.
 
 - [ ] Pemeriksa fisika memeriksa modul partikel elementer (`reviewed` masih false), termasuk nilai contoh di spec.
 
+### 4eg. Interferometer dan Hologram (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/interferometer.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** hijau 532 nm, geseran 1.330 nm | 5 cincin; satu cincin tiap 266 nm |
+| **Menengah:** udara 1 atm, tabung 2 cm, laser / LED | 18,5 cincin / kejelasan 77% |
+| **Lanjut:** 632,8 nm, sudut acuan 30° / 60° | 1,27 µm = 790 / 1.369 garis tiap mm |
+
+- [ ] Pemeriksa fisika memeriksa modul Interferometer dan Hologram (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4eh. Osilator Terkopel (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/coupled-oscillators.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** pegas 1 N/m, tali 1 m dan 1 m, 1 kg | ω 3,13 dan 3,44 rad/s; berpindah tiap 10,3 s |
+| **Menengah:** k 20, k′ 4 N/m, mulai 5 cm dan 0 cm | 4,47 dan 5,29 rad/s; berulang tiap 7,7 s |
+| **Lanjut:** N 8, n 2, 20 N/m, 0,1 kg | 1,54 Hz; tertinggi 4,50 Hz; gelombang panjang 1,41 m/s |
+
+- [ ] Pemeriksa fisika memeriksa modul Osilator Terkopel (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ei. Gas Nyata (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/real-gas.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** CO₂, 0,3 L, 300 K | 57 bar; gas ideal 83 bar |
+| **Menengah:** CO₂, 90% suhu kritis, 1,5 kali volume kritis | 47 bar; 49% cair; titik kritis 301 K dan 73 bar |
+| **Lanjut:** N₂, 200 bar, 300 K, dengan penukar kalor | putaran pertama turun 36,5 K; mencair pada putaran ke-5; suhu inversi 852 K |
+
+- [ ] Pemeriksa fisika memeriksa modul Gas Nyata (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ej. Heisenberg dan Schrödinger (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/wave-function.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** elektron, Δx 0,5 nm, 1.000 km/s | Δp 1,05 × 10⁻²⁵ kg m/s; 116 km/s ke samping; ± 6,6° |
+| **Menengah:** 0,8 nm, 21 gelombang, 400 km/s | 2,31 nm setelah 30 fs; dua kali lebar pada 19,2 fs |
+| **Lanjut:** 0,5 eV, n = 2 / paket berayun n = 4 | 1,25 eV, Δx Δp 2,5 ħ / 2,25 eV, 0,5 ħ; ayunan 8,3 fs |
+
+- [ ] Pemeriksa fisika memeriksa modul Heisenberg dan Schrödinger (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ek. Persamaan Maxwell (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/maxwell.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 3 nC di dalam / di luar; arus 3 A | 339 / 0 V·m; 3,77 µT·m |
+| **Menengah:** 1 A, pelat 5 cm, lintasan 4 cm: celah / kawat | 3,2 / 5 µT |
+| **Lanjut:** hampa, 1.000 V/m | kedua hukum cocok pada 2,998 × 10⁸ m/s; S = 2.654 W/m² |
+
+- [ ] Pemeriksa fisika memeriksa modul Persamaan Maxwell (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).

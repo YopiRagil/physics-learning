@@ -910,6 +910,36 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Rakit proton dari kuark, ubah energi menjadi partikel baru, dan temukan partikel yang sudah hilang dari jejaknya.',
     load: () => import('@/modules/elementary-particles/manifest'),
   },
+  {
+    id: 'interferometer',
+    title: 'Interferometer dan Hologram',
+    summary: 'Geser cermin sepersekian mikrometer dan lihat cincin cahaya berubah, ukur gas dengan menghitung cincin, lalu simpan benda tiga dimensi di pelat datar.',
+    load: () => import('@/modules/interferometer/manifest'),
+  },
+  {
+    id: 'coupled-oscillators',
+    title: 'Osilator Terkopel',
+    summary: 'Lihat dua bandul saling menitipkan ayunan lewat pegas, uraikan gerak rumit menjadi dua ragam sederhana, lalu getarkan sederet beban seperti atom dalam kristal.',
+    load: () => import('@/modules/coupled-oscillators/manifest'),
+  },
+  {
+    id: 'real-gas',
+    title: 'Gas Nyata',
+    summary: 'Lihat ukuran dan tarikan molekul mengacaukan rumus gas ideal, tekan gas sampai mencair, lalu dinginkan gas lewat katup sempit sampai menjadi cairan.',
+    load: () => import('@/modules/real-gas/manifest'),
+  },
+  {
+    id: 'wave-function',
+    title: 'Heisenberg dan Schrödinger',
+    summary: 'Sempitkan celah sampai arah elektron menjadi kabur, susun paket dari banyak gelombang, lalu lihat persamaan Schrödinger memutar fungsi gelombangnya.',
+    load: () => import('@/modules/wave-function/manifest'),
+  },
+  {
+    id: 'maxwell',
+    title: 'Persamaan Maxwell',
+    summary: 'Kenali empat hukum yang merangkum listrik dan magnet, temukan medan magnet di celah kapasitor, lalu cari satu-satunya laju yang membuat kedua medan saling menghidupi.',
+    load: () => import('@/modules/maxwell/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
