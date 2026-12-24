@@ -982,6 +982,54 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Lihat atom perak terbelah menjadi dua noda, putar panah qubit dengan gerbang, lalu perkuat jawaban yang benar dengan pencarian Grover.',
     load: () => import('@/modules/qubit/manifest'),
   },
+  {
+    id: 'archery',
+    title: 'Busur Panah dan Ketapel',
+    summary: 'Tarik busur dan lihat energinya berpindah ke anak panah, hitung energi dari luas kurva tarikan, lalu bandingkan busur lurus, recurve, dan compound.',
+    load: () => import('@/modules/archery/manifest'),
+  },
+  {
+    id: 'swimming',
+    title: 'Fisika Renang',
+    summary: 'Dorong air ke belakang agar badan maju, kurangi hambatan supaya lebih cepat, lalu cari tahu mengapa kaki biasanya tenggelam lebih dulu.',
+    load: () => import('@/modules/swimming/manifest'),
+  },
+  {
+    id: 'electrolysis',
+    title: 'Elektrolisis dan Penyepuhan',
+    summary: 'Lapisi sendok dengan tembaga memakai arus listrik, hitung tebal lapisan emas atau perak, lalu uraikan air menjadi hidrogen dan oksigen.',
+    load: () => import('@/modules/electrolysis/manifest'),
+  },
+  {
+    id: 'fuel-cell',
+    title: 'Sel Bahan Bakar Hidrogen',
+    summary: 'Pertemukan hidrogen dan oksigen lewat membran sampai lampu menyala, cari arus terbaik untuk tumpukan sel, lalu bandingkan penyimpanan lewat hidrogen dan baterai.',
+    load: () => import('@/modules/fuel-cell/manifest'),
+  },
+  {
+    id: 'drone',
+    title: 'Drone dan Helikopter',
+    summary: 'Terbangkan drone dengan empat baling-baling, cari baterai yang memberi waktu terbang terlama, lalu jaga helikopter agar badannya tidak ikut berputar.',
+    load: () => import('@/modules/drone/manifest'),
+  },
+  {
+    id: 'non-newtonian',
+    title: 'Fluida Non-Newton',
+    summary: 'Aduk dan pukul adonan pati yang cair sekaligus keras, bandingkan saus dan mayones saat digeser, lalu alirkan semuanya lewat pipa.',
+    load: () => import('@/modules/non-newtonian/manifest'),
+  },
+  {
+    id: 'acoustic-levitation',
+    title: 'Levitasi Akustik',
+    summary: 'Layangkan butir ringan dengan bunyi, cari kuat bunyi yang mengalahkan berat, lalu geser butirnya dengan mengatur tunda banyak pemancar.',
+    load: () => import('@/modules/acoustic-levitation/manifest'),
+  },
+  {
+    id: 'piezoelectric',
+    title: 'Piezoelektrik',
+    summary: 'Tekan kristal sampai memercik, bandingkan muatan dan tegangan kuarsa dengan keramik PZT, lalu getarkan garpu kuarsa yang menjaga ketepatan jam.',
+    load: () => import('@/modules/piezoelectric/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

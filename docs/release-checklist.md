@@ -2602,6 +2602,102 @@ Nilai acuan dari `src/core/physics/qubit.ts`.
 
 - [ ] Pemeriksa fisika memeriksa modul Spin dan Qubit (`reviewed` masih false), termasuk nilai contoh di spec.
 
+### 4es. Busur Panah dan Ketapel (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/archery.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** busur, 50 cm, 250 N/m, 25 g | 31,3 J tersimpan; 21,9 J gerak; 41,8 m/s; turun 28 cm |
+| **Menengah:** 150 N, 50 cm, 20 g, massa semu 8 g | 37,5 J; efisiensi 71%; 51,8 m/s |
+| **Lanjut:** 200 N, 25 g, pengurangan 70%: lurus / recurve / compound | 46,3 / 54,2 / 77 J; 50 / 57,3 / 71,6 m/s; ditahan 60 N |
+
+- [ ] Pemeriksa fisika memeriksa modul Busur Panah dan Ketapel (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4et. Fisika Renang (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/swimming.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 100 N, 60 kayuhan/menit; mengapung di air tawar | rata-rata 1,36 m/s; batas mengapung sekitar 4,5 L |
+| **Menengah:** 50 N, 0,09 m², kemiringan 0° / 10° | 1,36 m/s dan 68 W / 0,93 m/s |
+| **Lanjut:** lengan di samping, 4 L, tendangan 5 N | torsi 12,0 N m; berhenti di 69°; perlu 13,7 N agar mendatar |
+
+- [ ] Pemeriksa fisika memeriksa modul Fisika Renang (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4eu. Elektrolisis dan Penyepuhan (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/electrolysis.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** larutan, kutub negatif, 0,5 A / 1 A, 30 menit | 296 / 593 mg |
+| **Menengah:** perak / tembaga, 2 A, 30 menit, 100 cm² | 4,02 g dan 38,3 µm / 1,19 g dan 13,3 µm |
+| **Lanjut:** katalis baik, 1,8 V, 0,5 Ω·cm², 20 cm² | 10,7 A; H₂ 815 mL, O₂ 408 mL dalam 10 menit; 47,9 kWh per kg |
+
+- [ ] Pemeriksa fisika memeriksa modul Elektrolisis dan Penyepuhan (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ev. Sel Bahan Bakar Hidrogen (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/fuel-cell.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 10 mL/menit, terhubung | 1,31 A; 0,92 W; air 0,44 g tiap jam |
+| **Menengah:** 0,6 A/cm², 100 sel, lembap, udara cukup | 0,65 V tiap sel; 7,8 kW; efisiensi 44% |
+| **Lanjut:** elektrolisis 74%, 700 bar, sel 50%, baterai 90% | 1,72 kg dalam 44 L; kembali 34 kWh, baterai 90 kWh |
+
+- [ ] Pemeriksa fisika memeriksa modul Sel Bahan Bakar Hidrogen (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ew. Drone dan Helikopter (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/drone.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 1 kg, 6.000 / 8.000 putaran per menit | 9,8 N (melayang) / 17,4 N |
+| **Menengah:** 0,9 kg, baterai 0,3 / 1,8 kg, 12 cm | 121 W, 19 menit / 33,8 menit (terlama) |
+| **Lanjut:** 1.000 kg, R 5 m | 93,3 kW; torsi sekitar 2.220 N m; ekor 358 N |
+
+- [ ] Pemeriksa fisika memeriksa modul Drone dan Helikopter (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ex. Fluida Non-Newton (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/non-newtonian.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** adonan pati, diaduk 5 / 10 / 50 cm/s | 2.500 / 5.000 / 25.000 kali air |
+| **Menengah:** saus tomat, 60 Pa | laju geser 55,9 per sekon; η semu 1,07 Pa·s |
+| **Lanjut:** n 1, τ₀ 25 Pa, 10 kPa/m, R 10 mm | dinding 50 Pa; sumbat 5 mm; 6,95 mL/s |
+
+- [ ] Pemeriksa fisika memeriksa modul Fluida Non-Newton (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ey. Levitasi Akustik (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/acoustic-levitation.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 40 kHz, 150 dB, jarak 30 / 32 mm | 7 butir, tiap 4,3 mm / 133 dB, butir jatuh |
+| **Menengah:** air, 160 dB, 40 kHz | 2,6 kali berat; 0,27 mm di bawah simpul; perlu 155,8 dB |
+| **Lanjut:** 7 tiap sisi, 60%, 15 mm / 3 tiap sisi, 100%, 22 mm | 9,4 kali berat, tunda 58 µs / butir jatuh |
+
+- [ ] Pemeriksa fisika memeriksa modul Levitasi Akustik (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ez. Piezoelektrik (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/piezoelectric.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** ditekan, 800 / 700 N, celah 3 mm | 10,1 kV memercik / 8,9 kV belum (perlu 9 kV) |
+| **Menengah:** kuarsa, 2.000 N, 10 × 10 × 10 mm, kabel 0 / 100 pF | 4,6 nC; 11,5 kV / 45,8 V |
+| **Lanjut:** jam 45 °C; digetarkan, Q 50.000, selisih 1 Hz | terlambat 1,38 s per hari; getaran 31% |
+
+- [ ] Pemeriksa fisika memeriksa modul Piezoelektrik (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).
