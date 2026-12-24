@@ -22,7 +22,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'fluida',
     title: 'Fluida',
     blurb: 'Zat cair dan gas yang diam, lalu yang mengalir.',
-    moduleIds: ['pressure', 'fluid-statics', 'hydraulics', 'ship', 'swimming', 'body-pressure', 'air-pressure', 'atmosphere', 'balloon', 'fluid-dynamics', 'pumps', 'hydropower', 'vortex', 'aerodynamics', 'kite', 'magnus', 'drone', 'wind-turbine', 'surface', 'non-newtonian'],
+    moduleIds: ['pressure', 'fluid-statics', 'hydraulics', 'ship', 'swimming', 'body-pressure', 'air-pressure', 'atmosphere', 'balloon', 'fluid-dynamics', 'pumps', 'hydropower', 'vortex', 'aerodynamics', 'kite', 'magnus', 'drone', 'wind-turbine', 'surface', 'non-newtonian', 'turbulence'],
   },
   {
     id: 'gelombang',
@@ -34,7 +34,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'panas',
     title: 'Panas',
     blurb: 'Kalor, suhu, dan energi pada gas.',
-    moduleIds: ['temperature-scales', 'states-of-matter', 'phase-diagram', 'humidity', 'weather', 'thermo', 'thermal-expansion', 'heat-transfer', 'insulation', 'gas', 'real-gas', 'brownian', 'carnot', 'entropy', 'boltzmann', 'four-stroke', 'jet-engine', 'refrigerator', 'thermoelectric', 'greenhouse'],
+    moduleIds: ['temperature-scales', 'states-of-matter', 'phase-diagram', 'humidity', 'weather', 'thermo', 'thermal-expansion', 'heat-transfer', 'insulation', 'gas', 'real-gas', 'brownian', 'osmosis', 'carnot', 'entropy', 'boltzmann', 'phase-transition', 'four-stroke', 'jet-engine', 'refrigerator', 'thermoelectric', 'greenhouse'],
   },
   {
     id: 'listrik-magnet',
@@ -46,7 +46,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'tomography', 'electron-microscope', 'wave-function', 'tunneling', 'spin', 'qubit', 'entanglement', 'atom', 'hydrogen-orbitals', 'crystal-lattice', 'laser', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'curved-spacetime', 'cosmology', 'big-bang', 'dark-matter', 'stars', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'plasma', 'elementary-particles'],
+    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'tomography', 'electron-microscope', 'wave-function', 'quantum-oscillator', 'tunneling', 'spin', 'qubit', 'entanglement', 'atom', 'hydrogen-orbitals', 'crystal-lattice', 'laser', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'curved-spacetime', 'cosmology', 'big-bang', 'dark-matter', 'stars', 'pulsar', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'plasma', 'elementary-particles', 'accelerator'],
   },
 ];
 
@@ -168,6 +168,12 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   'crystal-lattice': ['atom', 'coupled-oscillators'],
   plasma: ['states-of-matter', 'electrostatics'],
   'curved-spacetime': ['relativity', 'kepler'],
+  'quantum-oscillator': ['vibration', 'wave-function'],
+  'phase-transition': ['boltzmann', 'ferromagnet'],
+  pulsar: ['stars', 'rotation'],
+  accelerator: ['charged-particle', 'relativity', 'elementary-particles'],
+  turbulence: ['fluid-dynamics', 'surface'],
+  osmosis: ['brownian', 'fluid-statics'],
   superconductor: ['magnetism', 'eddy-current'],
   fusion: ['nuclear', 'charged-particle', 'tunneling'],
   'gravitational-wave': ['gravity', 'relativity', 'black-hole'],

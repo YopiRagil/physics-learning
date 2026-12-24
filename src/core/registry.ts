@@ -1108,6 +1108,42 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Lihat mengapa gravitasi bisa dipandang sebagai jalan lurus di ruang waktu yang melengkung, dari roket sampai orbit Merkurius.',
     load: () => import('@/modules/curved-spacetime/manifest'),
   },
+  {
+    id: 'quantum-oscillator',
+    title: 'Osilator Harmonik Kuantum',
+    summary: 'Bandingkan bola di lembah dengan partikel yang energinya bertangga, naikkan getaran molekul dengan cahaya inframerah, lalu ikuti paket gelombang yang berayun tanpa melebar.',
+    load: () => import('@/modules/quantum-oscillator/manifest'),
+  },
+  {
+    id: 'phase-transition',
+    title: 'Model Ising dan Perubahan Fase',
+    summary: 'Lihat ratusan panah kecil yang hanya meniru tetangganya mendadak kompak saat didinginkan, lalu selidiki apa yang terjadi tepat di suhu kritis.',
+    load: () => import('@/modules/phase-transition/manifest'),
+  },
+  {
+    id: 'pulsar',
+    title: 'Bintang Neutron dan Pulsar',
+    summary: 'Arahkan berkas mercusuar di langit ke Bumi, runtuhkan inti bintang sampai berputar cepat, lalu taksir umur, medan magnet, dan jarak pulsar.',
+    load: () => import('@/modules/pulsar/manifest'),
+  },
+  {
+    id: 'accelerator',
+    title: 'Pemercepat dan Detektor Partikel',
+    summary: 'Dorong proton jutaan kali di dalam cincin raksasa, adu dua berkasnya, lalu baca jejak yang tertinggal di detektor.',
+    load: () => import('@/modules/accelerator/manifest'),
+  },
+  {
+    id: 'turbulence',
+    title: 'Turbulensi dan Lapisan Batas',
+    summary: 'Lihat benang tinta yang lurus berubah menjadi golakan, hitung tekanan yang hilang di pipa, lalu cari tahu mengapa bola golf berlekuk.',
+    load: () => import('@/modules/turbulence/manifest'),
+  },
+  {
+    id: 'osmosis',
+    title: 'Osmosis dan Tekanan Osmotik',
+    summary: 'Lihat air menyeberangi membran dan sayuran menjadi layu, ukur tekanan osmotiknya, lalu peras air tawar dari air laut.',
+    load: () => import('@/modules/osmosis/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
