@@ -2782,6 +2782,173 @@ Nilai acuan dari `src/core/physics/tomography.ts`.
 
 - [ ] Pemeriksa fisika memeriksa modul Tomografi: Melihat Irisan (CT Scan) (`reviewed` masih false), termasuk nilai contoh di spec.
 
+### 4fh. Distribusi Boltzmann (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/boltzmann.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** rata-rata 1 / 2 / 4 paket | ramalan 30 / 20 / 12 partikel tanpa paket; faktor 0,5 / 0,67 / 0,8 |
+| **Menengah:** 300 K, 25 meV, g = 1 / g = 3; 600 K, g = 1 | perbandingan 0,38 / 1,141; 0,617 |
+| **Menengah:** reaksi 300 K, 0,5 / 0,8 eV | naik 10 K: 1,87 / 2,71 kali |
+| **Lanjut:** dua tingkat g = 1, kT = 0,4 ε / 1 ε | Z 1,08 dan C 0,438 k / Z 1,368 dan C 0,197 k |
+| **Lanjut:** tangga, kT = 3 ε | Z 3,53; C 0,991 k |
+
+- [ ] Pemeriksa fisika memeriksa modul Distribusi Boltzmann (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fi. Orbital Atom Hidrogen (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/hydrogen-orbitals.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** bentuk s / p / d, 500 pengukuran | jarak tersering 53 / 212 / 476 pm |
+| **Menengah:** n=2, l=0 / n=3, l=1 | −3,4 eV, simpul bola 2 a₀ / −1,51 eV, simpul bola 6 a₀ dan 1 bidang |
+| **Menengah:** n=1, l=3 | memakai l=0 dan memberi tahu |
+| **Lanjut:** 1s + 2p / 3p, 50% | 121,6 nm, 0,406 fs, pusat ±0,745 a₀ / 102,6 nm |
+| **Lanjut:** 1s + 2s atau 3d, 50% | pusat awan diam |
+
+- [ ] Pemeriksa fisika memeriksa modul Orbital Atom Hidrogen (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fj. Spin dan Percobaan Stern–Gerlach (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/spin.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** perak, kekuatan 100 / 50%; medan rata | terpisah 0,21 / 0,1 mm; satu garis |
+| **Menengah:** setelan awal | 548 m/s; 9,27 × 10⁻²¹ N; 63,8 µs; 1,4 mm |
+| **Menengah:** layar 0 cm, magnet 3,5 / 7 cm | 0,21 / 0,84 mm |
+| **Lanjut:** setelan awal, 400 atom | 201 lolos, 103 searah, 98 lawan |
+| **Lanjut:** gabungkan, magnet 3 di 0°; jalur dicatat, 60° | 100%; teori 62,5% |
+
+- [ ] Pemeriksa fisika memeriksa modul Spin dan Percobaan Stern–Gerlach (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fk. Kisi Kristal dan Fonon (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/crystal-lattice.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** kubus sederhana / pusat badan / pusat muka / garam | 1 / 2 / 4 atom, 8 ion; terisi 52 / 68 / 74 / 65% |
+| **Menengah:** besi 6 sel, asli / andai pusat muka | 7,87 g/cm³, 2,98 THz / 8,57 g/cm³ |
+| **Lanjut:** k 100%, massa 1,5 / 4 / 1 | celah 0,82 / 2,23 / 0 THz |
+| **Lanjut:** kalor: tembaga 100 K, intan 300 K, timbal 300 K | 14,77 J/(mol K); 17%; 99,4% dari 3R |
+
+- [ ] Pemeriksa fisika memeriksa modul Kisi Kristal dan Fonon (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fl. Plasma: Wujud Zat Keempat (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/plasma.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 10.000 / 14.000 / 20.000 K | terurai 2,2 / 30 / 94% |
+| **Menengah:** kerapatan 100 / 25 | 8,98 / 4,49 MHz |
+| **Menengah:** radio 7 MHz tegak, kerapatan 60 / 65; 12 MHz, kerapatan 100, 40 / 45° | tembus / memantul; tembus / memantul |
+| **Lanjut:** n 10¹⁶, kT 1 eV; n 10²², kT 0,1 eV | 74,3 µm, 17.209 elektron; 0,544 elektron, rumus gagal |
+| **Lanjut:** n 10²⁰, kT 10⁴ eV, B 1 / 10 T | β 0,805 / 0,008 |
+
+- [ ] Pemeriksa fisika memeriksa modul Plasma: Wujud Zat Keempat (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fm. Ruang Waktu Melengkung (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/curved-spacetime.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** roket 9,8 / 0 / 5 m/s² | 0,64 s sama dengan Bumi / melayang / 0,89 s |
+| **Menengah:** segitiga lintang 0° / 60°, bujur 90° | 270°, 63,76 juta km² / kelebihan 8,21° |
+| **Menengah:** rute lintang 50°, bujur 90°; jam 4,9 m | 6.012 lawan 6.433 km; +3,57 × 10⁻¹⁶ s |
+| **Lanjut:** orbit p 20 / 100, e 0,5 | rumus 27 / 5,4°; penuh 30,54 / 5,53° |
+| **Lanjut:** cahaya b 1 / 2 / 3 | 1,75 / 0,88 / 0,58″ |
+
+- [ ] Pemeriksa fisika memeriksa modul Ruang Waktu Melengkung (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fn. Osilator Harmonik Kuantum (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/quantum-oscillator.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** kuantum, 3 / 3,5 / 0 langkah | dipunyai 2,5 / 3,5 / 0,5 langkah |
+| **Menengah:** CO 4,60 µm; HCl 3,35 µm; DCl 4,65 µm; H₂ 2,25 µm | diserap; diserap; diserap; tidak diserap |
+| **Menengah:** CO, n = 0 / 4 | 0,135 / 1,211 eV |
+| **Lanjut:** awal 2,5, lebar 1 / 2 | ΔxΔp tetap 0,50 ħ / 0,50 sampai 1,06 ħ |
+| **Lanjut:** tingkat murni n = 3 | ΔxΔp 3,50 ħ, peta diam |
+
+- [ ] Pemeriksa fisika memeriksa modul Osilator Harmonik Kuantum (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fo. Model Ising dan Perubahan Fase (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/phase-transition.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** suhu tetap 60 / 100 / 140%, selesai | 100 / 89 / 52% searah |
+| **Menengah:** kT/J 2, h 0, acak | m 0,91; peluang berbalik 1,83% |
+| **Menengah:** kT/J 1,5, semua atas, h −0,2 / −0,3 / −0,5 | tidak berbalik / putaran 445 / 57 |
+| **Lanjut:** 1,1 / 1,02 / 1,01 T_c | ξ 6,1 / 28,8 / 57,1 |
+| **Lanjut:** 0,99 T_c; puncak C untuk L 8 / 64 | eksak 0,686, medan rata-rata 0,173; 1,19 / 2,25 k |
+
+- [ ] Pemeriksa fisika memeriksa modul Model Ising dan Perubahan Fase (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fp. Bintang Neutron dan Pulsar (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/pulsar.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** berkas 40°, Bumi 25 / 40 / 55°; keduanya 90° | tidak / 1 / tidak; 2 denyut tiap putaran |
+| **Menengah:** runtuh ke 12 km dari 60 / 35 menit | 57,6 / 33,6 ms |
+| **Menengah:** 1,4 M☉, 12 km | g 1,29 × 10¹² m/s²; 1,25 µs; batas 606 µs |
+| **Lanjut:** Kepiting, 0 / 3 τ | 33,4 / 66,8 ms; τ 1.260 tahun; 3,8 × 10⁸ T |
+| **Lanjut:** DM 57, n 0,03, 400 MHz | 1,36 s; 1.900 pc |
+
+- [ ] Pemeriksa fisika memeriksa modul Bintang Neutron dan Pulsar (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fq. Pemercepat dan Detektor Partikel (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/accelerator.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 0,5 / 1 MeV, 8,3 T | 6,98 TeV dalam 19,3 / 9,7 menit |
+| **Menengah:** 8,3 T, 2,8 km | 6,97 TeV/c; v = c − 2,72 m/s |
+| **Menengah:** cara menabrakkan | 13,9 TeV lawan 114 GeV |
+| **Lanjut:** 250 µm, 3,8 / 1,8 / 1,7 T | goyangan 52 MeV; terpisah / terpisah / dua melebur |
+| **Lanjut:** elektron 100 GeV, 3 / 6 km | 2,95 / 1,47 GeV tiap putaran |
+
+- [ ] Pemeriksa fisika memeriksa modul Pemercepat dan Detektor Partikel (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fr. Turbulensi dan Lapisan Batas (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/turbulence.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** air di pipa 8 / 12 / 20 cm/s | tenang / peralihan / bergolak |
+| **Menengah:** air 10 cm/s, 20 / 25 mm | Re 2.000, 80 Pa / Re 2.500, peralihan |
+| **Menengah:** air 50 / 100 cm/s, 20 mm | 1,97 / 6,64 kPa |
+| **Lanjut:** pelat 10 m/s, 70 / 75 cm | 5,1 / 20,1 mm |
+| **Lanjut:** bola golf 60 m/s, halus / berlekuk; tiang 20 mm, 10 m/s | 1,45 / 0,77 N; 100 Hz |
+
+- [ ] Pemeriksa fisika memeriksa modul Turbulensi dan Lapisan Batas (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fs. Osmosis dan Tekanan Osmotik (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/osmosis.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** gula 0 lawan 100 / 200 mg/L; garam 0,5 / 2% | selisih 6,7 / 12,3 cm; isi sel 100 / 44% |
+| **Menengah:** gula / garam 10 mmol/L, 25 °C | 24,8 kPa, 2,54 m / 49,6 kPa, 5,07 m |
+| **Menengah:** air garam 35 g/L, 25 °C, 29 / 30 bar | pompa kalah / menang (29,7 bar) |
+| **Lanjut:** memeras 35 g/L, 50 / 80% | 1,14 / 1,66 kWh/m³ |
+| **Lanjut:** larutan pekat 1 / 6 mol/kg | 46 / 378 bar; ideal 49 / 297 |
+
+- [ ] Pemeriksa fisika memeriksa modul Osmosis dan Tekanan Osmotik (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).

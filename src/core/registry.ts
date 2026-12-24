@@ -1072,6 +1072,78 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Putar sumber sinar mengelilingi kotak tertutup sampai isinya terlihat, pecahkan teka-teki empat balok dari jumlah sinarnya, lalu susun irisan dari sinogram.',
     load: () => import('@/modules/tomography/manifest'),
   },
+  {
+    id: 'boltzmann',
+    title: 'Distribusi Boltzmann',
+    summary: 'Bagikan paket energi secara acak, lihat mengapa keadaan berenergi tinggi jarang ditempati, lalu hitung kapasitas kalor dari fungsi partisi.',
+    load: () => import('@/modules/boltzmann/manifest'),
+  },
+  {
+    id: 'hydrogen-orbitals',
+    title: 'Orbital Atom Hidrogen',
+    summary: 'Elektron bukan planet kecil. Kumpulkan titik demi titik sampai terbentuk awan, lalu lihat awan itu bergoyang dan memancarkan cahaya.',
+    load: () => import('@/modules/hydrogen-orbitals/manifest'),
+  },
+  {
+    id: 'spin',
+    title: 'Spin dan Percobaan Stern–Gerlach',
+    summary: 'Tembakkan atom perak melewati magnet, lihat jejaknya terbelah dua, dan cari tahu mengapa pengukuran baru menghapus hasil yang lama.',
+    load: () => import('@/modules/spin/manifest'),
+  },
+  {
+    id: 'crystal-lattice',
+    title: 'Kisi Kristal dan Fonon',
+    summary: 'Susun atom menjadi kristal, hitung massa jenis logam dari satu sel, lalu ikuti gelombang di dalam kisi sampai ke kapasitas kalor zat padat.',
+    load: () => import('@/modules/crystal-lattice/manifest'),
+  },
+  {
+    id: 'plasma',
+    title: 'Plasma: Wujud Zat Keempat',
+    summary: 'Lepaskan elektron dari atom, lihat plasma memantulkan radio, dan ukur seberapa jauh sebuah muatan masih terasa.',
+    load: () => import('@/modules/plasma/manifest'),
+  },
+  {
+    id: 'curved-spacetime',
+    title: 'Ruang Waktu Melengkung',
+    summary: 'Lihat mengapa gravitasi bisa dipandang sebagai jalan lurus di ruang waktu yang melengkung, dari roket sampai orbit Merkurius.',
+    load: () => import('@/modules/curved-spacetime/manifest'),
+  },
+  {
+    id: 'quantum-oscillator',
+    title: 'Osilator Harmonik Kuantum',
+    summary: 'Bandingkan bola di lembah dengan partikel yang energinya bertangga, naikkan getaran molekul dengan cahaya inframerah, lalu ikuti paket gelombang yang berayun tanpa melebar.',
+    load: () => import('@/modules/quantum-oscillator/manifest'),
+  },
+  {
+    id: 'phase-transition',
+    title: 'Model Ising dan Perubahan Fase',
+    summary: 'Lihat ratusan panah kecil yang hanya meniru tetangganya mendadak kompak saat didinginkan, lalu selidiki apa yang terjadi tepat di suhu kritis.',
+    load: () => import('@/modules/phase-transition/manifest'),
+  },
+  {
+    id: 'pulsar',
+    title: 'Bintang Neutron dan Pulsar',
+    summary: 'Arahkan berkas mercusuar di langit ke Bumi, runtuhkan inti bintang sampai berputar cepat, lalu taksir umur, medan magnet, dan jarak pulsar.',
+    load: () => import('@/modules/pulsar/manifest'),
+  },
+  {
+    id: 'accelerator',
+    title: 'Pemercepat dan Detektor Partikel',
+    summary: 'Dorong proton jutaan kali di dalam cincin raksasa, adu dua berkasnya, lalu baca jejak yang tertinggal di detektor.',
+    load: () => import('@/modules/accelerator/manifest'),
+  },
+  {
+    id: 'turbulence',
+    title: 'Turbulensi dan Lapisan Batas',
+    summary: 'Lihat benang tinta yang lurus berubah menjadi golakan, hitung tekanan yang hilang di pipa, lalu cari tahu mengapa bola golf berlekuk.',
+    load: () => import('@/modules/turbulence/manifest'),
+  },
+  {
+    id: 'osmosis',
+    title: 'Osmosis dan Tekanan Osmotik',
+    summary: 'Lihat air menyeberangi membran dan sayuran menjadi layu, ukur tekanan osmotiknya, lalu peras air tawar dari air laut.',
+    load: () => import('@/modules/osmosis/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
