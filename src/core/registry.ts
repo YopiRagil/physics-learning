@@ -1072,6 +1072,42 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Putar sumber sinar mengelilingi kotak tertutup sampai isinya terlihat, pecahkan teka-teki empat balok dari jumlah sinarnya, lalu susun irisan dari sinogram.',
     load: () => import('@/modules/tomography/manifest'),
   },
+  {
+    id: 'boltzmann',
+    title: 'Distribusi Boltzmann',
+    summary: 'Bagikan paket energi secara acak, lihat mengapa keadaan berenergi tinggi jarang ditempati, lalu hitung kapasitas kalor dari fungsi partisi.',
+    load: () => import('@/modules/boltzmann/manifest'),
+  },
+  {
+    id: 'hydrogen-orbitals',
+    title: 'Orbital Atom Hidrogen',
+    summary: 'Elektron bukan planet kecil. Kumpulkan titik demi titik sampai terbentuk awan, lalu lihat awan itu bergoyang dan memancarkan cahaya.',
+    load: () => import('@/modules/hydrogen-orbitals/manifest'),
+  },
+  {
+    id: 'spin',
+    title: 'Spin dan Percobaan Stern–Gerlach',
+    summary: 'Tembakkan atom perak melewati magnet, lihat jejaknya terbelah dua, dan cari tahu mengapa pengukuran baru menghapus hasil yang lama.',
+    load: () => import('@/modules/spin/manifest'),
+  },
+  {
+    id: 'crystal-lattice',
+    title: 'Kisi Kristal dan Fonon',
+    summary: 'Susun atom menjadi kristal, hitung massa jenis logam dari satu sel, lalu ikuti gelombang di dalam kisi sampai ke kapasitas kalor zat padat.',
+    load: () => import('@/modules/crystal-lattice/manifest'),
+  },
+  {
+    id: 'plasma',
+    title: 'Plasma: Wujud Zat Keempat',
+    summary: 'Lepaskan elektron dari atom, lihat plasma memantulkan radio, dan ukur seberapa jauh sebuah muatan masih terasa.',
+    load: () => import('@/modules/plasma/manifest'),
+  },
+  {
+    id: 'curved-spacetime',
+    title: 'Ruang Waktu Melengkung',
+    summary: 'Lihat mengapa gravitasi bisa dipandang sebagai jalan lurus di ruang waktu yang melengkung, dari roket sampai orbit Merkurius.',
+    load: () => import('@/modules/curved-spacetime/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
