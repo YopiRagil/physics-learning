@@ -940,6 +940,36 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Kenali empat hukum yang merangkum listrik dan magnet, temukan medan magnet di celah kapasitor, lalu cari satu-satunya laju yang membuat kedua medan saling menghidupi.',
     load: () => import('@/modules/maxwell/manifest'),
   },
+  {
+    id: 'kite',
+    title: 'Layang-Layang',
+    summary: 'Cari angin yang cukup untuk menaikkan layang-layang, ukur tarikan talinya, dan geser simpul tali kekang sampai terbangnya tenang.',
+    load: () => import('@/modules/kite/manifest'),
+  },
+  {
+    id: 'hydropower',
+    title: 'Bendungan dan PLTA',
+    summary: 'Lihat mengapa kaki bendungan harus tebal, ubah air yang jatuh menjadi listrik, lalu uji apakah bendungannya tergeser atau terguling.',
+    load: () => import('@/modules/hydropower/manifest'),
+  },
+  {
+    id: 'touchscreen',
+    title: 'Layar Sentuh',
+    summary: 'Dekatkan jari, sarung tangan, atau tetes air ke layar, cari letak jari di antara elektrode, dan temukan mengapa dua jari bisa memunculkan titik hantu.',
+    load: () => import('@/modules/touchscreen/manifest'),
+  },
+  {
+    id: 'electric-car',
+    title: 'Mobil Listrik',
+    summary: 'Ikuti energi dari baterai ke roda dan kembali saat mengerem, hitung jarak tempuhnya, lalu pacu mobil sampai 100 km/jam.',
+    load: () => import('@/modules/electric-car/manifest'),
+  },
+  {
+    id: 'trampoline',
+    title: 'Trampolin dan Ayunan Taman',
+    summary: 'Ikuti energi yang berpindah saat melompat di trampolin, dorong ayunan pada saat yang tepat, lalu tinggikan ayunan sendiri dengan berdiri dan jongkok.',
+    load: () => import('@/modules/trampoline/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
