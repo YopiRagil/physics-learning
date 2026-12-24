@@ -114,6 +114,8 @@ export const MODULE_CARDS: Record<string, ModuleCard> = {
   'big-bang': { hook: 'Seperti apa cahaya tertua di alam semesta?', icon: c(12, 12, 9) + p('M12 12l3-3M12 12l-3 3M12 12l3 3M12 12l-3-3M5 12c1-1.5 2 1.5 3 0M16 12c1-1.5 2 1.5 3 0') + dot(12, 12, 1.6) },
   'dark-matter': { hook: 'Mengapa bintang di tepi galaksi tidak terlempar keluar?', icon: c(12, 12, 9.5) + p('M4.5 14.5c2 2.5 13-1 15-5M4.5 14.5c-1-2 13-7.5 15-5') + dot(12, 12, 2) },
   entanglement: { hook: 'Mengapa dua foton yang berjauhan bisa selalu kompak?', icon: c(5, 12, 3) + c(19, 12, 3) + p('M8 12c1.5-4 3-4 4 0s2.5 4 4 0M5 5v2M5 17v2M19 5v2M19 17v2') },
+  'jet-engine': { hook: 'Bagaimana udara bisa mendorong pesawat seberat ratusan ton?', icon: p('M3 6c5 0 8 3 11 3l5-1v8l-5-1c-3 0-6 3-11 3zM6 7v10M9 8.5v7M3 12h11M21 10h2M21 14h2') },
+  tomography: { hook: 'Bagaimana melihat isi kotak tanpa membukanya?', icon: c(12, 12, 9) + c(12, 12, 4) + p('M12 1v4M8.5 21.5h7M10 12h4') + dot(12, 3, 1.4) },
   superconductor: { hook: 'Mengapa magnet bisa melayang di atas pelat dingin?', icon: p('M8.5 4h7v5h-7zM12 4v5M4 16h16v4H4zM6 13c2-2 10-2 12 0') },
   fusion: { hook: 'Bagaimana meniru Matahari di Bumi?', icon: p('M3 12c0-3 4-5 9-5s9 2 9 5-4 5-9 5-9-2-9-5zM8.5 11.5c1 1.4 6 1.4 7 0') + dot(5.5, 12, 1.2) + dot(18.5, 12, 1.2) },
   'gravitational-wave': { hook: 'Bagaimana mendengar dua lubang hitam bertabrakan?', icon: dot(10, 12, 1.8) + dot(14, 12, 1.8) + p('M7 7.5a6.5 6.5 0 0 0 0 9M17 7.5a6.5 6.5 0 0 1 0 9M4 5a10 10 0 0 0 0 14M20 5a10 10 0 0 1 0 14') },
