@@ -2398,6 +2398,66 @@ Nilai acuan dari `src/core/physics/radar.ts`.
 
 - [ ] Pemeriksa fisika memeriksa modul radar dan antena (`reviewed` masih false), termasuk nilai contoh di spec.
 
+### 4eb. Kereta Maglev (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/maglev.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 20 ton, celah 10 mm | 0,70 T; 11.170 A; tanpa kendali 2,7 kali tiap 23 ms |
+| **Menengah:** 0,26 m, 200 Hz | 104 m/s = 374 km/jam |
+| **Lanjut:** 300 km/jam, v₀ 20 km/jam | melayang 12,8 cm; hambatan 6,7% berat; terangkat mulai 10 km/jam |
+
+- [ ] Pemeriksa fisika memeriksa modul kereta maglev (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ec. Akustik Ruangan (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/room-acoustics.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** ruang 10 m: marmer / kayu / tirai / ubin | 16,3 / 1,55 / 0,20 / 0,07 s |
+| **Menengah:** 12.000 m³, 1.500 orang, tanpa panel | 1,99 s; jarak kritis 4,4 m |
+| **Lanjut:** 5 × 4 × 3 m, ragam (2, 1, 0) | 80,9 Hz; 21 ragam di bawah 120 Hz |
+
+- [ ] Pemeriksa fisika memeriksa modul akustik ruangan (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ed. Efek Magnus (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/magnus.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 25 m/s, 8 putaran per detik | C 0,153; 2,23 N; 53% berat |
+| **Menengah:** 27 m/s, 8 putaran per detik, 16°, arah 0° | bergeser 0,37 m di pagar, 2,17 m di gawang |
+| **Lanjut:** 10 m/s, 125 putaran per menit, 90° | 13,6 kN tiap rotor; dorongan 27,2 kN |
+
+- [ ] Pemeriksa fisika memeriksa modul efek magnus (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ee. Radiasi dan Karbon-14 (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/radiation.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** beta 5 cm / 10 cm | 166 / 45 cacahan per detik |
+| **Menengah:** 2 m, 60 menit, tanpa timbal | 25 µSv |
+| **Lanjut:** 17.000 / 34.000 tahun, tercampur 1% | terukur 16.450 / 30.110 tahun |
+
+- [ ] Pemeriksa fisika memeriksa modul radiasi dan karbon-14 (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ef. Partikel Elementer (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/elementary-particles.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** u u d | proton; muatan +1; 938 MeV |
+| **Menengah:** muon, 150% ambang | ambang 211,3 MeV; laju 74,5% c |
+| **Lanjut:** Z, momentum berapa pun | massa invarian 91,2 GeV |
+
+- [ ] Pemeriksa fisika memeriksa modul partikel elementer (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).

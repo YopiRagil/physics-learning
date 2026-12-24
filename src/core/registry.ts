@@ -880,6 +880,36 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Ukur jarak pesawat dari gema gelombang radio, sempitkan berkas antena parabola, dan cari pesawat yang tersembunyi di balik cakrawala.',
     load: () => import('@/modules/radar/manifest'),
   },
+  {
+    id: 'maglev',
+    title: 'Kereta Maglev',
+    summary: 'Jaga celah magnet agar kereta melayang, jalankan gelombang magnet yang membawanya, dan temukan kelajuan saat kereta terangkat sendiri.',
+    load: () => import('@/modules/maglev/manifest'),
+  },
+  {
+    id: 'room-acoustics',
+    title: 'Akustik Ruangan',
+    summary: 'Tepuk tangan di ruang marmer dan ruang bertirai, rancang gedung untuk ceramah atau orkestra, dan cari tempat nada rendah menghilang.',
+    load: () => import('@/modules/room-acoustics/manifest'),
+  },
+  {
+    id: 'magnus',
+    title: 'Efek Magnus',
+    summary: 'Putar bola agar udara membelokkannya, lengkungkan tendangan bebas melewati pagar, dan dorong kapal dengan silinder berputar.',
+    load: () => import('@/modules/magnus/manifest'),
+  },
+  {
+    id: 'radiation',
+    title: 'Detektor Radiasi, Dosis, dan Karbon-14',
+    summary: 'Dengarkan pencacah Geiger, kecilkan dosis dengan waktu, jarak, dan penahan, lalu ukur umur tulang dari karbon-14.',
+    load: () => import('@/modules/radiation/manifest'),
+  },
+  {
+    id: 'elementary-particles',
+    title: 'Partikel Elementer',
+    summary: 'Rakit proton dari kuark, ubah energi menjadi partikel baru, dan temukan partikel yang sudah hilang dari jejaknya.',
+    load: () => import('@/modules/elementary-particles/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

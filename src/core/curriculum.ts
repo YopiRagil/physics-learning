@@ -22,13 +22,13 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'fluida',
     title: 'Fluida',
     blurb: 'Zat cair dan gas yang diam, lalu yang mengalir.',
-    moduleIds: ['pressure', 'fluid-statics', 'hydraulics', 'ship', 'body-pressure', 'air-pressure', 'atmosphere', 'balloon', 'fluid-dynamics', 'pumps', 'vortex', 'aerodynamics', 'wind-turbine', 'surface'],
+    moduleIds: ['pressure', 'fluid-statics', 'hydraulics', 'ship', 'body-pressure', 'air-pressure', 'atmosphere', 'balloon', 'fluid-dynamics', 'pumps', 'vortex', 'aerodynamics', 'magnus', 'wind-turbine', 'surface'],
   },
   {
     id: 'gelombang',
     title: 'Getaran, gelombang, bunyi, dan cahaya',
     blurb: 'Getaran, lalu getaran yang merambat, dari tali dan udara sampai sinar cahaya.',
-    moduleIds: ['vibration', 'pendulum', 'waves', 'water-waves', 'seismic', 'sound', 'timbre', 'ear', 'sonar', 'doppler', 'mach', 'shadow', 'mirror', 'optics', 'fiber', 'dispersion', 'color-light', 'sky-colors', 'optical-instruments', 'eye', 'camera', 'diffraction', 'polarization'],
+    moduleIds: ['vibration', 'pendulum', 'waves', 'water-waves', 'seismic', 'sound', 'timbre', 'ear', 'room-acoustics', 'sonar', 'doppler', 'mach', 'shadow', 'mirror', 'optics', 'fiber', 'dispersion', 'color-light', 'sky-colors', 'optical-instruments', 'eye', 'camera', 'diffraction', 'polarization'],
   },
   {
     id: 'panas',
@@ -40,13 +40,13 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'listrik-magnet',
     title: 'Listrik dan magnet',
     blurb: 'Muatan, medan, dan induksi.',
-    moduleIds: ['electroscope', 'electrostatics', 'lightning', 'electric-potential', 'circuits', 'electric-meters', 'battery', 'capacitor', 'magnetism', 'magnetic-field', 'electromagnet', 'ferromagnet', 'eddy-current', 'induction-cooker', 'superconductor', 'charged-particle', 'aurora', 'hall-effect', 'inductor', 'ac', 'transformer', 'electric-motor', 'loudspeaker', 'household-electricity', 'lamps', 'display', 'energy-sources', 'em', 'microwave', 'modulation', 'radar', 'digital-signal'],
+    moduleIds: ['electroscope', 'electrostatics', 'lightning', 'electric-potential', 'circuits', 'electric-meters', 'battery', 'capacitor', 'magnetism', 'magnetic-field', 'electromagnet', 'ferromagnet', 'eddy-current', 'induction-cooker', 'superconductor', 'maglev', 'charged-particle', 'aurora', 'hall-effect', 'inductor', 'ac', 'transformer', 'electric-motor', 'loudspeaker', 'household-electricity', 'lamps', 'display', 'energy-sources', 'em', 'microwave', 'modulation', 'radar', 'digital-signal'],
   },
   {
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'tunneling', 'atom', 'laser', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'cosmology', 'stars', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'fission', 'fusion'],
+    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'tunneling', 'atom', 'laser', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'cosmology', 'stars', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'elementary-particles'],
   },
 ];
 
@@ -130,6 +130,11 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   camera: ['optics', 'eye'],
   'sky-colors': ['color-light', 'optics'],
   radar: ['sonar', 'em'],
+  maglev: ['electromagnet', 'eddy-current'],
+  'room-acoustics': ['sound', 'doppler'],
+  magnus: ['aerodynamics', 'projectile'],
+  radiation: ['nuclear'],
+  'elementary-particles': ['nuclear', 'relativity'],
   superconductor: ['magnetism', 'eddy-current'],
   fusion: ['nuclear', 'charged-particle', 'tunneling'],
   'gravitational-wave': ['gravity', 'relativity', 'black-hole'],
