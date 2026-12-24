@@ -856,6 +856,30 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Bandingkan biaya empat jenis lampu, naikkan tegangan kawat pijar, dan racik cahaya putih dari LED biru.',
     load: () => import('@/modules/lamps/manifest'),
   },
+  {
+    id: 'display',
+    title: 'Layar: Piksel, LCD, dan OLED',
+    summary: 'Lihat titik merah, hijau, dan biru melebur menjadi gambar, atur kristal cair dengan tegangan, dan cari tahu mengapa layar sulit dibaca di bawah matahari.',
+    load: () => import('@/modules/display/manifest'),
+  },
+  {
+    id: 'camera',
+    title: 'Kamera: Lensa, Pajanan, dan Fokus',
+    summary: 'Ganti lensa dan sensor, seimbangkan bukaan, rana, dan ISO, lalu atur seberapa tebal daerah yang tajam.',
+    load: () => import('@/modules/camera/manifest'),
+  },
+  {
+    id: 'sky-colors',
+    title: 'Langit Biru, Senja Merah, dan Fatamorgana',
+    summary: 'Turunkan Matahari sampai memerah, bandingkan hamburan udara dan awan, dan temukan genangan palsu di jalan panas.',
+    load: () => import('@/modules/sky-colors/manifest'),
+  },
+  {
+    id: 'radar',
+    title: 'Radar dan Antena',
+    summary: 'Ukur jarak pesawat dari gema gelombang radio, sempitkan berkas antena parabola, dan cari pesawat yang tersembunyi di balik cakrawala.',
+    load: () => import('@/modules/radar/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

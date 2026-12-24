@@ -2350,6 +2350,54 @@ Nilai acuan dari `src/core/physics/lamps.ts`.
 
 - [ ] Pemeriksa fisika memeriksa modul lampu (`reviewed` masih false), termasuk nilai contoh di spec.
 
+### 4dx. Layar (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/display.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 24 inci, 1920 × 1080, 0,6 m | 92 ppi; 1,59 menit busur; mulus dari 0,95 m |
+| **Menengah:** 0 V / 1,4 V, lampu 5.000 cd/m² | 405 / 40,5 cd/m² |
+| **Lanjut:** OLED 400 cd/m², ruang keluarga / matahari | kontras 1.256 / 2,3 |
+
+- [ ] Pemeriksa fisika memeriksa modul layar (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4dy. Kamera (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/camera.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 50 mm, sensor 36 × 24 mm, 4 m | 39,6°; bayangan 21,5 mm |
+| **Menengah:** f/5,6, 1/125 s, ISO 100, mendung | EV 11,9; selisih +0,1 stop; geser 4 cm |
+| **Lanjut:** 50 mm, f/1,8 / f/8, fokus 3 m | 2,83–3,20 m / 2,36–4,13 m; H 47,9 / 10,8 m |
+
+- [ ] Pemeriksa fisika memeriksa modul kamera (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4dz. Langit Biru dan Fatamorgana (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/sky.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** Matahari 90° / 10° / 0° | biru 80 / 29 / 0%; merah 95 / 76 / 15% |
+| **Menengah:** 450 nm dibanding 650 nm; arah 90° | 4,4 kali; polarisasi 100% |
+| **Lanjut:** aspal +20 °C, mata 1,5 m | 0,32°; genangan mulai 265 m |
+
+- [ ] Pemeriksa fisika memeriksa modul langit biru dan fatamorgana (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ea. Radar dan Antena (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/radar.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 60 km, pulsa 2 µs | gema 400 µs; beda terdekat 300 m |
+| **Menengah:** 5 m, 3 GHz | 41,7 dB; berkas 1,4° |
+| **Lanjut:** pesawat kecil, 1.300 kW, 3.000 m | jangkauan 173 km; cakrawala 244 km |
+
+- [ ] Pemeriksa fisika memeriksa modul radar dan antena (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).

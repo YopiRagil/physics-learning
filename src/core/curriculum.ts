@@ -28,7 +28,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'gelombang',
     title: 'Getaran, gelombang, bunyi, dan cahaya',
     blurb: 'Getaran, lalu getaran yang merambat, dari tali dan udara sampai sinar cahaya.',
-    moduleIds: ['vibration', 'pendulum', 'waves', 'water-waves', 'seismic', 'sound', 'timbre', 'ear', 'sonar', 'doppler', 'mach', 'shadow', 'mirror', 'optics', 'fiber', 'dispersion', 'color-light', 'optical-instruments', 'eye', 'diffraction', 'polarization'],
+    moduleIds: ['vibration', 'pendulum', 'waves', 'water-waves', 'seismic', 'sound', 'timbre', 'ear', 'sonar', 'doppler', 'mach', 'shadow', 'mirror', 'optics', 'fiber', 'dispersion', 'color-light', 'sky-colors', 'optical-instruments', 'eye', 'camera', 'diffraction', 'polarization'],
   },
   {
     id: 'panas',
@@ -40,7 +40,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'listrik-magnet',
     title: 'Listrik dan magnet',
     blurb: 'Muatan, medan, dan induksi.',
-    moduleIds: ['electroscope', 'electrostatics', 'lightning', 'electric-potential', 'circuits', 'electric-meters', 'battery', 'capacitor', 'magnetism', 'magnetic-field', 'electromagnet', 'ferromagnet', 'eddy-current', 'induction-cooker', 'superconductor', 'charged-particle', 'aurora', 'hall-effect', 'inductor', 'ac', 'transformer', 'electric-motor', 'loudspeaker', 'household-electricity', 'lamps', 'energy-sources', 'em', 'microwave', 'modulation', 'digital-signal'],
+    moduleIds: ['electroscope', 'electrostatics', 'lightning', 'electric-potential', 'circuits', 'electric-meters', 'battery', 'capacitor', 'magnetism', 'magnetic-field', 'electromagnet', 'ferromagnet', 'eddy-current', 'induction-cooker', 'superconductor', 'charged-particle', 'aurora', 'hall-effect', 'inductor', 'ac', 'transformer', 'electric-motor', 'loudspeaker', 'household-electricity', 'lamps', 'display', 'energy-sources', 'em', 'microwave', 'modulation', 'radar', 'digital-signal'],
   },
   {
     id: 'modern',
@@ -126,6 +126,10 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   pumps: ['air-pressure', 'fluid-dynamics'],
   'induction-cooker': ['eddy-current'],
   lamps: ['household-electricity', 'color-light'],
+  display: ['color-light', 'polarization'],
+  camera: ['optics', 'eye'],
+  'sky-colors': ['color-light', 'optics'],
+  radar: ['sonar', 'em'],
   superconductor: ['magnetism', 'eddy-current'],
   fusion: ['nuclear', 'charged-particle', 'tunneling'],
   'gravitational-wave': ['gravity', 'relativity', 'black-hole'],
