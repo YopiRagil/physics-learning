@@ -2518,6 +2518,90 @@ Nilai acuan dari `src/core/physics/maxwell.ts`.
 
 - [ ] Pemeriksa fisika memeriksa modul Persamaan Maxwell (`reviewed` masih false), termasuk nilai contoh di spec.
 
+### 4el. Layang-Layang (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/kite.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** angin 4 m/s, tanpa lari, 100 g, 0,3 m² | angkat 4,49 N; berat 0,98 N; perlu lebih dari 1,9 m/s |
+| **Menengah:** angin 5 m/s, sudut serang 15° | L 5,69 N; D 3,53 N; sudut tali 53,2°; T 5,89 N |
+| **Lanjut:** simpul 12% / 25%, angin 5 m/s, ekor 2 m | seimbang di 11,5° / tidak ada titik seimbang |
+
+- [ ] Pemeriksa fisika memeriksa modul Layang-Layang (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4em. Bendungan dan PLTA (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/hydropower.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** air 40 m, lubang 10 m, panjang danau apa pun | 294 kPa di lubang; 392 kPa di dasar; pancaran 24,3 m/s |
+| **Menengah:** 80 m, 40 m³/s, pipa 3,5 m / 2 m | 28 MW, 4,2 m/s, hilang 0,6 m / hilang 9,92 m |
+| **Lanjut:** air 50 m, dasar 40 m, rembesan sebagian | F 12,26, W 23,54, U 4,90 MN; guling 1,87; geser 1,06 |
+
+- [ ] Pemeriksa fisika memeriksa modul Bendungan dan PLTA (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4en. Layar Sentuh (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/touchscreen.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** menempel: jari / sarung medis / wol / tetes air | 100 / 75,8 / 13,5 / 9,5% |
+| **Menengah:** jari 2 mm, jarak 5 mm, kaca 0,7 mm, 3 elektrode | terbaca 1,87 mm; meleset paling besar 0,29 mm |
+| **Lanjut:** titik silang, 20 × 20, 500 Ω, 16 kali | τ 0,4 µs; 1,28 ms tiap pindai; 12 kali derau |
+
+- [ ] Pemeriksa fisika memeriksa modul Layar Sentuh (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4eo. Mobil Listrik (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/electric-car.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 50 km/jam, 1.600 kg, 50% | energi gerak 154 kJ; keluar 182 kJ; kembali 77 kJ; terpakai 104 kJ |
+| **Menengah:** 90 km/jam, datar, kabin 1 kW, 60 kWh | 12,3 kW; 13,7 kWh per 100 km; 439 km |
+| **Lanjut:** 250 N·m, 150 kW, gigi 9, aspal kering | batas torsi sampai 79 km/jam; 0–100 km/jam 7,0 s |
+
+- [ ] Pemeriksa fisika memeriksa modul Mobil Listrik (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ep. Trampolin dan Ayunan Taman (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/trampoline.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 1 m, 40 kg, hilang 20%, kaki diam | 392 J; 4,4 m/s; hilang 78 J; lompatan berikutnya 0,8 m |
+| **Menengah:** tali 2 m, tiap 2,8 s, 9 N·s, 30 kg | periode 2,84 s; 25°; 1,9 m/s; tarikan tali 350 N |
+| **Lanjut:** saat tepat, 30 cm, hilang 10%, mulai 10°, 2,5 m | 1,32 kali tiap setengah ayunan; 41° setelah 5 kali |
+
+- [ ] Pemeriksa fisika memeriksa modul Trampolin dan Ayunan Taman (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4eq. Mekanika Lagrange (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/lagrange.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 0,5 kg, 1,2 s, lengkungan 1 m | aksi sebenarnya 4,04 J s; jalurmu 5,07 J s |
+| **Menengah:** R 20 cm, 90 putaran/menit | batas 66,9 putaran/menit; diam di 56,5° |
+| **Lanjut:** 1 m, 50°, dorongan 1 m/s, semua arah sama | p 0,77 kg m²/s; sudut 16,6° sampai 50°; energi −5,8 J |
+
+- [ ] Pemeriksa fisika memeriksa modul Mekanika Lagrange (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4er. Spin dan Qubit (diperiksa 2026-12-24)
+
+Nilai acuan dari `src/core/physics/qubit.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 1.000 T/m; dua magnet 60° / 90° / 120° | jarak dua noda 0,21 mm; peluang 75 / 50 / 25% |
+| **Menengah:** H, Rz 60°, H, 200 pengukuran | peluang 75%; 149 kali 0; tanpa H terakhir 50% |
+| **Lanjut:** 3 qubit, 1 / 2 / 3 putaran; 2 qubit, 1 putaran | 78,1 / 94,5 / 33%; 100% |
+
+- [ ] Pemeriksa fisika memeriksa modul Spin dan Qubit (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).
