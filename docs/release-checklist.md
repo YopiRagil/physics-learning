@@ -2949,6 +2949,62 @@ Nilai acuan dari `src/core/physics/osmosis.ts`.
 
 - [ ] Pemeriksa fisika memeriksa modul Osmosis dan Tekanan Osmotik (`reviewed` masih false), termasuk nilai contoh di spec.
 
+### 4ft. Osilasi LC, Tapis, dan Penala Radio (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/lc-oscillation.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 10 V, 100 µF, 40 / 10 mH | T 12,6 / 6,28 ms; pada 40 mH 500 mA, 5 mJ |
+| **Menengah:** 40 mH, 100 µF, R 4 / 24 / 40 Ω | 79,2 Hz / 63,7 Hz / redaman kritis |
+| **Menengah:** lomba 10 / 40 / 120 Ω | kosong setelah 28,2 / 11,7 / 46 ms |
+| **Lanjut:** paralel 5 kHz, 4 kΩ; tapis lolos rendah 5 kHz, 4 kΩ | 3,95 V, Q 12,6; batas 398 Hz, 8%, −22 dB, tertinggal 85,5° |
+| **Lanjut:** penala 125 pF, Q 40 / 5 | 900 kHz, stasiun C 12% / B dan C bercampur (69%) |
+
+- [ ] Pemeriksa fisika memeriksa modul Osilasi LC, Tapis, dan Penala Radio (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fu. Hukum Skala: Semut, Gajah, dan Raksasa (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/scaling-laws.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** kubus 3 / 5 kali | luas 9 / 25 kali, volume 27 / 125 kali |
+| **Dasar:** semut 5 / 10 / 11 kali | beban 1 kali berat / 0 / roboh |
+| **Menengah:** tulang 4 kali, sebangun / dipertebal | 200 juta Pa patah / 50 juta Pa |
+| **Menengah:** jatuh 1 / 50 cm; kalor dibagi 1 / 3, udara 20 °C | mendarat 14,8 / 42,4 m/s; 85 / 256 W |
+| **Lanjut:** kapal 10 m/s, 1 : 25, Fr / Re sama; mobil 30 m/s, 1 : 4, udara 1 / 2 kali | 2 / 250 m/s; 120 / 60 m/s |
+
+- [ ] Pemeriksa fisika memeriksa modul Hukum Skala: Semut, Gajah, dan Raksasa (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fv. Efek Leidenfrost: Tetes Air yang Melayang (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/leidenfrost.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 50 mm³, 100 / 150 / 200 / 400 °C | 65 detik / 1 detik / 5,3 menit / 1,7 menit |
+| **Dasar:** lomba 200 lawan 150 °C | A bertahan 309 kali lebih lama |
+| **Menengah:** logam 300 °C, uap 100 / 200 µm; air 100 µm | 68 / 34 / 1.360 kW/m² |
+| **Menengah:** 50 mm³ dari 20 °C, 300 °C | 130 J, 87% untuk menguap; uap 108 cm³ |
+| **Lanjut:** 300 °C, ukuran 1 / 5 / 8 mm; tanjakan 1 / 1,25° | 18 / 96 / 141 µm; naik 9 mm / turun 4 mm |
+
+- [ ] Pemeriksa fisika memeriksa modul Efek Leidenfrost: Tetes Air yang Melayang (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fw. Fluoresensi dan Benda yang Menyala dalam Gelap (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/fluorescence.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** ultraviolet / biru / hijau, tingkat 5, 20 detik | bintang terisi 63 / 30 / 0% |
+| **Menengah:** fluoresein 470 nm | 2,64 eV masuk, 2,42 eV keluar; efisiensi 85% |
+| **Menengah:** kinina 350 nm; rodamin 6G 450 / 530 nm | efisiensi 44%; 78 / 91% |
+| **Lanjut:** k_r 2,3, k_nr 0,2 / 2,3 | 4,00 ns, Φ 0,92 / 2,17 ns, Φ 0,50 |
+| **Lanjut:** perangkap 0,80 eV, −20 / 25 / 60 °C | separuh habis 2,35 jam / 33,3 detik / 1,27 detik |
+
+- [ ] Pemeriksa fisika memeriksa modul Fluoresensi dan Benda yang Menyala dalam Gelap (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).

@@ -1144,6 +1144,30 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Lihat air menyeberangi membran dan sayuran menjadi layu, ukur tekanan osmotiknya, lalu peras air tawar dari air laut.',
     load: () => import('@/modules/osmosis/manifest'),
   },
+  {
+    id: 'lc-oscillation',
+    title: 'Osilasi LC, Tapis, dan Penala Radio',
+    summary: 'Lepaskan muatan kapasitor ke kumparan dan lihat energinya berayun, redam dengan hambatan, lalu pilih satu stasiun radio.',
+    load: () => import('@/modules/lc-oscillation/manifest'),
+  },
+  {
+    id: 'scaling-laws',
+    title: 'Hukum Skala: Semut, Gajah, dan Raksasa',
+    summary: 'Perbesar kubus dan semut, lihat mengapa hewan besar perlu tulang tebal, lalu uji model kapal dan mobil dengan bilangan tanpa satuan.',
+    load: () => import('@/modules/scaling-laws/manifest'),
+  },
+  {
+    id: 'leidenfrost',
+    title: 'Efek Leidenfrost: Tetes Air yang Melayang',
+    summary: 'Lihat tetes air bertahan lebih lama di wajan yang lebih panas, hitung kalor yang menembus selaput uapnya, lalu telusuri kurva didih.',
+    load: () => import('@/modules/leidenfrost/manifest'),
+  },
+  {
+    id: 'fluorescence',
+    title: 'Fluoresensi dan Benda yang Menyala dalam Gelap',
+    summary: 'Sinari stabilo dan bintang tempel dengan berbagai warna lampu, ikuti energinya naik dan turun, lalu lihat mengapa sebagian padam seketika dan sebagian bertahan berjam-jam.',
+    load: () => import('@/modules/fluorescence/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
