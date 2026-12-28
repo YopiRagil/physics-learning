@@ -3284,6 +3284,111 @@ Nilai acuan dari `src/core/physics/lithography.ts`.
 
 - [ ] Pemeriksa fisika memeriksa modul Litografi: Mencetak Cip dengan Cahaya (`reviewed` masih false), termasuk nilai contoh di spec.
 
+### 4gq. Dunia Nano: Saat Ukuran Mengubah Sifat (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/nano-world.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** mulai dari Rambut sampai akhir | Atom emas 0,29 nm, 280.000 kali lebih kecil daripada rambut |
+| **Dasar:** memotong kubus, 20 kali | 1,2 × 10¹⁸ potong, rusuk 9,5 nm, 629 m² |
+| **Menengah:** 4 / 5 lapis | 309 atom, 52,4% di luar / 561 atom, 44,9% |
+| **Menengah:** luas dan reaksi, dibagi 3 | 27 butir 6,7 nm, 46,6 m²/g, 2,7 lawan 8,0 detik |
+| **Lanjut:** titik leleh 5 nm, 825 / 850 °C | leleh di 829 °C: keduanya padat / butir cair, batangan padat |
+| **Lanjut:** yang besar tumbuh, 5 nm, 20% | sisa 9 dari 49, rata-rata 8,6 nm, luas turun 44% |
+
+- [ ] Pemeriksa fisika memeriksa modul Dunia Nano: Saat Ukuran Mengubah Sifat (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gr. Titik Kuantum: Warna dari Ukuran (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/quantum-dots.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** ultraviolet, 2,2 / 3 / 5 / 6 nm | 483 biru / 548 hijau / 609 jingga / 626 nm merah |
+| **Dasar:** lampu merah, 6,2 / 6,3 nm | gelap / menyala merah 631 nm |
+| **Menengah:** CdSe 5 nm | 1,74 + 0,60 − 0,10 = 2,24 eV, 554 nm; hasil ukur 2,04 eV |
+| **Menengah:** CdSe 3 nm | 3,24 eV (383 nm); hasil ukur 2,26 eV |
+| **Lanjut:** sebaran 4 nm, 0 / 5 / 10% | lebar 17 / 21 / 31 nm |
+| **Lanjut:** rapat keadaan 4 nm: lembaran / kawat / titik | mulai 0,18 / 0,36 / 0,54 eV |
+
+- [ ] Pemeriksa fisika memeriksa modul Titik Kuantum: Warna dari Ukuran (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gs. Emas yang Berwarna Merah: Plasmon (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/plasmon.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** emas nano 40 mg/L | 450 / 520 / 650 nm lolos 34 / 12 / 95%, tampak merah |
+| **Dasar:** piala 5 mm, lampu belakang / depan | tampak merah / tampak hijau |
+| **Menengah:** ayunan, udara / air / kaca | puncak 507 / 522 / 532 nm |
+| **Menengah:** ukuran 10 / 40 / 80 / 90 / 100 nm | dilempar 0,1 / 7 / 44 / 56 / 66% |
+| **Lanjut:** batang 3 / 5, arah 0° | puncak 672 / 867 nm |
+| **Lanjut:** celah 10 nm; panas 40 nm, 0,5 mW/µm² | 7,9 kali; naik 11,5 °C |
+
+- [ ] Pemeriksa fisika memeriksa modul Emas yang Berwarna Merah: Plasmon (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gt. Koloid: Melayang atau Menggumpal (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/colloid.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** senter, 1 / 3 / 8 tetes, 10 cm | 22,1 / 52,8 / 86,5% tersebar, air gula tanpa berkas |
+| **Dasar:** diamkan, 20 / 10 µm, 10 cm | jernih 4,1 / 16,5 menit |
+| **Menengah:** polistirena 200 / 100 nm, 1 g | ℓ 1,89 / 15,1 mm |
+| **Menengah:** turun lawan menyebar, 200 nm, 1 / 100 g | turun 89,2 hari / 21,4 jam |
+| **Lanjut:** −30 mV, 100 nm, garam 10 / 100 / 150 mM | bukit 38,9 / 6,35 kT / tidak ada di atas nol |
+| **Lanjut:** menggumpal 90 mM; sungai −30 / −45 mV | W 8,25, 56 detik; garam kritis 147 / 651 mM |
+
+- [ ] Pemeriksa fisika memeriksa modul Koloid: Melayang atau Menggumpal (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gu. Nanopartikel Magnetik dan Cairan Magnet (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/magnetic-nanoparticles.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** magnet 3 / 5 / 5,5 cm | 60,3 mT duri / 20,7 mT duri / 16,5 mT rata (batas 19,8 mT) |
+| **Dasar:** mengendap, 10 µm | 36 menit untuk 5 cm; butir 10 nm tetap tersebar |
+| **Menengah:** 10 nm, 50 mT, 300 K | x = 2,82, 65,2% |
+| **Lanjut:** membalik, 300 K, 20 / 24 / 25 nm | 850 µs / 18 detik / 6,3 menit; terkunci mulai 25 nm |
+| **Lanjut:** hard disk, 8 nm, K 300 / 330 kJ/m³ | 54,6 / 60,1 kT |
+| **Lanjut:** duri, 25 mN/m, 19 / 20 mT | rata / duri; batas 34,3 Pa, jarak 9,2 mm |
+
+- [ ] Pemeriksa fisika memeriksa modul Nanopartikel Magnetik dan Cairan Magnet (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gv. Grafena dan Nanotabung (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/graphene.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** mengupas 0,1 / 1 / 2 mm | 19 / 22 / 23 belahan |
+| **Dasar:** menggulung 10 / 13 / 16 | 0,78 / 1,02 / 1,25 nm |
+| **Menengah:** tarikan 30 / 41 / 42 N/m | 11,5% / 21,1% / putus di 41,9 N/m (125 GPa) |
+| **Menengah:** baja 1 GPa, tebal sama / massa sama | 125 / 432 kali |
+| **Menengah:** 1 / 5 / 30 lapis | lolos 97,7 / 89,1 / 49,9% |
+| **Lanjut:** t 2,8 eV: (10,0) / (9,0) / (10,10) | celah 1,02 / 0 / 0 eV; laju 906 km/s |
+
+- [ ] Pemeriksa fisika memeriksa modul Grafena dan Nanotabung (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gw. Melihat dan Menggeser Atom: STM dan AFM (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/atom-microscope.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** rata, ujung 0,2 / 1,5 nm | turun 52,3 pm terbaca / 9,6 pm menyatu |
+| **Dasar:** cahaya 550 nm | satu gelombang = 2.200 atom |
+| **Menengah:** d 0,5 / 0,6 nm, 4,5 eV, 0,1 V | 148 / 16,8 pA |
+| **Menengah:** arus tetap, 100 nm/s, g 0,1 / 0,5 / 1,1 | 24,9 pm kabur / 7,8 pm tajam / menabrak |
+| **Lanjut:** k 40 N/m, R 5 / 6 nm | tidak melompat / melompat dari 0,17 nm |
+| **Lanjut:** geser, penahan 40 meV, tarikan 120 / 130 meV | atom tinggal / atom ikut (84 lawan 79 pN) |
+
+- [ ] Pemeriksa fisika memeriksa modul Melihat dan Menggeser Atom: STM dan AFM (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).

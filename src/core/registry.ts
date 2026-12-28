@@ -1282,6 +1282,48 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Cetak pola cip dengan cahaya, topeng, dan lensa, cari garis terkecil yang masih mungkin, lalu lihat mengapa EUV butuh cermin dan banyak foton.',
     load: () => import('@/modules/lithography/manifest'),
   },
+  {
+    id: 'nano-world',
+    title: 'Dunia Nano: Saat Ukuran Mengubah Sifat',
+    summary: 'Masuk dari sehelai rambut sampai ke satu atom, potong kubus sampai seukuran nano, lalu lihat mengapa butir kecil lebih cepat bereaksi, leleh lebih awal, dan dimakan butir yang besar.',
+    load: () => import('@/modules/nano-world/manifest'),
+  },
+  {
+    id: 'quantum-dots',
+    title: 'Titik Kuantum: Warna dari Ukuran',
+    summary: 'Ubah ukuran butir selebar beberapa nanometer dan lihat warnanya bergeser dari biru ke merah, lalu hitung energi elektron yang terkurung dan sebab garis warnanya melebar.',
+    load: () => import('@/modules/quantum-dots/manifest'),
+  },
+  {
+    id: 'plasmon',
+    title: 'Emas yang Berwarna Merah: Plasmon',
+    summary: 'Sinari butiran emas dan perak yang sangat kecil, lihat awan elektronnya berayun bersama cahaya, lalu ubah warnanya lewat ukuran dan bentuk.',
+    load: () => import('@/modules/plasmon/manifest'),
+  },
+  {
+    id: 'colloid',
+    title: 'Koloid: Melayang atau Menggumpal',
+    summary: 'Mengapa susu tetap keruh tetapi air berlumpur menjadi jernih, bagaimana gerak Brown melawan gravitasi, dan mengapa garam membuat partikel menggumpal.',
+    load: () => import('@/modules/colloid/manifest'),
+  },
+  {
+    id: 'magnetic-nanoparticles',
+    title: 'Nanopartikel Magnetik dan Cairan Magnet',
+    summary: 'Dekatkan magnet sampai cairan berduri, lihat panas mengacak arah butir nano, lalu cari ukuran terkecil yang masih bisa menyimpan data.',
+    load: () => import('@/modules/magnetic-nanoparticles/manifest'),
+  },
+  {
+    id: 'graphene',
+    title: 'Grafena dan Nanotabung',
+    summary: 'Karbon setebal satu atom: kupas dari grafit, tarik sampai putus, lalu gulung menjadi tabung yang bisa bersifat logam atau semikonduktor.',
+    load: () => import('@/modules/graphene/manifest'),
+  },
+  {
+    id: 'atom-microscope',
+    title: 'Melihat dan Menggeser Atom: STM dan AFM',
+    summary: 'Raba permukaan dengan jarum seruncing atom, jaga arus terowongan tetap, rasakan gaya antaratom, lalu geser satu atom ke tempat baru.',
+    load: () => import('@/modules/atom-microscope/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
