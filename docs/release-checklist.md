@@ -3088,6 +3088,95 @@ Nilai acuan dari `src/core/physics/granular.ts`.
 
 - [ ] Pemeriksa fisika memeriksa modul Fisika Pasir dan Butiran (`reviewed` masih false), termasuk nilai contoh di spec.
 
+### 4gd. Perahu Layar: Melaju Melawan Angin (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/sailing.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** pilih arah 20 / 30 / 90 / 180° | tidak maju / 1,1 / 2,4 / 1,7 m/s |
+| **Dasar:** zigzag 3 belokan, 30 / 45° | 332 / 232 detik |
+| **Menengah:** 60°, angin 5 m/s, layar 22 / 40° | dorong 269 N dan 2,28 m/s / 1,32 m/s, layar terlalu keluar |
+| **Menengah:** 170°, angin 5 m/s, layar 22 / 85° | 0,86 m/s, layar terlalu ke dalam / 1,75 m/s |
+| **Menengah:** kemiringan, 60°, layar 22°, angin 9 m/s, 15 / 9 m² | 25,6°, terlalu miring / 15,7° |
+| **Lanjut:** γ 90°, sudut seret 14 + 20° / 7 + 1° | 1,48 / 7,12 kali angin |
+| **Lanjut:** balapan ke hulu 60 / 50° | 1,96 / 1,58 m/s (terbaik 1,97) |
+
+- [ ] Pemeriksa fisika memeriksa modul Perahu Layar: Melaju Melawan Angin (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ge. Kopling, Gigi, dan Diferensial (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/drivetrain.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 12/36 gigi, tanjakan 25% | 6 N dari 5,1 N yang perlu, 0,52 m/s |
+| **Dasar:** 36/12 gigi, datar / tanjakan 10% | 4,71 m/s / tidak bergerak |
+| **Menengah:** gas 60 N·m, 1.200 / 1.500 N | 72 N·m, menyatu 1,88 detik, 14,2 kJ / mesin mati |
+| **Menengah:** putaran dijaga, 1.200 / 2.400 N | 4,09 / 2,05 detik, kalor 30,8 kJ keduanya |
+| **Lanjut:** menikung 10 m, terbuka | 88,3 dan 102,7 putaran/menit |
+| **Lanjut:** licin 0,1, tanjakan 10%, terbuka / terkunci | 500 N, tidak maju / 2.250 N, berjalan |
+
+- [ ] Pemeriksa fisika memeriksa modul Kopling, Gigi, dan Diferensial (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gf. Trebuchet: Pelontar Beban Jatuh (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/trebuchet.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 50 kg, lepas 60 / 30 / 0° | 8,5 / 13,5 / 9 m |
+| **Dasar:** 100 kg, lepas 30° | 18,2 m |
+| **Menengah:** 50 kg, bola 1 kg, perbandingan 4 | 12,2 m; bola 18%, beban 36%, lengan 28%, sisa 17% |
+| **Menengah:** panjang lengan, 50 / 100 kg | terjauh di 5 / 6,5 kali |
+| **Lanjut:** 100 kg, 45°: tetap + mangkuk / tetap + tali 1,8 m / gantung + tali 1,8 m | 16,9 / 99,9 / 128 m |
+
+- [ ] Pemeriksa fisika memeriksa modul Trebuchet: Pelontar Beban Jatuh (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gg. Sensor Gerak di Ponsel (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/accelerometer.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** dimiringkan 40 / 50° | gambar belum diputar / diputar; total tetap 1 g |
+| **Dasar:** dijatuhkan 1 / 1,5 m | 0 g saat jatuh; 3 / 4 g saat mendarat |
+| **Menengah:** massa dan pegas 10 m/s², 8 µg, 0,1 N/m | 0,8 µm, 563 Hz |
+| **Menengah:** sudut 40°; tertipu 4 m/s² | X 0,64 g, Y 0,77 g; tanjakan 24,1° |
+| **Lanjut:** sisir 8 g, 2 / 4 kHz | 497 nm, 469 fF / 124 nm, 110 fF |
+| **Lanjut:** letak 10 mg, 60 / 120 detik | meleset 177 / 706 m |
+
+- [ ] Pemeriksa fisika memeriksa modul Sensor Gerak di Ponsel (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gh. Sel Konveksi dan Kekacauan (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/convection-cells.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 80/60 °C, lalu 60/80 °C | berputar, lalu diam |
+| **Menengah:** air 5 mm, 2 °C | Ra 4.833, kalor 1,9 kali, ambang 0,71 °C |
+| **Menengah:** minyak 10 mm, 2 / 3 °C | Ra 1.676 padam / 2.514 bergulung |
+| **Lanjut:** r 24,5, hampir diam / dekat putaran tetap | kacau / tetap |
+| **Lanjut:** dua awal, r 28, 2 / 3 / 6 angka | meleset di 10,1 / 12,4 / 20,1 |
+
+- [ ] Pemeriksa fisika memeriksa modul Sel Konveksi dan Kekacauan (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gi. Lensa Gravitasi (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/gravitational-lens.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** Matahari, lewat 1 / 2 jari-jari | 1,75″ / 0,88″ |
+| **Dasar:** galaksi 0% / 150% | cincin / 2 gambar |
+| **Menengah:** bintang kuning 3 R☉, Einstein / Newton | 0,58″ / 0,29″ |
+| **Menengah:** sinar di tepi Matahari / Jupiter / katai putih | 1,75″ (548 SA) / 16,3 mas / 82,1″ |
+| **Lanjut:** 1 M☉, 4 kpc, u = 1 | cincin 1,01 mas, terang 1,34 kali |
+| **Lanjut:** u₀ 0,3, 200 / 100 km/s | puncak 3,44 kali; t_E 34,9 / 69,9 hari |
+
+- [ ] Pemeriksa fisika memeriksa modul Lensa Gravitasi (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).

@@ -1204,6 +1204,42 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Tuang pasir sampai lerengnya berhenti, lihat dinding silo ikut memikul gandum, lalu guncang pasir jenuh air sampai mencair.',
     load: () => import('@/modules/granular/manifest'),
   },
+  {
+    id: 'sailing',
+    title: 'Perahu Layar: Melaju Melawan Angin',
+    summary: 'Pilih arah berlayar, setel layarnya, lalu lihat mengapa perahu bisa zigzag melawan angin dan bahkan melaju lebih cepat daripada angin.',
+    load: () => import('@/modules/sailing/manifest'),
+  },
+  {
+    id: 'drivetrain',
+    title: 'Kopling, Gigi, dan Diferensial',
+    summary: 'Tukar cepat dengan kuat lewat roda gigi, sambungkan mesin ke mobil dengan kopling, lalu lihat diferensial membagi putaran di tikungan dan di jalan licin.',
+    load: () => import('@/modules/drivetrain/manifest'),
+  },
+  {
+    id: 'trebuchet',
+    title: 'Trebuchet: Pelontar Beban Jatuh',
+    summary: 'Jatuhkan beban berat untuk melontar bola, cari ke mana energinya pergi, lalu lihat bagaimana tali dan beban gantung melipatgandakan jaraknya.',
+    load: () => import('@/modules/trebuchet/manifest'),
+  },
+  {
+    id: 'accelerometer',
+    title: 'Sensor Gerak di Ponsel',
+    summary: 'Miringkan, dorong, dan jatuhkan ponsel simulasi, hitung sudut dari massa pada pegas, lalu lihat mengapa letak yang dihitung sensor cepat meleset.',
+    load: () => import('@/modules/accelerometer/manifest'),
+  },
+  {
+    id: 'convection-cells',
+    title: 'Sel Konveksi dan Kekacauan',
+    summary: 'Lihat sup yang berputar sendiri, cari kapan lapisan tipis mulai bergulung, lalu ikuti kupu-kupu Lorenz sampai ramalannya meleset.',
+    load: () => import('@/modules/convection-cells/manifest'),
+  },
+  {
+    id: 'gravitational-lens',
+    title: 'Lensa Gravitasi',
+    summary: 'Lihat massa membelokkan cahaya, bandingkan foto gerhana 1919 dengan ramalan Einstein, lalu temukan bintang gelap dari kedipan bintang di belakangnya.',
+    load: () => import('@/modules/gravitational-lens/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

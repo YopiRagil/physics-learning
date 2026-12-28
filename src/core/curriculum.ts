@@ -16,13 +16,13 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'mekanika',
     title: 'Mekanika',
     blurb: 'Gerak dan penyebabnya. Dasar bagi hampir semua topik lain.',
-    moduleIds: ['units', 'measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'friction', 'air-drag', 'circular', 'apparent-weight', 'gravity', 'kepler', 'solar-system', 'planets', 'sundial', 'calendar', 'comet', 'earth-interior', 'tectonics', 'tides', 'roche', 'hohmann', 'gps', 'energy', 'roller-coaster', 'simple-machines', 'bicycle', 'elasticity', 'scaling-laws', 'archery', 'momentum', 'vehicle-safety', 'rocket', 'rotation', 'gyroscope', 'coriolis', 'statics', 'center-of-mass', 'bridge', 'double-pendulum', 'lagrange'],
+    moduleIds: ['units', 'measurement', 'linear-motion', 'relative-motion', 'projectile', 'newton', 'friction', 'air-drag', 'circular', 'apparent-weight', 'accelerometer', 'gravity', 'kepler', 'solar-system', 'planets', 'sundial', 'calendar', 'comet', 'earth-interior', 'tectonics', 'tides', 'roche', 'hohmann', 'gps', 'energy', 'roller-coaster', 'simple-machines', 'bicycle', 'drivetrain', 'elasticity', 'scaling-laws', 'archery', 'trebuchet', 'momentum', 'vehicle-safety', 'rocket', 'rotation', 'gyroscope', 'coriolis', 'statics', 'center-of-mass', 'bridge', 'double-pendulum', 'lagrange'],
   },
   {
     id: 'fluida',
     title: 'Fluida',
     blurb: 'Zat cair dan gas yang diam, lalu yang mengalir.',
-    moduleIds: ['pressure', 'fluid-statics', 'hydraulics', 'ship', 'swimming', 'body-pressure', 'air-pressure', 'atmosphere', 'balloon', 'fluid-dynamics', 'pumps', 'hydropower', 'vortex', 'aerodynamics', 'kite', 'magnus', 'drone', 'wind-turbine', 'surface', 'non-newtonian', 'granular', 'turbulence'],
+    moduleIds: ['pressure', 'fluid-statics', 'hydraulics', 'ship', 'swimming', 'body-pressure', 'air-pressure', 'atmosphere', 'balloon', 'fluid-dynamics', 'pumps', 'hydropower', 'vortex', 'aerodynamics', 'kite', 'sailing', 'magnus', 'drone', 'wind-turbine', 'surface', 'non-newtonian', 'granular', 'turbulence'],
   },
   {
     id: 'gelombang',
@@ -34,7 +34,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'panas',
     title: 'Panas',
     blurb: 'Kalor, suhu, dan energi pada gas.',
-    moduleIds: ['temperature-scales', 'states-of-matter', 'phase-diagram', 'humidity', 'weather', 'thermo', 'thermal-expansion', 'heat-transfer', 'insulation', 'leidenfrost', 'gas', 'real-gas', 'brownian', 'osmosis', 'carnot', 'entropy', 'boltzmann', 'phase-transition', 'four-stroke', 'stirling', 'jet-engine', 'refrigerator', 'thermoelectric', 'greenhouse'],
+    moduleIds: ['temperature-scales', 'states-of-matter', 'phase-diagram', 'humidity', 'weather', 'thermo', 'thermal-expansion', 'heat-transfer', 'convection-cells', 'insulation', 'leidenfrost', 'gas', 'real-gas', 'brownian', 'osmosis', 'carnot', 'entropy', 'boltzmann', 'phase-transition', 'four-stroke', 'stirling', 'jet-engine', 'refrigerator', 'thermoelectric', 'greenhouse'],
   },
   {
     id: 'listrik-magnet',
@@ -46,7 +46,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'tomography', 'electron-microscope', 'wave-function', 'quantum-oscillator', 'tunneling', 'spin', 'qubit', 'entanglement', 'atom', 'fluorescence', 'spectroscopy', 'hydrogen-orbitals', 'crystal-lattice', 'laser', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'curved-spacetime', 'cosmology', 'big-bang', 'dark-matter', 'stars', 'pulsar', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'plasma', 'elementary-particles', 'accelerator'],
+    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'tomography', 'electron-microscope', 'wave-function', 'quantum-oscillator', 'tunneling', 'spin', 'qubit', 'entanglement', 'atom', 'fluorescence', 'spectroscopy', 'hydrogen-orbitals', 'crystal-lattice', 'laser', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'curved-spacetime', 'gravitational-lens', 'cosmology', 'big-bang', 'dark-matter', 'stars', 'pulsar', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'plasma', 'elementary-particles', 'accelerator'],
   },
 ];
 
@@ -184,6 +184,12 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   generator: ['magnetism', 'ac'],
   spectroscopy: ['atom', 'diffraction'],
   granular: ['friction', 'pressure', 'fluid-statics'],
+  sailing: ['aerodynamics', 'relative-motion'],
+  drivetrain: ['friction', 'rotation'],
+  trebuchet: ['energy', 'projectile', 'simple-machines'],
+  accelerometer: ['apparent-weight', 'vibration'],
+  'convection-cells': ['heat-transfer', 'thermal-expansion'],
+  'gravitational-lens': ['gravity', 'curved-spacetime'],
   superconductor: ['magnetism', 'eddy-current'],
   fusion: ['nuclear', 'charged-particle', 'tunneling'],
   'gravitational-wave': ['gravity', 'relativity', 'black-hole'],
