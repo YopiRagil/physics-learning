@@ -2949,6 +2949,234 @@ Nilai acuan dari `src/core/physics/osmosis.ts`.
 
 - [ ] Pemeriksa fisika memeriksa modul Osmosis dan Tekanan Osmotik (`reviewed` masih false), termasuk nilai contoh di spec.
 
+### 4ft. Osilasi LC, Tapis, dan Penala Radio (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/lc-oscillation.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 10 V, 100 µF, 40 / 10 mH | T 12,6 / 6,28 ms; pada 40 mH 500 mA, 5 mJ |
+| **Menengah:** 40 mH, 100 µF, R 4 / 24 / 40 Ω | 79,2 Hz / 63,7 Hz / redaman kritis |
+| **Menengah:** lomba 10 / 40 / 120 Ω | kosong setelah 28,2 / 11,7 / 46 ms |
+| **Lanjut:** paralel 5 kHz, 4 kΩ; tapis lolos rendah 5 kHz, 4 kΩ | 3,95 V, Q 12,6; batas 398 Hz, 8%, −22 dB, tertinggal 85,5° |
+| **Lanjut:** penala 125 pF, Q 40 / 5 | 900 kHz, stasiun C 12% / B dan C bercampur (69%) |
+
+- [ ] Pemeriksa fisika memeriksa modul Osilasi LC, Tapis, dan Penala Radio (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fu. Hukum Skala: Semut, Gajah, dan Raksasa (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/scaling-laws.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** kubus 3 / 5 kali | luas 9 / 25 kali, volume 27 / 125 kali |
+| **Dasar:** semut 5 / 10 / 11 kali | beban 1 kali berat / 0 / roboh |
+| **Menengah:** tulang 4 kali, sebangun / dipertebal | 200 juta Pa patah / 50 juta Pa |
+| **Menengah:** jatuh 1 / 50 cm; kalor dibagi 1 / 3, udara 20 °C | mendarat 14,8 / 42,4 m/s; 85 / 256 W |
+| **Lanjut:** kapal 10 m/s, 1 : 25, Fr / Re sama; mobil 30 m/s, 1 : 4, udara 1 / 2 kali | 2 / 250 m/s; 120 / 60 m/s |
+
+- [ ] Pemeriksa fisika memeriksa modul Hukum Skala: Semut, Gajah, dan Raksasa (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fv. Efek Leidenfrost: Tetes Air yang Melayang (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/leidenfrost.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 50 mm³, 100 / 150 / 200 / 400 °C | 65 detik / 1 detik / 5,3 menit / 1,7 menit |
+| **Dasar:** lomba 200 lawan 150 °C | A bertahan 309 kali lebih lama |
+| **Menengah:** logam 300 °C, uap 100 / 200 µm; air 100 µm | 68 / 34 / 1.360 kW/m² |
+| **Menengah:** 50 mm³ dari 20 °C, 300 °C | 130 J, 87% untuk menguap; uap 108 cm³ |
+| **Lanjut:** 300 °C, ukuran 1 / 5 / 8 mm; tanjakan 1 / 1,25° | 18 / 96 / 141 µm; naik 9 mm / turun 4 mm |
+
+- [ ] Pemeriksa fisika memeriksa modul Efek Leidenfrost: Tetes Air yang Melayang (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fw. Fluoresensi dan Benda yang Menyala dalam Gelap (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/fluorescence.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** ultraviolet / biru / hijau, tingkat 5, 20 detik | bintang terisi 63 / 30 / 0% |
+| **Menengah:** fluoresein 470 nm | 2,64 eV masuk, 2,42 eV keluar; efisiensi 85% |
+| **Menengah:** kinina 350 nm; rodamin 6G 450 / 530 nm | efisiensi 44%; 78 / 91% |
+| **Lanjut:** k_r 2,3, k_nr 0,2 / 2,3 | 4,00 ns, Φ 0,92 / 2,17 ns, Φ 0,50 |
+| **Lanjut:** perangkap 0,80 eV, −20 / 25 / 60 °C | separuh habis 2,35 jam / 33,3 detik / 1,27 detik |
+
+- [ ] Pemeriksa fisika memeriksa modul Fluoresensi dan Benda yang Menyala dalam Gelap (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fx. Suara Manusia: Pita Suara dan Vokal (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/voice.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** vokal a, 120 / 240 Hz | satu putaran 8,3 / 4,2 ms; mengganti vokal tidak mengubahnya |
+| **Menengah:** pita 16 mm, 150 / 600 mN; 10 mm, 150 mN | 119 / 237 Hz; 190 Hz |
+| **Menengah:** saluran 17 cm, udara / helium | 353 / 1.036 m/s; f₁ 519 / 1.524 Hz, nada tetap |
+| **Lanjut:** vokal a, 120 Hz; vokal u, 800 Hz | harmonik terkuat ke-6 (720 Hz); harmonik ke-1, nada di atas F₁ |
+
+- [ ] Pemeriksa fisika memeriksa modul Suara Manusia: Pita Suara dan Vokal (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fy. Mesin Stirling (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/stirling.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** dorong, 90 / 20 °C | 69,4 mJ tiap putaran, menuju 180 putaran/menit |
+| **Dasar:** 25 / 20 °C; 0 / 30 °C | berhenti; berputar terbalik menuju 73 putaran/menit |
+| **Menengah:** 450 / 30 °C, r 2, regenerator 0 / 80 / 100% | 96,8 J; efisiensi 18,8 / 40,9 / 58,1% |
+| **Lanjut:** daya, nilai awal; 2.000 putaran/menit | 42,1 W pada 1.000 putaran/menit; tidak sanggup |
+| **Lanjut:** pendingin −190 °C, regenerator 90 / 85% | 0,81 J tiap putaran / tidak bisa sedingin ini |
+
+- [ ] Pemeriksa fisika memeriksa modul Mesin Stirling (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fz. Batas Roche dan Cincin Planet (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/roche.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** potongan cincin 75 ribu km | 5,8 jam, 22,5 km/s |
+| **Dasar:** bulan 130 / 140 ribu km | tercerai / utuh (batas 135 ribu km) |
+| **Menengah:** Saturnus, 800 kg/m³, tidak berputar, jarak 1,15 | pasut 1,13 kali; batas 1,2 dan 2,32 jari-jari |
+| **Menengah:** batu, Bumi, 3.000 kg/m³, jarak 1,1, 500 / 10 km | 139 MPa pecah / 55,4 kPa bertahan |
+| **Lanjut:** geseran 117 ribu km, 10 km; Pan 160 / 65 km | 2,31 m/s, 10,1 tahun; goyangan 1,82 km / tersapu |
+
+- [ ] Pemeriksa fisika memeriksa modul Batas Roche dan Cincin Planet (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ga. Generator dan Listrik Tiga Fase (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/generator.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 300 / 600 putaran/menit, 1 lampu | 0,551 / 2,2 W; engkol 0,409 / 0,818 N |
+| **Menengah:** 3 pasang kutub, 1.000 putaran/menit | 50 Hz |
+| **Menengah:** fase 220 V; beban 10 / 6 / 2 A | antarkabel 381 V; netral 6,93 A |
+| **Lanjut:** sudut beban 12 kV, 60 / 130 MW | 30° (batas 120 MW) / lepas sinkron |
+| **Lanjut:** beban +10%, H 5 s, pengatur mati / hidup | −0,5 Hz/s / tenang di 49,75 Hz |
+
+- [ ] Pemeriksa fisika memeriksa modul Generator dan Listrik Tiga Fase (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gb. Spektroskopi: Sidik Jari Cahaya (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/spectroscopy.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** gas rahasia 1, pembanding helium | 8 garis, cocok |
+| **Menengah:** 600 garis/mm, 19,1 / 40,9°, orde 1 | 545 nm cocok / 1.091 nm, salah orde |
+| **Menengah:** garis natrium, orde 1, 900 / 1.000 celah | masih tampak satu / terpisah (perlu 987) |
+| **Menengah:** 250 µmol/L, 1 cm | A 1,00, lolos 10% |
+| **Lanjut:** Hα: 100 km/s; 10.000 K; tumbukan 20 pm | +219 pm; 46,8 pm; 58,4 pm |
+
+- [ ] Pemeriksa fisika memeriksa modul Spektroskopi: Sidik Jari Cahaya (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gc. Fisika Pasir dan Butiran (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/granular.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** pasir 1 / 8 liter | tinggi 7,6 / 15,1 cm, lereng tetap 34° |
+| **Dasar:** pasir lawan air, 8 mm, 20 cm | 2,1 menit / 33,7 detik |
+| **Menengah:** silo 12 m, lebar 4 m, μ 0,4 | 35,7 kPa, zat cair 94,1 kPa, dinding 62% |
+| **Menengah:** lubang 10 cm, isi 2 / 20 m | 3,78 kg/s keduanya |
+| **Lanjut:** gempa 20 siklus, N_L 15; lereng kering 34 / 35° | siklus ke-15 kekuatan 0%; bertahan / longsor |
+
+- [ ] Pemeriksa fisika memeriksa modul Fisika Pasir dan Butiran (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gd. Perahu Layar: Melaju Melawan Angin (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/sailing.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** pilih arah 20 / 30 / 90 / 180° | tidak maju / 1,1 / 2,4 / 1,7 m/s |
+| **Dasar:** zigzag 3 belokan, 30 / 45° | 332 / 232 detik |
+| **Menengah:** 60°, angin 5 m/s, layar 22 / 40° | dorong 269 N dan 2,28 m/s / 1,32 m/s, layar terlalu keluar |
+| **Menengah:** 170°, angin 5 m/s, layar 22 / 85° | 0,86 m/s, layar terlalu ke dalam / 1,75 m/s |
+| **Menengah:** kemiringan, 60°, layar 22°, angin 9 m/s, 15 / 9 m² | 25,6°, terlalu miring / 15,7° |
+| **Lanjut:** γ 90°, sudut seret 14 + 20° / 7 + 1° | 1,48 / 7,12 kali angin |
+| **Lanjut:** balapan ke hulu 60 / 50° | 1,96 / 1,58 m/s (terbaik 1,97) |
+
+- [ ] Pemeriksa fisika memeriksa modul Perahu Layar: Melaju Melawan Angin (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ge. Kopling, Gigi, dan Diferensial (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/drivetrain.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 12/36 gigi, tanjakan 25% | 6 N dari 5,1 N yang perlu, 0,52 m/s |
+| **Dasar:** 36/12 gigi, datar / tanjakan 10% | 4,71 m/s / tidak bergerak |
+| **Menengah:** gas 60 N·m, 1.200 / 1.500 N | 72 N·m, menyatu 1,88 detik, 14,2 kJ / mesin mati |
+| **Menengah:** putaran dijaga, 1.200 / 2.400 N | 4,09 / 2,05 detik, kalor 30,8 kJ keduanya |
+| **Lanjut:** menikung 10 m, terbuka | 88,3 dan 102,7 putaran/menit |
+| **Lanjut:** licin 0,1, tanjakan 10%, terbuka / terkunci | 500 N, tidak maju / 2.250 N, berjalan |
+
+- [ ] Pemeriksa fisika memeriksa modul Kopling, Gigi, dan Diferensial (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gf. Trebuchet: Pelontar Beban Jatuh (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/trebuchet.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 50 kg, lepas 60 / 30 / 0° | 8,5 / 13,5 / 9 m |
+| **Dasar:** 100 kg, lepas 30° | 18,2 m |
+| **Menengah:** 50 kg, bola 1 kg, perbandingan 4 | 12,2 m; bola 18%, beban 36%, lengan 28%, sisa 17% |
+| **Menengah:** panjang lengan, 50 / 100 kg | terjauh di 5 / 6,5 kali |
+| **Lanjut:** 100 kg, 45°: tetap + mangkuk / tetap + tali 1,8 m / gantung + tali 1,8 m | 16,9 / 99,9 / 128 m |
+
+- [ ] Pemeriksa fisika memeriksa modul Trebuchet: Pelontar Beban Jatuh (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gg. Sensor Gerak di Ponsel (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/accelerometer.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** dimiringkan 40 / 50° | gambar belum diputar / diputar; total tetap 1 g |
+| **Dasar:** dijatuhkan 1 / 1,5 m | 0 g saat jatuh; 3 / 4 g saat mendarat |
+| **Menengah:** massa dan pegas 10 m/s², 8 µg, 0,1 N/m | 0,8 µm, 563 Hz |
+| **Menengah:** sudut 40°; tertipu 4 m/s² | X 0,64 g, Y 0,77 g; tanjakan 24,1° |
+| **Lanjut:** sisir 8 g, 2 / 4 kHz | 497 nm, 469 fF / 124 nm, 110 fF |
+| **Lanjut:** letak 10 mg, 60 / 120 detik | meleset 177 / 706 m |
+
+- [ ] Pemeriksa fisika memeriksa modul Sensor Gerak di Ponsel (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gh. Sel Konveksi dan Kekacauan (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/convection-cells.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 80/60 °C, lalu 60/80 °C | berputar, lalu diam |
+| **Menengah:** air 5 mm, 2 °C | Ra 4.833, kalor 1,9 kali, ambang 0,71 °C |
+| **Menengah:** minyak 10 mm, 2 / 3 °C | Ra 1.676 padam / 2.514 bergulung |
+| **Lanjut:** r 24,5, hampir diam / dekat putaran tetap | kacau / tetap |
+| **Lanjut:** dua awal, r 28, 2 / 3 / 6 angka | meleset di 10,1 / 12,4 / 20,1 |
+
+- [ ] Pemeriksa fisika memeriksa modul Sel Konveksi dan Kekacauan (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gi. Lensa Gravitasi (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/gravitational-lens.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** Matahari, lewat 1 / 2 jari-jari | 1,75″ / 0,88″ |
+| **Dasar:** galaksi 0% / 150% | cincin / 2 gambar |
+| **Menengah:** bintang kuning 3 R☉, Einstein / Newton | 0,58″ / 0,29″ |
+| **Menengah:** sinar di tepi Matahari / Jupiter / katai putih | 1,75″ (548 SA) / 16,3 mas / 82,1″ |
+| **Lanjut:** 1 M☉, 4 kpc, u = 1 | cincin 1,01 mas, terang 1,34 kali |
+| **Lanjut:** u₀ 0,3, 200 / 100 km/s | puncak 3,44 kali; t_E 34,9 / 69,9 hari |
+
+- [ ] Pemeriksa fisika memeriksa modul Lensa Gravitasi (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).
