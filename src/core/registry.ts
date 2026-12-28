@@ -1240,6 +1240,48 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Lihat massa membelokkan cahaya, bandingkan foto gerhana 1919 dengan ramalan Einstein, lalu temukan bintang gelap dari kedipan bintang di belakangnya.',
     load: () => import('@/modules/gravitational-lens/manifest'),
   },
+  {
+    id: 'processor-speed',
+    title: 'Kecepatan Prosesor',
+    summary: 'Perlambat detak prosesor dua miliar kali, adu dua prosesor, lalu cari tahu mengapa GHz yang lebih tinggi tidak selalu berarti lebih cepat.',
+    load: () => import('@/modules/processor-speed/manifest'),
+  },
+  {
+    id: 'chip-power',
+    title: 'Panas dan Batas GHz',
+    summary: 'Lihat sakelar kecil mengubah muatan menjadi panas, bandingkan satu inti cepat dengan banyak inti pelan, lalu cari tahu mengapa detak prosesor berhenti naik.',
+    load: () => import('@/modules/chip-power/manifest'),
+  },
+  {
+    id: 'mosfet',
+    title: 'MOSFET: Saklar di Dalam Cip',
+    summary: 'Buka saluran elektron dengan tegangan gerbang, lihat saluran terjepit, lalu perkecil transistor sampai elektron mulai bocor.',
+    load: () => import('@/modules/mosfet/manifest'),
+  },
+  {
+    id: 'chip-cooling',
+    title: 'Pendingin Prosesor',
+    summary: 'Pasang sirip dan kipas sebelum prosesor mati kepanasan, hitung hambatan panas tiap lapisannya, lalu uji turbo dan pipa kalor.',
+    load: () => import('@/modules/chip-cooling/manifest'),
+  },
+  {
+    id: 'chip-wires',
+    title: 'Kabel di Dalam Cip',
+    summary: 'Balapkan sinyal dengan detak prosesor, lihat mengapa kabel dua kali panjang empat kali lambat, lalu atasi dengan repeater dan ujung yang cocok.',
+    load: () => import('@/modules/chip-wires/manifest'),
+  },
+  {
+    id: 'computer-memory',
+    title: 'Memori Komputer',
+    summary: 'Ulur waktu semiliar kali dan lihat prosesor menunggu data, segarkan sel DRAM sebelum muatannya habis, lalu kurung elektron di sel flash.',
+    load: () => import('@/modules/computer-memory/manifest'),
+  },
+  {
+    id: 'lithography',
+    title: 'Litografi: Mencetak Cip dengan Cahaya',
+    summary: 'Cetak pola cip dengan cahaya, topeng, dan lensa, cari garis terkecil yang masih mungkin, lalu lihat mengapa EUV butuh cermin dan banyak foton.',
+    load: () => import('@/modules/lithography/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */
