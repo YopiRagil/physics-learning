@@ -1168,6 +1168,42 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Sinari stabilo dan bintang tempel dengan berbagai warna lampu, ikuti energinya naik dan turun, lalu lihat mengapa sebagian padam seketika dan sebagian bertahan berjam-jam.',
     load: () => import('@/modules/fluorescence/manifest'),
   },
+  {
+    id: 'voice',
+    title: 'Suara Manusia: Pita Suara dan Vokal',
+    summary: 'Dari embusan paru-paru menjadi nada dan vokal: pita suara, saluran suara, forman, dan mengapa helium mengubah suara.',
+    load: () => import('@/modules/voice/manifest'),
+  },
+  {
+    id: 'stirling',
+    title: 'Mesin Stirling',
+    summary: 'Panaskan udara yang terkurung sampai roda gilanya berputar, hitung efisiensinya dengan regenerator, lalu putar mesinnya terbalik menjadi pendingin.',
+    load: () => import('@/modules/stirling/manifest'),
+  },
+  {
+    id: 'roche',
+    title: 'Batas Roche dan Cincin Planet',
+    summary: 'Lihat mengapa cincin Saturnus tidak menyatu menjadi bulan, kapan sebuah bulan tercerai oleh planetnya, dan siapa yang membuat celah di cincin.',
+    load: () => import('@/modules/roche/manifest'),
+  },
+  {
+    id: 'generator',
+    title: 'Generator dan Listrik Tiga Fase',
+    summary: 'Putar magnet untuk menyalakan lampu, lihat tiga tegangan yang bergiliran, dan jaga frekuensi jaringan listrik.',
+    load: () => import('@/modules/generator/manifest'),
+  },
+  {
+    id: 'spectroscopy',
+    title: 'Spektroskopi: Sidik Jari Cahaya',
+    summary: 'Kenali gas rahasia dari garis warnanya, ukur panjang gelombang dan kepekatan, lalu baca laju dan suhu bintang dari satu garis.',
+    load: () => import('@/modules/spectroscopy/manifest'),
+  },
+  {
+    id: 'granular',
+    title: 'Fisika Pasir dan Butiran',
+    summary: 'Tuang pasir sampai lerengnya berhenti, lihat dinding silo ikut memikul gandum, lalu guncang pasir jenuh air sampai mencair.',
+    load: () => import('@/modules/granular/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

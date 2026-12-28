@@ -3005,6 +3005,89 @@ Nilai acuan dari `src/core/physics/fluorescence.ts`.
 
 - [ ] Pemeriksa fisika memeriksa modul Fluoresensi dan Benda yang Menyala dalam Gelap (`reviewed` masih false), termasuk nilai contoh di spec.
 
+### 4fx. Suara Manusia: Pita Suara dan Vokal (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/voice.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** vokal a, 120 / 240 Hz | satu putaran 8,3 / 4,2 ms; mengganti vokal tidak mengubahnya |
+| **Menengah:** pita 16 mm, 150 / 600 mN; 10 mm, 150 mN | 119 / 237 Hz; 190 Hz |
+| **Menengah:** saluran 17 cm, udara / helium | 353 / 1.036 m/s; f₁ 519 / 1.524 Hz, nada tetap |
+| **Lanjut:** vokal a, 120 Hz; vokal u, 800 Hz | harmonik terkuat ke-6 (720 Hz); harmonik ke-1, nada di atas F₁ |
+
+- [ ] Pemeriksa fisika memeriksa modul Suara Manusia: Pita Suara dan Vokal (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fy. Mesin Stirling (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/stirling.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** dorong, 90 / 20 °C | 69,4 mJ tiap putaran, menuju 180 putaran/menit |
+| **Dasar:** 25 / 20 °C; 0 / 30 °C | berhenti; berputar terbalik menuju 73 putaran/menit |
+| **Menengah:** 450 / 30 °C, r 2, regenerator 0 / 80 / 100% | 96,8 J; efisiensi 18,8 / 40,9 / 58,1% |
+| **Lanjut:** daya, nilai awal; 2.000 putaran/menit | 42,1 W pada 1.000 putaran/menit; tidak sanggup |
+| **Lanjut:** pendingin −190 °C, regenerator 90 / 85% | 0,81 J tiap putaran / tidak bisa sedingin ini |
+
+- [ ] Pemeriksa fisika memeriksa modul Mesin Stirling (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4fz. Batas Roche dan Cincin Planet (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/roche.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** potongan cincin 75 ribu km | 5,8 jam, 22,5 km/s |
+| **Dasar:** bulan 130 / 140 ribu km | tercerai / utuh (batas 135 ribu km) |
+| **Menengah:** Saturnus, 800 kg/m³, tidak berputar, jarak 1,15 | pasut 1,13 kali; batas 1,2 dan 2,32 jari-jari |
+| **Menengah:** batu, Bumi, 3.000 kg/m³, jarak 1,1, 500 / 10 km | 139 MPa pecah / 55,4 kPa bertahan |
+| **Lanjut:** geseran 117 ribu km, 10 km; Pan 160 / 65 km | 2,31 m/s, 10,1 tahun; goyangan 1,82 km / tersapu |
+
+- [ ] Pemeriksa fisika memeriksa modul Batas Roche dan Cincin Planet (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ga. Generator dan Listrik Tiga Fase (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/generator.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 300 / 600 putaran/menit, 1 lampu | 0,551 / 2,2 W; engkol 0,409 / 0,818 N |
+| **Menengah:** 3 pasang kutub, 1.000 putaran/menit | 50 Hz |
+| **Menengah:** fase 220 V; beban 10 / 6 / 2 A | antarkabel 381 V; netral 6,93 A |
+| **Lanjut:** sudut beban 12 kV, 60 / 130 MW | 30° (batas 120 MW) / lepas sinkron |
+| **Lanjut:** beban +10%, H 5 s, pengatur mati / hidup | −0,5 Hz/s / tenang di 49,75 Hz |
+
+- [ ] Pemeriksa fisika memeriksa modul Generator dan Listrik Tiga Fase (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gb. Spektroskopi: Sidik Jari Cahaya (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/spectroscopy.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** gas rahasia 1, pembanding helium | 8 garis, cocok |
+| **Menengah:** 600 garis/mm, 19,1 / 40,9°, orde 1 | 545 nm cocok / 1.091 nm, salah orde |
+| **Menengah:** garis natrium, orde 1, 900 / 1.000 celah | masih tampak satu / terpisah (perlu 987) |
+| **Menengah:** 250 µmol/L, 1 cm | A 1,00, lolos 10% |
+| **Lanjut:** Hα: 100 km/s; 10.000 K; tumbukan 20 pm | +219 pm; 46,8 pm; 58,4 pm |
+
+- [ ] Pemeriksa fisika memeriksa modul Spektroskopi: Sidik Jari Cahaya (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gc. Fisika Pasir dan Butiran (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/granular.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** pasir 1 / 8 liter | tinggi 7,6 / 15,1 cm, lereng tetap 34° |
+| **Dasar:** pasir lawan air, 8 mm, 20 cm | 2,1 menit / 33,7 detik |
+| **Menengah:** silo 12 m, lebar 4 m, μ 0,4 | 35,7 kPa, zat cair 94,1 kPa, dinding 62% |
+| **Menengah:** lubang 10 cm, isi 2 / 20 m | 3,78 kg/s keduanya |
+| **Lanjut:** gempa 20 siklus, N_L 15; lereng kering 34 / 35° | siklus ke-15 kekuatan 0%; bertahan / longsor |
+
+- [ ] Pemeriksa fisika memeriksa modul Fisika Pasir dan Butiran (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).
