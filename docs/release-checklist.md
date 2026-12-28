@@ -3177,6 +3177,113 @@ Nilai acuan dari `src/core/physics/gravitational-lens.ts`.
 
 - [ ] Pemeriksa fisika memeriksa modul Lensa Gravitasi (`reviewed` masih false), termasuk nilai contoh di spec.
 
+### 4gj. Kecepatan Prosesor (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/processor-speed.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** satu detak, 3 GHz | 333 ps, 12 detak dalam 4 ns |
+| **Dasar:** adu, 4 GHz × 1 lawan 3 GHz × 2 | 3 ns / 2 ns, biru menang |
+| **Menengah:** jalur 12 gerbang 15 ps; 19 / 21 gerbang pada 3 GHz | 230 ps, batas 4,35 GHz; tidak pasti / bukan data baru |
+| **Menengah:** 6 miliar perintah, CPI 1,5, 3 GHz | 3 detik |
+| **Lanjut:** pipeline 10 tahap, nilai awal | 250 ps, 4 GHz, CPI 1,36, 6,03 kali, terbaik 31 tahap |
+| **Lanjut:** p 90%, 8 / 64 inti | 4,71 / 8,77 kali |
+
+- [ ] Pemeriksa fisika memeriksa modul Kecepatan Prosesor (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gk. Panas dan Batas GHz (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/chip-power.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** satu sakelar, 1 / 1,3 V | 1 / 1,69 fJ tiap detak |
+| **Dasar:** cip 3 GHz, 1 V, 20 juta | 60 W, 40 W/cm², 6,8 kali kompor |
+| **Menengah:** tegangan tetap lawan pas, 3 GHz, 12 miliar detak | 117,6 / 60 W; 470,4 / 240 J |
+| **Menengah:** total 4 GHz: 1 / 2 / 4 inti | 115,2 / 51,2 / 28,8 W |
+| **Lanjut:** tegangan ikut turun, 300 K, 4 / 5 kali | 71 W/cm² (bocor 44%) / bocor 57,8 W/cm² |
+| **Lanjut:** bocor, V_T 0,3 V, 300 K | S 89,3 mV; 0,87 nA |
+
+- [ ] Pemeriksa fisika memeriksa modul Panas dan Batas GHz (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gl. MOSFET: Saklar di Dalam Cip (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/mosfet.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** baterai 6 V, gerbang 2 / 2,5 / 4 V | 0 / 0,13 / 0,48 A |
+| **Dasar:** arus ke gerbang, 4 V, 1 nF | 4 nC, lalu arus gerbang habis dan lampu tetap menyala |
+| **Menengah:** V_GS 1,5 V, L 4 µm, V_DS 0,5 / 1,5 V | 324 µA linear / 432 µA jenuh |
+| **Menengah:** balapan, L 4 / 2 µm | 400 / 100 ps |
+| **Lanjut:** bocor, nilai awal | 71,4 mV/orde; 6,3 pA |
+| **Lanjut:** EOT 1 nm: SiO₂ / HfO₂ | 9 × 10⁴ / 3,6 kali |
+
+- [ ] Pemeriksa fisika memeriksa modul MOSFET: Saklar di Dalam Cip (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gm. Pendingin Prosesor (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/chip-cooling.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** sirip, 35 W, ruang 25 °C, kipas mati / menyala | menuju 50 / 32 °C |
+| **Dasar:** pelat, kipas menyala, 30 / 35 W | 99 °C / mati sendiri |
+| **Menengah:** nilai awal; pasta 300 µm | 0,395 °C/W, 64,5 °C; 92,2 °C |
+| **Menengah:** sirip 40 mm, h 50 | efisiensi 67%, 0,191 °C/W |
+| **Lanjut:** turbo 150 W, R 0,7, C 300 / 600 | turun sejak detik 243 / 506, bertahan 4,5 GHz |
+| **Lanjut:** pipa pori 30 µm, 0 / 90° | batas 40,5 / 22,8 W |
+
+- [ ] Pemeriksa fisika memeriksa modul Pendingin Prosesor (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gn. Kabel di Dalam Cip (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/chip-wires.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 15 cm, 3 GHz | jawaban tiba 2 ns = 6 detak |
+| **Dasar:** 10 mA, 15 cm | elektron 0,105 mm/s, 23,8 menit; sinyal 1 ns |
+| **Menengah:** tembaga, oksida, 200 nm, 5 / 10 mm | 399 ps / 1,6 ns |
+| **Menengah:** 5 mm: aluminium / low-k | 670 / 276 ps |
+| **Lanjut:** repeater 6 mm, 1 / 4 / 13 ruas | 698 / 277 / 209 ps |
+| **Lanjut:** pantulan 20 Ω dan 300 Ω | Γ 0,714 dan −0,429; puncak 1,22 V, akhir 0,94 V |
+| **Lanjut:** kabel tipis 50 nm | 3,21 µΩ cm, 1,91 kali |
+
+- [ ] Pemeriksa fisika memeriksa modul Kabel di Dalam Cip (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4go. Memori Komputer (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/computer-memory.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** satu data, RAM / SSD, diulur semiliar kali | 1,7 menit / 27,8 jam |
+| **Dasar:** 5 putaran, 4 / 8 / 9 barang | 420 ns / 840 ns / 4,55 µs |
+| **Menengah:** menahan muatan 8 TΩ, 64 / 96 ms | aman, 0,8 V / terlambat (batas 93 ms) |
+| **Menengah:** membaca bit 1, 64 ms, jalur 150 / 300 fF | 35,5 mV / 19,1 mV, ragu |
+| **Menengah:** SRAM, gangguan 0,4 / 0,6 V | bit tetap / berbalik |
+| **Lanjut:** mengisi 18 V 8 nm / 17 V 8 nm / 18 V 9 nm | 2,63 / 1,68 / 0,96 V |
+| **Lanjut:** cache meleset 3%, 100 ns | 4 ns, 75% menunggu |
+
+- [ ] Pemeriksa fisika memeriksa modul Memori Komputer (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gp. Litografi: Mencetak Cip dengan Cahaya (diperiksa 2026-12-28)
+
+Nilai acuan dari `src/core/physics/lithography.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** cahaya 80 / 100 / 150% | garis 127 / 100 / 63 nm |
+| **Menengah:** 193 nm, NA 0,90, 110 nm lurus / 55 nm miring / 40 nm miring | tercetak / tercetak / mustahil |
+| **Menengah:** kedalaman fokus, bergeser 100 nm, NA 0,90 / air NA 1,35 | 238 nm, tajam / 152 nm, buram |
+| **Lanjut:** garis 76 nm lurus, meleset 0 / 40 / 50 nm | 82 nm / 85 nm / garis hilang |
+| **Lanjut:** 10 cermin | sampai 2,8% |
+| **Lanjut:** dosis 30, EUV / 193 nm | derau 9,9 / 2,6% |
+
+- [ ] Pemeriksa fisika memeriksa modul Litografi: Mencetak Cip dengan Cahaya (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).

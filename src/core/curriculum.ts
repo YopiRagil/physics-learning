@@ -46,7 +46,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'tomography', 'electron-microscope', 'wave-function', 'quantum-oscillator', 'tunneling', 'spin', 'qubit', 'entanglement', 'atom', 'fluorescence', 'spectroscopy', 'hydrogen-orbitals', 'crystal-lattice', 'laser', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'op-amp', 'digital-logic', 'relativity', 'curved-spacetime', 'gravitational-lens', 'cosmology', 'big-bang', 'dark-matter', 'stars', 'pulsar', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'plasma', 'elementary-particles', 'accelerator'],
+    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'tomography', 'electron-microscope', 'wave-function', 'quantum-oscillator', 'tunneling', 'spin', 'qubit', 'entanglement', 'atom', 'fluorescence', 'spectroscopy', 'hydrogen-orbitals', 'crystal-lattice', 'laser', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'mosfet', 'op-amp', 'digital-logic', 'processor-speed', 'chip-power', 'chip-cooling', 'chip-wires', 'computer-memory', 'lithography', 'relativity', 'curved-spacetime', 'gravitational-lens', 'cosmology', 'big-bang', 'dark-matter', 'stars', 'pulsar', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'plasma', 'elementary-particles', 'accelerator'],
   },
 ];
 
@@ -190,6 +190,13 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   accelerometer: ['apparent-weight', 'vibration'],
   'convection-cells': ['heat-transfer', 'thermal-expansion'],
   'gravitational-lens': ['gravity', 'curved-spacetime'],
+  'processor-speed': ['digital-logic'],
+  'chip-power': ['capacitor', 'digital-logic', 'processor-speed'],
+  mosfet: ['transistor', 'capacitor'],
+  'chip-cooling': ['heat-transfer', 'chip-power'],
+  'chip-wires': ['circuits', 'capacitor'],
+  'computer-memory': ['capacitor', 'digital-logic'],
+  lithography: ['diffraction', 'optics'],
   superconductor: ['magnetism', 'eddy-current'],
   fusion: ['nuclear', 'charged-particle', 'tunneling'],
   'gravitational-wave': ['gravity', 'relativity', 'black-hole'],
