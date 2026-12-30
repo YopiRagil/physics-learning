@@ -2,8 +2,8 @@
 import { CUTOFF, discharge, restVoltage } from '../../../core/physics/battery';
 import { formatFixed, formatNumber } from '../../../core/format';
 import type { Readout, Scene } from '../../../core/types';
-import { attachOrbit, type Camera, type Vec3 } from '../../../core/view3d';
-import { axes, COLORS, stage, wire } from './view';
+import { attachOrbit, type Camera } from '../../../core/view3d';
+import { COLORS, lithiumCell, stage, wire } from './view';
 
 interface Values {
   capacity: number; // Ah
@@ -12,7 +12,6 @@ interface Values {
 }
 
 const PLAY = 10;
-const IONS = 24;
 const GRAPH = { x: 268, y: 66, width: 114, height: 130 };
 const [FLOOR, TOP] = [2.5, 4.5]; // V on the graph
 
@@ -23,9 +22,6 @@ export function createScene(host: HTMLElement): Scene<Values> {
   let v: Values = { capacity: 3, rate: 1, resistance: 50 };
   let played: number | null = null;
   let time = 0;
-
-  /** Resting place of ion i between the layers; side -1 graphite, +1 oxide. */
-  const slot = (i: number, side: number): Vec3 => [side * (38 + 13 * (i % 4)), -30 + 20 * (Math.floor(i / 4) % 3) + 10, i < 12 ? 14 : -14];
 
   const draw = (): Readout => {
     const current = v.capacity * v.rate;
@@ -38,21 +34,7 @@ export function createScene(host: HTMLElement): Scene<Values> {
     const volts = restVoltage(charge) - current * ohm;
 
     kit.clear();
-    for (let i = 0; i < 4; i += 1) {
-      const y = -30 + 20 * i;
-      const sheet = (x0: number, x1: number, color: string) =>
-        view.face([[x0, y, -26], [x1, y, -26], [x1, y, 26], [x0, y, 26]], color, { opacity: 0.75, stroke: '#0f172a', bias: y * 0.4 });
-      sheet(-86, -30, '#64748b');
-      sheet(30, 86, '#7c3aed');
-    }
-    view.face([[0, -36, -28], [0, 36, -28], [0, 36, 28], [0, -36, 28]], '#e2e8f0', { opacity: 0.18, bias: 10 });
-    const moved = (1 - charge) * IONS;
-    for (let i = 0; i < IONS; i += 1) {
-      const p = Math.min(1, Math.max(0, (moved - i) / 2 + (i < 2 ? 0 : 0.5)));
-      const f = p * p * (3 - 2 * p);
-      const [a, b] = [slot(i, -1), slot(i, 1)];
-      view.ball([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f + 6 * Math.sin(Math.PI * f), a[2] + (b[2] - a[2]) * f], 4, COLORS.ion, { bias: 20 });
-    }
+    lithiumCell(view, charge);
     wire(view, [[-58, 30, 0], [-58, 68, 0], [58, 68, 0], [58, 30, 0]], running && played !== null ? time * (0.6 + v.rate) : 0, 10, 40);
     view.label([-58, -30, 26], 'k-text', 'grafit (−)', { dy: 22 });
     view.label([58, -30, 26], 'k-text', 'oksida (+)', { dy: 22, fill: '#c4b5fd' });

@@ -613,7 +613,7 @@ export const MODULES: ModuleEntry[] = [
   {
     id: 'battery',
     title: 'Baterai: Dari Reaksi Kimia ke Arus',
-    summary: 'Celupkan dua logam untuk membuat baterai, susun seri dan paralel, lalu kosongkan baterai litium dan lihat ionnya berpindah.',
+    summary: 'Buat baterai dari dua logam, pakai lalu isi ulang, dan bandingkan bahan yang menyimpan ionnya sampai tahu seperti apa baterai yang ideal.',
     load: () => import('@/modules/battery/manifest'),
   },
   {
@@ -1323,6 +1323,36 @@ export const MODULES: ModuleEntry[] = [
     title: 'Melihat dan Menggeser Atom: STM dan AFM',
     summary: 'Raba permukaan dengan jarum seruncing atom, jaga arus terowongan tetap, rasakan gaya antaratom, lalu geser satu atom ke tempat baru.',
     load: () => import('@/modules/atom-microscope/manifest'),
+  },
+  {
+    id: 'laser-cooling',
+    title: 'Mendinginkan Atom dengan Laser',
+    summary: 'Hentikan atom dengan dorongan foton, buat rem dan jebakan dari cahaya, lalu pakai atom dingin untuk jam dan sinar laser sebagai pinset.',
+    load: () => import('@/modules/laser-cooling/manifest'),
+  },
+  {
+    id: 'quantum-gases',
+    title: 'Fermion dan Boson: Penyendiri dan Penyuka Keramaian',
+    summary: 'Dudukkan partikel di kursi energi, lihat mengapa elektron logam bertumpuk tinggi, lalu dinginkan atom sampai ribuan di antaranya berbagi satu keadaan.',
+    load: () => import('@/modules/quantum-gases/manifest'),
+  },
+  {
+    id: 'soliton',
+    title: 'Soliton: Gelombang yang Tidak Melebar',
+    summary: 'Kejar gundukan air yang tidak melebar, matikan salah satu dari dua pengaruh yang menjaganya, lalu temui kerabatnya di rantai bandul dan serat optik.',
+    load: () => import('@/modules/soliton/manifest'),
+  },
+  {
+    id: 'neutrino',
+    title: 'Neutrino: Partikel yang Menembus Bumi',
+    summary: 'Lihat neutrino Matahari menembus tangan dan Bumi, tangkap segelintir dengan tangki air raksasa, lalu ikuti jenisnya yang berganti di perjalanan.',
+    load: () => import('@/modules/neutrino/manifest'),
+  },
+  {
+    id: 'white-dwarf',
+    title: 'Katai Putih dan Supernova',
+    summary: 'Bola seberat bintang dan sebesar planet, alasan ia tidak runtuh, dan ledakan yang dipakai untuk mengukur jarak galaksi.',
+    load: () => import('@/modules/white-dwarf/manifest'),
   },
 ];
 

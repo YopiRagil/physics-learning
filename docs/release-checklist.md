@@ -1902,6 +1902,20 @@ Nilai acuan dari `src/core/physics/battery.ts`.
 | **Lanjut:** 3 Ah, 1C, 50 mΩ | 60 menit; 10,8 Wh; panas 0,45 Wh |
 | **Lanjut:** 3 Ah, 3C, 80 mΩ | berhenti dengan sisa 17% |
 
+Ditambahkan 2026-12-30: mengisi ulang dan bahan baterai. Baris di atas memakai percobaan pertama di tiap tingkat.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** pakai lalu isi ulang, litium-ion / alkalin | isi 100 → 10 → 100% / tetap 10% dengan peringatan |
+| **Menengah:** mengisi daya, 4,2 V, 4 Ah | arus awal 1,10 A, berhenti pada isi 97% setelah 6,4 jam |
+| **Menengah:** mengisi daya, 3,65 V / 3,3 V / 4,5 V | tidak ada arus / terkuras / peringatan bahaya |
+| **Menengah:** logam, 4 Ah | Li 1,04 g; Na 3,43 g; Mg 1,81 g; Al 1,34 g; Zn 4,88 g; Pb 15,5 g |
+| **Lanjut:** dua tahap, 3 Ah, 1C, 50 mΩ | tahap 1 sampai menit 51 (85%), selesai menit 78, panas 0,42 Wh |
+| **Lanjut:** dua tahap, 3C | tahap 1 sampai isi 53%, selesai menit 48, panas 1,04 Wh |
+| **Lanjut:** bahan, grafit dan kobalt oksida / titanat dan kobalt oksida | 3,70 V, 376 Wh/kg / 2,40 V, 187 Wh/kg |
+
+- [ ] Pemeriksa fisika memeriksa tambahan mengisi ulang dan bahan baterai (`reviewed` masih false).
+
 ### 4cj. Bahan magnet dan histeresis (diperiksa 2026-12-23)
 
 Nilai acuan dari `src/core/physics/ferromagnet.ts`.
@@ -3388,6 +3402,83 @@ Nilai acuan dari `src/core/physics/atom-microscope.ts`.
 | **Lanjut:** geser, penahan 40 meV, tarikan 120 / 130 meV | atom tinggal / atom ikut (84 lawan 79 pN) |
 
 - [ ] Pemeriksa fisika memeriksa modul Melihat dan Menggeser Atom: STM dan AFM (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gx. Mendinginkan Atom dengan Laser (diperiksa 2026-12-30)
+
+Nilai acuan dari `src/core/physics/laser-cooling.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** dorongan foton 600 m/s, natrium / rubidium-87 | 20.366 foton, 662 µs, 19,9 cm / 101.962 foton, 5,35 ms, 1,6 m |
+| **Dasar:** warna yang pas, natrium, sedikit di bawah, 6 m/s | serapan 100 / 19 / 6% (mendekat, diam, menjauh) |
+| **Menengah:** dua laser, natrium, −1 Γ, s 0,5, 10 m/s | hampir berhenti dalam 76,9 µs; di atas warna atom: makin cepat |
+| **Menengah:** suhu awan, 0,5 Γ | 235 µK natrium, 146 µK rubidium |
+| **Lanjut:** pinset, 100 mW, 100 nm | ±17,7 nm, 13,2 pN/µm |
+| **Lanjut:** jam, 0,5 m, 2 µK | T 0,639 s, Δf 0,78 Hz, 20% atom kembali |
+
+- [ ] Pemeriksa fisika memeriksa modul Mendinginkan Atom dengan Laser (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gy. Fermion dan Boson: Penyendiri dan Penyuka Keramaian (diperiksa 2026-12-30)
+
+Nilai acuan dari `src/core/physics/quantum-gases.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** 10 fermion tanpa panas | baris 1–4 penuh, rata-rata baris 3 |
+| **Dasar:** 10 partikel, panas 1 | fermion 3,58, biasa 2,15, boson 1,35 |
+| **Menengah:** tembaga 300 K | E_F 7,03 eV, T_F 81.600 K, 0,38% di atas E_F |
+| **Menengah:** tiga aturan, kepadatan 1,5 | keadaan terendah: 0,72 / 1,50 / 6,84 |
+| **Lanjut:** gelombang, 40 × 10¹² atom/cm³, 150 nK | λ 484 nm, T_c 216 nK, kondensat 42% |
+| **Lanjut:** perangkap, 100.000 atom, 100 Hz, 150 nK | T_c 210 nK, kondensat 63% |
+
+- [ ] Pemeriksa fisika memeriksa modul Fermion dan Boson: Penyendiri dan Penyuka Keramaian (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4gz. Soliton: Gelombang yang Tidak Melebar (diperiksa 2026-12-30)
+
+Nilai acuan dari `src/core/physics/soliton.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** mengejar, 1 m, 30 cm | 3,6 m/s, lebar 3,7 m; yang ungu akhirnya 58% |
+| **Dasar:** balapan, 1 m, 30 / 40 lawan 10 cm | menyusul setelah 32 / 21 detik |
+| **Menengah:** bentuk, 1 m, 0,75 / 0,8 m | rumus mulai kasar / sudah pecah |
+| **Menengah:** hanya penegakan, 1 m, 0,1 / 0,3 m | tegak setelah 10,1 / 1,9 detik |
+| **Menengah:** tabrakan, 40 dan 10 cm | maju 2 m, mundur 4 m |
+| **Lanjut:** puntiran, 10 cm, 80% | λ 6,1 cm, energi 1,67 kali |
+| **Lanjut:** pulsa 10 ps, 0,5 / 2 W | N 0,98 lebar tetap / N 1,96 menyempit sampai sekitar 2,4 ps |
+
+- [ ] Pemeriksa fisika memeriksa modul Soliton: Gelombang yang Tidak Melebar (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4ha. Neutrino: Partikel yang Menembus Bumi (diperiksa 2026-12-30)
+
+Nilai acuan dari `src/core/physics/neutrino.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** tanganmu, 40 tahun, siang atau malam | rata-rata 17,2 tabrakan |
+| **Dasar:** seluruh Bumi, 1 cm² | 1,7 tabrakan tiap detik, satu dari 38 miliar |
+| **Dasar:** timbal 5 tahun cahaya | 50% lolos |
+| **Menengah:** menunggu, 22,5 ribu ton, 10 MeV | 314 per hari |
+| **Menengah:** kerucut 0,98 c / 0,74 c | 39,9° / tanpa cahaya |
+| **Lanjut:** reaktor 65 km, 4 MeV; udara 180°, 25 GeV; Matahari 10 MeV | 15%; 9,9%; 33% |
+
+- [ ] Pemeriksa fisika memeriksa modul Neutrino: Partikel yang Menembus Bumi (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4hb. Katai Putih dan Supernova (diperiksa 2026-12-30)
+
+Nilai acuan dari `src/core/physics/white-dwarf.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** sisa bintang, 0,6 / 1,2 massa Matahari | 17.700 km, 1,39 kali Bumi / 8.300 km |
+| **Dasar:** sesendok, 1,2 | 39,4 ton, 40 balok |
+| **Dasar:** mendingin, 0,6, 3 miliar tahun | sekitar 5.700 K |
+| **Menengah:** massa 1,4 / 1,5 | 1.990 km / tidak ada katai putih, batas 1,46 |
+| **Lanjut:** menuju ledakan, mulai 1, 10⁻⁷ per tahun | 3,96 juta tahun, menyala pada 1,396 |
+| **Lanjut:** kurva cahaya, 0,6 Ni, 14 hari | hari ke-16, 3,5 miliar Matahari, M −19,1 |
+| **Lanjut:** jarak, m = 10 / 15 | 7,24 / 72,4 juta pc |
+
+- [ ] Pemeriksa fisika memeriksa modul Katai Putih dan Supernova (`reviewed` masih false), termasuk nilai contoh di spec.
 
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
