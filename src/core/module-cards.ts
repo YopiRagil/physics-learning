@@ -39,7 +39,7 @@ export const MODULE_CARDS: Record<string, ModuleCard> = {
   statics: { hook: 'Kapan tangga yang bersandar akan tergelincir?', icon: p('M4 3v18h17M4 5l12 16M4 10l3-2M7.5 15l4-3M11.5 20l3-2.5') },
   'roller-coaster': { hook: 'Mengapa tidak jatuh saat terbalik di loop?', icon: p('M2 5c4 0 4 14 9 14h11M11 19a6 6 0 1 1 4 0') + dot(4.5, 5, 2) },
   'eddy-current': { hook: 'Mengapa magnet jatuh pelan di pipa tembaga?', icon: p('M7 3v18M17 3v18M10 9h4v6h-4z') + p('M7 19c2 1.5 8 1.5 10 0M7 5c2 1.5 8 1.5 10 0') },
-  battery: { hook: 'Dari mana baterai mendapat listriknya?', icon: p('M3 8h15v8H3zM18 10.5h2.5v3H18M6.5 12h3M13 12h3M14.5 10.5v3') },
+  battery: { hook: 'Bagaimana baterai menyimpan energi dan diisi lagi?', icon: p('M3 8h15v8H3zM18 10.5h2.5v3H18M6.5 12h3M13 12h3M14.5 10.5v3') },
   ferromagnet: { hook: 'Mengapa paku bisa berubah menjadi magnet?', icon: p('M3 7h18v10H3zM6 12h4M8.5 10.5L10 12l-1.5 1.5M14 12h4M16.5 10.5L18 12l-1.5 1.5') },
   aurora: { hook: 'Mengapa langit kutub menyala hijau?', icon: p('M3 20h18M5 16V8c2-3 4 2 7-1s4-3 7-1v9M9 16v-5M12.5 16v-6M16 16v-6') },
   vortex: { hook: 'Mengapa tornado menyedot?', icon: p('M4 5h16M6 9h12M8.5 13h8M10 17h5M11.5 21h2') },

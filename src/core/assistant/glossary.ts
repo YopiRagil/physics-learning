@@ -20,7 +20,7 @@ export const GLOSSARY: Record<string, string> = {
   statics: 'statika keseimbangan benda tegar torsi pusat massa titik berat tangga balok jembatan syarat keseimbangan tali',
   'roller-coaster': 'roller coaster kereta luncur loop bukit energi ketinggian energi gerak gaya normal gaya sentripetal gaya g g-force klotoid jari-jari kelengkungan syarat minimum',
   'eddy-current': 'arus pusar arus eddy hukum Lenz magnet jatuh pipa tembaga rem magnet rem elektromagnetik redaman pelat bersisir laminasi inti kelajuan kritis eddy current',
-  battery: 'baterai aki sel volta Daniell elektrokimia anoda katoda elektrode seng tembaga potensial baku GGL hambatan dalam seri paralel litium ion kapasitas Ah mAh laju C Faraday',
+  battery: 'baterai aki sel volta Daniell elektrokimia anoda katoda elektrode seng tembaga potensial baku GGL hambatan dalam seri paralel litium ion kapasitas Ah mAh laju C Faraday mengisi ulang isi ulang pengisi daya charger cas ngecas arus tetap tegangan tetap pengisian cepat alkalin timbal natrium elektrolit SEI grafit LiCoO2 LiFePO4 titanat bahan ideal penuaan baterai menggembung',
   ferromagnet: 'feromagnet bahan magnet domain histeresis koersivitas remanensi jenuh magnet tetap elektromagnet besi lunak baja silikon alnico neodimium suhu Curie medan rata-rata',
   aurora: 'aurora borealis australis cahaya kutub angin Matahari magnetosfer magnetopause badai geomagnet sabuk Van Allen cermin magnet kerucut hilang sudut pilin oksigen nitrogen',
   vortex: 'pusaran vortex air wastafel tornado puting beliung siklon tropis badai topan hurikan Rankine skala EF Fujita angin gradien mata badai',

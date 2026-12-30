@@ -613,7 +613,7 @@ export const MODULES: ModuleEntry[] = [
   {
     id: 'battery',
     title: 'Baterai: Dari Reaksi Kimia ke Arus',
-    summary: 'Celupkan dua logam untuk membuat baterai, susun seri dan paralel, lalu kosongkan baterai litium dan lihat ionnya berpindah.',
+    summary: 'Buat baterai dari dua logam, pakai lalu isi ulang, dan bandingkan bahan yang menyimpan ionnya sampai tahu seperti apa baterai yang ideal.',
     load: () => import('@/modules/battery/manifest'),
   },
   {

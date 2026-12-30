@@ -1902,6 +1902,20 @@ Nilai acuan dari `src/core/physics/battery.ts`.
 | **Lanjut:** 3 Ah, 1C, 50 mΩ | 60 menit; 10,8 Wh; panas 0,45 Wh |
 | **Lanjut:** 3 Ah, 3C, 80 mΩ | berhenti dengan sisa 17% |
 
+Ditambahkan 2026-12-30: mengisi ulang dan bahan baterai. Baris di atas memakai percobaan pertama di tiap tingkat.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** pakai lalu isi ulang, litium-ion / alkalin | isi 100 → 10 → 100% / tetap 10% dengan peringatan |
+| **Menengah:** mengisi daya, 4,2 V, 4 Ah | arus awal 1,10 A, berhenti pada isi 97% setelah 6,4 jam |
+| **Menengah:** mengisi daya, 3,65 V / 3,3 V / 4,5 V | tidak ada arus / terkuras / peringatan bahaya |
+| **Menengah:** logam, 4 Ah | Li 1,04 g; Na 3,43 g; Mg 1,81 g; Al 1,34 g; Zn 4,88 g; Pb 15,5 g |
+| **Lanjut:** dua tahap, 3 Ah, 1C, 50 mΩ | tahap 1 sampai menit 51 (85%), selesai menit 78, panas 0,42 Wh |
+| **Lanjut:** dua tahap, 3C | tahap 1 sampai isi 53%, selesai menit 48, panas 1,04 Wh |
+| **Lanjut:** bahan, grafit dan kobalt oksida / titanat dan kobalt oksida | 3,70 V, 376 Wh/kg / 2,40 V, 187 Wh/kg |
+
+- [ ] Pemeriksa fisika memeriksa tambahan mengisi ulang dan bahan baterai (`reviewed` masih false).
+
 ### 4cj. Bahan magnet dan histeresis (diperiksa 2026-12-23)
 
 Nilai acuan dari `src/core/physics/ferromagnet.ts`.
