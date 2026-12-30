@@ -28,7 +28,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'gelombang',
     title: 'Getaran, gelombang, bunyi, dan cahaya',
     blurb: 'Getaran, lalu getaran yang merambat, dari tali dan udara sampai sinar cahaya.',
-    moduleIds: ['vibration', 'pendulum', 'trampoline', 'coupled-oscillators', 'waves', 'water-waves', 'seismic', 'sound', 'timbre', 'voice', 'ear', 'room-acoustics', 'sonar', 'acoustic-levitation', 'doppler', 'mach', 'shadow', 'mirror', 'optics', 'fiber', 'dispersion', 'color-light', 'sky-colors', 'optical-instruments', 'eye', 'camera', 'diffraction', 'interferometer', 'polarization'],
+    moduleIds: ['vibration', 'pendulum', 'trampoline', 'coupled-oscillators', 'waves', 'water-waves', 'soliton', 'seismic', 'sound', 'timbre', 'voice', 'ear', 'room-acoustics', 'sonar', 'acoustic-levitation', 'doppler', 'mach', 'shadow', 'mirror', 'optics', 'fiber', 'dispersion', 'color-light', 'sky-colors', 'optical-instruments', 'eye', 'camera', 'diffraction', 'interferometer', 'polarization'],
   },
   {
     id: 'panas',
@@ -46,7 +46,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'tomography', 'electron-microscope', 'wave-function', 'quantum-oscillator', 'tunneling', 'spin', 'qubit', 'entanglement', 'atom', 'fluorescence', 'spectroscopy', 'hydrogen-orbitals', 'crystal-lattice', 'nano-world', 'quantum-dots', 'plasmon', 'colloid', 'magnetic-nanoparticles', 'graphene', 'atom-microscope', 'laser', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'mosfet', 'op-amp', 'digital-logic', 'processor-speed', 'chip-power', 'chip-cooling', 'chip-wires', 'computer-memory', 'lithography', 'relativity', 'curved-spacetime', 'gravitational-lens', 'cosmology', 'big-bang', 'dark-matter', 'stars', 'pulsar', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'plasma', 'elementary-particles', 'accelerator'],
+    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'tomography', 'electron-microscope', 'wave-function', 'quantum-oscillator', 'tunneling', 'spin', 'qubit', 'entanglement', 'atom', 'fluorescence', 'spectroscopy', 'hydrogen-orbitals', 'crystal-lattice', 'nano-world', 'quantum-dots', 'plasmon', 'colloid', 'magnetic-nanoparticles', 'graphene', 'atom-microscope', 'laser', 'laser-cooling', 'quantum-gases', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'mosfet', 'op-amp', 'digital-logic', 'processor-speed', 'chip-power', 'chip-cooling', 'chip-wires', 'computer-memory', 'lithography', 'relativity', 'curved-spacetime', 'gravitational-lens', 'cosmology', 'big-bang', 'dark-matter', 'stars', 'white-dwarf', 'pulsar', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'plasma', 'elementary-particles', 'accelerator', 'neutrino'],
   },
 ];
 
@@ -204,6 +204,11 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   'magnetic-nanoparticles': ['ferromagnet', 'brownian'],
   graphene: ['atom', 'crystal-lattice', 'elasticity'],
   'atom-microscope': ['tunneling', 'vibration'],
+  'laser-cooling': ['laser', 'doppler'],
+  'quantum-gases': ['spin', 'boltzmann'],
+  soliton: ['water-waves', 'coupled-oscillators'],
+  neutrino: ['elementary-particles', 'fusion', 'waves'],
+  'white-dwarf': ['stars', 'quantum'],
   superconductor: ['magnetism', 'eddy-current'],
   fusion: ['nuclear', 'charged-particle', 'tunneling'],
   'gravitational-wave': ['gravity', 'relativity', 'black-hole'],
