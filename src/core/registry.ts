@@ -1354,6 +1354,36 @@ export const MODULES: ModuleEntry[] = [
     summary: 'Bola seberat bintang dan sebesar planet, alasan ia tidak runtuh, dan ledakan yang dipakai untuk mengukur jarak galaksi.',
     load: () => import('@/modules/white-dwarf/manifest'),
   },
+  {
+    id: 'zeeman',
+    title: 'Efek Zeeman: Magnet yang Membelah Warna',
+    summary: 'Belah satu garis warna menjadi tiga dengan magnet, ukur medan bintik Matahari dari cahayanya, lalu temukan jejak spin elektron di garis kuning natrium.',
+    load: () => import('@/modules/zeeman/manifest'),
+  },
+  {
+    id: 'josephson',
+    title: 'Sambungan Josephson: Arus Tanpa Tegangan',
+    summary: 'Alirkan arus menembus isolator tanpa tegangan, lihat fasenya berputar seperti bandul, lalu ukur medan magnet yang sangat lemah.',
+    load: () => import('@/modules/josephson/manifest'),
+  },
+  {
+    id: 'quantum-hall',
+    title: 'Efek Hall Kuantum: Hambatan yang Bertangga',
+    summary: 'Naikkan medan magnet pada lembar elektron yang tipis dan dingin, lihat hambatannya membentuk anak tangga, lalu cari tahu mengapa nilainya sama di semua sampel.',
+    load: () => import('@/modules/quantum-hall/manifest'),
+  },
+  {
+    id: 'aharonov-bohm',
+    title: 'Efek Aharonov–Bohm: Terpengaruh Tanpa Tersentuh',
+    summary: 'Geser pola elektron dengan magnet yang tidak pernah disentuhnya, ikuti jarum fase di kedua jalan, lalu periksa buktinya di magnet cincin yang terselubung rapat.',
+    load: () => import('@/modules/aharonov-bohm/manifest'),
+  },
+  {
+    id: 'casimir',
+    title: 'Efek Casimir: Tarikan dari Ruang Hampa',
+    summary: 'Dekatkan dua cermin tak bermuatan di ruang hampa, cari gelombang yang muat di celahnya, lalu lihat pegas kecil yang kalah oleh tarikannya.',
+    load: () => import('@/modules/casimir/manifest'),
+  },
 ];
 
 /** URL of a module page, relative to the site root (always ends with a slash, see next.config.ts). */

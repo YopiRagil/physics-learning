@@ -3480,6 +3480,86 @@ Nilai acuan dari `src/core/physics/white-dwarf.ts`.
 
 - [ ] Pemeriksa fisika memeriksa modul Katai Putih dan Supernova (`reviewed` masih false), termasuk nilai contoh di spec.
 
+### 4hc. Efek Zeeman: Magnet yang Membelah Warna (diperiksa 2026-12-30)
+
+Nilai acuan dari `src/core/physics/zeeman.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** lampu, sangat tajam, 1,5 T / 0,25 T | 29 pm, tiga garis / 4,8 pm, hanya melebar |
+| **Dasar:** lampu, kurang tajam | terpisah mulai 1,75 T (33,9 pm) |
+| **Dasar:** bintik, 0,3 T | geseran 13,9 pm, 6.000 kali medan Bumi |
+| **Menengah:** tangga energi, 1,5 / 3 T | 86,8 / 173,7 µeV; daya pisah 22.000 / 11.000 |
+| **Menengah:** arah melihat, 0° / 45° / 90° tanpa filter | tengah 0 / 50 / 100%, tiap garis luar 100 / 75 / 50% |
+| **Lanjut:** D1 / D2, 1 T | 4 garis, terluar ±21,6 pm / 6 garis, terluar ±27 pm |
+| **Lanjut:** medan sangat kuat, 40 / 150 T | rasio 1,09 / 4,07; enam garis berisi 90,9 / 99,1% cahaya |
+
+- [ ] Pemeriksa fisika memeriksa modul Efek Zeeman: Magnet yang Membelah Warna (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4hd. Sambungan Josephson: Arus Tanpa Tegangan (diperiksa 2026-12-30)
+
+Nilai acuan dari `src/core/physics/josephson.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** menaikkan arus, isolator 1 nm, 60 / 120 µA | 0 / 133 µV; kawat biasa 60 µA: 120 µV |
+| **Dasar:** menebalkan, 1,1 / 1,2 / 1,6 nm | batas 36 / 12,9 / 0,21 µA |
+| **Menengah:** bandul, 50 / 120 / 200% | miring 30° / 64,2 GHz / 167,5 GHz |
+| **Menengah:** naik lalu turun, 0,5 / 5 / 20 pF | tegangan hilang di sekitar 100 / 50 / 28% |
+| **Menengah:** anak tangga, 70 GHz, 100% | 144,75 µV, lebar sekitar 70%, 6.909 sambungan untuk 1 V |
+| **Lanjut:** satu sambungan 0,8 mT, 10 µm; cincin 0,5 Φ₀, kedua 60%; kumparan 20 mm | 43,1%; 25%; 3,3 fT |
+
+- [ ] Pemeriksa fisika memeriksa modul Sambungan Josephson: Arus Tanpa Tegangan (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4he. Efek Hall Kuantum: Hambatan yang Bertangga (diperiksa 2026-12-30)
+
+Nilai acuan dari `src/core/physics/quantum-hall.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** lembar tipis A, 2 K, 8 / 9 T; lalu 6 K | 12,91 / 12,91 kΩ, di anak tangga; "Terlalu hangat" |
+| **Dasar:** keping tebal A, 4 / 8 T | 6,24 / 12,48 kΩ |
+| **Menengah:** melingkar, N = 1, 2 / 8 T | jari-jari 31,4 / 15,7 nm |
+| **Menengah:** dua meter, 5 × 10¹⁵, 5 T, 2 / 20 K | 6,45 kΩ dan di bawah 1 Ω / 6,25 kΩ dan 42 Ω |
+| **Lanjut:** tepi, 150 nm, 0 / 2 T, sampai selesai | 2 / 8 dari 8 sampai |
+| **Lanjut:** berbukit, 6 T, 80% / 0% | 6,45 kΩ, anak tangga 4,31 sampai 6,46 T / 7,49 kΩ |
+| **Lanjut:** patokan, ν = 2 / grafena anak tangga ke-4 | 12.906,404 / 1.843,772 Ω |
+
+- [ ] Pemeriksa fisika memeriksa modul Efek Hall Kuantum: Hambatan yang Bertangga (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4hf. Efek Aharonov–Bohm: Terpengaruh Tanpa Tersentuh (diperiksa 2026-12-30)
+
+Nilai acuan dari `src/core/physics/aharonov-bohm.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** dua celah, magnet 30 / 50 / 100% | terang di tengah 35 / 0 / 100%; jarak garis 0,184 mm |
+| **Dasar:** satu celah, magnet 100% | tidak ada garis, magnet tidak berpengaruh |
+| **Menengah:** jarum fase, 0,25 / 0,5 / 1 h/e | beda 90° / 180° / 360°; terang 50 / 0 / 100% |
+| **Menengah:** jumlah A, mengelilingi / di samping magnet | sama dengan fluks / nol |
+| **Menengah:** 2 h/e, tersembunyi / medan biasa | garis bergeser 2 di keduanya; batas terang bergeser 0 / 2 |
+| **Lanjut:** magnet cincin 5 K, 0,7 / 0,8 h/e | fluks seluruhnya 0,5 / 1 h/e; beda fase π / 0 |
+| **Lanjut:** cincin logam 825 / 500 / 400 nm | 7,74 / 21,06 / 32,91 mT |
+| **Lanjut:** memilih potensial, 0,7 h/e, pilihan −2 sampai 2 | beda akhir selalu 0,7 putaran |
+
+- [ ] Pemeriksa fisika memeriksa modul Efek Aharonov–Bohm: Terpengaruh Tanpa Tersentuh (`reviewed` masih false), termasuk nilai contoh di spec.
+
+### 4hg. Efek Casimir: Tarikan dari Ruang Hampa (diperiksa 2026-12-30)
+
+Nilai acuan dari `src/core/physics/casimir.ts`.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** mendekatkan, 200 nm, 1 cm | 813 mPa, 81,3 µN, 16 kali tarikan di awal |
+| **Dasar:** kertas, 100 / 200 / 250 nm | 16,6 / 1,04 / 0,424 lembar (250 nm: selembar pun jatuh) |
+| **Menengah:** celah 600 nm, setengah gelombang 300 / 250 nm | muat (2) / tidak muat (2,4) |
+| **Menengah:** selisih, batas 1 / 3 / 8 | −0,0397 / −0,0414 / −0,0416 |
+| **Lanjut:** bola 100 µm, 200 / 100 nm | 34 / 272 pN |
+| **Lanjut:** pegas, 200 nm, pelat 100 µm, k 0,5 / 0,45 N/m | berhenti pada 164 nm / menempel |
+| **Lanjut:** dilepas, k 2 N/m, tonjolan 80 / 90 nm | tetap menempel / terlepas ke 196 nm |
+
+- [ ] Pemeriksa fisika memeriksa modul Efek Casimir: Tarikan dari Ruang Hampa (`reviewed` masih false), termasuk nilai contoh di spec.
+
 ## Animasi sungguhan untuk 41 tingkat (diperiksa 2026-12-22)
 
 Tingkat yang dulu hanya menggeser slider dan sekarang punya gerak sendiri. Tiga dimensi berarti gambar bisa diputar dengan digeser (`src/core/view3d.ts`).
