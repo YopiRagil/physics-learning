@@ -356,6 +356,24 @@ export function createWaveField(quake: Quake, sea: Sea, source: Source, detail =
   };
 }
 
+export const ROUGHNESS = 0.03; // Manning coefficient, an example for a built-up coast
+
+/** Estimated farthest reach over flat land in m for a water height in m at the shoreline (empirical, see the spec). */
+export const inundation = (height: number): number => (height > 0 ? (0.06 * height ** 1.33) / ROUGHNESS ** 2 : 0);
+
+/** Water on land from the level at the shoreline, a sketch between two facts: it never passes the estimated reach, and it advances
+ *  no faster than a long wave of that height. It drains more slowly than it came. Returns [front in m, depth at the shoreline in m]. */
+function landFlow(levels: number[], dt: number): [number, number][] {
+  let [front, depth] = [0, 0];
+  return levels.map((level) => {
+    const goal = inundation(level);
+    if (goal > front) front = Math.min(goal, front + waveSpeed(level) * dt);
+    else front = Math.max(goal, front - 1.5 * dt);
+    depth = front > 0 ? Math.max(level, depth * Math.exp(-dt / 240)) : 0;
+    return [front, depth];
+  });
+}
+
 export interface Simulation {
   quake: Quake;
   sea: Sea;
@@ -368,6 +386,9 @@ export interface Simulation {
   /** FRAMES + 1 pictures, evenly spaced in time: the source's row (SECTION points) and the surface (MESH.x by MESH.s). */
   section: Float32Array[];
   mesh: Float32Array[];
+  /** Water on land at the same times: front (m) and depth at the shoreline (m) in turn, for the row and for each MESH.s. */
+  landRow: Float32Array[];
+  landMesh: Float32Array[];
   /** Water level at the coast, evenly spaced over the duration. */
   gauge: number[];
   /** Highest and lowest level at the coast (m) and when (s after the quake). */
@@ -431,6 +452,9 @@ export function simulate(quake: Quake, sea: Sea, detail = 1): Simulation {
   const early = levels.find((l) => Math.abs(l.y) > limit) ?? levels[0];
   const gauge = Array.from({ length: 241 }, (_, i) => levels[Math.min(levels.length - 1, Math.round((duration * i) / 240 / field.dt))].y);
   const later = (t: number) => (t === 0 ? 0 : t + rest);
+  const frameTime = duration / FRAMES;
+  const rowFlow = landFlow(section.map((f) => f[SECTION - 1]), frameTime);
+  const meshFlow = Array.from({ length: MESH.s }, (_, j) => landFlow(mesh.map((f) => f[(MESH.x - 1) * MESH.s + j]), frameTime));
   const result: Simulation = {
     quake,
     sea,
@@ -441,6 +465,8 @@ export function simulate(quake: Quake, sea: Sea, detail = 1): Simulation {
     duration,
     section,
     mesh,
+    landRow: rowFlow.map((v) => Float32Array.from(v)),
+    landMesh: section.map((_, n) => Float32Array.from(meshFlow.flatMap((flow) => flow[n]))),
     gauge,
     crest: { height: Math.max(0, high.y), time: later(high.t) },
     trough: { height: Math.min(0, low.y), time: later(low.t) },

@@ -54,8 +54,9 @@ export function createSection(view: View3d, { crust }: SectionOptions) {
         const fill = mix(COLORS.surface, slope > 0 ? '#0284c7' : '#bae6fd', Math.abs(slope));
         view.face([[X(at(i)), a, -DEPTH], [X(at(i + 1)), b, -DEPTH], [X(at(i + 1)), b, DEPTH], [X(at(i)), a, DEPTH]], fill, { opacity: 0.85 });
       }
-      // beach and town; the water on land keeps the level at the shoreline, only as a sketch (run-up is not part of the model)
-      drawCoast(view, { x: right, half: DEPTH, floor, flood: Math.min(22, water(SECTION - 1)) });
+      const land = frameAt(sim.landRow, time, sim.duration);
+      const flow = { front: grow < 1 ? 0 : land(0), depth: Math.min(34, land(1) * TALL) };
+      drawCoast(view, { x: right, half: DEPTH, floor, flood: [{ z: -DEPTH, ...flow }, { z: DEPTH, ...flow }] });
 
       // fault: from its upper to its lower edge, cut off at the edge of the picture
       const downPx = (km: number) => base - (km / Math.max(60, fault.bottom.depth + 8)) * crust;

@@ -5,7 +5,7 @@ import { formatNumber } from '../../../core/format';
 import type { Readout, Scene } from '../../../core/types';
 import { attachOrbit, type Camera } from '../../../core/view3d';
 import { createSection, crestNow } from './section';
-import { CAUTION, COLORS, createPlayer, DIRECTIONS, duration, firstSign, meters, phases, results, simulateBasic, type BasicValues } from './shared';
+import { CAUTION, COLORS, createPlayer, DIRECTIONS, duration, firstSign, LAND_NOTE, meters, phases, results, simulateBasic, type BasicValues } from './shared';
 
 export function createScene(host: HTMLElement): Scene<BasicValues> {
   const camera: Camera = { cx: 196, cy: 118, scale: 1, yaw: 0.12, pitch: 0.24 };
@@ -44,7 +44,7 @@ export function createScene(host: HTMLElement): Scene<BasicValues> {
         ...results(sim),
         { label: 'Permukaan laut di pusat gempa: naik; turun', value: `${meters(source.up)}; ${meters(-source.down)}`, unit: 'm' },
       ],
-      note: `Pantai dan kotanya contoh. Genangan di darat hanya sketsa: airnya digambar setinggi permukaan di garis pantai, sedangkan jangkauan sebenarnya tidak dihitung. ${CAUTION}`,
+      note: `${LAND_NOTE} ${CAUTION}`,
       progress: player.progress,
       done: player.done,
     };

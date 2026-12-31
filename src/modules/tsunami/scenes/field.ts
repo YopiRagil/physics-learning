@@ -7,7 +7,7 @@ import type { Readout, Scene } from '../../../core/types';
 import { attachOrbit, type Camera, type Vec3 } from '../../../core/view3d';
 import { drawCoast } from './coast';
 import { mix } from './mix';
-import { CAUTION, COLORS, createPlayer, duration, EXAMPLE_SLOPE, frameAt, meters, phases, results } from './shared';
+import { CAUTION, COLORS, createPlayer, duration, EXAMPLE_SLOPE, frameAt, LAND_NOTE, meters, phases, results } from './shared';
 
 interface Values {
   magnitude: number;
@@ -64,7 +64,9 @@ export function createScene(host: HTMLElement): Scene<Values> {
     }
     const edge = WIDE / 2;
     const half = BACK / 2;
-    drawCoast(view, { x: edge, half, floor: -10, order: -42 });
+    const land = frameAt(sim.landMesh, time, sim.duration);
+    const flood = Array.from({ length: MESH.s }, (_, j) => ({ z: (j / (MESH.s - 1) - 0.5) * BACK, front: grow < 1 ? 0 : land(2 * j), depth: Math.min(13, land(2 * j + 1) * 1.6) }));
+    drawCoast(view, { x: edge, half, floor: -10, order: -42, flood });
     // outline of the fault seen from above, cut off at the coast
     const X = (x: number) => ((Math.min(sim.end, x) - sim.left) / (sim.end - sim.left) - 0.5) * WIDE;
     const Z = (s: number) => (s / sim.half) * half;
@@ -105,7 +107,7 @@ export function createScene(host: HTMLElement): Scene<Values> {
         { label: 'Tepi atas patahan di bawah dasar laut', value: formatNumber(fault.top.depth, 0), unit: 'km' },
         { label: 'Energi tsunami; dibanding energi gelombang gempa', value: `${formatSci(sim.energy, 1)} J; ${formatNumber((100 * sim.energy) / quakeEnergy(quake.magnitude), 2)}%` },
       ],
-      note: `Pantai dan kotanya contoh; genangan di darat tidak dihitung. Garis putus merah: patahan dilihat dari atas. Skala tinggi pada gambar menyesuaikan sendiri; ukuran sebenarnya ada di grafik. Laut ${formatNumber(sea.ocean, 0)} m, lereng ${formatNumber(EXAMPLE_SLOPE, 0)} km terakhir. ${CAUTION}`,
+      note: `${LAND_NOTE} Garis putus merah: patahan dilihat dari atas. Skala tinggi pada gambar menyesuaikan sendiri; ukuran sebenarnya ada di grafik. Laut ${formatNumber(sea.ocean, 0)} m, lereng ${formatNumber(EXAMPLE_SLOPE, 0)} km terakhir. ${CAUTION}`,
       progress: player.progress,
       done: player.done,
     };

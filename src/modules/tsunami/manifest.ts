@@ -78,6 +78,14 @@ const dasar: LevelConfig = {
       formulas: ['v = √(g h)', 'waktu = jarak / kelajuan'],
     },
     {
+      heading: 'Sejauh apa air masuk ke kota?',
+      body: [
+        'Tsunami bukan ombak yang pecah lalu kembali. Airnya terus mendorong selama beberapa menit, seperti banjir yang datang cepat. Gelombang kecil hanya membasahi pantai, sedangkan gelombang besar mengalir terus di antara gedung.',
+        'Pada tanah datar berbangunan, gelombang 3,6 m diperkirakan masuk sekitar 370 m, dan gelombang 10,3 m sekitar 1,5 km. Coba ubah arah geser menjadi turun untuk melihat bedanya.',
+        'Setelah puncaknya lewat, air mengalir kembali ke laut dan menyeret benda-benda. Arus balik ini juga berbahaya.',
+      ],
+    },
+    {
       heading: 'Mengapa laut kadang surut dulu?',
       body: [
         'Pada banyak gempa, dasar laut di sisi pantai justru turun. Bagian air yang rendah itu tiba lebih dulu, sehingga laut tampak surut sebelum puncaknya datang.',
@@ -167,6 +175,17 @@ const menengah: LevelConfig = {
       ],
     },
     {
+      heading: 'Langkah 5: jangkauan air ke darat',
+      body: [
+        'Jangkauan terjauh H meter air di garis pantai bisa diperkirakan dengan rumus empiris. Angka n menyatakan kekasaran permukaan: makin banyak bangunan atau pohon, makin besar n dan makin pendek jangkauannya. Di sini dipakai n = 0,03 dan tanah yang datar.',
+      ],
+      formulas: ['x<sub>maks</sub> = 0,06 H<sup>1,33</sup> / n²'],
+      steps: [
+        { text: 'Untuk puncak 3,6 m:', formula: 'x<sub>maks</sub> = 0,06 × 3,6<sup>1,33</sup> / 0,03² = 370 m' },
+        { text: 'Bila tingginya dua kali lipat, jangkauannya:', formula: '2<sup>1,33</sup> = 2,5 kali lebih jauh' },
+      ],
+    },
+    {
       heading: 'Hanya sebagian kecil energi menjadi tsunami',
       body: [
         'Gelombang gempa Mw 8,5 membawa sekitar 3,5 × 10¹⁷ J, sedangkan tsunaminya pada contoh ini 3,4 × 10¹⁴ J, atau sekitar 0,1%.',
@@ -234,7 +253,7 @@ const lanjut: LevelConfig = {
     {
       heading: 'Yang tidak dihitung',
       body: [
-        'Bentuk teluk dan pulau, limpasan air ke darat, gesekan, gelombang yang pecah, longsor bawah laut, letusan gunung api, dan pecahnya patahan yang bertahap. Semua ini bisa membuat tsunami nyata jauh lebih besar atau tiba lebih cepat.',
+        'Bentuk teluk dan pulau, gesekan di laut, gelombang yang pecah, longsor bawah laut, letusan gunung api, dan pecahnya patahan yang bertahap. Semua ini bisa membuat tsunami nyata jauh lebih besar atau tiba lebih cepat. Aliran di darat pada gambar adalah sketsa yang mengikuti rumus jangkauan, bukan hasil persamaan di atas.',
         'Ukuran patahan memakai data gempa subduksi, jadi untuk sesar turun dan mendatar hasilnya lebih kasar.',
       ],
     },

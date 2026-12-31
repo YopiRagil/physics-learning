@@ -1841,6 +1841,7 @@ Nilai acuan dari `src/core/physics/tsunami.ts`. Nilai awal: Mw 8,5, 200 km, pusa
 |---|---|
 | **Dasar:** nilai awal, naik | 713 km/jam; puncak 3,6 m setelah 23 menit; air surut setelah 13 menit; getaran 57 detik |
 | **Dasar:** turun / mendatar | puncak 10,3 m setelah 27 menit / 0,82 m setelah 24 menit |
+| **Dasar:** jangkauan ke darat, naik / turun | 370 m (melewati pohon kelapa, sampai tepi jalan) / 1,5 km (melewati seluruh kota) |
 | **Menengah:** Sumber gempa | M₀ 7,1 × 10²¹ N m; 313 × 126 km; D 5,97 m |
 | **Menengah:** Waktu tempuh | bagian datar 15,0 menit; seluruhnya 28,5 menit |
 | **Lanjut:** δ 15°, λ 90° | sama dengan Dasar; λ = 45° memberi puncak 1,3 m |

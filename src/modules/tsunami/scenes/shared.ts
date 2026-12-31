@@ -1,6 +1,6 @@
 // Shared parts of the tsunami scenes: slider values to physics, the timeline, words for times and heights, and the result lines.
 import { formatFixed, formatNumber } from '../../../core/format';
-import { seaOf, shakingTime, simulate, type Quake, type Simulation } from '../../../core/physics/tsunami';
+import { inundation, seaOf, shakingTime, simulate, type Quake, type Simulation } from '../../../core/physics/tsunami';
 import type { ReadoutItem } from '../../../core/types';
 
 export const COLORS = {
@@ -64,6 +64,13 @@ export const meters = (value: number): string => (Math.abs(value) >= 0.995 ? for
 /** Limits of the BMKG warning levels: above 3 m, 0.5 to 3 m, below 0.5 m. */
 export const warningLevel = (height: number): string => (height > 3 ? 'Awas (di atas 3 m)' : height >= 0.5 ? 'Siaga (0,5–3 m)' : 'Waspada (di bawah 0,5 m)');
 
+/** "370 m", "1,5 km", rounded because the estimate is rough. */
+export function landReach(height: number): string {
+  const reach = inundation(height);
+  if (reach < 10) return 'kurang dari 10 m';
+  return reach < 950 ? `${formatNumber(Math.round(reach / 10) * 10, 0)} m` : `${formatNumber(reach / 1000, 1)} km`;
+}
+
 export const firstSign = (sim: Simulation): string => (sim.first.time === 0 ? 'langsung saat gempa' : duration(sim.first.time));
 
 /** The results of the calculator, the same on every level. */
@@ -72,11 +79,15 @@ export function results(sim: Simulation): ReadoutItem[] {
   return [
     { label: 'Puncak tertinggi tiba di daratan setelah', value: duration(sim.crest.time) },
     { label: 'Tinggi puncak di pantai', value: meters(sim.crest.height), unit: 'm' },
+    { label: 'Perkiraan jangkauan air ke darat', value: landReach(sim.crest.height) },
     { label: `Tanda pertama di pantai (air ${sim.first.up ? 'naik' : 'surut'})`, value: firstSign(sim) },
     { label: 'Getaran gempa terasa setelah', value: formatNumber(shake, 0), unit: 'detik' },
     { label: 'Tinggi itu menurut batas peringatan BMKG', value: warningLevel(sim.crest.height) },
   ];
 }
+
+export const LAND_NOTE =
+  'Pantai dan kotanya contoh, sepanjang 900 m ke darat. Jangkauan air memakai rumus kasar untuk tanah datar berbangunan; bukit, sungai, dan bentuk teluk bisa mengubahnya jauh, jadi jangan dipakai untuk menentukan batas aman.';
 
 export const CAUTION =
   'Ini kalkulator untuk belajar, bukan prediksi. Laut dan patahannya contoh; bentuk pantai yang sebenarnya bisa mengubah tinggi air beberapa kali lipat. Ikuti selalu BMKG, dan jika gempa di pantai terasa kuat atau lama, segera ke tempat tinggi tanpa menunggu sirene.';

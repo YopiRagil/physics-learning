@@ -7,7 +7,7 @@ import { mix } from './mix';
 import type { Readout, Scene } from '../../../core/types';
 import { attachOrbit, type Camera, type Vec3 } from '../../../core/view3d';
 import { createSection, crestNow } from './section';
-import { CAUTION, COLORS, createPlayer, duration, meters, phases, results, simulateBasic, type BasicValues } from './shared';
+import { CAUTION, COLORS, createPlayer, duration, LAND_NOTE, meters, phases, results, simulateBasic, type BasicValues } from './shared';
 
 interface Values extends BasicValues {
   view: 'sumber' | 'perjalanan';
@@ -137,7 +137,7 @@ export function createScene(host: HTMLElement): Scene<Values> {
         { label: 'Energi gelombang gempa', value: formatSci(quakeEnergy(v.magnitude), 1), unit: 'J' },
         { label: 'Energi tsunami', value: formatSci(sim.energy, 1), unit: 'J' },
       ],
-      note: `Kekakuan batuan μ dipakai ${formatSci(RIGIDITY, 0)} Pa. Perkiraan cepat hanya menunjukkan urutan hitungan dan bisa meleset beberapa kali lipat dari simulasi, yang juga menghitung pantulan di pantai. ${CAUTION}`,
+      note: `Kekakuan batuan μ dipakai ${formatSci(RIGIDITY, 0)} Pa. Perkiraan cepat hanya menunjukkan urutan hitungan dan bisa meleset beberapa kali lipat dari simulasi, yang juga menghitung pantulan di pantai. ${LAND_NOTE} ${CAUTION}`,
       progress: player.progress,
       done: player.done,
     };

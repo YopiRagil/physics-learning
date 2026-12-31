@@ -24,7 +24,7 @@ Disebut kalkulator untuk belajar, bukan prediksi. Tidak pernah menyatakan "aman"
 6. Persamaan air dangkal linear pada petak yang rata menurut waktu tempuh; tepi laut menyerap, sisi pantai memantulkan di air 10 m. Sisa jalan sampai garis pantai ditambahkan ke waktu tiba.
 7. Laut contoh: dasar rata, lalu lereng rata selebar 80 km (atau sejauh titik gempa bila lebih dekat).
 
-8. Daratan pada gambar adalah pantai dan kota contoh (diminta Yopi). Di Dasar dan Menengah genangannya sketsa setinggi permukaan air di garis pantai; limpasan ke darat tidak dihitung. Di Lanjut tidak ada genangan karena skala tingginya menyesuaikan sendiri.
+8. Daratan pada gambar adalah pantai dan kota contoh sepanjang 900 m (diminta Yopi). Air mengalir ke kota sesuai besar gelombang (diminta Yopi): jangkauan terjauh x = 0,06 H^1,33 / n² untuk tanah datar, n = 0,03. Ujung air maju paling cepat √(gH), surut 1,5 m/s, dan kedalaman menyusut dalam sekitar 4 menit; dua angka terakhir hanya untuk gambar.
 
 ## Pemeriksaan
 - Petak dua dan tiga kali lebih halus mengubah puncak paling banyak sekitar 27% (sesar turun Mw 7,5), umumnya di bawah 17%.
@@ -37,10 +37,12 @@ Disebut kalkulator untuk belajar, bukan prediksi. Tidak pernah menyatakan "aman"
 - Momen gempa: https://en.wikipedia.org/wiki/Moment_magnitude_scale. Konstanta 9,1 dan 9,05 sama-sama dipakai; selisih momennya 12%.
 - Gempa nyata: https://en.wikipedia.org/wiki/2011_T%C5%8Dhoku_earthquake_and_tsunami, https://en.wikipedia.org/wiki/2012_Indian_Ocean_earthquakes.
 - Batas Awas/Siaga/Waspada dan evakuasi mandiri: https://www.metrotvnews.com/read/N9nC2A4R-status-peringatan-dini-tsunami-waspada-siaga-dan-awas-ini-perbedaan-tahapan-evakuasinya dan dokumen BMKG di https://infeksiemerging.kemkes.go.id/document/download/jNl.
+- Jangkauan ke darat: https://arxiv.org/abs/2009.14272 bagian 4.4.2 (k = 0,06; satuannya tidak disebut di sana).
 
 ## Untuk pemeriksa fisika
+- n = 0,03 untuk kota dan pemakaian satuan SI pada rumus jangkauan ditulis dari ingatan (Bryant, *Tsunami: The Underrated Hazard*), belum dibaca langsung.
 - Penghalusan 1/cosh(kh) (Kajiura 1963) dan perkiraan penyebaran berkas (paraksial) ditulis dari pengetahuan umum, sumbernya belum dibaca langsung.
 - Hubungan ukuran patahan subduksi dipakai juga untuk sesar turun dan mendatar. Lebar patahan mendatar menjadi terlalu dalam untuk gempa besar.
 - Pantulan di air 10 m adalah pilihan. Bila dipantulkan di air 2 m, puncak naik sekitar 3–45%.
-- Air laut contoh, tanpa limpasan ke darat, gesekan, dan bentuk teluk.
+- Laut contoh, tanpa gesekan dan bentuk teluk; aliran di darat hanya sketsa.
 - Teks keselamatan sebaiknya dicocokkan dengan panduan BMKG terbaru.
