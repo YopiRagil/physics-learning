@@ -24,7 +24,7 @@ Disebut kalkulator untuk belajar, bukan prediksi. Tidak pernah menyatakan "aman"
 6. Persamaan air dangkal linear pada petak yang rata menurut waktu tempuh; tepi laut menyerap, sisi pantai memantulkan di air 10 m. Sisa jalan sampai garis pantai ditambahkan ke waktu tiba.
 7. Laut contoh: dasar rata, lalu lereng rata selebar 80 km (atau sejauh titik gempa bila lebih dekat).
 
-8. Daratan pada gambar adalah pantai dan kota contoh sepanjang 900 m (diminta Yopi). Air mengalir ke kota sesuai besar gelombang (diminta Yopi): jangkauan terjauh x = 0,06 H^1,33 / n² untuk tanah datar, n = 0,03. Ujung air maju paling cepat √(gH), surut 1,5 m/s, dan kedalaman menyusut dalam sekitar 4 menit; dua angka terakhir hanya untuk gambar.
+8. Daratan pada gambar adalah pantai dan kota contoh sepanjang 900 m (diminta Yopi). Air mengalir ke kota sesuai besar gelombang (diminta Yopi): jangkauan terjauh x = 0,06 H^1,33 / n² untuk tanah datar, n = 0,03. Ujung air maju paling cepat √(gH), surut 1,5 m/s, dan kedalaman menyusut dalam sekitar 4 menit; dua angka terakhir hanya untuk gambar. Di Lanjut, skala tinggi laut lepas (menyesuaikan sendiri) beralih halus ke skala tetap 3,5 px per meter (paling tinggi 20 px) di pantai dan darat, supaya laut menyambung dengan genangan.
 
 ## Pemeriksaan
 - Petak dua dan tiga kali lebih halus mengubah puncak paling banyak sekitar 27% (sesar turun Mw 7,5), umumnya di bawah 17%.

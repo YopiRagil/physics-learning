@@ -21,6 +21,10 @@ interface Values {
 const WIDE = 238;
 const BACK = 130;
 const TALL = 26;
+/** Mesh columns next to the coast where the picture changes from the scale of the open sea to the scale of the land. */
+const SHORE = 9;
+/** Height in px of a water level in m at the shoreline and on land. */
+const shorePx = (level: number): number => Math.max(-7, Math.min(20, level * 3.5));
 const BOX = { x: 44, y: 206, width: 340, height: 58 };
 
 const slipName = (rake: number): string => {
@@ -53,19 +57,25 @@ export function createScene(host: HTMLElement): Scene<Values> {
     const { source, sea, quake } = sim;
     const { fault } = source;
     const level = (i: number, j: number) => Math.max(-1.6, Math.min(1.6, (frame(i * MESH.s + j) * grow) / most));
-    const P = (i: number, j: number): Vec3 => [(i / (MESH.x - 1) - 0.5) * WIDE, level(i, j) * TALL, (j / (MESH.s - 1) - 0.5) * BACK];
+    // near the coast the surface runs into the water on land without a step
+    const heightAt = (i: number, j: number): number => {
+      const near = Math.max(0, 1 - (MESH.x - 1 - i) / SHORE);
+      const blend = near * near * (3 - 2 * near);
+      return level(i, j) * TALL * (1 - blend) + shorePx(frame(i * MESH.s + j) * grow) * blend;
+    };
+    const P = (i: number, j: number): Vec3 => [(i / (MESH.x - 1) - 0.5) * WIDE, heightAt(i, j), (j / (MESH.s - 1) - 0.5) * BACK];
     kit.clear();
     for (let i = 0; i < MESH.x - 1; i += 1) {
       for (let j = 0; j < MESH.s - 1; j += 1) {
         const h = (level(i, j) + level(i + 1, j + 1)) / 2;
-        const fill = h >= 0 ? mix('#0284c7', '#fef3c7', h) : mix('#0284c7', '#1e1b4b', -h);
+        const fill = h >= 0 ? mix('#0284c7', '#bae6fd', Math.min(1, h)) : mix('#0284c7', '#1e1b4b', -h);
         view.face([P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], fill, { opacity: 0.95 });
       }
     }
     const edge = WIDE / 2;
     const half = BACK / 2;
     const land = frameAt(sim.landMesh, time, sim.duration);
-    const flood = Array.from({ length: MESH.s }, (_, j) => ({ z: (j / (MESH.s - 1) - 0.5) * BACK, front: grow < 1 ? 0 : land(2 * j), depth: Math.min(13, land(2 * j + 1) * 1.6) }));
+    const flood = Array.from({ length: MESH.s }, (_, j) => ({ z: (j / (MESH.s - 1) - 0.5) * BACK, front: grow < 1 ? 0 : land(2 * j), depth: shorePx(land(2 * j + 1)) }));
     drawCoast(view, { x: edge, half, floor: -10, order: -42, flood });
     // outline of the fault seen from above, cut off at the coast
     const X = (x: number) => ((Math.min(sim.end, x) - sim.left) / (sim.end - sim.left) - 0.5) * WIDE;
@@ -107,7 +117,7 @@ export function createScene(host: HTMLElement): Scene<Values> {
         { label: 'Tepi atas patahan di bawah dasar laut', value: formatNumber(fault.top.depth, 0), unit: 'km' },
         { label: 'Energi tsunami; dibanding energi gelombang gempa', value: `${formatSci(sim.energy, 1)} J; ${formatNumber((100 * sim.energy) / quakeEnergy(quake.magnitude), 2)}%` },
       ],
-      note: `${LAND_NOTE} Garis putus merah: patahan dilihat dari atas. Skala tinggi pada gambar menyesuaikan sendiri; ukuran sebenarnya ada di grafik. Laut ${formatNumber(sea.ocean, 0)} m, lereng ${formatNumber(EXAMPLE_SLOPE, 0)} km terakhir. ${CAUTION}`,
+      note: `${LAND_NOTE} Garis putus merah: patahan dilihat dari atas. Skala tinggi di laut lepas menyesuaikan sendiri, sedangkan di pantai dan darat tetap; ukuran sebenarnya ada di grafik. Laut ${formatNumber(sea.ocean, 0)} m, lereng ${formatNumber(EXAMPLE_SLOPE, 0)} km terakhir. ${CAUTION}`,
       progress: player.progress,
       done: player.done,
     };
