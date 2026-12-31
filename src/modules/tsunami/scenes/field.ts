@@ -4,8 +4,8 @@ import { quakeEnergy } from '../../../core/physics/seismic';
 import { stage } from '../../../core/stage3d';
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
 import type { Readout, Scene } from '../../../core/types';
-import { attachOrbit, type Camera, type Vec3 } from '../../../core/view3d';
-import { drawCoast } from './coast';
+import { attachOrbit, project, type Camera, type Vec3 } from '../../../core/view3d';
+import { drawCoast, LAND } from './coast';
 import { mix } from './mix';
 import { CAUTION, COLORS, createPlayer, duration, EXAMPLE_SLOPE, frameAt, LAND_NOTE, meters, phases, results } from './shared';
 
@@ -26,6 +26,26 @@ const SHORE = 9;
 /** Height in px of a water level in m at the shoreline and on land. */
 const shorePx = (level: number): number => Math.max(-7, Math.min(20, level * 3.5));
 const BOX = { x: 44, y: 206, width: 340, height: 58 };
+
+/** Part of the picture for the sea and the town, between the title and the graph. */
+const ROOM = { left: 14, right: 386, top: 28, bottom: 199 };
+/** Corners around everything drawn in 3D: the sea with its waves, then the ground and the roofs of the town. */
+const CORNERS: Vec3[] = [-BACK / 2, BACK / 2].flatMap((z): Vec3[] => [
+  [-WIDE / 2, 16, z],
+  [-WIDE / 2, -16, z],
+  [WIDE / 2 + LAND, 38, z],
+  [WIDE / 2 + LAND, -10, z],
+]);
+
+/** Move and scale the camera so sea and town fit in ROOM from every direction. */
+function fit(camera: Camera): void {
+  const points = CORNERS.map((corner) => project({ ...camera, cx: 0, cy: 0, scale: 1 }, corner));
+  const [left, right] = [Math.min(...points.map((p) => p.x)), Math.max(...points.map((p) => p.x))];
+  const [top, bottom] = [Math.min(...points.map((p) => p.y)), Math.max(...points.map((p) => p.y))];
+  camera.scale = Math.min(1.1, (ROOM.right - ROOM.left) / (right - left), (ROOM.bottom - ROOM.top) / (bottom - top));
+  camera.cx = (ROOM.left + ROOM.right - camera.scale * (left + right)) / 2;
+  camera.cy = (ROOM.top + ROOM.bottom - camera.scale * (top + bottom)) / 2;
+}
 
 const slipName = (rake: number): string => {
   const [across, up] = [Math.abs(Math.cos((rake * Math.PI) / 180)), Math.sin((rake * Math.PI) / 180)];
@@ -64,6 +84,7 @@ export function createScene(host: HTMLElement): Scene<Values> {
       return level(i, j) * TALL * (1 - blend) + shorePx(frame(i * MESH.s + j) * grow) * blend;
     };
     const P = (i: number, j: number): Vec3 => [(i / (MESH.x - 1) - 0.5) * WIDE, heightAt(i, j), (j / (MESH.s - 1) - 0.5) * BACK];
+    fit(camera);
     kit.clear();
     for (let i = 0; i < MESH.x - 1; i += 1) {
       for (let j = 0; j < MESH.s - 1; j += 1) {
