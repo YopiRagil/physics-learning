@@ -581,6 +581,12 @@ export const MODULES: ModuleEntry[] = [
     load: () => import('@/modules/water-waves/manifest'),
   },
   {
+    id: 'tsunami',
+    title: 'Kalkulator Tsunami',
+    summary: 'Masukkan besar gempa, titiknya, kedalaman laut, dan arah gesernya, lalu hitung tinggi tsunami dan waktu tibanya di daratan.',
+    load: () => import('@/modules/tsunami/manifest'),
+  },
+  {
     id: 'magnetic-resonance',
     title: 'Resonansi Magnetik (MRI)',
     summary: 'Rebahkan magnet kecil proton dengan gelombang radio, dengarkan sinyalnya melemah, lalu susun gambarnya seperti pada mesin MRI.',

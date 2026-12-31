@@ -150,6 +150,7 @@ export const GLOSSARY: Record<string, string> = {
   loudspeaker: 'pengeras suara speaker loudspeaker mikrofon dinamis kumparan suara corong gaya Lorentz resonansi bas Thiele Small desibel pancaran piston tweeter woofer',
   balloon: 'balon udara panas balon cuaca radiosonde gaya apung Archimedes kerapatan udara helium hidrogen atmosfer standar ketinggian stratosfer pecah daya angkat',
   'water-waves': 'ombak tsunami gelombang laut kedalaman hukum Green kelajuan gelombang air dangkal air dalam dispersi orbit partikel refraksi ombak pecah pantai Miche shoaling',
+  tsunami: 'kalkulator tsunami gempa bawah laut magnitudo titik gempa episentrum hiposentrum sesar naik turun mendatar patahan geser waktu tiba daratan tinggi gelombang Okada evakuasi peringatan dini BMKG megathrust',
   'magnetic-resonance': 'MRI resonansi magnetik NMR proton spin frekuensi Larmor gelombang radio magnetisasi relaksasi T1 T2 gradien medan transformasi Fourier pencitraan',
   'solar-cell': 'sel surya panel surya fotovoltaik foton celah energi sambungan p-n elektron hole lubang efisiensi titik daya maksimum MPPT faktor isi tegangan rangkaian terbuka arus hubung singkat solar cell',
   'air-drag': 'hambatan udara gaya gesek udara kecepatan terminal jatuh bebas parasut terjun payung penerjun ruang hampa bola dilempar lintasan drag terminal velocity parachute',

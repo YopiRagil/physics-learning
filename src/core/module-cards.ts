@@ -169,6 +169,7 @@ export const MODULE_CARDS: Record<string, ModuleCard> = {
   loudspeaker: { hook: 'Mengapa pengeras suara butuh magnet?', icon: p('M4 9h4l7-5v16l-7-5H4zM18 9c1.5 1.8 1.5 4.2 0 6') },
   balloon: { hook: 'Mengapa balon cuaca akhirnya pecah?', icon: p('M12 2.5c4 0 6.5 3 6.5 6.3 0 3.4-3 5.7-4.5 8h-4c-1.5-2.3-4.5-4.6-4.5-8C5.5 5.5 8 2.5 12 2.5zM10 19h4v2.5h-4zM12 2.5v14') },
   'water-waves': { hook: 'Mengapa tsunami melambat tetapi makin tinggi?', icon: p('M2 15c3 0 4-9 9-9 4 0 5 4 2 5M2 15c4 0 5-3 8-3 4 0 5 3 12 3M2 20h20') },
+  tsunami: { hook: 'Berapa menit tsunami sampai ke daratan setelah gempa?', icon: p('M2 14c4 0 5-8 10-8 4 0 5 3 3 5M2 14h20M2 20l7-3 2 3 11-3M11 17v3') },
   'magnetic-resonance': { hook: 'Bagaimana magnet dan radio melihat isi tubuh?', icon: c(12, 12, 9) + c(12, 12, 4.5) + p('M12 15V9M10.5 10.5L12 9l1.5 1.5') },
   'solar-cell': { hook: 'Bagaimana cahaya mendorong elektron?', icon: c(18, 5, 2.5) + p('M3 20l3-9h11l3 9zM5 15.5h13.5M11.5 11v9M14 6.5h-1.5M18 9.5V11') },
   'air-drag': { hook: 'Mengapa penerjun payung tidak makin cepat terus?', icon: p('M3 11a9 8 0 0 1 18 0zM3 11l9 8 9-8M9 11l3 8 3-8') + dot(12, 20.5, 1.5) },

@@ -28,7 +28,7 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'gelombang',
     title: 'Getaran, gelombang, bunyi, dan cahaya',
     blurb: 'Getaran, lalu getaran yang merambat, dari tali dan udara sampai sinar cahaya.',
-    moduleIds: ['vibration', 'pendulum', 'trampoline', 'coupled-oscillators', 'waves', 'water-waves', 'soliton', 'seismic', 'sound', 'timbre', 'voice', 'ear', 'room-acoustics', 'sonar', 'acoustic-levitation', 'doppler', 'mach', 'shadow', 'mirror', 'optics', 'fiber', 'dispersion', 'color-light', 'sky-colors', 'optical-instruments', 'eye', 'camera', 'diffraction', 'interferometer', 'polarization'],
+    moduleIds: ['vibration', 'pendulum', 'trampoline', 'coupled-oscillators', 'waves', 'water-waves', 'soliton', 'seismic', 'tsunami', 'sound', 'timbre', 'voice', 'ear', 'room-acoustics', 'sonar', 'acoustic-levitation', 'doppler', 'mach', 'shadow', 'mirror', 'optics', 'fiber', 'dispersion', 'color-light', 'sky-colors', 'optical-instruments', 'eye', 'camera', 'diffraction', 'interferometer', 'polarization'],
   },
   {
     id: 'panas',
@@ -215,6 +215,7 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   loudspeaker: ['sound', 'magnetic-field', 'vibration'],
   balloon: ['fluid-statics', 'air-pressure', 'gas'],
   'water-waves': ['waves'],
+  tsunami: ['water-waves', 'seismic'],
   'magnetic-resonance': ['magnetism', 'gyroscope', 'waves'],
   'electric-motor': ['magnetic-field', 'circuits', 'ac'],
   humidity: ['states-of-matter', 'temperature-scales'],
