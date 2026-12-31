@@ -40,13 +40,13 @@ export const CURRICULUM: CurriculumGroup[] = [
     id: 'listrik-magnet',
     title: 'Listrik dan magnet',
     blurb: 'Muatan, medan, dan induksi.',
-    moduleIds: ['electroscope', 'electrostatics', 'lightning', 'electric-potential', 'circuits', 'electric-meters', 'battery', 'electrolysis', 'fuel-cell', 'capacitor', 'piezoelectric', 'neuron', 'magnetism', 'magnetic-field', 'electromagnet', 'ferromagnet', 'eddy-current', 'induction-cooker', 'superconductor', 'maglev', 'charged-particle', 'aurora', 'hall-effect', 'inductor', 'ac', 'lc-oscillation', 'generator', 'transformer', 'electric-motor', 'electric-car', 'loudspeaker', 'household-electricity', 'lamps', 'display', 'touchscreen', 'energy-sources', 'em', 'maxwell', 'microwave', 'modulation', 'radar', 'digital-signal'],
+    moduleIds: ['electroscope', 'electrostatics', 'lightning', 'electric-potential', 'circuits', 'electric-meters', 'battery', 'electrolysis', 'fuel-cell', 'capacitor', 'piezoelectric', 'neuron', 'magnetism', 'magnetic-field', 'electromagnet', 'ferromagnet', 'eddy-current', 'induction-cooker', 'superconductor', 'josephson', 'maglev', 'charged-particle', 'aurora', 'hall-effect', 'inductor', 'ac', 'lc-oscillation', 'generator', 'transformer', 'electric-motor', 'electric-car', 'loudspeaker', 'household-electricity', 'lamps', 'display', 'touchscreen', 'energy-sources', 'em', 'maxwell', 'microwave', 'modulation', 'radar', 'digital-signal'],
   },
   {
     id: 'modern',
     title: 'Fisika modern',
     blurb: 'Perilaku cahaya dan materi pada skala atom.',
-    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'tomography', 'electron-microscope', 'wave-function', 'quantum-oscillator', 'tunneling', 'spin', 'qubit', 'entanglement', 'atom', 'fluorescence', 'spectroscopy', 'hydrogen-orbitals', 'crystal-lattice', 'nano-world', 'quantum-dots', 'plasmon', 'colloid', 'magnetic-nanoparticles', 'graphene', 'atom-microscope', 'laser', 'laser-cooling', 'quantum-gases', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'mosfet', 'op-amp', 'digital-logic', 'processor-speed', 'chip-power', 'chip-cooling', 'chip-wires', 'computer-memory', 'lithography', 'relativity', 'curved-spacetime', 'gravitational-lens', 'cosmology', 'big-bang', 'dark-matter', 'stars', 'white-dwarf', 'pulsar', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'plasma', 'elementary-particles', 'accelerator', 'neutrino'],
+    moduleIds: ['blackbody', 'quantum', 'compton', 'xray', 'tomography', 'electron-microscope', 'wave-function', 'quantum-oscillator', 'tunneling', 'spin', 'aharonov-bohm', 'qubit', 'entanglement', 'atom', 'fluorescence', 'spectroscopy', 'zeeman', 'hydrogen-orbitals', 'crystal-lattice', 'nano-world', 'quantum-dots', 'plasmon', 'colloid', 'magnetic-nanoparticles', 'graphene', 'quantum-hall', 'atom-microscope', 'laser', 'laser-cooling', 'quantum-gases', 'casimir', 'magnetic-resonance', 'diode', 'solar-cell', 'transistor', 'mosfet', 'op-amp', 'digital-logic', 'processor-speed', 'chip-power', 'chip-cooling', 'chip-wires', 'computer-memory', 'lithography', 'relativity', 'curved-spacetime', 'gravitational-lens', 'cosmology', 'big-bang', 'dark-matter', 'stars', 'white-dwarf', 'pulsar', 'exoplanet', 'black-hole', 'gravitational-wave', 'nuclear', 'radiation', 'fission', 'fusion', 'plasma', 'elementary-particles', 'accelerator', 'neutrino'],
   },
 ];
 
@@ -209,6 +209,11 @@ export const RECOMMENDED_BEFORE: Record<string, string[]> = {
   soliton: ['water-waves', 'coupled-oscillators'],
   neutrino: ['elementary-particles', 'fusion', 'waves'],
   'white-dwarf': ['stars', 'quantum'],
+  zeeman: ['spectroscopy', 'spin'],
+  josephson: ['superconductor', 'pendulum'],
+  'quantum-hall': ['hall-effect', 'graphene'],
+  'aharonov-bohm': ['quantum', 'magnetism'],
+  casimir: ['quantum', 'sound'],
   superconductor: ['magnetism', 'eddy-current'],
   fusion: ['nuclear', 'charged-particle', 'tunneling'],
   'gravitational-wave': ['gravity', 'relativity', 'black-hole'],
