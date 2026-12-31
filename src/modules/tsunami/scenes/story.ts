@@ -44,7 +44,7 @@ export function createScene(host: HTMLElement): Scene<BasicValues> {
         ...results(sim),
         { label: 'Permukaan laut di pusat gempa: naik; turun', value: `${meters(source.up)}; ${meters(-source.down)}`, unit: 'm' },
       ],
-      note: `Air yang naik ke pantai pada gambar hanya sketsa; jangkauannya di darat tidak dihitung. ${CAUTION}`,
+      note: `Pantai dan kotanya contoh. Genangan di darat hanya sketsa: airnya digambar setinggi permukaan di garis pantai, sedangkan jangkauan sebenarnya tidak dihitung. ${CAUTION}`,
       progress: player.progress,
       done: player.done,
     };

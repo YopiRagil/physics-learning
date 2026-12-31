@@ -5,6 +5,7 @@ import { stage } from '../../../core/stage3d';
 import { formatFixed, formatNumber, formatSci } from '../../../core/format';
 import type { Readout, Scene } from '../../../core/types';
 import { attachOrbit, type Camera, type Vec3 } from '../../../core/view3d';
+import { drawCoast } from './coast';
 import { mix } from './mix';
 import { CAUTION, COLORS, createPlayer, duration, EXAMPLE_SLOPE, frameAt, meters, phases, results } from './shared';
 
@@ -17,7 +18,7 @@ interface Values {
   rake: number;
 }
 
-const WIDE = 270;
+const WIDE = 238;
 const BACK = 130;
 const TALL = 26;
 const BOX = { x: 44, y: 206, width: 340, height: 58 };
@@ -30,7 +31,7 @@ const slipName = (rake: number): string => {
 };
 
 export function createScene(host: HTMLElement): Scene<Values> {
-  const camera: Camera = { cx: 190, cy: 116, scale: 1, yaw: 0.35, pitch: 0.62 };
+  const camera: Camera = { cx: 168, cy: 118, scale: 1, yaw: 0.35, pitch: 0.62 };
   const { kit, view, svg } = stage(host, 'Permukaan laut hasil simulasi numerik dan catatan tinggi air di pantai', camera);
   const orbit = attachOrbit(svg, camera, () => draw(), { pitch: [0.3, 1.1] });
   const player = createPlayer(0.42);
@@ -63,15 +64,13 @@ export function createScene(host: HTMLElement): Scene<Values> {
     }
     const edge = WIDE / 2;
     const half = BACK / 2;
-    view.face([[edge, 0, -half], [edge + 28, 8, -half], [edge + 28, 8, half], [edge, 0, half]], COLORS.sand, { bias: -4 });
-    view.face([[edge, 0, half], [edge + 28, 8, half], [edge + 28, -10, half], [edge, -10, half]], COLORS.bed);
+    drawCoast(view, { x: edge, half, floor: -10, order: -42 });
     // outline of the fault seen from above, cut off at the coast
     const X = (x: number) => ((Math.min(sim.end, x) - sim.left) / (sim.end - sim.left) - 0.5) * WIDE;
     const Z = (s: number) => (s / sim.half) * half;
     const [a, b, w] = [X(fault.top.x), X(fault.bottom.x), Z(fault.length / 2)];
     view.line([[a, 0, -w], [a, 0, w], [b, 0, w], [b, 0, -w], [a, 0, -w]], COLORS.fault, 1.4, { dash: '4 3', bias: 200 });
     view.ball([X(0), 0, 0], 3.5, COLORS.focus, { bias: 210 });
-    view.label([edge + 14, 8, 0], 'k-text', 'daratan');
     view.paint(kit.layer);
     kit.text(12, 18, grow < 1 ? 'Dasar laut bergeser' : `${duration(time)} setelah gempa`, 'k-strong', 'start', COLORS.focus);
     kit.text(388, 18, `geser ${slipName(v.rake)}`, 'k-text', 'end');
@@ -106,7 +105,7 @@ export function createScene(host: HTMLElement): Scene<Values> {
         { label: 'Tepi atas patahan di bawah dasar laut', value: formatNumber(fault.top.depth, 0), unit: 'km' },
         { label: 'Energi tsunami; dibanding energi gelombang gempa', value: `${formatSci(sim.energy, 1)} J; ${formatNumber((100 * sim.energy) / quakeEnergy(quake.magnitude), 2)}%` },
       ],
-      note: `Garis putus merah: patahan dilihat dari atas. Skala tinggi pada gambar menyesuaikan sendiri; ukuran sebenarnya ada di grafik. Laut ${formatNumber(sea.ocean, 0)} m, lereng ${formatNumber(EXAMPLE_SLOPE, 0)} km terakhir. ${CAUTION}`,
+      note: `Pantai dan kotanya contoh; genangan di darat tidak dihitung. Garis putus merah: patahan dilihat dari atas. Skala tinggi pada gambar menyesuaikan sendiri; ukuran sebenarnya ada di grafik. Laut ${formatNumber(sea.ocean, 0)} m, lereng ${formatNumber(EXAMPLE_SLOPE, 0)} km terakhir. ${CAUTION}`,
       progress: player.progress,
       done: player.done,
     };

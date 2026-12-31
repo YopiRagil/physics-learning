@@ -1,12 +1,13 @@
-// Cross-section from the open sea to the coast: crust with the fault, sea, moving surface, beach and a house.
+// Cross-section from the open sea to the coast: crust with the fault, sea, moving surface, beach and town.
 import { positionAt, SECTION, seaDepthAt, travelTime, type Simulation } from '../../../core/physics/tsunami';
 import { formatNumber } from '../../../core/format';
 import type { Vec3, View3d } from '../../../core/view3d';
+import { drawCoast, LAND } from './coast';
 import { mix } from './mix';
 import { COLORS, frameAt } from './shared';
 
-const WIDE = 314;
-const START = -172;
+const START = -178;
+const WIDE = 350 - LAND;
 const DEPTH = 30; // half width of the strip
 const TALL = 3; // px per metre of water or sea floor movement
 const HIGHEST = 60; // px
@@ -53,14 +54,8 @@ export function createSection(view: View3d, { crust }: SectionOptions) {
         const fill = mix(COLORS.surface, slope > 0 ? '#0284c7' : '#bae6fd', Math.abs(slope));
         view.face([[X(at(i)), a, -DEPTH], [X(at(i + 1)), b, -DEPTH], [X(at(i + 1)), b, DEPTH], [X(at(i)), a, DEPTH]], fill, { opacity: 0.85 });
       }
-      // land with a house
-      view.face([[right, 0, -DEPTH], [right + 30, 10, -DEPTH], [right + 30, 10, DEPTH], [right, 0, DEPTH]], COLORS.sand, { bias: 42 });
-      view.face([[right, 0, DEPTH], [right + 30, 10, DEPTH], [right + 30, floor, DEPTH], [right, floor, DEPTH]], COLORS.bed, { bias: 43 });
-      // water on the beach, only a sketch: run-up on land is not part of the model
-      const wet = Math.min(4.6, Math.max(0, water(SECTION - 1)));
-      if (wet > 0.3) view.face([[right - 1, wet, -DEPTH], [right + 3 * wet, wet, -DEPTH], [right + 3 * wet, wet, DEPTH], [right - 1, wet, DEPTH]], '#7dd3fc', { bias: 55, opacity: 0.9 });
-      view.box([right + 21, 13, 0], [9, 9, 12], '#e2e8f0', { bias: 60 });
-      view.prism([[right + 15, 17.5], [right + 27, 17.5], [right + 21, 23]], 0, 14, '#b91c1c', { bias: 61 });
+      // beach and town; the water on land keeps the level at the shoreline, only as a sketch (run-up is not part of the model)
+      drawCoast(view, { x: right, half: DEPTH, floor, flood: Math.min(22, water(SECTION - 1)) });
 
       // fault: from its upper to its lower edge, cut off at the edge of the picture
       const downPx = (km: number) => base - (km / Math.max(60, fault.bottom.depth + 8)) * crust;

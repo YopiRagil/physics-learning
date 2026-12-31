@@ -24,6 +24,8 @@ Disebut kalkulator untuk belajar, bukan prediksi. Tidak pernah menyatakan "aman"
 6. Persamaan air dangkal linear pada petak yang rata menurut waktu tempuh; tepi laut menyerap, sisi pantai memantulkan di air 10 m. Sisa jalan sampai garis pantai ditambahkan ke waktu tiba.
 7. Laut contoh: dasar rata, lalu lereng rata selebar 80 km (atau sejauh titik gempa bila lebih dekat).
 
+8. Daratan pada gambar adalah pantai dan kota contoh (diminta Yopi). Di Dasar dan Menengah genangannya sketsa setinggi permukaan air di garis pantai; limpasan ke darat tidak dihitung. Di Lanjut tidak ada genangan karena skala tingginya menyesuaikan sendiri.
+
 ## Pemeriksaan
 - Petak dua dan tiga kali lebih halus mengubah puncak paling banyak sekitar 27% (sesar turun Mw 7,5), umumnya di bawah 17%.
 - 864 kombinasi masukan: semua angka berhingga, di bawah 1 detik per hitungan (diuji di komputer, bukan ponsel).
