@@ -1833,6 +1833,22 @@ Nilai acuan dari `src/core/physics/water-waves.ts`.
 | **Menengah:** T 6 s, h 20 m / 2 m | λ 55,0 m; 9,17 m/s / 25,6 m; 4,26 m/s |
 | **Lanjut:** 35°, 9 s, 1,5 m | pecah di air 2,01 m, tinggi 1,73 m, sudut 10,3° |
 
+### 4cc-2. Kalkulator tsunami (diperiksa 2026-12-31)
+
+Nilai acuan dari `src/core/physics/tsunami.ts`. Nilai awal: Mw 8,5, 200 km, pusat gempa 20 km, laut 4.000 m.
+
+| Pemeriksaan | Hasil yang diharapkan |
+|---|---|
+| **Dasar:** nilai awal, naik | 713 km/jam; puncak 3,6 m setelah 23 menit; air surut setelah 13 menit; getaran 57 detik |
+| **Dasar:** turun / mendatar | puncak 10,3 m setelah 27 menit / 0,82 m setelah 24 menit |
+| **Dasar:** jangkauan ke darat, naik / turun | 370 m (melewati pohon kelapa, sampai tepi jalan) / 1,5 km (melewati seluruh kota) |
+| **Menengah:** Sumber gempa | M₀ 7,1 × 10²¹ N m; 313 × 126 km; D 5,97 m |
+| **Menengah:** Waktu tempuh | bagian datar 15,0 menit; seluruhnya 28,5 menit |
+| **Lanjut:** δ 15°, λ 90° | sama dengan Dasar; λ = 45° memberi puncak 1,3 m |
+
+- [ ] Pemeriksa fisika membaca daftar di `docs/specs/2026-12-31-tsunami-design.md`.
+- [ ] Teks keselamatan dicocokkan dengan panduan BMKG terbaru.
+
 ### 4cd. Resonansi magnetik (diperiksa 2026-12-23)
 
 Nilai acuan dari `src/core/physics/magnetic-resonance.ts`.

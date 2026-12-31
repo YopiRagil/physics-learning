@@ -182,6 +182,7 @@ export const MODULE_STAGES: Record<string, readonly [Stage, Stage, Stage]> = {
   loudspeaker: ['smp9', 'sma12', 'univ'],
   balloon: ['smp8', 'sma11', 'univ'],
   'water-waves': ['smp8', 'univ', 'univ'],
+  tsunami: ['smp8', 'sma11', 'univ'],
   'magnetic-resonance': ['sma12', 'univ', 'univ'],
   'air-drag': ['sma10', 'sma11', 'univ'],
   gyroscope: ['sma11', 'sma11', 'univ'],
